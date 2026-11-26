@@ -1,0 +1,27 @@
+# Instrukcje projektu
+
+## Kontekst i bieżąca praca
+
+- Przed rozpoczęciem pracy przeczytaj [plan](docs/PLAN.md), odpowiedni dokument z [indeksu](docs/README.md) i ostatnie wpisy [dziennika](docs/DZIENNIK.md).
+- Rozwijaj checklistę w `docs/PLAN.md` w trakcie prac. Przy rozpoczęciu etapu dopisz potrzebne podzadania i sposób zweryfikowania wyniku. Odhaczaj tylko wykonane i sprawdzone pozycje. Zgłaszaj zmiany kolejności i zakresu do uzgodnienia.
+- Zaakceptowane ustalenia dopisuj do właściwego dokumentu tematycznego. Po zmianie koncepcji zaktualizuj obowiązujący opis, a poprzednią decyzję i powód zmiany zachowaj w [rejestrze decyzji](docs/DECYZJE.md). Propozycje oczekujące na akceptację opisuj jako otwarte.
+- Po istotnym kroku dopisz do dziennika, co zrobiono, jak to sprawdzono i co zostało do wykonania. Utrzymuj rozdział między checklistą, bieżącymi ustaleniami, historią decyzji i historią prac. Odsyłaj linkami do istniejących opisów.
+
+## Środowisko i lokalne narzędzia
+
+- Pracuj w uzgodnionym środowisku Godota. Konfiguracja VS Code w devcontainerze pomija automatyczną instalację rozszerzenia Codexa. Rozszerzenie instaluje ręcznie właściciel.
+- OCR, generowanie grafik i pozostałe zadania, dla których projekt ma lokalne modele lub narzędzia, zlecaj tym narzędziom. Codex przygotowuje wejścia, kolejkuje pracę, odbiera wyniki i sprawdza ich format oraz kompletność. Zapisuj pochodzenie wyniku oraz faktycznie użyte narzędzie, model lub workflow.
+- W razie awarii zgłoś problem i zachowaj diagnostykę. Samodzielne odczytywanie materiałów graficznych jako zastępstwo OCR, tworzenie grafiki przez Codexa lub skrypt oraz korzystanie z ImageGen lub innej usługi zewnętrznej w pipeline wymagają wyraźnej prośby użytkownika.
+- Przygotuj skille już w etapie 1. Przed napisaniem nowego skilla sprawdź istniejące skille, zwłaszcza dla Godota i C#, i wykorzystaj pasujące rozwiązania.
+- Dodawaj lub aktualizuj odpowiedni skill w tej samej zmianie, w której wprowadzasz nowe narzędzie, model lub workflow, w tym pierwszy lokalny model OCR. Zapisz w nim sprawdzone polecenia, procedury i sposób weryfikacji. Etapy uruchomienia usług określa [plan](docs/PLAN.md).
+- W działającym devcontainerze sprawdzaj kompilację, import i start gry poleceniem `bash scripts/check-game.sh`. Odczyt otwartego projektu z edytora na hoście sprawdzaj poleceniem `python3 scripts/check-mcp.py`. [Skill środowiska](.agents/skills/magiczny-miecz-environment/SKILL.md) · [Skill Godota i C#](.agents/skills/magiczny-miecz-godot/SKILL.md)
+
+## Język i Git
+
+- Dokumentację projektu i opisy commitów pisz po polsku. Kod, identyfikatory i komentarze w kodzie pisz po angielsku.
+- Używaj repozytorium [magiczny_miecz](https://github.com/lprzybylskidev-prog/magiczny_miecz) jako `origin`. Tożsamość autora ustaw w lokalnej konfiguracji tego repozytorium zgodnie z [ustaleniami środowiska](docs/SRODOWISKO.md#repozytorium).
+
+## Zasoby
+
+- Gotowe zasoby Godota umieszczaj w `game/assets/`. Skany, koncepcje i pliki robocze przechowuj w `asset_sources/` zgodnie z [podziałem katalogów](docs/ZASOBY.md#katalogi-i-nazwy).
+- W nazwach plików i katalogów zasobów używaj małych liter ASCII, cyfr i podkreśleń. Polskie nazwy wyświetlane w grze zapisuj z zachowaniem polskich znaków.

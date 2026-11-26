@@ -1,0 +1,6 @@
+**
+!.devcontainer/
+!.devcontainer/Dockerfile
+!.devcontainer/mcp/
+!.devcontainer/mcp/package.json
+!.devcontainer/mcp/package-lock.json

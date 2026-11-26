@@ -1,0 +1,15 @@
+name: magiczny-miecz
+
+services:
+  dev:
+    build:
+      context: .
+      dockerfile: .devcontainer/Dockerfile
+      args:
+        LOCAL_UID: ${LOCAL_UID:-1000}
+        LOCAL_GID: ${LOCAL_GID:-1000}
+    network_mode: host
+    pid: host
+    init: true
+    volumes:
+      - .:/workspace

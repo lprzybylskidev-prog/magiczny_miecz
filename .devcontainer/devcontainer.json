@@ -1,0 +1,36 @@
+{
+  "name": "Magiczny Miecz",
+  "dockerComposeFile": "../compose.yaml",
+  "service": "dev",
+  "workspaceFolder": "/workspace",
+  "remoteUser": "app",
+  "updateRemoteUserUID": true,
+  "overrideCommand": false,
+  "shutdownAction": "stopCompose",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-dotnettools.csharp",
+        "ms-dotnettools.csdevkit",
+        "geequlim.godot-tools"
+      ],
+      "settings": {
+        "dotnet.defaultSolution": "game/MagicznyMiecz.sln",
+        "dotnetAcquisitionExtension.existingDotnetPath": [
+          {
+            "extensionId": "ms-dotnettools.csharp",
+            "path": "/usr/share/dotnet/dotnet"
+          },
+          {
+            "extensionId": "ms-dotnettools.csdevkit",
+            "path": "/usr/share/dotnet/dotnet"
+          }
+        ],
+        "godotTools.editorPath.godot4": "/usr/local/bin/godot",
+        "remote.extensionKind": {
+          "openai.chatgpt": ["workspace"]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,9 @@
+.godot/
+bin/
+obj/
+.cache/
+.vscode/
+node_modules/
+.env
+/asset_sources/skany/
+/asset_sources/pliki_robocze/

@@ -1,0 +1,7 @@
+{
+  "name": "magiczny-miecz-editor-bridge",
+  "private": true,
+  "dependencies": {
+    "@shin2344234/godot-mcp": "0.1.2"
+  }
+}

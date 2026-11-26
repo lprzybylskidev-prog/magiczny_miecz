@@ -1,0 +1,152 @@
+# Plan prac
+
+- [x] 1. [Środowisko pracy](#1-środowisko-pracy)
+- [ ] 2. [Grafiki kart, OCR i katalog JSON](#2-grafiki-kart-ocr-i-katalog-json)
+- [ ] 3. [Plansze i definicje pól](#3-plansze-i-definicje-pól)
+- [ ] 4. [Katalog mechanik i zasad](#4-katalog-mechanik-i-zasad)
+- [ ] 5. [Pierwsza grywalna partia lokalna](#5-pierwsza-grywalna-partia-lokalna)
+- [ ] 6. [Tryb deweloperski](#6-tryb-deweloperski)
+- [ ] 7. [Zapis i wznawianie partii](#7-zapis-i-wznawianie-partii)
+- [ ] 8. [Rozbudowa zawartości i mechanik](#8-rozbudowa-zawartości-i-mechanik)
+- [ ] 9. [Historia, osiągnięcia i mody](#9-historia-osiągnięcia-i-mody)
+- [ ] 10. [Oprawa audiowizualna](#10-oprawa-audiowizualna)
+- [ ] 11. [Gracze komputerowi](#11-gracze-komputerowi)
+- [ ] 12. [Gra przez internet](#12-gra-przez-internet)
+- [ ] 13. [Integracja ze Steamem](#13-integracja-ze-steamem)
+
+Środowisko pracy zostało sprawdzone. Kolejny etap obejmuje grafiki kart, lokalny OCR i katalog JSON. Odhaczamy zadania po sprawdzeniu wyniku. Przy rozpoczynaniu etapu rozwijamy jego podpunkty w miarę poznawania zależności i zakresu. [Spis dokumentacji](README.md) prowadzi do obowiązujących ustaleń, rejestru decyzji i dziennika prac.
+
+## 1. Środowisko pracy
+
+- [x] Zapisać adres repozytorium, tożsamość autora, zasady językowe i obowiązek przygotowania skilli wraz z narzędziami.
+- [x] Połączyć katalog projektu z repozytorium GitHub. Sprawdzić adres `origin`, historię zdalną, lokalną tożsamość autora i zakres plików śledzonych przez Git.
+- [x] Sprawdzić wersję Godota na hoście i dobrać zgodną wersję w devcontainerze.
+- [x] Przygotować konfigurację VS Code Dev Containers i Docker Compose z usługą `dev`, katalogiem projektu oraz Godotem do uruchomień headless.
+- [x] Przygotować minimalny projekt i sprawdzić, czy otwiera się oraz uruchamia w edytorze Godota na hoście.
+- [x] Sprawdzić rozwiązanie z Vorna i skonfigurować most MCP lub odpowiednik do pracy Codexa z edytorem Godota. Zweryfikować połączenie i odczyt stanu otwartego projektu.
+- [x] Skonfigurować zestaw rozszerzeń VS Code do pracy z Godotem. Rozszerzenie Codexa właściciel instaluje ręcznie.
+- [x] Zapisać w `AGENTS.md` zasady dokumentacji i lokalnego AI.
+- [x] Sprawdzić istniejące skille do Godota i C#. Wykorzystać pasujące skille i zapisać ich źródła.
+- [x] Przygotować brakujące skille obsługi środowiska oraz pracy z Godotem. Zweryfikować strukturę skilli, sprawdzić opisane polecenia i uzupełnić `AGENTS.md`.
+- [x] Udokumentować uruchomienie środowiska i sprawdzić ścieżkę od otwarcia devcontainera do uruchomienia projektu na hoście i w trybie headless.
+
+Etap jest gotowy, gdy projekt da się uruchomić obiema ścieżkami, a Codex ma działające połączenie z edytorem. OCR uruchomimy w etapie 2, a ComfyUI w etapie 10. [Ustalenia techniczne](SRODOWISKO.md)
+
+## 2. Grafiki kart, OCR i katalog JSON
+
+- [x] Rozdzielić katalog gotowych zasobów Godota od materiałów źródłowych i roboczych. Ujednolicić nazwy skanów i sprawdzić zgodność plików po przeniesieniu.
+- [ ] Przygotować osobny kontener lokalnego OCR i w tej samej zmianie dodać skill dla pierwszego modelu. Sprawdzić w praktyce procedurę zapisu źródła oraz użytego modelu lub narzędzia.
+- [ ] Zrobić próbę od PDF-a do wpisu JSON na jednym arkuszu. Sprawdzić granice cięcia, rozmiar, jakość polskiego OCR i źródło tekstu.
+- [ ] Ustalić rozmiary PNG dla poszczególnych formatów kart i reguły dla arkuszy regularnych oraz mieszanych.
+- [ ] Wyciąć awersy i dostępne rewersy, rozpoznać identyczne kopie i nadać różnym wariantom osobne identyfikatory.
+- [ ] Odczytać lokalnie nazwy i opisy oraz zweryfikować liczby, polskie znaki i błędne nagłówki.
+- [ ] Zbudować katalog JSON. Sprawdzić identyfikatory, ścieżki, przypisania rewersów, wymiary i pokrycie względem audytu. Zapisać brakujące zasoby, w tym rewers „UPIÓR”.
+
+Etap jest gotowy, gdy katalog obejmuje wszystkie karty ze sprawdzonego zakresu, a każdy wpis ma sprawdzoną grafikę i odsyła do źródła. [Ustalenia o zasobach](ZASOBY.md)
+
+## 3. Plansze i definicje pól
+
+- [ ] Sprawdzić na fragmencie planszy, czy można poprawnie oznaczyć nieregularne pola i odczytać ich opisy lokalnym OCR-em.
+- [ ] Zachować pełne grafiki plansz i nadać planszom oraz polom stałe identyfikatory.
+- [ ] Zapisać obrysy do klikania, punkty ustawienia pionków i przynależność pól do obszarów używanych przez zasady.
+- [ ] Odczytać i sprawdzić nazwy oraz opisy wszystkich pól względem plansz.
+- [ ] Zapisać połączenia między polami, w tym przejścia między planszami. Oznaczyć ich kierunki i warunki do analizy zasad.
+- [ ] Sprawdzić kompletność danych, referencje połączeń i zgodność obrysów z grafiką.
+
+Etap jest gotowy, gdy każde pole w katalogu można odnaleźć na grafice i powiązać z jego opisem oraz przejściami. [Ustalenia o zasobach](ZASOBY.md)
+
+## 4. Katalog mechanik i zasad
+
+- [ ] Zestawić instrukcje oraz opisy kart, pól i zdolności postaci ze wskazaniem źródła każdego przypadku.
+- [ ] Spisać momenty uruchomienia, warunki, cele, wybory, skutki i parametry. Połączyć powtarzające się zachowania w mechaniki wielokrotnego użytku.
+- [ ] Opisać przebieg tury, kolejność efektów, czas ich trwania i rozstrzyganie konfliktów. Sprawdzić przypadki, w których efekty uruchamiają kolejne efekty.
+- [ ] Zebrać niejednoznaczne przypadki i uzgodnić decyzje, zanim trafią do obowiązujących zasad.
+- [ ] Wskazać minimalny zestaw mechanik potrzebny do etapu 5 i przygotować przykłady do późniejszej weryfikacji.
+
+Wynikiem etapu jest opis mechanik i interakcji. Implementacja zaczyna się w etapie 5. [Ustalenia o rozgrywce](ROZGRYWKA.md)
+
+## 5. Pierwsza grywalna partia lokalna
+
+- [ ] Wybrać dwie klasy postaci, kilka kart i zestaw pól potrzebny do pierwszej partii na planszy bazowej.
+- [ ] Wczytać dane prototypu i zbudować stan partii, kolejność graczy, pozycje, podstawowe statystyki i talię.
+- [ ] Zaimplementować przebieg tury dla dwóch osób przy jednym komputerze. Obsłużyć przekazanie tury oraz prywatny widok, jeśli uczestnicy otrzymują ukryte informacje.
+- [ ] Zaimplementować rzut, wybór legalnego ruchu, wejście na pole oraz rozpatrzenie jego efektu.
+- [ ] Wprowadzić dobieranie kart i niezbędne efekty. Sprawdzić przykład zachowania współdzielonego przez kartę i pole.
+- [ ] Obsłużyć zakończenie partii i wyświetlenie wyniku.
+- [ ] Przygotować prosty interfejs ze wspólnym motywem. Pokazać aktywnego gracza, dostępne akcje i opisy pola lub karty. Udostępnić zdarzenia, do których później podepniemy audio i animacje.
+- [ ] Sprawdzić podstawowe reguły w trybie headless i rozegrać pełną partię lokalnie od startu do wyniku.
+
+Etap jest gotowy, gdy dwie osoby mogą rozpocząć i skończyć uproszczoną partię na jednym komputerze. [Ustalenia o rozgrywce](ROZGRYWKA.md)
+
+## 6. Tryb deweloperski
+
+- [ ] Dodać panel odblokowywany kodem.
+- [ ] Umożliwić ustawienie następnego rzutu i kolejności najbliżej dobieranych kart z zachowaniem zwykłych reguł rozpatrywania.
+- [ ] Dodać edycję złota, Życia, Miecza, Magii i ekwipunku dowolnej postaci.
+- [ ] Dodać przenoszenie pionka z opcją rozpatrzenia pola lub bez niej.
+- [ ] Dodać zapisanie i przywrócenie punktu kontrolnego oraz dziennik rozpatrywania efektów.
+- [ ] Sprawdzić, czy ten sam scenariusz można przywrócić i rozegrać z innym wyborem, rzutem lub kartą.
+
+## 7. Zapis i wznawianie partii
+
+- [ ] Ustalić momenty zapisu i zakres stanu wymagany do wiernego wznowienia partii.
+- [ ] Zapisać i odtworzyć stan, w tym aktywnego gracza, pozycje, talie i efekty obowiązujące po wczytaniu.
+- [ ] Dodać „Kontynuuj” i listę wcześniejszych zapisów.
+- [ ] Sprawdzić wznawianie najnowszego i wcześniejszego zapisu po ponownym uruchomieniu gry. Dodać czytelny komunikat dla zapisu, którego gra nie może wczytać.
+
+## 8. Rozbudowa zawartości i mechanik
+
+- [ ] Dodawać kolejne karty, postacie i plansze w partiach, zaczynając od przypadków obsługiwanych przez gotowe mechaniki.
+- [ ] Uzupełniać wspólne mechaniki wymagane przez kolejną porcję danych i sprawdzać ich interakcje w trybie deweloperskim.
+- [ ] Zweryfikować odwołania między zestawami, przejścia między planszami i współdziałanie rozszerzeń.
+- [ ] Sprawdzić pokrycie zaplanowanej zawartości oraz przejść pełne partie z dodatkami i po wczytaniu zapisu.
+
+## 9. Historia, osiągnięcia i mody
+
+### Historia partii
+
+- [ ] Zapisywać wynik, liczbę graczy, użyte postacie i ich przebieg w partii.
+- [ ] Dodać listę zakończonych partii i widok szczegółów dostępny z menu.
+
+### Osiągnięcia
+
+- [ ] Uzgodnić pierwszą listę osiągnięć i dokładne warunki ich przyznawania.
+- [ ] Podłączyć osiągnięcia do zdarzeń z rozgrywki i zapisywać odblokowania. Sprawdzić, że postacie i dodatki są dostępne od początku.
+
+### Fanowskie rozszerzenia
+
+- [ ] Udokumentować format paczki JSON i grafik oraz sposób odwoływania się do istniejących mechanik.
+- [ ] Dodać wczytywanie i walidację paczek oraz jasne komunikaty o błędach danych i brakujących zasobach.
+- [ ] Sprawdzić przykładową paczkę z kartą, postacią i planszą. Rozszerzanie zestawu efektów przez graczy wróci do oceny po sprawdzeniu podstawowego systemu modów.
+
+## 10. Oprawa audiowizualna
+
+- [ ] Uruchomić osobny kontener ComfyUI i w tej samej zmianie dodać skill. Sprawdzić lokalną generację 2D w docelowej rozdzielczości.
+- [ ] Ujednolicić motyw ekranów, ramę planszy, menu i okładki. Przygotować szeroką grafikę menu na podstawie zaakceptowanej kompozycji.
+- [ ] Dopasować rzut planszy, klikalne obrysy i pionki na podstawkach. Sprawdzić kilka pionków na jednym polu oraz dostępność pól w pobliżu pionków.
+- [ ] Wypróbować filtr postarzający na reprezentatywnych kartach i ocenić czytelność tekstu oraz jednolitość rewersów.
+- [ ] Dodać animowane nocne niebo, oznaczenia aktywnych zdarzeń i pogodę dekoracyjną. Sprawdzić czytelność planszy w ruchu.
+- [ ] Przygotować muzykę i dźwięki. Podpiąć pule nagrań pod akcje i plansze oraz sprawdzić losowanie wariantów niezależne od rozgrywki.
+
+Szczegóły wyglądu i audio opisuje [oprawa](OPRAWA.md).
+
+## 11. Gracze komputerowi
+
+- [ ] Udostępnić botom legalne akcje i stan widoczny dla kontrolowanej postaci.
+- [ ] Dodać klasycznego bota z heurystykami i podgląd przyczyn jego decyzji w trybie deweloperskim.
+- [ ] Sprawdzić pełne partie z botem, interakcje mechanik i karty z przykładowej paczki fanowskiej.
+- [ ] Ocenić, czy warto dodać symulację kilku tur lub przeprowadzić lokalny eksperyment z małym modelem. Jeśli powstanie, porównać go z klasycznym botem.
+
+## 12. Gra przez internet
+
+- [ ] Ustalić sposób tworzenia i dołączania do partii oraz model prowadzenia wspólnego stanu gry.
+- [ ] Obsłużyć synchronizację tur i akcji oraz oddzielne widoki ukrytych informacji.
+- [ ] Ustalić i sprawdzić zachowanie po rozłączeniu i ponownym dołączeniu.
+- [ ] Rozegrać pełną partię na oddzielnych komputerach i sprawdzić zgodność wyników.
+- [ ] Ustalić zasady rankingu i wdrożyć go po zweryfikowaniu wyników partii sieciowych.
+
+## 13. Integracja ze Steamem
+
+- [ ] Ustalić zakres integracji Steam i wymagania dla docelowego wydania.
+- [ ] Przygotować oraz uruchomić kompilację w uzgodnionym środowisku testowym Steam.
+- [ ] Sprawdzić uruchamianie, rozgrywkę, zapisy oraz uzgodnione funkcje Steam od początku do końca.
