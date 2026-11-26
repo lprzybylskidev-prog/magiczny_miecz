@@ -23,3 +23,18 @@ description: Odczytuj polski tekst ze skanów Magicznego Miecza w lokalnym konte
 2. Uruchom `python3 -m tools browse`. Pod lokalnym adresem `http://127.0.0.1:8765` odszukaj kartę po nazwie, kategorii lub podtypie. Porównaj jednocześnie dostępne strony karty, a przy postaci także obie strony pionka. W widoku „Arkusze” sprawdź, czy każda ramka wskazuje właściwy wycinek i czy link otwiera jego źródło.
 3. Rozwiń „Surowy odczyt OCR”, porównaj treść z kartą i zapisz korektę. Źródłem nazwy i opisu po zapisie jest `game/assets/cards.json`. Po odświeżeniu strony sprawdź zapisany tekst. Jeżeli odświeżasz OCR przez `python3 -m tools cards ocr --refresh-ocr`, po wykonaniu `python3 -m tools cards build` zweryfikuj, że katalog nadal zawiera ręczną korektę.
 4. Użyj filtra „Status”, aby wybrać karty do przejrzenia. Po sprawdzeniu grafiki, nagłówka i tekstu użyj „Zatwierdź” lub „Oznacz jako błędną”. Sprawdź, czy karta pozostaje otwarta po zapisie i czy lista odzwierciedla aktywny filtr. Po odbudowie katalogu sprawdź zapisane oceny.
+
+
+## Statystyki i kolejność kart
+
+1. W `dev` uruchom `python3 -m tools cards ocr --jobs 8` oraz `python3 -m tools cards build`. Dodatkowe kadry kart postaci zapisują się jako `character_info.json`, `sword.json` i `magic.json`. Boczne napisy są obrócone o 90 stopni do czytania w poziomie. Kadr numeru karty zapisuje się jako `order.json`. Profile w `tools/card_import.py` określają położenie i obróbkę każdego wycinka.
+2. W podglądzie porównaj wartości Awanturnika, MGR i numer V Chochlika z surowym OCR. Kiedy cyfra rzymska jest nieczytelna, sprawdź kolejność przypisaną według rozdziałów 15–16 instrukcji podstawki. Gdy nazwa MGR ma kilka pasujących pól, wybór pozostaje do ręcznej weryfikacji.
+3. Opisy kart specjalnych opierają się na OCR strony 5 instrukcji Labiryntu Magów i strony 3 instrukcji Krypty Upiorów. Sprawdź odnośniki w edytorze i uruchom `python3 -m tools cards audit`, aby powiązać zapisany OCR ze stroną i sumą instrukcji. [Źródła instrukcji](../../../tools/data/card_instruction_text.json)
+
+## Plansze
+
+1. W `dev` wykonaj `python3 -m tools boards all` i `python3 -m tools boards audit`. Konfiguracja `tools/data/boards.json` wskazuje skan i stronę, układ, połączenia pól oraz wycinki OCR. Spodziewaj się 5 grafik i 166 pól. Sprawdź raport i logi w `asset_sources/pliki_robocze/board_import/`.
+2. Aby poprawić odczyt, zmień `ocr_box` w pikselach obrazu referencyjnego i w razie potrzeby `ocr_rotation`. Uruchom `boards ocr` po `boards render`. Obrys i punkt pionka odnoszą się do grafiki Godota, a kadr zapisany w surowym OCR odnosi się do nieobróconej strony PDF. Sprawdź m.in. ukośny opis Świątyni Nemed i jasny tekst na ciemnej etykiecie korytarza Jaskini. Obrót i korekta kontrastu mają wpływ na wycinek OCR. [Format plansz](../../../docs/ZASOBY.md#plansze-i-definicje-pól)
+3. W `python3 -m tools browse` wybierz „Plansze”, kliknij pole i otwórz „Surowy odczyt OCR”. Pola Komnata w Jaskini odsyłają do tabeli 1, a Ściana Ognia i pozostałe pola z odsyłaczem do instrukcji obszarów do tabeli 2. Surowe odczyty tych stron są pod `board_import/rules/`. Zapisz korektę pola i sprawdź, że odświeżenie widoku i odbudowa katalogu ją zachowują.
+
+4. W zakładce „Plansze” porównaj kolorowy wycinek z opisem. Kliknięcie wycinka otwiera pełny rozmiar. Sprawdź obrót Świątyni Tolimana i Karczmy. Oceń pole przez „Zatwierdź”, „Oznacz jako błędne” lub „Wróć do weryfikacji”. Zmiana oceny zachowuje szkic w formularzu, a odbudowa katalogu zachowuje zapisaną ocenę.

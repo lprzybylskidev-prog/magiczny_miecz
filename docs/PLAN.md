@@ -2,7 +2,7 @@
 
 - [x] 1. [Środowisko pracy](#1-środowisko-pracy)
 - [x] 2. [Grafiki kart, OCR i katalog JSON](#2-grafiki-kart-ocr-i-katalog-json)
-- [ ] 3. [Plansze i definicje pól](#3-plansze-i-definicje-pól)
+- [x] 3. [Plansze i definicje pól](#3-plansze-i-definicje-pól)
 - [ ] 4. [Katalog mechanik i zasad](#4-katalog-mechanik-i-zasad)
 - [ ] 5. [Pierwsza grywalna partia lokalna](#5-pierwsza-grywalna-partia-lokalna)
 - [ ] 6. [Tryb deweloperski](#6-tryb-deweloperski)
@@ -14,7 +14,7 @@
 - [ ] 12. [Gra przez internet](#12-gra-przez-internet)
 - [ ] 13. [Integracja ze Steamem](#13-integracja-ze-steamem)
 
-Środowisko pracy i katalog kart zostały sprawdzone. Kolejny etap obejmuje plansze i definicje pól. Odhaczamy zadania po sprawdzeniu wyniku. Przy rozpoczynaniu etapu rozwijamy jego podpunkty w miarę poznawania zależności i zakresu. [Spis dokumentacji](README.md) prowadzi do obowiązujących ustaleń, rejestru decyzji i dziennika prac.
+Środowisko pracy, katalog kart i plansze zostały sprawdzone. Kolejny etap obejmuje katalog mechanik i zasad. Odhaczamy zadania po sprawdzeniu wyniku. Przy rozpoczynaniu etapu rozwijamy jego podpunkty w miarę poznawania zależności i zakresu. [Spis dokumentacji](README.md) prowadzi do obowiązujących ustaleń, rejestru decyzji i dziennika prac.
 
 ## 1. Środowisko pracy
 
@@ -68,23 +68,45 @@ Zakres obejmuje karty i dostępne rewersy. Pomoc Jaskini oraz instrukcje odkład
 - [x] Pokazywać tylko akcje zmiany statusu i oznaczać je kolorami zgodnymi ze statusem docelowym. Sprawdzić wszystkie trzy stany w podglądzie.
 - [x] Przenieść grafiki do katalogów dodatku, kategorii i podtypu. Sprawdzić wszystkie ścieżki, sumy grafik i zachowanie danych katalogu.
 
+### Uzupełnienia edytora kart
+
+- [x] Dodać edycję zestawu, kategorii, podtypu i pól zależnych od rodzaju karty. Sprawdzić zapis, filtry, formularze kart dodatków i przejście z MGR do pola planszy.
+- [x] Dodać wybór pliku dla każdej strony karty i pionka. Sprawdzić brakujący rewers, niezależność kart ze wspólnym rewersem oraz zachowanie zmian przy odbudowie.
+- [x] Uzupełnić dane z OCR i opisy z instrukcji. Sprawdzić przykłady, pochodzenie danych, audyt katalogu oraz start Godota.
+- [x] Przenieść masową podmianę do widoku „Rewersy” w górnym menu. Sprawdzić samodzielny wybór kart, podgląd zakresu, zapis grupowy i nawigację w wąskim oknie.
+- [x] Zastąpić wybór zakresu listą kart z miniaturami i zaznaczaniem. Sprawdzić pojedyncze karty, zaznaczenie wyników, zmianę filtrów i zapis wyłącznie zaznaczonych rewersów.
+
 Etap jest gotowy, gdy katalog obejmuje wszystkie karty ze sprawdzonego zakresu, każdy wpis ma sprawdzoną grafikę i odsyła do źródła, a jego tekst można poprawić w przeglądarce. [Ustalenia o zasobach](ZASOBY.md)
 
 ## 3. Plansze i definicje pól
 
-- [ ] Sprawdzić na fragmencie planszy, czy można poprawnie oznaczyć nieregularne pola i odczytać ich opisy lokalnym OCR-em.
-- [ ] Zachować pełne grafiki plansz i nadać planszom oraz polom stałe identyfikatory.
-- [ ] Zapisać obrysy do klikania, punkty ustawienia pionków i przynależność pól do obszarów używanych przez zasady.
-- [ ] Odczytać i sprawdzić nazwy oraz opisy wszystkich pól względem plansz.
-- [ ] Zapisać połączenia między polami, w tym przejścia między planszami. Oznaczyć ich kierunki i warunki do analizy zasad.
-- [ ] Sprawdzić kompletność danych, referencje połączeń i zgodność obrysów z grafiką.
-- [ ] Dodać do przeglądarki zakładkę plansz z klikalnymi obrysami pól. Sprawdzić dostęp do każdego pola, opis i przejścia oraz zapis ręcznej korekty nazwy i opisu.
+- [x] Uzgodnić inwentarz z lokalnymi plikami plansz i sprawdzić orientację oraz kompletność każdego skanu.
+- [x] Zapisać reguły importu i pochodzenie OCR. Sprawdzić odbudowę katalogu po ręcznej korekcie.
+- [x] Porównać graf ruchu z oznaczeniami plansz i lokalnym OCR-em odpowiednich fragmentów instrukcji.
+- [x] Sprawdzić walidację błędnych obrysów, punktów pionka i odwołań, podgląd w przeglądarce oraz import i start Godota.
 
-Etap jest gotowy, gdy każde pole w katalogu można kliknąć na grafice planszy w przeglądarce, powiązać z jego przejściami i poprawić jego opis. [Ustalenia o zasobach](ZASOBY.md)
+- [x] Sprawdzić na fragmencie planszy, czy można poprawnie oznaczyć nieregularne pola i odczytać ich opisy lokalnym OCR-em.
+- [x] Zachować pełne grafiki plansz i nadać planszom oraz polom stałe identyfikatory.
+- [x] Zapisać obrysy do klikania, punkty ustawienia pionków i przynależność pól do obszarów używanych przez zasady.
+- [x] Odczytać i sprawdzić nazwy oraz opisy wszystkich pól względem plansz.
+- [x] Zapisać następne pola zwykłego ruchu i jego kierunki. Zachować źródła pozostałych przejść do etapu 4.
+- [x] Sprawdzić kompletność danych, referencje połączeń i zgodność obrysów z grafiką.
+- [x] Dodać do przeglądarki zakładkę plansz z klikalnymi obrysami pól. Sprawdzić dostęp do każdego pola, opis i przejścia oraz zapis ręcznej korekty nazwy i opisu.
+  - [x] Sprawdzić otwarcie zakładki na domyślnym porcie po restarcie serwera i komunikat przy niedostępnej obsłudze plansz.
+  - [x] Dodać status pól i rozpocząć od „Do weryfikacji”. Sprawdzić zmianę statusu, zachowanie szkicu i odbudowę katalogu.
+  - [x] Pokazać obrócony wycinek pola. Sprawdzić tekst na krawędzi podstawki, pole ukośne i pole na planszy dodatku.
+  - [x] Zapisać wyłącznie następne pola zwykłego ruchu. Sprawdzić Świątynię Tolimana, Uroczysko, Labirynt i kierunki rzutu w Krypcie. Źródła akcji, zdarzeń i warunkowych przejść zachować do etapu 4.
+  - [x] Dodać edycję obrysu i punktu pionka. Sprawdzić koło, prostokąt, obrys L, cofnięcie i walidację zapisu.
+  - [x] Dodać edycję połączeń i wskazanie celu na planszy. Sprawdzić kierunek, wynik rzutu, usunięcie oraz zachowanie poprawek po odbudowie.
+  - [x] Usprawnić edytory obrysu i tras. Sprawdzić przesuwanie, skalowanie kółkiem i przyciskami, cofanie oraz widok edycji na szerokim i wąskim ekranie.
+  - [x] Pokazać wskazane pole także podczas przeglądania tras. Sprawdzić najechanie, fokus i przyciski edycji w odpowiednich sekcjach.
+
+Sprawdzono pięć plansz i wszystkie 166 pól. Każde pole można kliknąć, przejrzeć jego połączenia i zapisać korektę tekstu. Weryfikację odnotowano w dzienniku. [Ustalenia o zasobach](ZASOBY.md)
 
 ## 4. Katalog mechanik i zasad
 
 - [ ] Zestawić instrukcje oraz opisy kart, pól i zdolności postaci ze wskazaniem źródła każdego przypadku.
+  - [ ] Przeanalizować przeprawy, warunkowe skróty, wyniki akcji na polach i przejścia między planszami, w tym przejścia za pomocą kart. Skorzystać z [zebranych źródeł](../tools/data/board_mechanic_sources.json).
 - [ ] Spisać momenty uruchomienia, warunki, cele, wybory, skutki i parametry. Połączyć powtarzające się zachowania w mechaniki wielokrotnego użytku.
 - [ ] Opisać przebieg tury, kolejność efektów, czas ich trwania i rozstrzyganie konfliktów. Sprawdzić przypadki, w których efekty uruchamiają kolejne efekty.
 - [ ] Zebrać niejednoznaczne przypadki i uzgodnić decyzje, zanim trafią do obowiązujących zasad.

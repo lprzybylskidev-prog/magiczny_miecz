@@ -54,9 +54,12 @@ class CatalogEntry:
         pawn_id = data.get("pawn_id")
         if pawn_id is not None:
             require_string(data, "pawn_id", IDENTIFIER)
-            if face != "awers" or kind != "postac":
-                raise ValueError("Only a character front can reference a pawn.")
-        validate_source(data["source"])
+            if face != "awers" or kind == "pion":
+                raise ValueError("Only a card front can reference a pawn.")
+        if "source" in data:
+            validate_source(data["source"])
+        elif not data.get("uploaded_art") or not data.get("added_in_editor"):
+            raise ValueError("Missing scan or uploaded artwork provenance.")
 
         image = Path(require_string(data, "image"))
         path = (images / image).resolve()
@@ -123,7 +126,7 @@ def validate_catalog(path: Path, images: Path) -> int:
     for entry in entries.values():
         if entry.pawn_id is not None:
             pawn = entries.get(entry.pawn_id)
-            if pawn is None or (pawn.face, pawn.kind, pawn.set_id) != ("awers", "pion", entry.set_id):
+            if pawn is None or (pawn.face, pawn.kind) != ("awers", "pion"):
                 raise ValueError(f"{entry.identifier}: invalid pawn reference {entry.pawn_id}.")
         if entry.back_id is None:
             continue

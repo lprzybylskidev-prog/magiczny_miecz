@@ -62,10 +62,16 @@ def run_cards(args: argparse.Namespace) -> None:
             audit_cards(cards)
 
 
+def run_boards(args: argparse.Namespace) -> None:
+    from .board_import import import_boards
+
+    import_boards(args.action, args.jobs, args.refresh_ocr)
+
+
 def run_browse(args: argparse.Namespace) -> None:
     from .card_viewer import serve
 
-    serve(args.port, args.catalog, args.images)
+    serve(args.port, args.catalog, args.images, args.boards_catalog)
 
 
 def main() -> None:
@@ -98,10 +104,16 @@ def main() -> None:
     cards.add_argument("action", choices=("all", "cut", "ocr", "build", "audit"))
     cards.add_argument("--jobs", type=int, default=8)
     cards.add_argument("--refresh-ocr", action="store_true", help="Replace previous raw OCR results.")
-    browse = commands.add_parser("browse", help="Open the local card catalog and editor.")
+    boards = commands.add_parser("boards", help="Import and audit the board catalog.")
+    boards.set_defaults(run=run_boards)
+    boards.add_argument("action", choices=("all", "render", "ocr", "build", "audit"))
+    boards.add_argument("--jobs", type=int, default=4)
+    boards.add_argument("--refresh-ocr", action="store_true")
+    browse = commands.add_parser("browse", help="Open the local card and board catalog editor.")
     browse.set_defaults(run=run_browse)
     browse.add_argument("--port", type=int, default=8765)
     browse.add_argument("--catalog", type=Path, default=PROJECT / "game/assets/cards.json")
+    browse.add_argument("--boards-catalog", type=Path, default=PROJECT / "game/assets/boards.json")
     browse.add_argument("--images", type=Path, default=PROJECT / "game/assets")
     args = parser.parse_args()
     try:

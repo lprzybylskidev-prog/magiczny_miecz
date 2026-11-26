@@ -3,16 +3,22 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Katalog kart · Magiczny Miecz</title>
+  <title>Katalog · Magiczny Miecz</title>
   <link rel="stylesheet" href="/style.css">
   <script type="module" src="/app.js"></script>
 </head>
 <body>
   <header class="topbar">
     <div class="brand-mark" aria-hidden="true">✦</div>
-    <div><p class="brand">Magiczny Miecz</p><h1>Katalog kart</h1></div>
+    <div><p class="brand">Magiczny Miecz</p><h1>Katalog</h1></div>
+    <nav class="catalog-nav" aria-label="Katalog zasobów">
+      <button type="button" id="show-cards" aria-controls="cards-view" aria-pressed="true">Karty</button>
+      <button type="button" id="show-boards" aria-controls="boards-view" aria-pressed="false">Plansze</button>
+      <a id="show-backs" href="/?view=rewersy" aria-controls="backs-view">Rewersy</a>
+    </nav>
   </header>
-  <main class="layout">
+  <main>
+  <section id="cards-view" class="layout" aria-label="Karty">
     <aside class="sidebar" aria-label="Przeglądaj karty">
       <div class="filters">
         <label for="query">Szukaj karty</label>
@@ -45,6 +51,7 @@
           <div>
             <div id="metadata" class="metadata"></div>
             <h2 id="card-title"></h2>
+            <button type="button" id="jump-to-card-data">Przejdź do danych karty ↓</button>
           </div>
           <div class="review-control">
             <span id="status" class="status"></span>
@@ -62,15 +69,44 @@
               <button type="button" id="art-view" aria-pressed="true">Grafiki</button>
               <button type="button" id="sheet-view" aria-pressed="false">Arkusze</button>
             </nav>
+            <p id="art-status" role="status"></p>
             <div id="gallery" class="gallery"></div>
           </section>
           <section class="editor">
-            <h3>Tekst karty</h3>
+            <h3 id="card-data-heading" tabindex="-1">Dane karty</h3>
             <form id="editor">
+              <fieldset class="card-edit-group">
+                <legend>Klasyfikacja</legend>
+                <div class="card-edit-grid">
+                  <label>Zestaw <select id="edit-set" required></select></label>
+                  <label>Kategoria <select id="edit-type" required></select></label>
+                  <label id="edit-subtype-row">Podtyp <select id="edit-subtype"></select></label>
+                </div>
+              </fieldset>
               <label for="name">Nazwa</label>
               <input id="name" required maxlength="300">
-              <label for="text">Opis</label>
-              <textarea id="text" rows="11" spellcheck="false"></textarea>
+              <fieldset id="character-fields" class="card-edit-group" hidden>
+                <legend>Postać</legend>
+                <div class="card-edit-grid">
+                  <label>Miecz <input id="edit-miecz" type="number" min="0" step="1"></label>
+                  <label>Magia <input id="edit-magia" type="number" min="0" step="1"></label>
+                  <label>Natura <select id="edit-natura"></select></label>
+                  <label>MGR · miejsce rozpoczęcia gry <select id="edit-mgr_field_id"></select></label>
+                </div>
+                <small id="mgr-ocr" hidden></small>
+                <a id="mgr-link" target="_blank" rel="noopener" hidden>Pokaż pole na planszy ↗</a>
+              </fieldset>
+              <fieldset id="encounter-fields" class="card-edit-group" hidden>
+                <legend>Rozpatrywanie karty</legend>
+                <label>Kolejność <select id="edit-resolution_order"></select></label>
+                <small id="order-note" hidden>Numer uzupełniony według podtypu karty.</small>
+                <div id="enemy-fields" class="card-edit-grid" hidden>
+                  <label>Walka na <select id="edit-combat_stat"></select></label>
+                  <label>Siła wroga <input id="edit-combat_strength" type="number" min="0" step="1"></label>
+                </div>
+              </fieldset>
+              <label id="description-row">Opis <textarea id="text" rows="9" spellcheck="false"></textarea></label>
+              <ul id="card-rules" class="card-rules" hidden></ul>
               <div class="save-row">
                 <button type="submit" id="save">Zapisz korektę</button>
                 <span id="save-status" role="status"></span>
@@ -85,6 +121,184 @@
         </div>
       </article>
     </section>
+  </section>
+  <section id="boards-view" class="board-workspace" aria-label="Plansze" hidden>
+    <div id="board-controls" class="board-controls">
+      <label>Plansza <select id="board-choice"></select></label>
+      <label>Pole <select id="field-choice"></select></label>
+      <a id="board-source" target="_blank" rel="noopener">Skan planszy ↗</a>
+    </div>
+    <p id="board-message" role="status"></p>
+    <div id="board-content" class="board-grid" hidden>
+      <div class="board-surface">
+        <div id="board-map-controls" class="board-map-controls" hidden>
+          <span id="board-edit-context"></span>
+          <div class="map-zoom" role="group" aria-label="Powiększenie planszy">
+            <button class="icon-button" type="button" id="board-zoom-out" aria-label="Oddal planszę" title="Oddal planszę">−</button>
+            <button type="button" id="board-zoom-reset" aria-label="Przywróć powiększenie planszy do 100%" title="Przywróć 100%">100%</button>
+            <button class="icon-button" type="button" id="board-zoom-in" aria-label="Przybliż planszę" title="Przybliż planszę">+</button>
+          </div>
+        </div>
+        <div id="board-scroll" class="board-scroll">
+          <div id="board-map" class="board-map">
+            <img id="board-image" alt="" draggable="false">
+            <div id="board-outlines"></div>
+            <span id="board-pawn" hidden aria-hidden="true"></span>
+            <svg id="board-overlay" aria-hidden="true" hidden></svg>
+          </div>
+        </div>
+      </div>
+      <article id="field-details" class="editor" hidden>
+        <p id="field-area" class="metadata"></p>
+        <h2 id="field-title"></h2>
+        <section id="board-editor" hidden>
+          <div id="shape-tools" hidden>
+            <h3>Obrys pola</h3>
+            <div id="shape-toolbar" role="group" aria-label="Narzędzia obrysu"></div>
+            <div class="tool-instructions">
+              <strong id="shape-tool-name"></strong>
+              <p id="shape-help"></p>
+              <button type="button" id="close-polygon" hidden>Zamknij wielokąt</button>
+            </div>
+            <div class="shape-size">
+              <div><strong>Rozmiar obrysu</strong><small>Kółko myszy nad obrysem</small></div>
+              <div class="map-zoom" role="group" aria-label="Rozmiar obrysu">
+                <button class="icon-button" type="button" id="shape-smaller" aria-label="Zmniejsz obrys" title="Zmniejsz obrys">−</button>
+                <button class="icon-button" type="button" id="shape-larger" aria-label="Powiększ obrys" title="Powiększ obrys">+</button>
+              </div>
+            </div>
+          </div>
+          <div id="route-tools" hidden>
+            <h3>Trasy ruchu</h3>
+            <ul id="route-list" aria-label="Trasy wybranego pola"></ul>
+            <p id="route-empty" hidden>To pole nie ma żadnej trasy.</p>
+            <form id="route-form">
+              <h4 id="route-form-title">Nowa trasa</h4>
+              <label>Drugie pole <select id="route-target" required></select></label>
+              <fieldset class="route-directions">
+                <legend>Kierunek</legend>
+                <label title="Od wybranego pola"><input type="radio" name="route-direction" value="out" checked><span><b aria-hidden="true">→</b> Z pola</span></label>
+                <label title="Do wybranego pola"><input type="radio" name="route-direction" value="in"><span><b aria-hidden="true">←</b> Do pola</span></label>
+                <label title="W obie strony"><input type="radio" name="route-direction" value="both"><span><b aria-hidden="true">↔</b> W obie</span></label>
+              </fieldset>
+              <div id="route-dice" hidden>
+                <label>Wynik rzutu
+                  <select id="route-roll">
+                    <option value="">Bez przypisanego wyniku</option>
+                    <option value="1">1 · północ</option>
+                    <option value="2">2 · zachód</option>
+                    <option value="3">3 · południe</option>
+                    <option value="4">4 · wschód</option>
+                  </select>
+                </label>
+                <label><input id="route-wrap" type="checkbox"> Przejście przez brzeg</label>
+              </div>
+              <div class="board-edit-buttons">
+                <button id="route-apply" type="submit">Dodaj trasę</button>
+                <button id="route-new" type="button" hidden>Nowa trasa</button>
+              </div>
+            </form>
+          </div>
+          <p id="board-editor-status" class="editor-feedback" role="status"></p>
+          <div class="board-edit-buttons edit-footer">
+            <button type="button" id="board-undo">Cofnij</button>
+            <button type="button" id="board-cancel">Anuluj</button>
+            <button type="button" id="board-save" class="primary-edit">Zapisz</button>
+          </div>
+        </section>
+        <p id="board-edit-message" role="status"></p>
+        <div id="field-inspection">
+        <div class="field-review">
+          <span id="field-status" class="status"></span>
+          <div id="field-review-actions" class="review-actions" aria-label="Zmień status pola">
+            <button type="button" data-review="approved">Zatwierdź</button>
+            <button type="button" data-review="invalid">Oznacz jako błędne</button>
+            <button type="button" data-review="pending">Wróć do weryfikacji</button>
+          </div>
+          <span id="field-review-message" role="status"></span>
+        </div>
+        <section aria-labelledby="field-preview-title">
+          <div class="field-section-heading">
+            <h3 id="field-preview-title">Wycinek pola</h3>
+            <button type="button" id="edit-shape">Edytuj obrys</button>
+          </div>
+          <a id="field-preview" class="field-preview art-link" target="_blank" rel="noopener"
+             aria-label="Otwórz wycinek pola w pełnym rozmiarze">
+            <img id="field-image" alt="">
+          </a>
+        </section>
+        <form id="field-editor">
+          <label for="field-name">Nazwa</label>
+          <input id="field-name" maxlength="300" required>
+          <label for="field-text">Opis</label>
+          <textarea id="field-text" rows="9" spellcheck="false" required></textarea>
+          <div class="save-row">
+            <button type="submit" id="field-save">Zapisz korektę</button>
+            <span id="field-save-status" role="status"></span>
+          </div>
+        </form>
+        <section id="field-rules" hidden>
+          <h3>Źródła zasad pola</h3>
+          <ul id="field-rule-list"></ul>
+        </section>
+        <section class="field-links">
+          <div class="field-section-heading">
+            <h3>Następne pola ruchu</h3>
+            <button type="button" id="edit-routes">Edytuj trasy</button>
+          </div>
+          <ul id="field-links"></ul>
+          <p id="field-no-moves" hidden>Tu kończy się trasa zwykłego ruchu.</p>
+        </section>
+        <details id="field-ocr-panel">
+          <summary>Surowy odczyt OCR</summary>
+          <pre id="field-ocr"></pre>
+        </details>
+        <p id="field-id" class="metadata"></p>
+        </div>
+      </article>
+    </div>
+  </section>
+  <section id="backs-view" class="workspace backs-workspace" aria-labelledby="bulk-title" hidden>
+    <h2 id="bulk-title">Masowa podmiana rewersów</h2>
+    <form id="bulk-form">
+      <fieldset id="bulk-filters" class="bulk-filters">
+        <legend>Filtruj karty</legend>
+        <label>Szukaj karty <input id="bulk-query" type="search" placeholder="Nazwa lub treść"></label>
+        <label>Zestaw <select id="bulk-set"><option value="">Wszystkie zestawy</option></select></label>
+        <label class="conditional-filter">Kategoria <select id="bulk-category"><option value="">Wszystkie kategorie</option></select></label>
+        <label class="conditional-filter">Podtyp <select id="bulk-subtype"><option value="">Wszystkie podtypy</option></select></label>
+        <label>Status
+          <select id="bulk-review-filter">
+            <option value="">Wszystkie statusy</option>
+            <option value="pending">Do weryfikacji</option>
+            <option value="approved">Zatwierdzona</option>
+            <option value="invalid">Błędna</option>
+          </select>
+        </label>
+      </fieldset>
+      <div class="bulk-grid">
+        <section class="editor bulk-targets" aria-labelledby="bulk-targets-title">
+          <h3 id="bulk-targets-title">Karty do podmiany</h3>
+          <div class="bulk-selection-actions">
+            <button type="button" id="bulk-select-results" disabled>Zaznacz wyniki</button>
+            <button type="button" id="bulk-clear-selection" disabled>Odznacz wszystkie</button>
+          </div>
+          <output id="bulk-count" aria-live="polite">Wczytywanie katalogu…</output>
+          <ul id="bulk-cards" aria-label="Wyniki filtrowania kart"></ul>
+        </section>
+        <section class="editor bulk-upload" aria-labelledby="bulk-upload-title">
+          <h3 id="bulk-upload-title">Grafika rewersu</h3>
+          <div class="bulk-previews">
+            <figure id="bulk-current" hidden><figcaption>Obecny rewers</figcaption><img alt="Obecny rewers wybranych kart"></figure>
+            <figure id="bulk-preview" hidden><figcaption>Nowy rewers</figcaption><img alt="Podgląd wybranego pliku"></figure>
+          </div>
+          <label>Nowy plik <input id="bulk-file" type="file" accept="image/png,image/jpeg,image/webp" required></label>
+          <button type="submit" id="bulk-save" disabled>Podmień rewersy</button>
+          <span id="bulk-message" role="status"></span>
+        </section>
+      </div>
+    </form>
+  </section>
   </main>
   <template id="side-template">
     <figure class="side-panel">
@@ -97,6 +311,10 @@
       <div class="origin">
         <a class="source-link" target="_blank" rel="noopener">Oryginał ↗</a>
         <span class="crop-meta"></span>
+      </div>
+      <div class="side-actions">
+        <button class="pick-art" type="button"></button>
+        <input class="art-file" type="file" accept="image/png,image/jpeg,image/webp" hidden>
       </div>
     </figure>
   </template>

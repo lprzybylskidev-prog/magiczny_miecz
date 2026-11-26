@@ -97,3 +97,58 @@ Dopisujemy wpis po istotnej zmianie lub zakończeniu części etapu. Wpis obejmu
 ## 26 listopada 2026 — akcje i kolory statusów
 
 - Przy każdym statusie pokazano dwie dostępne akcje. Przyciski, oznaczenia statusów i kropki na liście mają wspólną paletę. W Chromium sprawdzono kolory i dostępność akcji dla wszystkich trzech statusów oraz zachowanie otwartej karty podczas zmian przy aktywnym filtrze. [Podgląd kart](NARZEDZIA.md#przeglądarka-i-edytor-katalogu)
+
+
+## 26 listopada 2026 — plansze i definicje pól
+
+- Zamknięto etap 3. Wyrenderowano pełne grafiki pięciu plansz i zapisano 166 stałych identyfikatorów, obrysów, punktów pionków i przynależności do obszarów. Poppler 24.02.0 renderował w 300 DPI, Pillow 10.2.0 zapisało grafiki i przygotowało wycinki, a Tesseract 5.3.4 z polskim modelem `tessdata_best` odczytał wycinki oraz 14 stron z dodatkowymi zasadami i tabelami. [Katalog i układ pól](ZASOBY.md#plansze-i-definicje-pól)
+- Audyt potwierdził 358 połączeń konkretnych pól i 10 przejść o dynamicznym źródle lub celu. Sprawdzono m.in. odgałęzienia Jaskini, ruch wstecz pod warunkiem w Labiryncie i przejścia na przeciwległy brzeg Krypty. Walidator odrzucił samoprzecinający się obrys, punkt pionka poza polem oraz nieistniejące odwołania do pola i karty. Surowe wyniki i diagnostyka są w `asset_sources/pliki_robocze/board_import/`. [Import i audyt](NARZEDZIA.md#ponowny-import-plansz)
+- W Chromium kliknięto wszystkie 166 pól bezpośrednio na grafikach. Sprawdzono nawigację między planszami, OCR, odnośnik do PDF-u, wąski ekran, zakładkę kart oraz zapis i odczyt korekty po odświeżeniu. Odbudowa testowego katalogu zachowała korektę. Audyt kart uzgodnił 797 wpisów z 819 wycinkami awersów. Test Godota zaimportował pięć plansz, skompilował projekt bez ostrzeżeń i zwrócił `BOOTSTRAP_READY`. [Podgląd katalogu](NARZEDZIA.md#przeglądarka-i-edytor-katalogu)
+- W etapie 4 trzeba rozstrzygnąć m.in. różnicę między instrukcją Grodu i opisem pola Przeprawa. Pozostałe korekty OCR można zapisywać z podglądu. [Plan mechanik](PLAN.md#4-katalog-mechanik-i-zasad)
+
+## 26 listopada 2026 — przywrócenie zakładki plansz na porcie 8765
+
+- Proces uruchomiony przed etapem 3 czytał aktualny HTML z dysku, ale zwracał 404 dla skryptu i API plansz. Uruchomiono ponownie podgląd na porcie 8765. Nawigacja przełącza widok przed ładowaniem modułu plansz i pokazuje komunikat przy błędzie ładowania.
+- W Chromium odtworzono brak skryptu i sprawdzono komunikat oraz powrót do kart. Po odświeżeniu na porcie 8765 wybrano planszę Jaskini, kliknięto pole wejścia i sprawdzono, że pozostaje wybrane po przełączeniu zakładek. [Podgląd katalogu](NARZEDZIA.md#przeglądarka-i-edytor-katalogu)
+
+## 26 listopada 2026 — przegląd pól, wycinki i zwykły ruch
+
+- Wszystkie 166 pól ma status „Do weryfikacji”. W Chromium sprawdzono trzy statusy i zachowanie szkicu opisu, a na kopii katalogu potwierdzono zachowanie oceny po odświeżeniu i odbudowie. Próba zapisu ze starym statusem zwróciła konflikt. [Podgląd katalogu](NARZEDZIA.md#przeglądarka-i-edytor-katalogu)
+- Podgląd wyświetla kolorowy wycinek wybranego pola i otwiera go w pełnym rozmiarze. Sprawdzono obrót Świątyni Tolimana i Karczmy oraz wycinki Jaskini i Krypty. [Format plansz](ZASOBY.md#plansze-i-definicje-pól)
+- Audyt potwierdził 288 połączeń zwykłego ruchu. Świątynia Tolimana prowadzi do Doliny Czaszek i Ruin Twierdzy, a Uroczysko do Karczmy i Stepu. Sprawdzono ruch jednokierunkowy Labiryntu oraz kierunki rzutu w Krypcie. Odwołania dotyczące pozostałych przejść zachowano do etapu 4. Godot zakończył test z `BOOTSTRAP_READY`. [Decyzja](DECYZJE.md#26-listopada-2026--zwykły-ruch-w-katalogu-plansz)
+
+## 26 listopada 2026 — edytor obrysów i tras plansz
+
+- Dodano powiększanie planszy, rysowanie koła, elipsy, prostokąta i dowolnego wielokąta, edycję wierzchołków i punktu pionka. Po zapisie poprawiony obrys określa kolorowy wycinek. [Edytor obrysów i tras](NARZEDZIA.md#edycja-obrysu-i-tras)
+- W Chromium sprawdzono przeciąganie uchwytów, figurę w kształcie L, odrzucenie pionka poza polem, cofnięcie i anulowanie. Sprawdzono też dodawanie i usuwanie tras, zmianę kierunku, wynik rzutu w Krypcie oraz podświetlenie pola ze strzałką. Testowa edycja przetrwała odświeżenie i odbudowę kopii katalogu. Próby zapisu ze starszymi danymi zwróciły konflikt.
+- Audyt katalogu potwierdził 166 pól i 288 połączeń. Godot skompilował projekt, zaimportował zasoby i zwrócił `BOOTSTRAP_READY`. Ręczna korekta poszczególnych pól i tras jest dostępna w podglądzie.
+
+## 26 listopada 2026 — ergonomia edytorów plansz
+
+- Edytor obrysu ma pasek ikon z podpowiedziami, przesuwanie całego pola z pionkiem, skalowanie kółkiem nad obrysem i przyciski rozmiaru. Przybliżony widok można przesuwać narzędziem dłoni. W edytorze tras kierunki wybiera się przyciskami ze strzałkami, a połączenie usuwa ikoną kosza. Oba tryby chowają wybór planszy, pola i zakładek katalogu. [Edytory plansz](NARZEDZIA.md#edycja-obrysu-i-tras)
+- W Chromium sprawdzono przesuwanie razem z pionkiem, powiększanie i pomniejszanie kółkiem oraz przyciskami, cofnięcie, przesuwanie przybliżonego widoku, tworzenie obrysu i edycję tras z podświetleniem. Sprawdzono powrót do podglądu oraz szerokości 1440 i 390 px. Edycje testowe wykonywano na kopii katalogu.
+
+## 26 listopada 2026 — podświetlenie tras w podglądzie
+
+- Podświetlenie celu i strzałka działają również na liście „Następne pola ruchu”, po najechaniu i przy nawigacji klawiaturą. Na szerokim ekranie plansza pozostaje widoczna przy przewijaniu szczegółów. Przyciski edycji są w nagłówkach wycinka i listy ruchu.
+- W Chromium sprawdzono podświetlenie obu sąsiadów Świątyni Tolimana, przejście klawiszem Enter, otwarcie obu edytorów, powrót po anulowaniu oraz układ przy szerokości 390 px. [Podgląd tras](NARZEDZIA.md#edycja-obrysu-i-tras)
+
+
+## 26 listopada 2026 — edycja danych i grafik kart
+
+- W edytorze można zmienić zestaw, kategorię, podtyp, Miecz, Magię, naturę, pole MGR, kolejność rozpatrywania i parametry walki wroga. MGR otwiera planszę na wskazanym polu. Karta Charakter ma wspólną nazwę dla obu stron i pusty opis. [Obsługa edytora](NARZEDZIA.md#edycja-kart-i-grafik)
+- Lokalny Tesseract 5.3.4 z polskim modelem `tessdata_best` odczytał obrócone kadry statystyk i górne kadry kart. Uzupełniono Miecz 57 postaci, Magię 59, naturę 66 i przypisano do pól 55 miejsc startowych. Uzupełniono 448 kolejności, w tym 304 bezpośrednio z OCR i 144 według podtypu. Chochlik ma V, a Sobowtór ma Miecz i zmienną siłę. Na podstawie istniejącego OCR instrukcji opracowano sześć zakończeń i pięć opisów kart dla obu talii „Smok i Księżniczka”. Surowe wyniki pozostały w `asset_sources/pliki_robocze/`. [Procedura OCR](../.agents/skills/magiczny-miecz-ocr/SKILL.md#statystyki-i-kolejność-kart)
+- W Chromium na kopii zasobów sprawdzono zmianę klasyfikacji, parametry wroga, zapis i odświeżenie postaci, przejście do pola MGR, odnośnik do instrukcji, wąski ekran i podmianę wszystkich czterech stron karty oraz pionka. Pojedyncza zmiana pozostawiła pozostałe karty ze wspólnym rewersem. Masowo dodano rewersy pięciu Upiorom i podmieniono rewersy kart z aktualnego filtra. Odbudowa oraz audyt kopii zachowały edycje i powiązania. Audyt głównego katalogu uzgodnił 797 wpisów i 819 wycinków. Godot przeszedł budowanie, import i start z `BOOTSTRAP_READY`.
+- Do ręcznej weryfikacji pozostają niejednoznaczne pola MGR, nieczytelne wartości oraz karty przemiany, które dziedziczą statystyki. Dwie karty z ogólnym nagłówkiem „Typ Karty” mają puste pole kolejności. [Pola katalogu](ZASOBY.md#katalog-json-i-pochodzenie-rekordów)
+
+
+## 26 listopada 2026 — zakładka Rewersy
+
+- Przeniesiono masową podmianę do osobnego widoku w górnym menu, z samodzielnymi filtrami, listą kart, liczbą wyników i podglądem grafik. Pojedyncza podmiana jest dostępna pod każdą stroną karty. [Obsługa zakładki](NARZEDZIA.md#masowa-podmiana-rewersów)
+- W Chromium na kopii katalogu dodano brakujące rewersy pięciu Upiorom, podmieniono ich wspólną grafikę i zapisano zmianę w zakresie wyników filtrowania. Sprawdzono adres zakładki po odświeżeniu, zachowanie szkicu przy powrocie do kart, przejście przez edytor plansz i układ przy 390 px.
+
+
+## 26 listopada 2026 — wybór kart do zmiany rewersu
+
+- Zakładka „Rewersy” używa miniatur, opisów i oznaczeń statusu z listy kart. Można zaznaczać pojedyncze wiersze, zaznaczyć wyniki albo wyczyścić zaznaczenie. Licznik pokazuje liczbę wybranych kart na tle wyników. [Obsługa zakładki](NARZEDZIA.md#masowa-podmiana-rewersów)
+- W Chromium na kopii katalogu sprawdzono wybór myszą i klawiaturą, zaznaczenie wyników, odznaczanie, zmianę filtrów i ekran o szerokości 390 px. Porównanie katalogu przed i po zapisie potwierdziło zmianę rewersów dokładnie dwóch zaznaczonych Upiorów spośród pięciu widocznych kart.

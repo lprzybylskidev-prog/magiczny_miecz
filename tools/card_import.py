@@ -21,6 +21,9 @@ OCR_PROFILES = {
     "postac": (
         ("title_clean", (0.06, 0.007, 0.94, 0.077), 7, "ink"),
         ("body_clean", (0.105, 0.086, 0.9, 0.925), 11),
+        ("character_info", (0.49, 0.09, 0.883, 0.228), 6),
+        ("sword", (0.006, 0.103, 0.094, 0.39), 7, "side"),
+        ("magic", (0.006, 0.59, 0.094, 0.9), 7, "side"),
     ),
     "kredyt": (
         ("title_clean", (0.17, 0.11, 0.83, 0.21), 7),
@@ -40,6 +43,7 @@ OCR_PROFILES = {
     ),
     "default": (
         ("title", (0.04, 0.008, 0.96, 0.14), 6),
+        ("order", (0.39, 0.005, 0.61, 0.071), 7, "ink"),
         ("body", (0.04, 0.56, 0.96, 0.98), 6),
     ),
 }
@@ -136,7 +140,13 @@ class Card:
         left, top, right, bottom = relative_box
         crop = card.crop(tuple(round(axis * size) for axis, size in zip(relative_box, (card.width, card.height) * 2)))
         crop = crop.convert("L")
-        if mode == "ink":
+        if mode == "side":
+            crop = crop.transpose(Image.Transpose.ROTATE_90)
+            # The lettering has a white outline on its colored background.
+            crop = crop.point(lambda value: 0 if value > 205 else 255)
+            crop = crop.filter(ImageFilter.MinFilter(3))
+            crop = ImageOps.expand(crop, border=12, fill=255)
+        elif mode == "ink":
             crop = crop.point(lambda value: 0 if value < 65 else 255).filter(ImageFilter.MinFilter(3))
             crop = ImageOps.expand(crop, border=10, fill=255)
         else:

@@ -61,3 +61,29 @@ Każdy nowy wpis zawiera datę, zakres, uzgodnioną decyzję, powód lub skutek 
 ## 26 listopada 2026 — układ grafik kart według kategorii
 
 **Zmiana.** Katalogi PNG w obrębie zestawów odpowiadają kategoriom i podtypom z podglądu. Wcześniej folder i nazwa pliku wynikały z arkusza, wiersza i kolumny. Te informacje pozostają w danych pochodzenia i stałych identyfikatorach. [Katalogi i nazwy zasobów](ZASOBY.md#katalogi-i-nazwy)
+
+
+## 26 listopada 2026 — korekty kart podczas dalszych prac
+
+**Decyzja.** Właściciel zaakceptował przejście do plansz po wstępnym przeglądzie kart. Brakujące rewersy i literówki pozostają dostępne do późniejszej korekty w bieżącym katalogu i podglądzie. [Katalog kart](ZASOBY.md#katalog-json-i-pochodzenie-rekordów)
+
+## 26 listopada 2026 — zwykły ruch w katalogu plansz
+
+**Zmiana.** Pierwsza wersja katalogu obejmowała zarówno sąsiednie pola, jak i przeprawy, skutki akcji oraz przejścia między planszami. Po przeglądzie właściciel zawęził etap 3 do kolejnych pól zwykłego ruchu. Reguły z kart, warunkowych przejść i akcji na polach przechodzą do etapu 4. [Format plansz](ZASOBY.md#plansze-i-definicje-pól)
+
+
+## 26 listopada 2026 — opisy kart z instrukcji i podmiana rewersów
+
+W etapie kart instrukcje pozostawiono poza zakresem odczytu. Przy rozbudowie edytora wykorzystano dwa fragmenty potrzebne do uzupełnienia brakujących opisów. Strona 5 instrukcji Labiryntu Magów opisuje wszystkie alternatywne zakończenia, a strona 3 instrukcji Krypty Upiorów określa wynik pojedynków kart „Smok i Księżniczka”. Pełne opracowanie instrukcji pozostaje częścią katalogu mechanik. [Katalog kart](ZASOBY.md#katalog-json-i-pochodzenie-rekordów) · [Plan mechanik](PLAN.md#4-katalog-mechanik-i-zasad)
+
+Podmiana na widoku karty zmienia rewers tej karty. Do zmiany wspólnej grafiki służy osobna operacja grupowa, która przyjmuje karty dzielące obraz albo karty z aktualnych wyników. Oryginalny skan pozostaje dostępny do porównania. [Edycja grafik](NARZEDZIA.md#edycja-kart-i-grafik)
+
+
+## 26 listopada 2026 — osobny widok masowej podmiany rewersów
+
+Masowa podmiana była dostępna w oknie otwieranym z podglądu wybranej karty. Przeniesiono ją do „Rewersów” w górnym menu, żeby zakres, lista kart i podglądy grafik były widoczne razem. Własne filtry strony pozwalają wybrać grupę bez otwierania pojedynczej karty. [Masowa podmiana rewersów](NARZEDZIA.md#masowa-podmiana-rewersów)
+
+
+## 26 listopada 2026 — zaznaczanie kart do podmiany rewersu
+
+Pole „Zakres” zastąpiono listą z miniaturami i polami wyboru, żeby można było wskazać dowolny podzbiór wyników. Filtrowanie określa widoczną listę, a zapis obejmuje zaznaczone karty. Gdy filtr ukryje kartę, jej zaznaczenie znika. [Masowa podmiana rewersów](NARZEDZIA.md#masowa-podmiana-rewersów)

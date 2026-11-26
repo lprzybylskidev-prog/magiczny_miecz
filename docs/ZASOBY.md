@@ -51,7 +51,7 @@ Rozmiary wynikają z pomiarów awersów i rewersów w rozdzielczości zbliżonej
 
 ## Katalog JSON i pochodzenie rekordów
 
-Katalog kart jest w `game/assets/cards.json`, a PNG w `game/assets/cards/`. Każdy wpis ma stały identyfikator kodowy, zestaw, rodzaj elementu, nazwę oraz ścieżkę do grafiki. Identyfikator awersu korzysta z klucza arkusza, wiersza i kolumny, dzięki czemu korekta OCR nie zmienia odwołań. Dla kart zapisujemy też stronę i powiązanie z dostępnym rewersem. Źródło wskazuje skan i pozycję na arkuszu. Katalog plansz dojdzie w etapie 3.
+Katalog kart jest w `game/assets/cards.json`, a PNG w `game/assets/cards/`. Każdy wpis ma stały identyfikator kodowy, zestaw, rodzaj elementu, nazwę oraz ścieżkę do grafiki. Identyfikator awersu korzysta z klucza arkusza, wiersza i kolumny, dzięki czemu korekta OCR nie zmienia odwołań. Dla kart zapisujemy też stronę i powiązanie z dostępnym rewersem. Źródło wskazuje skan i pozycję na arkuszu.
 
 ```json
 {
@@ -83,17 +83,45 @@ Nazwy i opisy pochodzą z lokalnego OCR-u. Sprawdzenie objęło m.in. polskie zn
 
 `review_status` oznacza ocenę całej karty i może mieć wartość `pending` („Do weryfikacji”), `approved` („Zatwierdzona”) lub `invalid` („Błędna”). Przy pierwszym imporcie status „Błędna” dostają karty bez rewersu i karty z nieoznaczonym podtypem. Pozostałe trafiają do weryfikacji. Korektę OCR nadal oznacza osobne pole `text_status`.
 
-Kartę i jej źródło można porównać w lokalnej przeglądarce oraz zapisać poprawioną nazwę i opis do katalogu. Dane pól planszy korzystają z tej samej procedury. [Przeglądarka i edytor katalogu](NARZEDZIA.md#przeglądarka-i-edytor-katalogu)
+Kartę i jej źródło można porównać w lokalnej przeglądarce oraz zapisać poprawione dane i grafikę do katalogu. Dane pól planszy korzystają z tej samej procedury. [Przeglądarka i edytor katalogu](NARZEDZIA.md#przeglądarka-i-edytor-katalogu)
+
+Edytor pozwala zmienić `set`, `type` i `subtype`. Po zmianie identyfikator pozostaje stały, a `classification_origin` przechowuje klasyfikację ze skanu na potrzeby audytu. `details_overrides` wskazuje pola zmienione ręcznie. Karta Charakter pokazuje strony „Zły” i „Dobry” na grafikach oraz ma wspólną nazwę „Charakter” i pusty opis.
+
+Postać może zawierać `miecz`, `magia`, `natura` i `mgr_field_id` z [katalogu plansz](#plansze-i-definicje-pól). Przy niejednoznacznym lub ruchomym miejscu startowym `mgr_ocr` zachowuje odczyt do weryfikacji. Miecz i Magia określają wartości początkowe. Karty przemiany z modyfikatorami względem poprzedniej postaci mają surowy odczyt tych modyfikatorów w panelu OCR. Życie i Złoto nie są polami formularza. Instrukcja podstawki podaje domyślne 4 punkty Życia i 1 sztukę Złota, a indywidualne wyjątki pozostają w treści kart.
+
+Karty Zdarzeń, Grodu, Jaskini, Krypty i Labiryntu mają opcjonalny `resolution_order` w zakresie od 1 do 6. Wartość importowana pochodzi z odczytu numeru albo z kolejności odpowiadającej podtypowi według instrukcji podstawki. `resolution_order_source` zapisuje metodę uzupełnienia. Dla wrogów `combat_stat` wskazuje Miecz lub Magię, a `combat_strength` określa stałą wartość. Sobowtór ma zmienną siłę opisaną na karcie. Alternatywne zakończenia oraz specjalne karty Krypty zawierają streszczenia ze wskazaniem strony instrukcji i lokalnego OCR w `rules`. [Źródła opisów](../tools/data/card_instruction_text.json)
+
+Wgrane grafiki trafiają do `cards/grafiki_uzytkownika/` jako PNG nazwane sumą SHA-256. `uploaded_art` zapisuje nazwę wgranego pliku i sumę gotowego PNG. Nowe wpisy grafik mają `added_in_editor`. Pojedyncza podmiana rewersu zmienia powiązanie jednej karty, a operacja grupowa zapisuje powiązania wszystkich wskazanych kart w jednym zapisie katalogu. [Obsługa edytora](NARZEDZIA.md#edycja-kart-i-grafik)
 
 ## Plansze i definicje pól
 
-Całą grafikę planszy zachowujemy jako tło. Każde pole jest osobnym elementem gry z klikalnym obrysem nałożonym na grafikę. Kliknięcie pola otwiera panel z nazwą i pełnym, czytelnym opisem. Osobne wycinki ilustracji pól przygotujemy, jeśli przydadzą się w podglądzie.
+[Katalog plansz](../game/assets/boards.json) obejmuje wszystkie pięć plansz z lokalnych skanów. Rozszerzenie Magia dostarcza karty do istniejących plansz.
+
+| Plansza | Identyfikator | Liczba pól |
+| --- | --- | ---: |
+| Magiczny Miecz | `podstawka` | 57 |
+| Jaskinia | `jaskinia` | 30 |
+| Gród | `grod` | 26 |
+| Labirynt Magów | `labirynt_magow` | 25 |
+| Krypta Upiorów | `krypta_upiorow` | 28 |
+
+Całą grafikę planszy zachowujemy jako tło. Każde pole jest osobnym elementem gry z klikalnym obrysem nałożonym na grafikę. Kliknięcie pola otwiera panel z nazwą i pełnym, czytelnym opisem. Podgląd pokazuje kolorowy wycinek pola z pełnej grafiki, obrócony do czytania. Kliknięcie wycinka otwiera go w pełnym rozmiarze.
 
 Dla każdego pola zapisujemy:
 
 - Stały identyfikator, nazwę i pełny opis odczytany lokalnym OCR-em i sprawdzony z planszą.
 - Obrys do klikania, dopasowany również do nieregularnych kształtów, oraz punkt ustawienia pionka.
-- Połączenia z innymi polami, w tym rozgałęzienia, przejścia jednokierunkowe i warunkowe. Silnik korzysta z tych połączeń przy wyznaczaniu ruchu.
-- Efekty i moment ich uruchomienia. Pola korzystają z tego samego katalogu mechanik co karty.
+- Połączenia z następnymi polami zwykłego ruchu, również gdy kierunek określa rzut, jak w Krypcie, albo plansza narzuca kierunek, jak w Labiryncie.
+- Status przeglądu pola `pending`, `approved` lub `invalid`, niezależny od zapisu korekty OCR. Pierwszy import ustawia `pending`.
+
+Grafiki w `game/assets/boards/` są pełnymi renderami PDF-ów w 300 DPI zapisanymi jako JPEG. Podstawka jest obrócona o 90° przeciwnie do ruchu wskazówek zegara. Współrzędne klikalnego `polygon` i punktu `pawn` odnoszą się do gotowej grafiki, od jej lewego górnego rogu. `source.box` w polu odnosi się do nieobróconego renderu PDF-u. `source.ocr_rotation` podaje dodatkowy obrót samego wycinka. Identyfikator złożony z identyfikatora planszy i pola pozostaje stały po korekcie tekstu. Zduplikowane nadruki, np. „Ruchome Skały”, mają osobne identyfikatory. W Grodzie obrys obejmuje tabliczkę lub nadruk wskazujący pole. Obszary podstawki odpowiadają kręgom z instrukcji i Kamiennemu Mostowi.
+
+`links` łączy następne pola zwykłego ruchu w tym samym obszarze i na tej samej planszy. `start` i `end` określają kierunek, a `two_way` pozwala przejść w obie strony. `kind` to `path` dla następnego pola lub `wrap` dla przejścia na przeciwległy brzeg Krypty. W Krypcie kierunek i wynik rzutu mają osobne pola `direction` i `roll`. Przy wyniku 5 Postać pozostaje na miejscu, a przy 6 wybiera kierunek.
+
+Przeprawy między kręgami, warunkowe wejście na Kamienny Most, ruch po efektach i przejścia między planszami, w tym wejścia zależne od kart, trafiają do analizy mechanik w etapie 4. Dotychczasowe odwołania do pól, kart i instrukcji są w [materiale do analizy](../tools/data/board_mechanic_sources.json).
+
+Edycja obrysu zapisuje `polygon` i `pawn` z oznaczeniem `geometry_edited`. Pole z poprawionym obrysem korzysta z niego także przy generowaniu kolorowego wycinka. Kadr OCR pozostaje zapisany jako źródło odczytu. Zapis tras oznacza planszę polem `links_edited`. Odbudowa zachowuje poprawione obrysy i zapisany układ tras danej planszy. Zmiana rozmiaru lub orientacji grafiki z poprawionym obrysem wymaga przeniesienia współrzędnych. [Edytor obrysów i tras](NARZEDZIA.md#edycja-obrysu-i-tras)
+
+Pole może mieć odwołania `rules` do dalszego opisu, m.in. do tabel Jaskini lub opisu Kamiennego Mostu. Opisy zawierają odczyt OCR lub uporządkowany zapis z tego odczytu. Surowy wynik, wycinek i metadane modelu pozostają w katalogu roboczym. Status `edited` oznacza korektę zapisaną w przeglądarce. Odbudowa zachowuje korektę i status przeglądu po stałym identyfikatorze. [Procedura importu plansz](NARZEDZIA.md#ponowny-import-plansz)
 
 Fanowska plansza korzysta z tego samego formatu. Rozszerzenie dostarcza grafikę planszy, definicje pól i ich połączenia oraz odwołania do mechanik silnika.

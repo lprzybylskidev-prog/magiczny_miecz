@@ -11,6 +11,7 @@ from tempfile import NamedTemporaryFile
 
 from PIL import Image, ImageChops, ImageStat
 
+from .card_fields import ENCOUNTERS, ENEMIES, prune_inapplicable_details
 from .card_import import ASSETS, CATALOG, DATA, IMPORT, RULES, Card
 from .catalog import review_status, validate_catalog
 from .files import write_json
@@ -26,7 +27,6 @@ BACK_NAMES = {
     "smok_bialy": "Smok i Księżniczka · biały", "smok_czarny": "Smok i Księżniczka · czarny",
 }
 HEADERS = ("spotkanie", "miejsce", "nieznajomy", "wrog", "przedmiot", "magiczny przedmiot", "przyjaciel", "zaklecie", "wyposazenie", "typ karty")
-DECKS_WITH_SUBTYPES = {"zdarzenie", "grod", "jaskinia", "krypta", "labirynt"}
 CARD_DIRECTORIES = {
     "zdarzenie": "zdarzenia", "grod": "karty_grodu", "jaskinia": "karty_jaskini",
     "krypta": "karty_krypty", "labirynt": "karty_labiryntu", "postac": "postacie",
@@ -109,7 +109,7 @@ def deck_for(card: Card, header: str) -> str:
 
 
 def header_subtype(deck: str, header: str) -> str | None:
-    if deck not in DECKS_WITH_SUBTYPES:
+    if deck not in ENCOUNTERS:
         return None
     head = plain(header)
     if head.startswith("wrog"):
@@ -175,7 +175,6 @@ def front_record(card: Card, patches: dict, rears: dict) -> dict:
     if len(lines) > 1 and plain(lines[0]).startswith(HEADERS):
         header = lines.pop(0)
     deck = deck_for(card, header)
-    kind = deck
     name = " ".join(lines)
     if normalized_text(name) == "nazwakarty":
         name = next((value for hint, value in EQUIPMENT_NAMES.items() if hint in plain(body_text)), name)
@@ -193,7 +192,9 @@ def front_record(card: Card, patches: dict, rears: dict) -> dict:
     elif deck in ("upior", "pion"):
         back = None
 
-    entry = entry_for(card, kind, name, "awers", stem_id(card))
+    if deck == "charakter":
+        name = "Charakter"
+    entry = entry_for(card, deck, name, "awers", stem_id(card))
     subtype = header_subtype(deck, header)
     if subtype is not None:
         entry["subtype"] = subtype
@@ -208,6 +209,113 @@ def front_record(card: Card, patches: dict, rears: dict) -> dict:
         ocr={key: value for key, value in (("title", title_file), ("body", body_file)) if value},
     )
     return entry
+
+
+class CardEnrichment:
+    ORDER_BY_SUBTYPE = {
+        "spotkanie": 1, "wrog": 2, "wrog_bestia": 2, "wrog_demon": 3,
+        "nieznajomy": 4, "przedmiot": 5, "przedmiot_magiczny": 5, "przyjaciel": 5, "miejsce": 6,
+    }
+    ROMAN = ("I", "II", "III", "IV", "V", "VI")
+
+    def __init__(self):
+        self.instructions = json.loads((DATA / "card_instruction_text.json").read_text(encoding="utf-8"))
+        board_path = ASSETS / "boards.json"
+        boards = json.loads(board_path.read_text(encoding="utf-8")) if board_path.is_file() else []
+        self.fields = defaultdict(set)
+        for board in boards:
+            for field in board["fields"]:
+                self.fields[plain(field["name"])].add(field["id"])
+
+    def apply(self, entry: dict, card: Card) -> None:
+        if entry["type"] == "postac":
+            self.character(entry, card)
+        if entry["type"] in ENCOUNTERS:
+            self.encounter(entry, card)
+        self.description(entry)
+
+    @staticmethod
+    def read(entry: dict, card: Card, key: str) -> str:
+        path, text = raw_ref(card, key)
+        if path:
+            entry["ocr"][key] = path
+        return text
+
+    def character(self, entry: dict, card: Card) -> None:
+        info = self.read(entry, card, "character_info")
+        body = entry["text"] or ""
+        for candidate in (info, body):
+            match = re.search(r"\bnatura:\s*(dobra|zla|chaotyczna|dowolna)\b", plain(candidate))
+            if match:
+                entry["natura"] = match[1]
+                break
+
+        if not self.set_mgr(entry, info):
+            self.set_mgr(entry, body, sparse=True)
+
+        sword = self.read(entry, card, "sword")
+        magic = self.read(entry, card, "magic")
+        # Signed numbers on replacement characters modify inherited stats.
+        if re.search(r"[+−-]+\s*\d", sword + " " + magic):
+            return
+        for key, reading in (("miecz", sword), ("magia", magic)):
+            match = re.fullmatch(r"M[a-zA-Z]+\s+(\d{1,2})\.?", reading.strip())
+            if match:
+                entry[key] = int(match[1])
+
+    def set_mgr(self, entry: dict, text: str, *, sparse: bool = False) -> bool:
+        match = re.search(r"\bM?GR:\s*([^\n]+)", text, re.IGNORECASE)
+        if not match:
+            return False
+        lines = [line.strip() for line in text[match.end():].splitlines() if line.strip()]
+        first = match[1].strip()
+        continuations = [line for line in lines[:3] if len(line) >= 4 and line[0].isalpha()]
+        if sparse and first not in ("Studnia", "Krypta", "Kram", "Miejsce", "Wejście", "Krąg", "Czarci"):
+            continuations = []
+        phrase = plain(" ".join([first, *continuations])).lower()
+        candidates = [name for name in self.fields if re.match(rf"{re.escape(name)}\b", phrase)]
+        name = max(candidates, key=len, default=None)
+        if re.match(r"krypt[a:]?\s+dawnych wladcow\b", phrase):
+            name = "krypta dawnych wladcow magicznego swiata"
+        if name and len(self.fields.get(name, ())) == 1:
+            entry["mgr_field_id"] = next(iter(self.fields[name]))
+            entry.pop("mgr_ocr", None)
+            return True
+        entry["mgr_ocr"] = first
+        if name:
+            return True
+        if first == "Miejsce" and continuations:
+            entry["mgr_ocr"] = first + " " + continuations[0]
+        elif first.startswith("Wejś") and continuations:
+            entry["mgr_ocr"] = first + " " + continuations[0]
+        return False
+
+    def encounter(self, entry: dict, card: Card) -> None:
+        subtype = entry.get("subtype")
+        reading = self.read(entry, card, "order").strip().upper()
+        expected = self.ORDER_BY_SUBTYPE.get(subtype)
+        if expected:
+            if reading == "|" and expected == 1:
+                reading = "I"
+            if reading in self.ROMAN and self.ROMAN.index(reading) + 1 == expected:
+                entry.update(resolution_order=expected, resolution_order_source="ocr")
+            else:
+                entry.update(resolution_order=expected, resolution_order_source="subtype")
+        if subtype in ENEMIES:
+            match = re.match(r"\s*(MIECZ|MAGIA)\s+(\d{1,2}(?!\w)|\?)", entry["text"] or "", re.IGNORECASE)
+            if match:
+                entry["combat_stat"] = match[1].lower()
+                if match[2].isdigit():
+                    entry["combat_strength"] = int(match[2])
+
+    def description(self, entry: dict) -> None:
+        rules = self.instructions.get(entry["set"], {})
+        text = rules.get("cards", {}).get(entry["id"])
+        if entry["type"] == "specjalna" and entry["set"] == "krypta_upiorow":
+            text = rules["cards_by_name"].get(entry["name"])
+        if text:
+            entry["text"] = text
+            entry["rules"] = [{key: rules[key] for key in ("file", "page", "ocr", "label")}]
 
 
 def save_art(card: Card, entry: dict) -> None:
@@ -230,10 +338,30 @@ def keep_corrections(entries: list[dict]) -> None:
     previous = {entry["id"]: entry for entry in json.loads(CATALOG.read_text(encoding="utf-8"))}
     for entry in entries:
         old = previous.get(entry["id"])
-        if old and old.get("text_status") == "edited":
+        if not old:
+            continue
+        if old.get("details_overrides"):
+            for key in old["details_overrides"]:
+                entry.pop(key, None)
+                if key in old:
+                    entry[key] = old[key]
+            entry.update(details_overrides=old["details_overrides"], classification_origin=old["classification_origin"])
+            prune_inapplicable_details(entry)
+        if "resolution_order" in old.get("details_overrides", ()):
+            entry.pop("resolution_order_source", None)
+        if entry.get("mgr_field_id"):
+            entry.pop("mgr_ocr", None)
+        if old.get("text_status") == "edited":
             entry.update(name=old["name"], text=old["text"], text_status="edited")
-        if old and "review_status" in old and "review_status" in entry:
+        if "review_status" in old and "review_status" in entry:
             entry["review_status"] = old["review_status"]
+        if old.get("uploaded_art"):
+            entry.update(image=old["image"], uploaded_art=old["uploaded_art"])
+        for key in ("back", "pawn"):
+            if old.get(f"{key}_edited"):
+                entry.update({f"{key}_edited": True, f"{key}_id": old[f"{key}_id"]})
+    current_ids = {entry["id"] for entry in entries}
+    entries.extend(entry for entry in previous.values() if entry.get("added_in_editor") and entry["id"] not in current_ids)
 
 
 def link_pawns(entries: list[dict]) -> None:
@@ -302,6 +430,7 @@ def build_catalog(cards: list[Card]) -> None:
     named_rears = {stem_id(card): card for card in rear_cards}
     groups = defaultdict(list)
     fronts = []
+    enrichment = CardEnrichment()
     missing_back = []
     duplicate_count = 0
     represented = set()
@@ -326,6 +455,8 @@ def build_catalog(cards: list[Card]) -> None:
         else:
             groups[key].append(front)
             fronts.append(front)
+    for front in fronts:
+        enrichment.apply(front.entry, front.card)
     entries = [front.entry for front in fronts] + [entry for _, entry in back_entries.values()]
     for front in fronts:
         if front.entry["type"] != "pion":
@@ -347,6 +478,10 @@ def build_catalog(cards: list[Card]) -> None:
         save_art(front.card, front.entry)
     for card, entry in back_entries.values():
         save_art(card, entry)
+    source_cells = Counter()
+    for front in fronts:
+        entry = front.entry
+        source_cells[f'{entry["set"]}.{entry["type"]}'] += 1 + len(entry.get("copies", []))
     with (IMPORT / "catalog.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         keep_corrections(entries)
@@ -357,10 +492,6 @@ def build_catalog(cards: list[Card]) -> None:
             draft.replace(CATALOG)
         finally:
             draft.unlink(missing_ok=True)
-    source_cells = Counter()
-    for front in fronts:
-        entry = front.entry
-        source_cells[f'{entry["set"]}.{entry["type"]}'] += 1 + len(entry.get("copies", []))
     report = {
         "front_cuts": len(represented), "front_entries": len(fronts), "back_entries": len(back_entries),
         "consolidated_copies": duplicate_count, "missing_backs": missing_back,

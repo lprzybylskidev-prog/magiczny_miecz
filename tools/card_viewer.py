@@ -3,6 +3,8 @@ import hashlib
 import json
 import mimetypes
 import subprocess
+from email import policy
+from email.parser import BytesParser
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -10,8 +12,12 @@ from tempfile import TemporaryDirectory
 from threading import Lock
 from urllib.parse import parse_qs, urlsplit
 
-from PIL import Image
+from PIL import Image, ImageDraw
 
+from .board_catalog import catalog_lock, validate_geometry, validate_links, validate_text
+from .board_import import CATALOG as BOARD_CATALOG
+from .card_art import UPLOAD_LIMIT, ArtworkConflict, upload_artwork
+from .card_fields import apply_details, editable_values
 from .card_import import ASSETS, CATALOG, IMPORT
 from .catalog import CatalogEntry, REVIEW_STATUSES, review_status
 from .files import write_json
@@ -19,8 +25,8 @@ from .ocr_service import PROJECT, SCANS, WORK, shared_path
 
 
 WEB = Path(__file__).with_name("card_view")
-STATIC = {"/": "index.html", "/style.css": "style.css", "/app.js": "app.js"}
-OCR_PATHS = ("title", "body")
+STATIC = {"/": "index.html", "/style.css": "style.css", "/app.js": "app.js", "/boards.js": "boards.js", "/board_edit.js": "board_edit.js"}
+OCR_PATHS = ("title", "body", "order", "character_info", "sword", "magic")
 
 
 class Library:
@@ -53,6 +59,8 @@ class Library:
         return path
 
     def source_path(self, entry: dict) -> Path:
+        if "source" not in entry:
+            raise FileNotFoundError(entry["id"])
         return PROJECT / shared_path(entry["source"]["file"], SCANS)
 
     def ocr(self, entry: dict) -> dict:
@@ -66,16 +74,65 @@ class Library:
                     result[label] = json.loads(path.read_text(encoding="utf-8"))
         return result
 
-    def update(self, data: dict) -> dict:
-        if not isinstance(data["name"], str) or not isinstance(data["text"], (str, type(None))):
-            raise ValueError("Nazwa i opis muszą być tekstem.")
+    def update_details(self, data: dict, boards: "BoardLibrary") -> dict:
+        def field_exists(identifier):
+            return any(field["id"] == identifier for board in boards.load() for field in board["fields"])
 
         def edit(entry: dict) -> None:
-            if entry["name"] != data["previous_name"] or entry["text"] != data["previous_text"]:
+            if entry["face"] != "awers" or entry["type"] == "pion":
+                raise ValueError("Wybierz kartę do edycji.")
+            before = editable_values(entry)
+            if before != data["previous"]:
                 raise EditConflict("Karta została zmieniona. Odśwież widok przed zapisem.")
-            entry.update(name=data["name"].strip(), text=data["text"], text_status="edited")
+            entry.setdefault("classification_origin", {key: entry.get(key) for key in ("set", "type", "subtype")})
+            entry.setdefault("review_status", review_status(entry))
+            apply_details(entry, data["values"], field_exists)
+            overrides = set(entry.get("details_overrides", ()))
+            overrides.update(key for key, value in editable_values(entry).items() if value != before[key])
+            entry["details_overrides"] = sorted(overrides)
+            if "resolution_order" in overrides:
+                entry.pop("resolution_order_source", None)
+            if overrides.intersection(("name", "text")):
+                entry["text_status"] = "edited"
+            if entry.get("mgr_field_id"):
+                entry.pop("mgr_ocr", None)
 
         return self.change_entry(data["id"], edit)
+
+    def upload(self, identifier: str, role: str, previous, filename: str, payload: bytes) -> list[dict]:
+        IMPORT.mkdir(parents=True, exist_ok=True)
+        with (IMPORT / "catalog.lock").open("a") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            entries = {entry["id"]: entry for entry in self.load()}
+            changed = upload_artwork(entries, entries[identifier], role, payload, filename, previous, self.assets)
+            write_json(self.catalog, list(entries.values()))
+            return changed
+
+    def upload_backs(self, targets: list[dict], filename: str, payload: bytes) -> list[dict]:
+        if not isinstance(targets, list) or not 0 < len(targets) <= 2000 or not 0 < len(payload) <= UPLOAD_LIMIT:
+            raise ValueError("Wybierz karty i grafikę o rozmiarze do 16 MB.")
+        IMPORT.mkdir(parents=True, exist_ok=True)
+        with (IMPORT / "catalog.lock").open("a") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            entries = {entry["id"]: entry for entry in self.load()}
+            seen = set()
+            for target in targets:
+                identifier = target["id"]
+                owner = entries[identifier]
+                if identifier in seen:
+                    raise ValueError("Karta występuje w zaznaczeniu więcej niż raz.")
+                seen.add(identifier)
+                back = entries.get(owner.get("back_id"))
+                if target["back_id"] != owner.get("back_id") or target["previous"] != (back["image"] if back else None):
+                    raise ArtworkConflict("Rewersy zostały zmienione. Odśwież widok przed zapisem.")
+            prepared = {}
+            changed = []
+            for target in targets:
+                changed.extend(upload_artwork(
+                    entries, entries[target["id"]], "back", payload, filename, target["previous"], self.assets, prepared,
+                ))
+            write_json(self.catalog, list(entries.values()))
+            return changed
 
     def update_review(self, data: dict) -> dict:
         status = data["review_status"]
@@ -107,12 +164,107 @@ class Library:
         raise FileNotFoundError(identifier)
 
 
+class BoardLibrary(Library):
+    def lookup_field(self, identifier: str) -> dict:
+        for board in self.load():
+            for field in board["fields"]:
+                if field["id"] == identifier:
+                    return field
+        raise FileNotFoundError(identifier)
+
+    def preview(self, identifier: str) -> Path:
+        board = self.lookup(identifier.split(".", 1)[0])
+        field = self.lookup_field(identifier)
+        return field_preview(self.art_path(board), board, field)
+
+    def update(self, data: dict) -> dict:
+        validate_text(data["name"], data["text"])
+
+        def edit(field: dict, _board: dict) -> dict:
+            if field["name"] != data["previous_name"] or field["text"] != data["previous_text"]:
+                raise EditConflict("Pole zostało zmienione. Odśwież widok przed zapisem.")
+            return dict(field, name=data["name"].strip(), text=data["text"], text_status="edited")
+
+        return self.change_entry(data["id"], edit)
+
+    def update_review(self, data: dict) -> dict:
+        status = data["review_status"]
+        if status not in REVIEW_STATUSES:
+            raise ValueError("Nieznany status pola.")
+
+        def edit(field: dict, _board: dict) -> dict:
+            current = field.get("review_status", "pending")
+            if current != data["previous_status"] and current != status:
+                raise EditConflict("Status został zmieniony. Odśwież widok przed zapisem.")
+            return dict(field, review_status=status)
+
+        return self.change_entry(data["id"], edit)
+
+    def update_geometry(self, data: dict) -> dict:
+        def edit(field: dict, board: dict) -> dict:
+            if field["polygon"] != data["previous_polygon"] or field["pawn"] != data["previous_pawn"]:
+                raise EditConflict("Obrys został zmieniony. Odśwież widok przed zapisem.")
+            saved = dict(field, polygon=data["polygon"], pawn=data["pawn"], geometry_edited=True)
+            validate_geometry(saved, board["size"])
+            return saved
+
+        return self.change_entry(data["id"], edit)
+
+    def update_links(self, data: dict) -> list[dict]:
+        identifier = data["id"]
+        proposed = data["links"]
+
+        def incident(link):
+            return identifier in (link["start"], link["end"])
+
+        if not isinstance(proposed, list) or not all(incident(link) for link in proposed):
+            raise ValueError("Można zapisać tylko trasy wybranego pola.")
+
+        def edit(board: dict) -> dict:
+            if not any(field["id"] == identifier for field in board["fields"]):
+                raise FileNotFoundError(identifier)
+            current = [link for link in board["links"] if incident(link)]
+            if current != data["previous_links"]:
+                raise EditConflict("Trasy zostały zmienione. Odśwież widok przed zapisem.")
+            remaining = iter(proposed)
+            links = [next(remaining, None) if incident(link) else link for link in board["links"]]
+            links = [link for link in links if link is not None] + list(remaining)
+            validate_links(board["fields"], links)
+            return dict(board, links=links, links_edited=True)
+
+        return self.change_board(identifier, edit)["links"]
+
+    def change_entry(self, identifier: str, edit) -> dict:
+        def update(board: dict) -> dict:
+            fields = board["fields"].copy()
+            for index, field in enumerate(fields):
+                if field["id"] == identifier:
+                    fields[index] = edit(field, board)
+                    return dict(board, fields=fields)
+            raise FileNotFoundError(identifier)
+
+        board = self.change_board(identifier, update)
+        return next(field for field in board["fields"] if field["id"] == identifier)
+
+    def change_board(self, identifier: str, edit) -> dict:
+        board_id = identifier.split(".", 1)[0]
+        with catalog_lock():
+            boards = self.load().copy()
+            for index, board in enumerate(boards):
+                if board["id"] == board_id:
+                    boards[index] = edit(board)
+                    write_json(self.catalog, boards)
+                    return boards[index]
+        raise FileNotFoundError(identifier)
+
+
 class EditConflict(ValueError):
     pass
 
 
 class ViewerHandler(BaseHTTPRequestHandler):
     library: Library
+    boards: BoardLibrary
 
     def send_payload(self, status: HTTPStatus, payload: bytes, content_type: str) -> None:
         self.send_response(status)
@@ -144,12 +296,37 @@ class ViewerHandler(BaseHTTPRequestHandler):
             route = request.path
             if route in STATIC:
                 self.send_file(WEB / STATIC[route])
+            elif route == "/api/boards":
+                self.send_json(self.boards.load())
+            elif route in ("/board-art", "/board-source", "/api/field-ocr", "/field-rule", "/field-art"):
+                identifier = parse_qs(request.query)["id"][0]
+                if route == "/field-rule":
+                    index = int(parse_qs(request.query)["index"][0])
+                    rules = self.boards.lookup_field(identifier).get("rules", [])
+                    if not 0 <= index < len(rules):
+                        raise FileNotFoundError(identifier)
+                    self.send_file(PROJECT / shared_path(rules[index]["file"], SCANS))
+                elif route == "/api/field-ocr":
+                    self.send_json(self.boards.ocr(self.boards.lookup_field(identifier)))
+                elif route == "/field-art":
+                    self.send_file(self.boards.preview(identifier))
+                else:
+                    board = self.boards.lookup(identifier)
+                    resolve = self.boards.art_path if route == "/board-art" else self.boards.source_path
+                    self.send_file(resolve(board))
             elif route == "/api/cards":
                 self.send_json(self.library.load())
-            elif route in ("/art", "/thumb", "/source", "/sheet", "/api/ocr"):
+            elif route in ("/art", "/thumb", "/source", "/sheet", "/api/ocr", "/card-rule"):
                 identifier = parse_qs(request.query)["id"][0]
                 entry = self.library.lookup(identifier)
-                self.serve_entry(route, entry)
+                if route == "/card-rule":
+                    index = int(parse_qs(request.query)["index"][0])
+                    rules = entry.get("rules", [])
+                    if not 0 <= index < len(rules):
+                        raise FileNotFoundError(identifier)
+                    self.send_file(PROJECT / shared_path(rules[index]["file"], SCANS))
+                else:
+                    self.serve_entry(route, entry)
             else:
                 self.send_error(HTTPStatus.NOT_FOUND)
         except PermissionError as error:
@@ -180,23 +357,82 @@ class ViewerHandler(BaseHTTPRequestHandler):
     def do_POST(self) -> None:
         try:
             self.check_host()
-            if self.path not in ("/api/cards", "/api/review"):
+            route = urlsplit(self.path)
+            updates = {
+                "/api/cards": lambda data: self.library.update_details(data, self.boards), "/api/review": self.library.update_review,
+                "/api/fields": self.boards.update, "/api/field-review": self.boards.update_review,
+                "/api/field-geometry": self.boards.update_geometry, "/api/field-links": self.boards.update_links,
+            }
+            if route.path not in updates and route.path not in ("/api/card-art", "/api/card-bulk-back"):
                 self.send_error(HTTPStatus.NOT_FOUND)
                 return
             origin = self.headers.get("Origin")
             if origin and origin != f'http://{self.headers["Host"]}':
                 raise PermissionError("Zapis jest dostępny z lokalnego podglądu.")
             limit = int(self.headers["Content-Length"])
+            if route.path == "/api/card-bulk-back":
+                if self.headers.get_content_type() != "multipart/form-data" or not 0 < limit <= UPLOAD_LIMIT + 524288:
+                    raise ValueError("Wybierz grafikę o rozmiarze do 16 MB.")
+                content_type = self.headers["Content-Type"]
+                header = f"Content-Type: {content_type}\r\n\r\n".encode("ascii")
+                message = BytesParser(policy=policy.default).parsebytes(header + self.rfile.read(limit))
+                parts = {part.get_param("name", header="content-disposition"): part for part in message.iter_parts()}
+                targets = json.loads(parts["targets"].get_payload(decode=True))
+                image = parts["image"]
+                self.send_json(self.library.upload_backs(targets, image.get_filename() or "", image.get_payload(decode=True)))
+                return
+            if route.path == "/api/card-art":
+                if self.headers.get_content_type() != "application/octet-stream" or not 0 < limit <= UPLOAD_LIMIT:
+                    raise ValueError("Wybierz grafikę o rozmiarze do 16 MB.")
+                query = parse_qs(route.query)
+                self.send_json(self.library.upload(
+                    query["id"][0], query["role"][0], query.get("previous", [None])[0],
+                    query["filename"][0], self.rfile.read(limit),
+                ))
+                return
             if self.headers.get_content_type() != "application/json" or not 0 < limit <= 131072:
-                raise ValueError("Nieprawidłowy zapis karty.")
-            update = self.library.update_review if self.path == "/api/review" else self.library.update
-            self.send_json(update(json.loads(self.rfile.read(limit))))
+                raise ValueError("Nieprawidłowy format zapisu.")
+            self.send_json(updates[route.path](json.loads(self.rfile.read(limit))))
         except PermissionError as error:
             self.send_json({"error": str(error)}, HTTPStatus.FORBIDDEN)
-        except EditConflict as error:
+        except (EditConflict, ArtworkConflict) as error:
             self.send_json({"error": str(error)}, HTTPStatus.CONFLICT)
         except (TypeError, ValueError, OSError, KeyError) as error:
             self.send_json({"error": str(error)}, HTTPStatus.BAD_REQUEST)
+
+
+def field_preview(artwork: Path, board: dict, field: dict) -> Path:
+    source = field["source"]
+    box = source["box"]
+    x, y, width, height = (box[key] for key in ("x", "y", "width", "height"))
+    if board["source"]["rotation"] == 90:
+        x, y, width, height = y, board["size"][1] - x - width, height, width
+    xs, ys = zip(*field["polygon"])
+    bounds = (min(xs), min(ys), max(xs), max(ys)) if field.get("geometry_edited") else (
+        min(x, *xs), min(y, *ys), max(x + width, *xs), max(y + height, *ys),
+    )
+    rotation = source.get("ocr_rotation", 0)
+    stamp = f"{artwork}:{artwork.stat().st_mtime_ns}:{field['polygon']}:{x}:{y}:{width}:{height}:{rotation}:{field.get('geometry_edited')}"
+    key = hashlib.sha256(stamp.encode()).hexdigest()
+    directory = WORK / "board_import" / "field_previews"
+    directory.mkdir(parents=True, exist_ok=True)
+    output = directory / f"{key}.jpg"
+    if not output.is_file():
+        with TemporaryDirectory(dir=directory) as temporary, Image.open(artwork) as image:
+            crop = image.crop(bounds)
+            left, top = bounds[:2]
+            mask = Image.new("L", crop.size)
+            draw = ImageDraw.Draw(mask)
+            draw.polygon([(px - left, py - top) for px, py in field["polygon"]], fill=255)
+            if not field.get("geometry_edited"):
+                draw.rectangle((x - left, y - top, x + width - left - 1, y + height - top - 1), fill=255)
+            crop = Image.composite(crop, Image.new("RGB", crop.size, "white"), mask)
+            if rotation:
+                crop = crop.rotate(rotation, resample=Image.Resampling.BICUBIC, expand=True, fillcolor="white")
+            preview = Path(temporary) / output.name
+            crop.save(preview, quality=94, subsampling=0)
+            preview.replace(output)
+    return output
 
 
 def sheet_preview(source: Path, metadata: dict) -> Path:
@@ -222,7 +458,9 @@ def sheet_preview(source: Path, metadata: dict) -> Path:
     return output
 
 
-def serve(port: int, catalog: Path = CATALOG, assets: Path = ASSETS) -> None:
+def serve(
+    port: int, catalog: Path = CATALOG, assets: Path = ASSETS, board_catalog: Path = BOARD_CATALOG,
+) -> None:
     library = Library(catalog, assets)
     library.load()
 
@@ -230,8 +468,9 @@ def serve(port: int, catalog: Path = CATALOG, assets: Path = ASSETS) -> None:
         pass
 
     Handler.library = library
+    Handler.boards = BoardLibrary(board_catalog, assets)
     with ThreadingHTTPServer(("127.0.0.1", port), Handler) as server:
-        print(f"Podgląd kart: http://127.0.0.1:{server.server_port}", flush=True)
+        print(f"Podgląd katalogu: http://127.0.0.1:{server.server_port}", flush=True)
         try:
             server.serve_forever()
         except KeyboardInterrupt:

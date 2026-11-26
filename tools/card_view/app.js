@@ -17,6 +17,17 @@ const subtypes = {
   wrog: "Wróg", wrog_bestia: "Wróg – Bestia", wrog_demon: "Wróg – Demon",
   nieoznaczony: "Brak podtypu na skanie",
 };
+const encounterTypes = ["zdarzenie", "grod", "jaskinia", "krypta", "labirynt"];
+const natureLabels = {dobra: "Dobra", zla: "Zła", chaotyczna: "Chaotyczna", dowolna: "Dowolna"};
+const statLabels = {miecz: "Miecz", magia: "Magia"};
+const roman = ["I", "II", "III", "IV", "V", "VI"];
+const editKeys = ["name", "text", "set", "type", "subtype", "miecz", "magia", "natura", "mgr_field_id",
+  "resolution_order", "combat_stat", "combat_strength"];
+const numberKeys = ["miecz", "magia", "resolution_order", "combat_strength"];
+const control = (key) => $(["name", "text"].includes(key) ? key : `edit-${key}`);
+const detailsValues = (card) => Object.fromEntries(editKeys.map((key) => [key, card[key] ?? null]));
+const boardOptions = new Map();
+let boardRequest;
 const sourceLabel = (value) => sets[value] || value;
 const typeLabel = (value) => kinds[value] || value;
 const subtypeLabel = (value) => subtypes[value] || value;
@@ -33,7 +44,7 @@ const elements = ["query", "set", "category", "subtype", "review-filter", "count
   "editor", "name", "text", "save", "save-status", "ocr-panel", "ocr", "record-id", "review-actions",
   "review-message"];
 const ui = Object.fromEntries(elements.map((id) => [id, $(id)]));
-const state = { cards: new Map(), selected: null, view: "art", saving: false };
+const state = { cards: new Map(), selected: null, view: "art", saving: false, page: "cards" };
 const sort = new Intl.Collator("pl");
 
 async function request(url, options) {
@@ -44,6 +55,109 @@ async function request(url, options) {
   }
   return response.json();
 }
+
+function addOptions(select, labels, empty) {
+  if (empty) select.add(new Option(empty, ""));
+  for (const [id, name] of Object.entries(labels)) select.add(new Option(name, id));
+}
+
+addOptions(control("set"), sets);
+addOptions(control("type"), Object.fromEntries(Object.entries(kinds).filter(([id]) => id !== "pion")));
+addOptions(control("subtype"), subtypes, "Brak podtypu");
+addOptions(control("natura"), natureLabels, "Nieustalona");
+addOptions(control("combat_stat"), statLabels, "Nieustalona");
+control("resolution_order").add(new Option("Nieustalona", ""));
+roman.forEach((label, index) => control("resolution_order").add(new Option(label, index + 1)));
+control("mgr_field_id").add(new Option("Nieustalone", ""));
+
+function loadBoardOptions() {
+  if (boardRequest) return boardRequest;
+  const select = control("mgr_field_id");
+  select.disabled = true;
+  boardRequest = request("/api/boards").then((boards) => {
+    for (const board of boards) {
+      const group = document.createElement("optgroup");
+      group.label = board.name;
+      const ordered = [...board.fields].sort((a, b) => sort.compare(a.name, b.name));
+      for (const field of ordered) {
+        const sameName = ordered.filter((other) => other.name === field.name);
+        const direction = field.id.split("_").at(-1);
+        const suffix = {polnoc: "północ", poludnie: "południe", wschod: "wschód", zachod: "zachód"}[direction];
+        const label = sameName.length > 1 ? `${field.name} · ${suffix || board.areas[field.area]}` : field.name;
+        boardOptions.set(field.id, label);
+        group.append(new Option(label, field.id));
+      }
+      select.append(group);
+    }
+    select.disabled = false;
+  }).catch(() => {
+    boardRequest = null;
+    if (control("type").value === "postac") $("save-status").textContent = "Nie udało się wczytać listy pól plansz.";
+  });
+  return boardRequest;
+}
+
+function updateMgrLink() {
+  const id = control("mgr_field_id").value;
+  const link = $("mgr-link");
+  link.hidden = !id;
+  link.href = id ? `/?field=${encodeURIComponent(id)}` : "";
+  if (id) link.textContent = `Pokaż pole „${boardOptions.get(id)}” na planszy ↗`;
+}
+
+function editVisibility() {
+  const kind = control("type").value;
+  const character = kind === "postac";
+  const encounter = encounterTypes.includes(kind);
+  const enemy = encounter && control("subtype").value.startsWith("wrog");
+  const alignment = kind === "charakter";
+  $("edit-subtype-row").hidden = !encounter;
+  $("character-fields").hidden = !character;
+  $("encounter-fields").hidden = !encounter;
+  $("enemy-fields").hidden = !enemy;
+  $("description-row").hidden = alignment;
+  control("name").readOnly = alignment;
+  if (alignment) control("name").value = "Charakter";
+}
+
+function showEditor(card) {
+  for (const key of editKeys) control(key).value = card[key] ?? "";
+  $("order-note").hidden = card.resolution_order_source !== "subtype";
+  const mgr = $("mgr-ocr");
+  mgr.hidden = !card.mgr_ocr || Boolean(card.mgr_field_id);
+  mgr.textContent = card.mgr_ocr ? `MGR z OCR: ${card.mgr_ocr}` : "";
+  editVisibility();
+  updateMgrLink();
+  if (card.type === "postac") {
+    loadBoardOptions().then(() => {
+      if (card.id === state.selected?.id && !control("mgr_field_id").value) {
+        control("mgr_field_id").value = state.selected.mgr_field_id ?? "";
+        updateMgrLink();
+      }
+    });
+  }
+  const rules = $("card-rules");
+  rules.hidden = !card.rules?.length;
+  rules.replaceChildren(...(card.rules ?? []).map((rule, index) => {
+    const item = document.createElement("li");
+    const link = document.createElement("a");
+    link.href = endpoint("/card-rule", card) + `&index=${index}#page=${rule.page}`;
+    link.target = "_blank";
+    link.rel = "noopener";
+    link.textContent = `${rule.label} · str. ${rule.page} ↗`;
+    item.append(link);
+    return item;
+  }));
+}
+
+control("type").addEventListener("change", () => {
+  if (control("name").readOnly) control("name").value = state.selected.name;
+  editVisibility();
+  if (control("type").value === "postac") loadBoardOptions();
+});
+control("subtype").addEventListener("change", editVisibility);
+control("resolution_order").addEventListener("change", () => { $("order-note").hidden = true; });
+control("mgr_field_id").addEventListener("change", updateMgrLink);
 
 function frontCards() {
   return [...state.cards.values()].filter(isCard);
@@ -59,29 +173,46 @@ function fillOptions(select, values, renderLabel) {
   select.closest(".conditional-filter").hidden = !codes.length;
 }
 
-function matchesSearch(card, query) {
-  return (!ui["review-filter"].value || review(card) === ui["review-filter"].value) &&
-    (!query || normalize(`${card.name} ${classification(card)} ${card.text || ""}`).includes(query));
+const filterKeys = ["query", "set", "category", "subtype", "review-filter"];
+const bulkFilters = Object.fromEntries(filterKeys.map((key) => [key, $(`bulk-${key}`)]));
+
+function filteredCards(fronts, filters) {
+  const query = normalize(filters.query.value.trim());
+  const inSet = fronts.filter((card) => !filters.set.value || card.set === filters.set.value);
+  fillOptions(filters.category, inSet.map((card) => card.type), typeLabel);
+  const matches = inSet.filter((card) =>
+    (!filters.category.value || card.type === filters.category.value) &&
+    (!filters["review-filter"].value || review(card) === filters["review-filter"].value) &&
+    (!query || normalize(`${card.name} ${classification(card)} ${card.text || ""}`).includes(query)));
+  fillOptions(filters.subtype, matches.map((card) => card.subtype)
+    .filter((value) => value !== "nieoznaczony"), subtypeLabel);
+  return matches.filter((card) => !filters.subtype.value || card.subtype === filters.subtype.value);
 }
 
-function updateFilters() {
-  const cards = frontCards().filter((card) => !ui.set.value || card.set === ui.set.value);
-  fillOptions(ui.category, cards.map((card) => card.type), typeLabel);
-  const query = normalize(ui.query.value.trim());
-  const matches = cards.filter((card) => (!ui.category.value || card.type === ui.category.value) &&
-    matchesSearch(card, query));
-  fillOptions(ui.subtype, matches.map((card) => card.subtype)
-    .filter((value) => value !== "nieoznaczony"), subtypeLabel);
+function cardListContent(card) {
+  const image = document.createElement("img");
+  image.src = artworkUrl("/thumb", card);
+  image.alt = "";
+  image.loading = "lazy";
+  const label = document.createElement("span");
+  const name = document.createElement("strong");
+  name.textContent = card.name;
+  const set = document.createElement("small");
+  set.textContent = [sourceLabel(card.set), classification(card), card.variant].filter(Boolean).join(" · ");
+  const badge = document.createElement("span");
+  const status = review(card);
+  badge.className = "choice-status";
+  badge.dataset.review = status;
+  badge.title = reviews[status];
+  badge.role = "img";
+  badge.setAttribute("aria-label", reviews[status]);
+  label.append(name, set);
+  return [image, label, badge];
 }
 
 function renderList(selectVisible = false, center = false) {
-  updateFilters();
-  const query = normalize(ui.query.value.trim());
   const fronts = frontCards();
-  const visible = fronts.filter((card) =>
-    (!ui.set.value || card.set === ui.set.value) &&
-    (!ui.category.value || card.type === ui.category.value) &&
-    (!ui.subtype.value || card.subtype === ui.subtype.value) && matchesSearch(card, query));
+  const visible = filteredCards(fronts, ui);
   visible.sort((first, second) => sort.compare(first.name, second.name));
   const fragment = document.createDocumentFragment();
   for (const card of visible) {
@@ -91,24 +222,7 @@ function renderList(selectVisible = false, center = false) {
     button.type = "button";
     button.setAttribute("aria-current", String(state.selected?.id === card.id));
     button.dataset.id = card.id;
-    const image = document.createElement("img");
-    image.src = endpoint("/thumb", card);
-    image.alt = "";
-    image.loading = "lazy";
-    const label = document.createElement("span");
-    const name = document.createElement("strong");
-    name.textContent = card.name;
-    const set = document.createElement("small");
-    set.textContent = [sourceLabel(card.set), classification(card), card.variant].filter(Boolean).join(" · ");
-    const badge = document.createElement("span");
-    const status = review(card);
-    badge.className = "choice-status";
-    badge.dataset.review = status;
-    badge.title = reviews[status];
-    badge.role = "img";
-    badge.setAttribute("aria-label", reviews[status]);
-    label.append(name, set);
-    button.append(image, label, badge);
+    button.append(...cardListContent(card));
     button.addEventListener("click", () => showCard(card));
     item.append(button);
     fragment.append(item);
@@ -121,6 +235,12 @@ function renderList(selectVisible = false, center = false) {
   if (center) ui.results.querySelector('[aria-current="true"]')?.scrollIntoView({block: "nearest"});
 }
 
+$("jump-to-card-data").addEventListener("click", () => {
+  const heading = $("card-data-heading");
+  heading.focus();
+  heading.scrollIntoView({block: "start"});
+});
+
 function showCard(card) {
   if (state.saving) return;
   state.selected = card;
@@ -131,15 +251,17 @@ function showCard(card) {
     button.setAttribute("aria-current", String(button.dataset.id === card?.id));
   }
   if (!card) return;
-  location.hash = card.id;
+  if (state.page === "cards" && location.hash !== `#${card.id}`) {
+    history.pushState(null, "", `/#${card.id}`);
+  }
   const kind = document.createElement("span");
   kind.className = "classification";
   kind.textContent = classification(card);
   ui.metadata.replaceChildren(sourceLabel(card.set) + " · ", kind);
   if (card.variant) ui.metadata.append(" · " + card.variant);
   ui["card-title"].textContent = card.name;
-  ui.name.value = card.name;
-  ui.text.value = card.text || "";
+  showEditor(card);
+  $("art-status").textContent = "";
   renderReview(card);
   ui["review-message"].textContent = "";
   ui["record-id"].textContent = card.id;
@@ -162,6 +284,10 @@ function renderReview(card) {
 function setSaving(isSaving) {
   state.saving = isSaving;
   ui.save.disabled = isSaving;
+  updateBulkControls();
+  for (const button of ui.gallery.querySelectorAll(".pick-art")) {
+    button.disabled = isSaving || button.dataset.unavailable === "true";
+  }
   if (state.selected) renderReview(state.selected);
 }
 
@@ -196,22 +322,37 @@ function sidePanel(role, label, card, name) {
   const sheet = panel.querySelector(".sheet");
   const infoArea = panel.querySelector(".origin");
   art.hidden = !card || state.view !== "art";
-  sheet.hidden = !card || state.view !== "sheet";
+  sheet.hidden = !card?.source || state.view !== "sheet";
   infoArea.hidden = !card;
-  if (!card) {
+  const pick = panel.querySelector(".pick-art");
+  const file = panel.querySelector(".art-file");
+  pick.textContent = card ? "Podmień grafikę" : "Dodaj grafikę";
+  pick.setAttribute("aria-label", `${pick.textContent} · ${label}`);
+  pick.dataset.unavailable = String(role === "pawn-back" && !state.selected.pawn_id);
+  pick.disabled = state.saving || pick.dataset.unavailable === "true";
+  if (pick.disabled && !state.saving) pick.title = "Najpierw dodaj awers pionka";
+  pick.addEventListener("click", () => file.click());
+  file.addEventListener("change", () => {
+    if (file.files.length) saveArtwork(file.files[0], role, card);
+    file.value = "";
+  });
+  if (!card || (!card.source && state.view === "sheet")) {
     const missing = panel.querySelector(".missing");
-    missing.textContent = role.startsWith("pawn") ? "Brak grafiki pionka" : "Brak powiązanego rewersu";
+    missing.textContent = card ? "Grafika dodana z pliku" :
+      (role.startsWith("pawn") ? "Brak grafiki pionka" : "Brak powiązanego rewersu");
     missing.hidden = false;
     return panel;
   }
-  const info = card.source;
+  const info = card.source ?? {};
   const sourceLink = panel.querySelector(".source-link");
+  sourceLink.hidden = !card.source;
   sourceLink.href = endpoint("/source", card) + (info.page ? `#page=${info.page}` : "");
   sourceLink.setAttribute("aria-label", `Oryginalny skan: ${label}, ${name}`);
   panel.querySelector(".crop-meta").textContent = [
     info.page ? `str. ${info.page}` : "",
     info.row ? `rząd ${info.row}, kol. ${info.column}` : "",
     state.view === "sheet" && info.box ? `${info.box[2]} × ${info.box[3]} px` : "",
+    card.uploaded_art ? "Własna grafika" : "",
     card.copies?.length ? `${1 + card.copies.length} egz. w skanach` : "",
   ].filter(Boolean).join(" · ");
   if (state.view === "sheet") {
@@ -230,12 +371,156 @@ function sidePanel(role, label, card, name) {
     }
   } else {
     const image = art.querySelector("img");
-    image.src = endpoint("/art", card);
+    image.addEventListener("error", () => {
+      art.hidden = true;
+      const missing = panel.querySelector(".missing");
+      missing.textContent = "Pliku grafiki brakuje lub nie da się go otworzyć.";
+      missing.hidden = false;
+      pick.textContent = "Dodaj grafikę";
+    });
+    image.src = artworkUrl("/art", card);
     image.alt = `${label}: ${name}`;
     art.href = image.src;
   }
   return panel;
 }
+
+function artworkUrl(route, card) {
+  return endpoint(route, card) + (card.uploaded_art ? `&v=${card.uploaded_art.sha256}` : "");
+}
+
+function receiveArtwork(updated) {
+  for (const card of updated) state.cards.set(card.id, card);
+  if (state.selected) state.selected = state.cards.get(state.selected.id);
+  renderGallery();
+  renderList();
+}
+
+async function saveArtwork(file, role, previous) {
+  if (state.saving) return;
+  setSaving(true);
+  $("art-status").textContent = "Zapisywanie grafiki…";
+  const params = new URLSearchParams({id: state.selected.id, role, filename: file.name});
+  if (previous) params.set("previous", previous.image);
+  try {
+    const updated = await request(`/api/card-art?${params}`, {
+      method: "POST", headers: {"Content-Type": "application/octet-stream"}, body: file,
+    });
+    receiveArtwork(updated);
+    $("art-status").textContent = "Zapisano grafikę.";
+  } catch (error) {
+    $("art-status").textContent = error.message;
+  } finally {
+    setSaving(false);
+  }
+}
+
+const bulk = {visible: [], selected: new Set(), preview: null};
+const currentBack = (card) => state.cards.get(card.back_id);
+const selectedTargets = () => bulk.visible.filter((card) => bulk.selected.has(card.id));
+const bulkFile = $("bulk-file");
+const bulkCards = $("bulk-cards");
+
+function updateBulkControls() {
+  const disabled = state.saving || !state.cards.size;
+  const selected = bulk.selected.size;
+  $("bulk-filters").disabled = disabled;
+  bulkCards.inert = disabled;
+  $("bulk-select-results").disabled = disabled || selected === bulk.visible.length;
+  $("bulk-clear-selection").disabled = disabled || !selected;
+  bulkFile.disabled = disabled;
+  $("bulk-save").disabled = disabled || !selected || !bulkFile.files.length;
+}
+
+function renderBulk() {
+  bulk.visible = filteredCards(frontCards(), bulkFilters);
+  bulk.visible.sort((first, second) => sort.compare(first.name, second.name));
+  bulk.selected = new Set(selectedTargets().map((card) => card.id));
+  bulkCards.replaceChildren(...bulk.visible.map((card) => {
+    const item = document.createElement("li");
+    const row = document.createElement("label");
+    row.className = "card-choice";
+    const check = document.createElement("input");
+    check.type = "checkbox";
+    check.dataset.id = card.id;
+    check.checked = bulk.selected.has(card.id);
+    row.append(check, ...cardListContent(card));
+    item.append(row);
+    return item;
+  }));
+  bulkCards.scrollTop = 0;
+  renderBulkSelection();
+}
+
+function renderBulkSelection() {
+  const targets = selectedTargets();
+  $("bulk-count").textContent = bulk.visible.length ?
+    `Zaznaczono ${targets.length} z ${bulk.visible.length} kart` : "Brak kart pasujących do filtrów.";
+  const firstBack = targets.length ? currentBack(targets[0]) : null;
+  const preview = $("bulk-current");
+  preview.hidden = !firstBack || !targets.every((card) => currentBack(card)?.image === firstBack.image);
+  if (!preview.hidden) preview.querySelector("img").src = artworkUrl("/art", firstBack);
+  updateBulkControls();
+}
+
+function selectBulkResults(checked) {
+  bulk.selected = new Set(checked ? bulk.visible.map((card) => card.id) : []);
+  for (const checkbox of bulkCards.querySelectorAll("input")) checkbox.checked = checked;
+  $("bulk-message").textContent = "";
+  renderBulkSelection();
+}
+
+function updateBulkPreview() {
+  const preview = $("bulk-preview");
+  const img = preview.querySelector("img");
+  if (bulk.preview) URL.revokeObjectURL(bulk.preview);
+  bulk.preview = bulkFile.files.length ? URL.createObjectURL(bulkFile.files[0]) : null;
+  if (bulk.preview) img.src = bulk.preview;
+  else img.removeAttribute("src");
+  preview.hidden = !bulk.preview;
+  updateBulkControls();
+}
+
+$("bulk-filters").addEventListener("input", () => {
+  $("bulk-message").textContent = "";
+  renderBulk();
+});
+bulkCards.addEventListener("change", (event) => {
+  const {checked, dataset: {id}} = event.target;
+  if (checked) bulk.selected.add(id);
+  else bulk.selected.delete(id);
+  $("bulk-message").textContent = "";
+  renderBulkSelection();
+});
+$("bulk-select-results").addEventListener("click", () => selectBulkResults(true));
+$("bulk-clear-selection").addEventListener("click", () => selectBulkResults(false));
+bulkFile.addEventListener("change", updateBulkPreview);
+$("bulk-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const file = bulkFile.files[0];
+  const targets = selectedTargets();
+  if (!file || !targets.length || state.saving) return;
+  const form = new FormData();
+  form.set("targets", JSON.stringify(targets.map((card) => ({
+    id: card.id, previous: currentBack(card)?.image ?? null, back_id: card.back_id ?? null,
+  }))));
+  form.set("image", file);
+  setSaving(true);
+  $("bulk-message").textContent = "Zapisywanie rewersów…";
+  try {
+    const updated = await request("/api/card-bulk-back", {method: "POST", body: form});
+    receiveArtwork(updated);
+    bulk.selected.clear();
+    bulkFile.value = "";
+    updateBulkPreview();
+    renderBulk();
+    $("bulk-message").textContent = `Zapisano rewersy kart (${targets.length}).`;
+  } catch (error) {
+    $("bulk-message").textContent = error.message;
+  } finally {
+    setSaving(false);
+  }
+});
 
 for (const view of ["art", "sheet"]) {
   ui[`${view}-view`].addEventListener("click", () => {
@@ -243,7 +528,7 @@ for (const view of ["art", "sheet"]) {
     renderGallery();
   });
 }
-for (const key of ["query", "set", "category", "subtype", "review-filter"]) {
+for (const key of filterKeys) {
   ui[key].addEventListener("input", () => renderList(true));
 }
 ui["review-actions"].addEventListener("click", async (event) => {
@@ -278,8 +563,13 @@ ui.editor.addEventListener("submit", async (event) => {
   try {
     const updated = await request("/api/cards", {
       method: "POST", headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({id: card.id, name: ui.name.value, text: ui.text.value || null,
-        previous_name: card.name, previous_text: card.text}),
+      body: JSON.stringify({
+        id: card.id, previous: detailsValues(card), values: Object.fromEntries(editKeys.map((key) => {
+          const input = control(key);
+          const value = input.disabled ? card[key] ?? "" : input.value;
+          return [key, value === "" ? null : numberKeys.includes(key) ? Number(value) : value];
+        })),
+      }),
     });
     state.cards.set(updated.id, updated);
     setSaving(false);
@@ -300,25 +590,80 @@ ui["ocr-panel"].addEventListener("toggle", async () => {
     const records = await request(endpoint("/api/ocr", card));
     if (card !== state.selected) return;
     ui.ocr.textContent = Object.entries(records).map(([type, record]) =>
-      `${type === "title" ? "Nagłówek" : "Opis"} · ${record.ocr.engine}\n${record.text.trim()}`)
+      `${{title: "Nagłówek", body: "Opis", order: "Kolejność", character_info: "Natura i MGR", sword: "Miecz", magic: "Magia"}[type]} · ${record.ocr.engine}\n${record.text.trim()}`)
       .join("\n\n") || "Brak zapisanego odczytu.";
   } catch (error) {
     if (card === state.selected) ui.ocr.textContent = error.message;
   }
 });
 
+async function showCatalog(page, fieldId) {
+  state.page = page;
+  for (const name of ["cards", "boards", "backs"]) {
+    $(`${name}-view`).hidden = page !== name;
+    if (name !== "backs") $(`show-${name}`).setAttribute("aria-pressed", String(page === name));
+  }
+  $("show-backs").setAttribute("aria-current", page === "backs" ? "page" : "false");
+  if (page === "backs" && state.cards.size) renderBulk();
+  if (page !== "boards") return;
+
+  try {
+    const {loadBoards} = await import("/boards.js");
+    await loadBoards(fieldId);
+  } catch (error) {
+    $("board-message").textContent =
+      "Nie udało się wczytać podglądu plansz. Uruchom ponownie serwer katalogu i odśwież stronę.";
+    console.error(error);
+  }
+}
+
+function openLocation() {
+  const params = new URLSearchParams(location.search);
+  const field = params.get("field");
+  if (params.get("view") === "rewersy") return showCatalog("backs");
+  if (params.get("view") === "plansze" || field) return showCatalog("boards", field);
+  showCatalog("cards");
+  const card = state.cards.get(location.hash.slice(1));
+  if (isCard(card) && card.id !== state.selected?.id) showCard(card);
+}
+
+function navigate(path) {
+  if (`${location.pathname}${location.search}${location.hash}` === path) return;
+  history.pushState(null, "", path);
+  openLocation();
+  window.scrollTo(0, 0);
+}
+
+$("show-cards").addEventListener("click", () => navigate(state.selected ? `/#${state.selected.id}` : "/"));
+$("show-boards").addEventListener("click", () => {
+  if (state.page !== "boards") navigate("/?view=plansze");
+});
+$("show-backs").addEventListener("click", (event) => {
+  if (event.button || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  event.preventDefault();
+  navigate("/?view=rewersy");
+});
+window.addEventListener("popstate", openLocation);
+openLocation();
+
+updateBulkControls();
 try {
   const data = await request("/api/cards");
   state.cards = new Map(data.map((card) => [card.id, card]));
   for (const [id, name] of Object.entries(sets)) {
-    if (data.some((card) => isCard(card) && card.set === id)) ui.set.add(new Option(name, id));
+    if (data.some((card) => isCard(card) && card.set === id)) {
+      ui.set.add(new Option(name, id));
+      bulkFilters.set.add(new Option(name, id));
+    }
   }
   const requested = state.cards.get(location.hash.slice(1));
   const character = requested?.type === "pion" ? data.find((card) => card.pawn_id === requested.id) : null;
   const preferred = isCard(requested) ? requested :
     character || data.find((card) => isCard(card) && card.name === "Godzina Duchów");
   if (preferred) showCard(preferred);
-  renderList(true, Boolean(preferred));
+  renderList(true, Boolean(preferred) && state.page === "cards");
+  if (state.page === "backs") renderBulk();
 } catch (error) {
   ui.initial.textContent = error.message;
+  $("bulk-message").textContent = error.message;
 }

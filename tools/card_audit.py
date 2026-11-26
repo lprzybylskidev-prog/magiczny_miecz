@@ -20,11 +20,17 @@ def audit_cards(cards: list[Card]) -> None:
     counts = Counter()
     missing_backs = []
     sources = {}
+    instructions = {}
     for entry in entries:
+        image = ASSETS / entry["image"]
+        if upload := entry.get("uploaded_art"):
+            if file_sha256(image) != upload["sha256"]:
+                raise ValueError(f"{entry['id']}: uploaded artwork differs from the recorded file.")
+        if entry.get("added_in_editor"):
+            continue
         source = entry["source"]
         card = known[source_key(source)]
-        image = ASSETS / entry["image"]
-        if source != card.source or file_sha256(image) != file_sha256(card.image):
+        if source != card.source or (not upload and file_sha256(image) != file_sha256(card.image)):
             raise ValueError(f"{entry['id']}: artwork or scan metadata disagrees with the cut.")
         if source["file"] not in sources:
             sources[source["file"]] = file_sha256(PROJECT / source["file"])
@@ -32,7 +38,8 @@ def audit_cards(cards: list[Card]) -> None:
             raise ValueError(f"{entry['id']}: the source file changed after the cut.")
         if entry["face"] != "awers":
             continue
-        kind = f'{entry["set"]}.{entry["type"]}'
+        classification = entry.get("classification_origin", entry)
+        kind = f'{classification["set"]}.{classification["type"]}'
         for copy in [source, *entry.get("copies", [])]:
             validate_source(copy)
             key = source_key(copy)
@@ -42,7 +49,7 @@ def audit_cards(cards: list[Card]) -> None:
             counts[kind] += 1
         if not entry["back_id"]:
             missing_backs.append(entry["id"])
-            if entry["type"] != "upior":
+            if classification["type"] != "upior":
                 raise ValueError(f"{entry['id']}: missing a back outside the known Upiór gap.")
         title_file = entry["ocr"].get("title")
         if not title_file:
@@ -53,14 +60,22 @@ def audit_cards(cards: list[Card]) -> None:
                 raise ValueError(f"{entry['id']}: OCR source does not match the scan.")
             if file_sha256(PROJECT / shared_path(raw["input"]["file"], WORK)) != raw["input"]["sha256"]:
                 raise ValueError(f"{entry['id']}: OCR input does not match the recorded image.")
+        for rule in entry.get("rules", ()):
+            validate_source(rule)
+            raw = json.loads((PROJECT / shared_path(rule["ocr"], WORK)).read_text(encoding="utf-8"))
+            provenance = raw["source"]
+            if provenance["file"] != rule["file"] or provenance["page"] != rule["page"]:
+                raise ValueError(f"{entry['id']}: instruction OCR refers to a different page.")
+            if rule["file"] not in instructions:
+                instructions[rule["file"]] = file_sha256(PROJECT / rule["file"])
+            if provenance["sha256"] != instructions[rule["file"]]:
+                raise ValueError(f"{entry['id']}: instruction file changed after the OCR.")
     expected = json.loads((DATA / "card_audit.json").read_text(encoding="utf-8"))
     expected = Counter({f"{group}.{kind}": count for group, types in expected.items() for kind, count in types.items()})
     if scanned_fronts != included_fronts:
         raise ValueError(f"Unaccounted front sources: {sorted(scanned_fronts - included_fronts)}.")
     if counts != expected:
         raise ValueError(f"Unexpected card counts: {dict(counts - expected)}; missing: {dict(expected - counts)}.")
-    if len(missing_backs) != 5:
-        raise ValueError(f"Expected five entries with the missing Upiór back, got {len(missing_backs)}.")
     report = {
         "catalog_entries": len(entries), "verified_front_cuts": len(included_fronts),
         "source_files_represented": len(sources), "counts": dict(sorted(counts.items())),

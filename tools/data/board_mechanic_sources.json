@@ -1,0 +1,1594 @@
+{
+  "podstawka": {
+    "links": [
+      {
+        "start": "wejscie_zachod",
+        "end": "pulapka",
+        "two_way": false,
+        "kind": "path",
+        "condition": "Idąc w stronę Zamku, wykonaj instrukcję bieżącego pola. Na Moście przechodzisz o jedno pole na turę.",
+        "source": {
+          "file": "asset_sources/skany/podstawka/instrukcja.pdf",
+          "page": 6,
+          "section": "10.3–10.5"
+        }
+      },
+      {
+        "start": "pulapka",
+        "end": "wejscie_zachod",
+        "two_way": false,
+        "kind": "path",
+        "condition": "Idąc w stronę Zamku, wykonaj instrukcję bieżącego pola. Na Moście przechodzisz o jedno pole na turę.",
+        "source": {
+          "file": "asset_sources/skany/podstawka/instrukcja.pdf",
+          "page": 6,
+          "section": "10.3–10.5"
+        }
+      },
+      {
+        "start": "pulapka",
+        "end": "gra_ze_smiercia",
+        "two_way": false,
+        "kind": "path",
+        "condition": "Idąc w stronę Zamku, wykonaj instrukcję bieżącego pola. Na Moście przechodzisz o jedno pole na turę.",
+        "source": {
+          "file": "asset_sources/skany/podstawka/instrukcja.pdf",
+          "page": 6,
+          "section": "10.3–10.5"
+        }
+      },
+      {
+        "start": "gra_ze_smiercia",
+        "end": "pulapka",
+        "two_way": false,
+        "kind": "path",
+        "condition": "Idąc w stronę Zamku, wykonaj instrukcję bieżącego pola. Na Moście przechodzisz o jedno pole na turę.",
+        "source": {
+          "file": "asset_sources/skany/podstawka/instrukcja.pdf",
+          "page": 6,
+          "section": "10.3–10.5"
+        }
+      },
+      {
+        "start": "gra_ze_smiercia",
+        "end": "demon_zaglady",
+        "two_way": false,
+        "kind": "path",
+        "condition": "Idąc w stronę Zamku, wykonaj instrukcję bieżącego pola. Na Moście przechodzisz o jedno pole na turę.",
+        "source": {
+          "file": "asset_sources/skany/podstawka/instrukcja.pdf",
+          "page": 6,
+          "section": "10.3–10.5"
+        }
+      },
+      {
+        "start": "demon_zaglady",
+        "end": "gra_ze_smiercia",
+        "two_way": false,
+        "kind": "path",
+        "condition": "Idąc w stronę Zamku, wykonaj instrukcję bieżącego pola. Na Moście przechodzisz o jedno pole na turę.",
+        "source": {
+          "file": "asset_sources/skany/podstawka/instrukcja.pdf",
+          "page": 6,
+          "section": "10.3–10.5"
+        }
+      },
+      {
+        "start": "demon_zaglady",
+        "end": "zamek_bestii",
+        "two_way": false,
+        "kind": "path",
+        "condition": "Idąc w stronę Zamku, wykonaj instrukcję bieżącego pola. Na Moście przechodzisz o jedno pole na turę. Wejście wymaga Tarczy Tolimana.",
+        "source": {
+          "file": "asset_sources/skany/podstawka/instrukcja.pdf",
+          "page": 6,
+          "section": "10.3–10.5"
+        }
+      },
+      {
+        "start": "zamek_bestii",
+        "end": "demon_zaglady",
+        "two_way": false,
+        "kind": "path",
+        "condition": "Idąc w stronę Zamku, wykonaj instrukcję bieżącego pola. Na Moście przechodzisz o jedno pole na turę.",
+        "source": {
+          "file": "asset_sources/skany/podstawka/instrukcja.pdf",
+          "page": 6,
+          "section": "10.3–10.5"
+        }
+      },
+      {
+        "start": "zamek_bestii",
+        "end": "monstrum",
+        "two_way": false,
+        "kind": "path",
+        "condition": "Idąc w stronę Zamku, wykonaj instrukcję bieżącego pola. Na Moście przechodzisz o jedno pole na turę.",
+        "source": {
+          "file": "asset_sources/skany/podstawka/instrukcja.pdf",
+          "page": 6,
+          "section": "10.3–10.5"
+        }
+      },
+      {
+        "start": "monstrum",
+        "end": "zamek_bestii",
+        "two_way": false,
+        "kind": "path",
+        "condition": "Idąc w stronę Zamku, wykonaj instrukcję bieżącego pola. Na Moście przechodzisz o jedno pole na turę. Wejście wymaga Tarczy Tolimana.",
+        "source": {
+          "file": "asset_sources/skany/podstawka/instrukcja.pdf",
+          "page": 6,
+          "section": "10.3–10.5"
+        }
+      },
+      {
+        "start": "monstrum",
+        "end": "cerber",
+        "two_way": false,
+        "kind": "path",
+        "condition": "Idąc w stronę Zamku, wykonaj instrukcję bieżącego pola. Na Moście przechodzisz o jedno pole na turę.",
+        "source": {
+          "file": "asset_sources/skany/podstawka/instrukcja.pdf",
+          "page": 6,
+          "section": "10.3–10.5"
+        }
+      },
+      {
+        "start": "cerber",
+        "end": "monstrum",
+        "two_way": false,
+        "kind": "path",
+        "condition": "Idąc w stronę Zamku, wykonaj instrukcję bieżącego pola. Na Moście przechodzisz o jedno pole na turę.",
+        "source": {
+          "file": "asset_sources/skany/podstawka/instrukcja.pdf",
+          "page": 6,
+          "section": "10.3–10.5"
+        }
+      },
+      {
+        "start": "cerber",
+        "end": "magiczna_pulapka",
+        "two_way": false,
+        "kind": "path",
+        "condition": "Idąc w stronę Zamku, wykonaj instrukcję bieżącego pola. Na Moście przechodzisz o jedno pole na turę.",
+        "source": {
+          "file": "asset_sources/skany/podstawka/instrukcja.pdf",
+          "page": 6,
+          "section": "10.3–10.5"
+        }
+      },
+      {
+        "start": "magiczna_pulapka",
+        "end": "cerber",
+        "two_way": false,
+        "kind": "path",
+        "condition": "Idąc w stronę Zamku, wykonaj instrukcję bieżącego pola. Na Moście przechodzisz o jedno pole na turę.",
+        "source": {
+          "file": "asset_sources/skany/podstawka/instrukcja.pdf",
+          "page": 6,
+          "section": "10.3–10.5"
+        }
+      },
+      {
+        "start": "magiczna_pulapka",
+        "end": "wejscie_wschod",
+        "two_way": false,
+        "kind": "path",
+        "condition": "Idąc w stronę Zamku, wykonaj instrukcję bieżącego pola. Na Moście przechodzisz o jedno pole na turę.",
+        "source": {
+          "file": "asset_sources/skany/podstawka/instrukcja.pdf",
+          "page": 6,
+          "section": "10.3–10.5"
+        }
+      },
+      {
+        "start": "wejscie_wschod",
+        "end": "magiczna_pulapka",
+        "two_way": false,
+        "kind": "path",
+        "condition": "Idąc w stronę Zamku, wykonaj instrukcję bieżącego pola. Na Moście przechodzisz o jedno pole na turę.",
+        "source": {
+          "file": "asset_sources/skany/podstawka/instrukcja.pdf",
+          "page": 6,
+          "section": "10.3–10.5"
+        }
+      },
+      {
+        "start": "demon_zaglady",
+        "end": "monstrum",
+        "two_way": true,
+        "kind": "shortcut",
+        "condition": "Postać omija Zamek Bestii.",
+        "source": {
+          "file": "asset_sources/skany/podstawka/instrukcja.pdf",
+          "page": 6,
+          "section": "10.4"
+        }
+      },
+      {
+        "start": "ruiny_twierdzy",
+        "end": "wejscie_zachod",
+        "two_way": false,
+        "kind": "transfer",
+        "condition": "Magiczny Miecz, pokonanie Kamiennego Potwora i co najmniej jeden krok po dotarciu na pole przed Mostem. Wejście kończy ruch.",
+        "source": {
+          "file": "asset_sources/skany/podstawka/instrukcja.pdf",
+          "page": 7,
+          "section": "11.9–11.11"
+        }
+      },
+      {
+        "start": "wejscie_zachod",
+        "end": "ruiny_twierdzy",
+        "two_way": false,
+        "kind": "transfer",
+        "condition": "Zejście z Kamiennego Mostu.",
+        "source": {
+          "file": "asset_sources/skany/podstawka/instrukcja.pdf",
+          "page": 6,
+          "section": "10.3–10.4"
+        }
+      },
+      {
+        "start": "wymarle_miasto",
+        "end": "wejscie_wschod",
+        "two_way": false,
+        "kind": "transfer",
+        "condition": "Magiczny Miecz, pokonanie Ducha Skał i co najmniej jeden krok po dotarciu na pole przed Mostem. Wejście kończy ruch.",
+        "source": {
+          "file": "asset_sources/skany/podstawka/instrukcja.pdf",
+          "page": 7,
+          "section": "11.9–11.11"
+        }
+      },
+      {
+        "start": "wejscie_wschod",
+        "end": "wymarle_miasto",
+        "two_way": false,
+        "kind": "transfer",
+        "condition": "Zejście z Kamiennego Mostu.",
+        "source": {
+          "file": "asset_sources/skany/podstawka/instrukcja.pdf",
+          "page": 6,
+          "section": "10.3–10.4"
+        }
+      },
+      {
+        "start": "uroczysko",
+        "end": "las_blednych_ogni",
+        "two_way": false,
+        "kind": "transfer",
+        "condition": "Próba przeprawy według instrukcji Uroczyska.",
+        "source": {
+          "file": "asset_sources/skany/podstawka/instrukcja.pdf",
+          "page": 6,
+          "section": "11.1–11.3"
+        }
+      },
+      {
+        "start": "las_blednych_ogni",
+        "end": "uroczysko",
+        "two_way": false,
+        "kind": "transfer",
+        "condition": "Przeprawa z Kręgu Środkowego do Dolnego.",
+        "source": {
+          "file": "asset_sources/skany/podstawka/instrukcja.pdf",
+          "page": 7,
+          "section": "11.3"
+        }
+      },
+      {
+        "start": "przelecz_wichrow",
+        "end": "dolina_czaszek",
+        "two_way": false,
+        "kind": "transfer",
+        "condition": "Pokonaj Rycerza Wiecznych Śniegów.",
+        "source": {
+          "file": "asset_sources/skany/podstawka/instrukcja.pdf",
+          "page": 7,
+          "section": "11.5–11.8"
+        }
+      },
+      {
+        "start": "dolina_czaszek",
+        "end": "przelecz_wichrow",
+        "two_way": false,
+        "kind": "transfer",
+        "condition": "Przeprawa przez Lodowy Las do Kręgu Środkowego.",
+        "source": {
+          "file": "asset_sources/skany/podstawka/instrukcja.pdf",
+          "page": 7,
+          "section": "11.5–11.8"
+        }
+      },
+      {
+        "start": "przeprawa_polnoc",
+        "end": "przeprawa_poludnie",
+        "two_way": true,
+        "kind": "transfer",
+        "condition": "Zapłać przewoźnikowi 1 sztukę złota lub użyj Łodzi.",
+        "source": {
+          "field": "podstawka.przeprawa_polnoc"
+        }
+      },
+      {
+        "start": "straznik_magicznych_wrot",
+        "end": "magiczne_wrota",
+        "two_way": false,
+        "kind": "path",
+        "condition": "Zapłać 1 sztukę złota. W przeciwnym wypadku tracisz 1 Życie.",
+        "source": {
+          "field": "podstawka.straznik_magicznych_wrot"
+        }
+      },
+      {
+        "start": "kurhan",
+        "end": "jaskinia.wejscie",
+        "two_way": false,
+        "kind": "transfer",
+        "condition": "Zakończ ruch na Kurhanie i wybierz wejście zamiast rzutu z instrukcji pola. Przejście następuje w następnej turze.",
+        "source": {
+          "file": "asset_sources/skany/jaskinia/instrukcja.pdf",
+          "page": 5,
+          "section": "11.1"
+        }
+      },
+      {
+        "start": "grod",
+        "end": "grod.wrota",
+        "two_way": false,
+        "kind": "transfer",
+        "condition": "Po zakończeniu ruchu na polu Gród możesz natychmiast przenieść się do Wrót.",
+        "source": {
+          "file": "asset_sources/skany/grod/instrukcja.pdf",
+          "page": 3,
+          "section": "II"
+        }
+      },
+      {
+        "start": "krypta_upiorow",
+        "end": "krypta_upiorow.bramy_odchlani",
+        "two_way": false,
+        "kind": "transfer",
+        "condition": "Dobrowolne wejście po zakończeniu ruchu na polu Krypty. Zostaw środki transportu.",
+        "source": {
+          "file": "asset_sources/skany/krypta_upiorow/instrukcja.pdf",
+          "page": 2,
+          "section": "III.2–3"
+        }
+      },
+      {
+        "start": "pulapka",
+        "end": "wejscie_zachod",
+        "two_way": false,
+        "kind": "relocation",
+        "condition": "Wynik pułapki po odjęciu odpowiedniej cechy: 1.",
+        "source": {
+          "file": "asset_sources/skany/podstawka/instrukcja.pdf",
+          "page": 9,
+          "section": "Kamienny Most"
+        }
+      },
+      {
+        "start": "pulapka",
+        "end": "ruiny_twierdzy",
+        "two_way": false,
+        "kind": "relocation",
+        "condition": "Wynik pułapki po odjęciu odpowiedniej cechy: 2–3.",
+        "source": {
+          "file": "asset_sources/skany/podstawka/instrukcja.pdf",
+          "page": 9,
+          "section": "Kamienny Most"
+        }
+      },
+      {
+        "start": "pulapka",
+        "end": "twierdza_strzegaca_drog",
+        "two_way": false,
+        "kind": "relocation",
+        "condition": "Wynik pułapki po odjęciu odpowiedniej cechy: 4–5.",
+        "source": {
+          "file": "asset_sources/skany/podstawka/instrukcja.pdf",
+          "page": 9,
+          "section": "Kamienny Most"
+        }
+      },
+      {
+        "start": "pulapka",
+        "end": "osada",
+        "two_way": false,
+        "kind": "relocation",
+        "condition": "Wynik pułapki po odjęciu odpowiedniej cechy: 6 lub więcej.",
+        "source": {
+          "file": "asset_sources/skany/podstawka/instrukcja.pdf",
+          "page": 9,
+          "section": "Kamienny Most"
+        }
+      },
+      {
+        "start": "magiczna_pulapka",
+        "end": "wejscie_wschod",
+        "two_way": false,
+        "kind": "relocation",
+        "condition": "Wynik pułapki po odjęciu odpowiedniej cechy: 1.",
+        "source": {
+          "file": "asset_sources/skany/podstawka/instrukcja.pdf",
+          "page": 9,
+          "section": "Kamienny Most"
+        }
+      },
+      {
+        "start": "magiczna_pulapka",
+        "end": "wymarle_miasto",
+        "two_way": false,
+        "kind": "relocation",
+        "condition": "Wynik pułapki po odjęciu odpowiedniej cechy: 2–3.",
+        "source": {
+          "file": "asset_sources/skany/podstawka/instrukcja.pdf",
+          "page": 9,
+          "section": "Kamienny Most"
+        }
+      },
+      {
+        "start": "magiczna_pulapka",
+        "end": "swiatynia_bogini_nemed",
+        "two_way": false,
+        "kind": "relocation",
+        "condition": "Wynik pułapki po odjęciu odpowiedniej cechy: 4–5.",
+        "source": {
+          "file": "asset_sources/skany/podstawka/instrukcja.pdf",
+          "page": 9,
+          "section": "Kamienny Most"
+        }
+      },
+      {
+        "start": "magiczna_pulapka",
+        "end": "karczma",
+        "two_way": false,
+        "kind": "relocation",
+        "condition": "Wynik pułapki po odjęciu odpowiedniej cechy: 6 lub więcej.",
+        "source": {
+          "file": "asset_sources/skany/podstawka/instrukcja.pdf",
+          "page": 9,
+          "section": "Kamienny Most"
+        }
+      }
+    ],
+    "transfers": [
+      {
+        "start": {
+          "board": "podstawka"
+        },
+        "end": {
+          "field": "jaskinia.wejscie"
+        },
+        "condition": "Karta Grota leży na polu. Postać kończy tam ruch i wybiera wejście zamiast rzutu. Przejście następuje w kolejnej turze.",
+        "source": {
+          "file": "asset_sources/skany/jaskinia/instrukcja.pdf",
+          "page": 5,
+          "section": "11.1"
+        },
+        "card_ids": [
+          "podstawka.zdarzenia_8.r03_c04"
+        ]
+      },
+      {
+        "start": {
+          "board": "podstawka"
+        },
+        "end": {
+          "field": "labirynt_magow.kamienne_wrota"
+        },
+        "condition": "Karta Wejścia leży na polu, na którym Postać zakończyła ruch. Wejście w kolejnym ruchu jest dobrowolne i kończy ruch.",
+        "source": {
+          "file": "asset_sources/skany/labirynt_magow/instrukcja.pdf",
+          "page": 3,
+          "section": "5"
+        },
+        "card_ids": [
+          "labirynt_magow.karty_zdarzen_2.r04_c02"
+        ]
+      },
+      {
+        "start": {
+          "board": "podstawka"
+        },
+        "end": {
+          "field": "krypta_upiorow.bramy_odchlani"
+        },
+        "condition": "Wyciągnięcie Strażnika Grobowca przenosi do Bram i kosztuje 1 punkt Życia.",
+        "source": {
+          "file": "asset_sources/skany/krypta_upiorow/instrukcja.pdf",
+          "page": 2,
+          "section": "III.1, III.3"
+        },
+        "card_ids": [
+          "krypta_upiorow.karty_krypty_2_zaklecia.r04_c05",
+          "krypta_upiorow.piony_postaci_smok_i_ksiezniczka.r02_c05"
+        ]
+      },
+      {
+        "start": {
+          "board": "podstawka",
+          "area": "dolny_krag"
+        },
+        "end": {
+          "board": "podstawka",
+          "area": "srodkowy_krag"
+        },
+        "condition": "Trzęsawiska w dowolnym miejscu z Łodzią.",
+        "source": {
+          "file": "asset_sources/skany/podstawka/instrukcja.pdf",
+          "page": 6,
+          "section": "11.2, 11.6"
+        },
+        "card_ids": []
+      },
+      {
+        "start": {
+          "board": "podstawka",
+          "area": "srodkowy_krag"
+        },
+        "end": {
+          "board": "podstawka",
+          "area": "gorny_krag"
+        },
+        "condition": "Lodowy Las w dowolnym miejscu z Latarnią.",
+        "source": {
+          "file": "asset_sources/skany/podstawka/instrukcja.pdf",
+          "page": 7,
+          "section": "11.2, 11.6"
+        },
+        "card_ids": []
+      }
+    ]
+  },
+  "jaskinia": {
+    "links": [],
+    "transfers": []
+  },
+  "grod": {
+    "links": [
+      {
+        "start": "wrota",
+        "end": "plac_solny",
+        "two_way": false,
+        "kind": "path",
+        "condition": "Przy wejściu z Wrót idź na Plac Solny i wykonaj jego instrukcję.",
+        "source": {
+          "file": "asset_sources/skany/grod/instrukcja.pdf",
+          "page": 3,
+          "section": "II"
+        }
+      },
+      {
+        "start": "plac_solny",
+        "end": "wrota",
+        "two_way": false,
+        "kind": "path",
+        "condition": "Wyjście w kierunku Wrót.",
+        "source": {
+          "file": "asset_sources/skany/grod/instrukcja.pdf",
+          "page": 4,
+          "section": "VI"
+        }
+      },
+      {
+        "start": "wrota",
+        "end": "podstawka.grod",
+        "two_way": false,
+        "kind": "transfer",
+        "condition": "Zakończ ruch na polu Gród. Wyjęcie spod Prawa skutkuje aresztowaniem.",
+        "source": {
+          "file": "asset_sources/skany/grod/instrukcja.pdf",
+          "page": 4,
+          "section": "VI"
+        }
+      },
+      {
+        "start": "wrota",
+        "end": "wieza",
+        "two_way": false,
+        "kind": "relocation",
+        "condition": "Próba wyjścia przez Wrota przez Wyjętego spod Prawa.",
+        "source": {
+          "file": "asset_sources/skany/grod/instrukcja.pdf",
+          "page": 4,
+          "section": "VI"
+        }
+      },
+      {
+        "start": "ulica_bagienna",
+        "end": "stajnie",
+        "two_way": false,
+        "kind": "path",
+        "condition": "Wejście do budynku kończy ruch.",
+        "source": {
+          "file": "asset_sources/skany/grod/instrukcja.pdf",
+          "page": 4,
+          "section": "V"
+        }
+      },
+      {
+        "start": "ulica_bagienna",
+        "end": "gospoda",
+        "two_way": false,
+        "kind": "path",
+        "condition": "Wejście do budynku kończy ruch.",
+        "source": {
+          "file": "asset_sources/skany/grod/instrukcja.pdf",
+          "page": 4,
+          "section": "V"
+        }
+      },
+      {
+        "start": "zaulek_glupcow",
+        "end": "alchemik",
+        "two_way": false,
+        "kind": "path",
+        "condition": "Wejście do budynku kończy ruch.",
+        "source": {
+          "file": "asset_sources/skany/grod/instrukcja.pdf",
+          "page": 4,
+          "section": "V"
+        }
+      },
+      {
+        "start": "ulica_poboznych_kpiarzy",
+        "end": "swiatynia",
+        "two_way": false,
+        "kind": "path",
+        "condition": "Wejście do budynku kończy ruch.",
+        "source": {
+          "file": "asset_sources/skany/grod/instrukcja.pdf",
+          "page": 4,
+          "section": "V"
+        }
+      },
+      {
+        "start": "ulica_poboznych_kpiarzy",
+        "end": "wieza",
+        "two_way": false,
+        "kind": "path",
+        "condition": "Wejście do budynku kończy ruch.",
+        "source": {
+          "file": "asset_sources/skany/grod/instrukcja.pdf",
+          "page": 4,
+          "section": "V"
+        }
+      },
+      {
+        "start": "ulica_poboznych_kpiarzy",
+        "end": "alchemik",
+        "two_way": false,
+        "kind": "path",
+        "condition": "Wejście do budynku kończy ruch.",
+        "source": {
+          "file": "asset_sources/skany/grod/instrukcja.pdf",
+          "page": 4,
+          "section": "V"
+        }
+      },
+      {
+        "start": "zaulek_wydrwigroszow",
+        "end": "gildia_kupcow",
+        "two_way": false,
+        "kind": "path",
+        "condition": "Wejście do budynku kończy ruch.",
+        "source": {
+          "file": "asset_sources/skany/grod/instrukcja.pdf",
+          "page": 4,
+          "section": "V"
+        }
+      },
+      {
+        "start": "zaulek_wydrwigroszow",
+        "end": "warsztat_platnerski",
+        "two_way": false,
+        "kind": "path",
+        "condition": "Wejście do budynku kończy ruch.",
+        "source": {
+          "file": "asset_sources/skany/grod/instrukcja.pdf",
+          "page": 4,
+          "section": "V"
+        }
+      },
+      {
+        "start": "most_zwodzony",
+        "end": "zamek_ksiazecy",
+        "two_way": false,
+        "kind": "path",
+        "condition": "Wejście do budynku kończy ruch.",
+        "source": {
+          "file": "asset_sources/skany/grod/instrukcja.pdf",
+          "page": 4,
+          "section": "V"
+        }
+      },
+      {
+        "start": "most_cechowy",
+        "end": "kram_czarnoksieski",
+        "two_way": false,
+        "kind": "path",
+        "condition": "Wejście do budynku kończy ruch.",
+        "source": {
+          "file": "asset_sources/skany/grod/instrukcja.pdf",
+          "page": 4,
+          "section": "V"
+        }
+      },
+      {
+        "start": "most_cechowy",
+        "end": "wrozka",
+        "two_way": false,
+        "kind": "path",
+        "condition": "Wejście do budynku kończy ruch.",
+        "source": {
+          "file": "asset_sources/skany/grod/instrukcja.pdf",
+          "page": 4,
+          "section": "V"
+        }
+      },
+      {
+        "start": "zaulek_gadulow",
+        "end": "wrozka",
+        "two_way": false,
+        "kind": "path",
+        "condition": "Wejście do budynku kończy ruch.",
+        "source": {
+          "file": "asset_sources/skany/grod/instrukcja.pdf",
+          "page": 4,
+          "section": "V"
+        }
+      },
+      {
+        "start": "zaulek_gadulow",
+        "end": "warsztat_platnerski",
+        "two_way": false,
+        "kind": "path",
+        "condition": "Wejście do budynku kończy ruch.",
+        "source": {
+          "file": "asset_sources/skany/grod/instrukcja.pdf",
+          "page": 4,
+          "section": "V"
+        }
+      },
+      {
+        "start": "most_lekkoduchow",
+        "end": "medyk",
+        "two_way": false,
+        "kind": "path",
+        "condition": "Wejście do budynku kończy ruch.",
+        "source": {
+          "file": "asset_sources/skany/grod/instrukcja.pdf",
+          "page": 4,
+          "section": "V"
+        }
+      },
+      {
+        "start": "most_lekkoduchow",
+        "end": "gildia_medrcow",
+        "two_way": false,
+        "kind": "path",
+        "condition": "Wejście do budynku kończy ruch.",
+        "source": {
+          "file": "asset_sources/skany/grod/instrukcja.pdf",
+          "page": 4,
+          "section": "V"
+        }
+      },
+      {
+        "start": "plac_solny",
+        "end": "gospoda",
+        "two_way": false,
+        "kind": "path",
+        "condition": "Wejście do budynku kończy ruch.",
+        "source": {
+          "file": "asset_sources/skany/grod/instrukcja.pdf",
+          "page": 4,
+          "section": "V"
+        }
+      },
+      {
+        "start": "plac_solny",
+        "end": "medyk",
+        "two_way": false,
+        "kind": "path",
+        "condition": "Wejście do budynku kończy ruch.",
+        "source": {
+          "file": "asset_sources/skany/grod/instrukcja.pdf",
+          "page": 4,
+          "section": "V"
+        }
+      },
+      {
+        "start": "plac_solny",
+        "end": "gildia_medrcow",
+        "two_way": false,
+        "kind": "path",
+        "condition": "Wejście do budynku kończy ruch.",
+        "source": {
+          "file": "asset_sources/skany/grod/instrukcja.pdf",
+          "page": 4,
+          "section": "V"
+        }
+      },
+      {
+        "start": "ulica_krzykliwych_madrali",
+        "end": "przeprawa",
+        "two_way": false,
+        "kind": "path",
+        "condition": "Wejście do budynku kończy ruch.",
+        "source": {
+          "file": "asset_sources/skany/grod/instrukcja.pdf",
+          "page": 4,
+          "section": "V"
+        }
+      },
+      {
+        "start": "wrozka",
+        "end": "labirynt_magow.kamienne_wrota",
+        "two_way": false,
+        "kind": "transfer",
+        "condition": "Na życzenie Postaci. Wynik rzutu dwiema kostkami nie przekracza sumy Magii i Miecza.",
+        "source": {
+          "field": "grod.wrozka"
+        }
+      },
+      {
+        "start": "swiatynia",
+        "end": "podstawka.swiatynia_bogini_nemed",
+        "two_way": false,
+        "kind": "relocation",
+        "condition": "Wynik modlitwy: 9 na dwóch kostkach.",
+        "source": {
+          "field": "grod.swiatynia"
+        }
+      },
+      {
+        "start": "swiatynia",
+        "end": "podstawka.swiatynia_tolimana",
+        "two_way": false,
+        "kind": "relocation",
+        "condition": "Wynik modlitwy: 10 na dwóch kostkach.",
+        "source": {
+          "field": "grod.swiatynia"
+        }
+      }
+    ],
+    "transfers": [
+      {
+        "start": {
+          "field": "grod.przeprawa"
+        },
+        "end": {
+          "board": "podstawka",
+          "area": "srodkowy_krag"
+        },
+        "condition": "Przewoźnik za 2 sztuki złota. Przy darmowej przeprawie obszar wyjścia i wybór gracza wymagają porównania opisu pola z rozdziałem VI.",
+        "source": {
+          "file": "asset_sources/skany/grod/instrukcja.pdf",
+          "page": 4,
+          "section": "VI"
+        },
+        "card_ids": []
+      },
+      {
+        "start": {
+          "field": "grod.gospoda"
+        },
+        "end": {
+          "board": "podstawka",
+          "area": "srodkowy_krag"
+        },
+        "condition": "Jeżeli wyrzucisz 1, przewoźnik oferuje przeprawę za 1 sztukę złota.",
+        "source": {
+          "field": "grod.gospoda"
+        },
+        "card_ids": []
+      }
+    ]
+  },
+  "labirynt_magow": {
+    "links": [
+      {
+        "start": "korytarz_krolewski",
+        "end": "kamienne_wrota",
+        "two_way": false,
+        "kind": "retreat",
+        "condition": "Cofnięcie wyłącznie na skutek instrukcji, przegranej walki lub wycofania się z Labiryntu.",
+        "source": {
+          "file": "asset_sources/skany/labirynt_magow/instrukcja.pdf",
+          "page": 4,
+          "section": "6.4, 7.3"
+        }
+      },
+      {
+        "start": "komnata_tajemnic",
+        "end": "korytarz_krolewski",
+        "two_way": false,
+        "kind": "retreat",
+        "condition": "Cofnięcie wyłącznie na skutek instrukcji, przegranej walki lub wycofania się z Labiryntu.",
+        "source": {
+          "file": "asset_sources/skany/labirynt_magow/instrukcja.pdf",
+          "page": 4,
+          "section": "6.4, 7.3"
+        }
+      },
+      {
+        "start": "korytarz_zaklec",
+        "end": "komnata_tajemnic",
+        "two_way": false,
+        "kind": "retreat",
+        "condition": "Cofnięcie wyłącznie na skutek instrukcji, przegranej walki lub wycofania się z Labiryntu.",
+        "source": {
+          "file": "asset_sources/skany/labirynt_magow/instrukcja.pdf",
+          "page": 4,
+          "section": "6.4, 7.3"
+        }
+      },
+      {
+        "start": "pracownia_alchemika",
+        "end": "korytarz_zaklec",
+        "two_way": false,
+        "kind": "retreat",
+        "condition": "Cofnięcie wyłącznie na skutek instrukcji, przegranej walki lub wycofania się z Labiryntu.",
+        "source": {
+          "file": "asset_sources/skany/labirynt_magow/instrukcja.pdf",
+          "page": 4,
+          "section": "6.4, 7.3"
+        }
+      },
+      {
+        "start": "korytarz_milczenia",
+        "end": "pracownia_alchemika",
+        "two_way": false,
+        "kind": "retreat",
+        "condition": "Cofnięcie wyłącznie na skutek instrukcji, przegranej walki lub wycofania się z Labiryntu.",
+        "source": {
+          "file": "asset_sources/skany/labirynt_magow/instrukcja.pdf",
+          "page": 4,
+          "section": "6.4, 7.3"
+        }
+      },
+      {
+        "start": "komnata_strazy",
+        "end": "korytarz_milczenia",
+        "two_way": false,
+        "kind": "retreat",
+        "condition": "Cofnięcie wyłącznie na skutek instrukcji, przegranej walki lub wycofania się z Labiryntu.",
+        "source": {
+          "file": "asset_sources/skany/labirynt_magow/instrukcja.pdf",
+          "page": 4,
+          "section": "6.4, 7.3"
+        }
+      },
+      {
+        "start": "komnata_wrozb",
+        "end": "komnata_strazy",
+        "two_way": false,
+        "kind": "retreat",
+        "condition": "Cofnięcie wyłącznie na skutek instrukcji, przegranej walki lub wycofania się z Labiryntu.",
+        "source": {
+          "file": "asset_sources/skany/labirynt_magow/instrukcja.pdf",
+          "page": 4,
+          "section": "6.4, 7.3"
+        }
+      },
+      {
+        "start": "korytarz_ksiazecy",
+        "end": "komnata_wrozb",
+        "two_way": false,
+        "kind": "retreat",
+        "condition": "Cofnięcie wyłącznie na skutek instrukcji, przegranej walki lub wycofania się z Labiryntu.",
+        "source": {
+          "file": "asset_sources/skany/labirynt_magow/instrukcja.pdf",
+          "page": 4,
+          "section": "6.4, 7.3"
+        }
+      },
+      {
+        "start": "sala_kaplanska",
+        "end": "korytarz_ksiazecy",
+        "two_way": false,
+        "kind": "retreat",
+        "condition": "Cofnięcie wyłącznie na skutek instrukcji, przegranej walki lub wycofania się z Labiryntu.",
+        "source": {
+          "file": "asset_sources/skany/labirynt_magow/instrukcja.pdf",
+          "page": 4,
+          "section": "6.4, 7.3"
+        }
+      },
+      {
+        "start": "komnata_czarow",
+        "end": "sala_kaplanska",
+        "two_way": false,
+        "kind": "retreat",
+        "condition": "Cofnięcie wyłącznie na skutek instrukcji, przegranej walki lub wycofania się z Labiryntu.",
+        "source": {
+          "file": "asset_sources/skany/labirynt_magow/instrukcja.pdf",
+          "page": 4,
+          "section": "6.4, 7.3"
+        }
+      },
+      {
+        "start": "studnia_ofiar",
+        "end": "komnata_czarow",
+        "two_way": false,
+        "kind": "retreat",
+        "condition": "Cofnięcie wyłącznie na skutek instrukcji, przegranej walki lub wycofania się z Labiryntu.",
+        "source": {
+          "file": "asset_sources/skany/labirynt_magow/instrukcja.pdf",
+          "page": 4,
+          "section": "6.4, 7.3"
+        }
+      },
+      {
+        "start": "komnata_map",
+        "end": "studnia_ofiar",
+        "two_way": false,
+        "kind": "retreat",
+        "condition": "Cofnięcie wyłącznie na skutek instrukcji, przegranej walki lub wycofania się z Labiryntu.",
+        "source": {
+          "file": "asset_sources/skany/labirynt_magow/instrukcja.pdf",
+          "page": 4,
+          "section": "6.4, 7.3"
+        }
+      },
+      {
+        "start": "lochy",
+        "end": "komnata_map",
+        "two_way": false,
+        "kind": "retreat",
+        "condition": "Cofnięcie wyłącznie na skutek instrukcji, przegranej walki lub wycofania się z Labiryntu.",
+        "source": {
+          "file": "asset_sources/skany/labirynt_magow/instrukcja.pdf",
+          "page": 4,
+          "section": "6.4, 7.3"
+        }
+      },
+      {
+        "start": "sala_tortur",
+        "end": "lochy",
+        "two_way": false,
+        "kind": "retreat",
+        "condition": "Cofnięcie wyłącznie na skutek instrukcji, przegranej walki lub wycofania się z Labiryntu.",
+        "source": {
+          "file": "asset_sources/skany/labirynt_magow/instrukcja.pdf",
+          "page": 4,
+          "section": "6.4, 7.3"
+        }
+      },
+      {
+        "start": "zbrojownia",
+        "end": "sala_tortur",
+        "two_way": false,
+        "kind": "retreat",
+        "condition": "Cofnięcie wyłącznie na skutek instrukcji, przegranej walki lub wycofania się z Labiryntu.",
+        "source": {
+          "file": "asset_sources/skany/labirynt_magow/instrukcja.pdf",
+          "page": 4,
+          "section": "6.4, 7.3"
+        }
+      },
+      {
+        "start": "komnata_mroku",
+        "end": "zbrojownia",
+        "two_way": false,
+        "kind": "retreat",
+        "condition": "Cofnięcie wyłącznie na skutek instrukcji, przegranej walki lub wycofania się z Labiryntu.",
+        "source": {
+          "file": "asset_sources/skany/labirynt_magow/instrukcja.pdf",
+          "page": 4,
+          "section": "6.4, 7.3"
+        }
+      },
+      {
+        "start": "krypta",
+        "end": "komnata_mroku",
+        "two_way": false,
+        "kind": "retreat",
+        "condition": "Cofnięcie wyłącznie na skutek instrukcji, przegranej walki lub wycofania się z Labiryntu.",
+        "source": {
+          "file": "asset_sources/skany/labirynt_magow/instrukcja.pdf",
+          "page": 4,
+          "section": "6.4, 7.3"
+        }
+      },
+      {
+        "start": "komnata_czarnoksieznikow",
+        "end": "krypta",
+        "two_way": false,
+        "kind": "retreat",
+        "condition": "Cofnięcie wyłącznie na skutek instrukcji, przegranej walki lub wycofania się z Labiryntu.",
+        "source": {
+          "file": "asset_sources/skany/labirynt_magow/instrukcja.pdf",
+          "page": 4,
+          "section": "6.4, 7.3"
+        }
+      },
+      {
+        "start": "zloty_korytarz",
+        "end": "komnata_czarnoksieznikow",
+        "two_way": false,
+        "kind": "retreat",
+        "condition": "Cofnięcie wyłącznie na skutek instrukcji, przegranej walki lub wycofania się z Labiryntu.",
+        "source": {
+          "file": "asset_sources/skany/labirynt_magow/instrukcja.pdf",
+          "page": 4,
+          "section": "6.4, 7.3"
+        }
+      },
+      {
+        "start": "skarbiec",
+        "end": "zloty_korytarz",
+        "two_way": false,
+        "kind": "retreat",
+        "condition": "Cofnięcie wyłącznie na skutek instrukcji, przegranej walki lub wycofania się z Labiryntu.",
+        "source": {
+          "file": "asset_sources/skany/labirynt_magow/instrukcja.pdf",
+          "page": 4,
+          "section": "6.4, 7.3"
+        }
+      },
+      {
+        "start": "korytarz_zwierciadel",
+        "end": "skarbiec",
+        "two_way": false,
+        "kind": "retreat",
+        "condition": "Cofnięcie wyłącznie na skutek instrukcji, przegranej walki lub wycofania się z Labiryntu.",
+        "source": {
+          "file": "asset_sources/skany/labirynt_magow/instrukcja.pdf",
+          "page": 4,
+          "section": "6.4, 7.3"
+        }
+      },
+      {
+        "start": "komnata_madrosci",
+        "end": "korytarz_zwierciadel",
+        "two_way": false,
+        "kind": "retreat",
+        "condition": "Cofnięcie wyłącznie na skutek instrukcji, przegranej walki lub wycofania się z Labiryntu.",
+        "source": {
+          "file": "asset_sources/skany/labirynt_magow/instrukcja.pdf",
+          "page": 4,
+          "section": "6.4, 7.3"
+        }
+      },
+      {
+        "start": "komnata_magicznych_formul",
+        "end": "komnata_madrosci",
+        "two_way": false,
+        "kind": "retreat",
+        "condition": "Cofnięcie wyłącznie na skutek instrukcji, przegranej walki lub wycofania się z Labiryntu.",
+        "source": {
+          "file": "asset_sources/skany/labirynt_magow/instrukcja.pdf",
+          "page": 4,
+          "section": "6.4, 7.3"
+        }
+      },
+      {
+        "start": "komnata_wrozb",
+        "end": "skarbiec",
+        "two_way": false,
+        "kind": "shortcut",
+        "condition": "Pokonaj Demona Labiryntu (Magia 6).",
+        "source": {
+          "file": "asset_sources/skany/labirynt_magow/instrukcja.pdf",
+          "page": 3,
+          "section": "6.1"
+        }
+      },
+      {
+        "start": "komnata_magicznych_formul",
+        "end": "komnata_magow",
+        "two_way": false,
+        "kind": "path",
+        "condition": "Zatrzymaj się na polu formuł. Przejście wymaga wykonania jego instrukcji.",
+        "source": {
+          "field": "labirynt_magow.komnata_magicznych_formul"
+        }
+      },
+      {
+        "start": "komnata_magow",
+        "end": "podstawka.zamek_bestii",
+        "two_way": false,
+        "kind": "transfer",
+        "condition": "Obowiązkowe wyjście w następnej turze. Wynik rzutu: 1.",
+        "source": {
+          "file": "asset_sources/skany/labirynt_magow/instrukcja.pdf",
+          "page": 4,
+          "section": "8.5"
+        },
+        "roll": 1
+      },
+      {
+        "start": "komnata_magow",
+        "end": "podstawka.wymarle_miasto",
+        "two_way": false,
+        "kind": "transfer",
+        "condition": "Obowiązkowe wyjście w następnej turze. Wynik rzutu: 2.",
+        "source": {
+          "file": "asset_sources/skany/labirynt_magow/instrukcja.pdf",
+          "page": 4,
+          "section": "8.5"
+        },
+        "roll": 2
+      },
+      {
+        "start": "komnata_magow",
+        "end": "podstawka.ruiny_twierdzy",
+        "two_way": false,
+        "kind": "transfer",
+        "condition": "Obowiązkowe wyjście w następnej turze. Wynik rzutu: 3.",
+        "source": {
+          "file": "asset_sources/skany/labirynt_magow/instrukcja.pdf",
+          "page": 4,
+          "section": "8.5"
+        },
+        "roll": 3
+      },
+      {
+        "start": "komnata_magow",
+        "end": "podstawka.twierdza_strzegaca_drog",
+        "two_way": false,
+        "kind": "transfer",
+        "condition": "Obowiązkowe wyjście w następnej turze. Wynik rzutu: 4.",
+        "source": {
+          "file": "asset_sources/skany/labirynt_magow/instrukcja.pdf",
+          "page": 4,
+          "section": "8.5"
+        },
+        "roll": 4
+      },
+      {
+        "start": "komnata_magow",
+        "end": "podstawka.grod",
+        "two_way": false,
+        "kind": "transfer",
+        "condition": "Obowiązkowe wyjście w następnej turze. Wynik rzutu: 5.",
+        "source": {
+          "file": "asset_sources/skany/labirynt_magow/instrukcja.pdf",
+          "page": 4,
+          "section": "8.5"
+        },
+        "roll": 5
+      },
+      {
+        "start": "komnata_magow",
+        "end": "podstawka.kurhan",
+        "two_way": false,
+        "kind": "transfer",
+        "condition": "Obowiązkowe wyjście w następnej turze. Wynik rzutu: 6.",
+        "source": {
+          "file": "asset_sources/skany/labirynt_magow/instrukcja.pdf",
+          "page": 4,
+          "section": "8.5"
+        },
+        "roll": 6
+      },
+      {
+        "start": "komnata_mroku",
+        "end": "komnata_madrosci",
+        "two_way": false,
+        "kind": "relocation",
+        "condition": "Wynik rzutu: 1.",
+        "source": {
+          "field": "labirynt_magow.komnata_mroku"
+        },
+        "roll": 1
+      },
+      {
+        "start": "komnata_mroku",
+        "end": "skarbiec",
+        "two_way": false,
+        "kind": "relocation",
+        "condition": "Wynik rzutu: 2.",
+        "source": {
+          "field": "labirynt_magow.komnata_mroku"
+        },
+        "roll": 2
+      },
+      {
+        "start": "komnata_mroku",
+        "end": "sala_tortur",
+        "two_way": false,
+        "kind": "relocation",
+        "condition": "Wynik rzutu: 4.",
+        "source": {
+          "field": "labirynt_magow.komnata_mroku"
+        },
+        "roll": 4
+      },
+      {
+        "start": "komnata_mroku",
+        "end": "komnata_map",
+        "two_way": false,
+        "kind": "relocation",
+        "condition": "Wynik rzutu: 5.",
+        "source": {
+          "field": "labirynt_magow.komnata_mroku"
+        },
+        "roll": 5
+      },
+      {
+        "start": "komnata_mroku",
+        "end": "zbrojownia",
+        "two_way": false,
+        "kind": "relocation",
+        "condition": "Wynik rzutu: 6.",
+        "source": {
+          "field": "labirynt_magow.komnata_mroku"
+        },
+        "roll": 6
+      }
+    ],
+    "transfers": [
+      {
+        "start": {
+          "field": "labirynt_magow.kamienne_wrota"
+        },
+        "end": {
+          "board": "podstawka"
+        },
+        "condition": "Po późniejszym powrocie do Wrót wybierz pole z Kartą Wejścia. Przejście zużywa ruch w turze.",
+        "source": {
+          "file": "asset_sources/skany/labirynt_magow/instrukcja.pdf",
+          "page": 4,
+          "section": "8.6"
+        },
+        "card_ids": [
+          "labirynt_magow.karty_zdarzen_2.r04_c02"
+        ]
+      },
+      {
+        "start": {
+          "board": "labirynt_magow"
+        },
+        "end": {
+          "board": "podstawka"
+        },
+        "condition": "Sekretne Schody prowadzą po rzucie do Wymarłego Miasta, Ruchomych Skał, Pustelni, Świątyni Nemed, Uroczyska lub Kurhanu.",
+        "source": {
+          "file": "asset_sources/skany/labirynt_magow/instrukcja.pdf",
+          "page": 4,
+          "section": "8.7"
+        },
+        "card_ids": [
+          "labirynt_magow.karty_labiryntu_2.r04_c04"
+        ]
+      }
+    ]
+  },
+  "krypta_upiorow": {
+    "links": [
+      {
+        "start": "cmentarzysko_wykletych",
+        "end": "czelusc_rzezimieszkow",
+        "two_way": false,
+        "kind": "wrap",
+        "condition": "Wynik 1 lub wybór przy wyniku 6. Przejście na przeciwległy brzeg. Sprawdź instrukcję wejścia do Czeluści.",
+        "source": {
+          "file": "asset_sources/skany/krypta_upiorow/instrukcja.pdf",
+          "page": 3,
+          "section": "IV.1–2"
+        },
+        "roll": 1,
+        "direction": "north"
+      },
+      {
+        "start": "swiatlo_zywych",
+        "end": "krypta_dawnych_wladcow",
+        "two_way": false,
+        "kind": "path",
+        "condition": "Wynik 3 lub wybór przy wyniku 6. Sprawdź warunek Runu lub walki z Upiorem.",
+        "source": {
+          "file": "asset_sources/skany/krypta_upiorow/instrukcja.pdf",
+          "page": 2,
+          "section": "IV.1–2"
+        },
+        "roll": 3,
+        "direction": "south"
+      },
+      {
+        "start": "grobowiec_rycerzy_widm",
+        "end": "krypta_dawnych_wladcow",
+        "two_way": false,
+        "kind": "path",
+        "condition": "Wynik 4 lub wybór przy wyniku 6. Sprawdź warunek Runu lub walki z Upiorem.",
+        "source": {
+          "file": "asset_sources/skany/krypta_upiorow/instrukcja.pdf",
+          "page": 2,
+          "section": "IV.1–2"
+        },
+        "roll": 4,
+        "direction": "east"
+      },
+      {
+        "start": "komnata_demona_wiecznej_gry",
+        "end": "krypta_dawnych_wladcow",
+        "two_way": false,
+        "kind": "path",
+        "condition": "Wynik 2 lub wybór przy wyniku 6. Sprawdź warunek Runu lub walki z Upiorem.",
+        "source": {
+          "file": "asset_sources/skany/krypta_upiorow/instrukcja.pdf",
+          "page": 2,
+          "section": "IV.1–2"
+        },
+        "roll": 2,
+        "direction": "west"
+      },
+      {
+        "start": "katakumby_upiorow",
+        "end": "czelusc_rzezimieszkow",
+        "two_way": false,
+        "kind": "path",
+        "condition": "Wynik 3 lub wybór przy wyniku 6. Sprawdź instrukcję wejścia do Czeluści.",
+        "source": {
+          "file": "asset_sources/skany/krypta_upiorow/instrukcja.pdf",
+          "page": 2,
+          "section": "IV.1–2"
+        },
+        "roll": 3,
+        "direction": "south"
+      },
+      {
+        "start": "swiatlo_umarlych",
+        "end": "krypta_dawnych_wladcow",
+        "two_way": false,
+        "kind": "path",
+        "condition": "Wynik 1 lub wybór przy wyniku 6. Sprawdź warunek Runu lub walki z Upiorem.",
+        "source": {
+          "file": "asset_sources/skany/krypta_upiorow/instrukcja.pdf",
+          "page": 2,
+          "section": "IV.1–2"
+        },
+        "roll": 1,
+        "direction": "north"
+      },
+      {
+        "start": "sala_nikczemnego_ceremonialu",
+        "end": "czelusc_rzezimieszkow",
+        "two_way": false,
+        "kind": "path",
+        "condition": "Wynik 4 lub wybór przy wyniku 6. Sprawdź instrukcję wejścia do Czeluści.",
+        "source": {
+          "file": "asset_sources/skany/krypta_upiorow/instrukcja.pdf",
+          "page": 2,
+          "section": "IV.1–2"
+        },
+        "roll": 4,
+        "direction": "east"
+      },
+      {
+        "start": "grobowiec_wladcow_mroku",
+        "end": "czelusc_rzezimieszkow",
+        "two_way": false,
+        "kind": "path",
+        "condition": "Wynik 2 lub wybór przy wyniku 6. Sprawdź instrukcję wejścia do Czeluści.",
+        "source": {
+          "file": "asset_sources/skany/krypta_upiorow/instrukcja.pdf",
+          "page": 2,
+          "section": "IV.1–2"
+        },
+        "roll": 2,
+        "direction": "west"
+      },
+      {
+        "start": "bramy_odchlani",
+        "end": "podstawka.krypta_upiorow",
+        "two_way": false,
+        "kind": "transfer",
+        "condition": "Po spełnieniu instrukcji wyjścia z Krypty i odłożeniu odpowiednich kart.",
+        "source": {
+          "file": "asset_sources/skany/krypta_upiorow/instrukcja.pdf",
+          "page": 5,
+          "section": "XI"
+        }
+      },
+      {
+        "start": "krypta_dawnych_wladcow",
+        "end": "podstawka.krypta_upiorow",
+        "two_way": false,
+        "kind": "transfer",
+        "condition": "Po spełnieniu instrukcji wyjścia z Krypty i odłożeniu odpowiednich kart.",
+        "source": {
+          "file": "asset_sources/skany/krypta_upiorow/instrukcja.pdf",
+          "page": 5,
+          "section": "XI"
+        }
+      },
+      {
+        "start": "magiczne_schody",
+        "end": "komnata_demona_wiecznej_gry",
+        "two_way": false,
+        "kind": "relocation",
+        "condition": "Wynik rzutu: 1.",
+        "source": {
+          "field": "krypta_upiorow.magiczne_schody"
+        },
+        "roll": 1
+      },
+      {
+        "start": "magiczne_schody",
+        "end": "cmentarzysko_monstrow",
+        "two_way": false,
+        "kind": "relocation",
+        "condition": "Wynik rzutu: 2.",
+        "source": {
+          "field": "krypta_upiorow.magiczne_schody"
+        },
+        "roll": 2
+      },
+      {
+        "start": "magiczne_schody",
+        "end": "swiatlo_zywych",
+        "two_way": false,
+        "kind": "relocation",
+        "condition": "Wynik rzutu: 3.",
+        "source": {
+          "field": "krypta_upiorow.magiczne_schody"
+        },
+        "roll": 3
+      },
+      {
+        "start": "magiczne_schody",
+        "end": "cmentarzysko_smokow",
+        "two_way": false,
+        "kind": "relocation",
+        "condition": "Wynik rzutu: 4.",
+        "source": {
+          "field": "krypta_upiorow.magiczne_schody"
+        },
+        "roll": 4
+      },
+      {
+        "start": "magiczne_schody",
+        "end": "krypta_dawnych_wladcow",
+        "two_way": false,
+        "kind": "relocation",
+        "condition": "Wynik rzutu: 5.",
+        "source": {
+          "field": "krypta_upiorow.magiczne_schody"
+        },
+        "roll": 5
+      },
+      {
+        "start": "magiczne_schody",
+        "end": "grobowiec_wladcow_mroku",
+        "two_way": false,
+        "kind": "relocation",
+        "condition": "Wynik rzutu: 6.",
+        "source": {
+          "field": "krypta_upiorow.magiczne_schody"
+        },
+        "roll": 6
+      },
+      {
+        "start": "nisza_zaklec",
+        "end": "nisza_swietego_spokoju",
+        "two_way": false,
+        "kind": "relocation",
+        "condition": "Wynik rzutu: 5–6.",
+        "source": {
+          "field": "krypta_upiorow.nisza_zaklec"
+        }
+      }
+    ],
+    "transfers": [
+      {
+        "start": {
+          "field": "krypta_upiorow.czelusc_demonow"
+        },
+        "end": {
+          "board": "krypta_upiorow"
+        },
+        "condition": "Wynik 1 przenosi Postać na dowolne miejsce planszy.",
+        "source": {
+          "field": "krypta_upiorow.czelusc_demonow"
+        },
+        "card_ids": []
+      }
+    ]
+  }
+}

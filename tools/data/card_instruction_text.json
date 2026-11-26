@@ -1,0 +1,29 @@
+{
+  "labirynt_magow": {
+    "file": "asset_sources/skany/labirynt_magow/instrukcja.pdf",
+    "page": 5,
+    "ocr": "asset_sources/pliki_robocze/board_import/rules/labirynt_magow/page-5.json",
+    "label": "Instrukcja Labiryntu Magów · Alternatywne zakończenia",
+    "cards": {
+      "labirynt_magow.piony_postaci.r04_c04": "Czary usypiają Postać. Przechodzi ona przez Zamek Bestii i budzi się na polu Wejście na Most. Kartę może usunąć Postać w Komnacie Magów albo Postać, która dotarła do Zamku Bestii, jeśli wyrzuci 1. Wtedy Postać, która wykonała rzut, może walczyć z Bestią.",
+      "labirynt_magow.piony_postaci.r04_c05": "Rzuć kostką. 1: przenieś Postać do Kamiennych Wrót. 2: traci wszystkich Przyjaciół i Przedmioty, także magiczne. 3: traci wszystkich Przyjaciół, Przedmioty i Złoto. 4: wraca na pole rozpoczęcia gry. 5: wraca na pole rozpoczęcia gry i traci Przyjaciół, Przedmioty, Złoto i Zaklęcia. 6: wraca na pole rozpoczęcia gry, a jej stan posiadania i parametry wracają do poziomu początkowego. Kartę może usunąć tylko Postać w Komnacie Magów.",
+      "labirynt_magow.zaklecia.r04_c02": "Czar zamienia Postać, która weszła do opuszczonego Zamku, w Bestię. W każdej turze wzywa ona jedną z pozostałych Postaci do Zamku i walczy z nią. Wezwana Postać losuje rodzaj walki i parametr Bestii jak w zwykłym starciu z Bestią. Po porażce przemieniona Postać trafia do Kamiennych Wrót, karta zostaje usunięta, a na miejscu pojawia się prawdziwa Bestia. Zwycięzca może z nią walczyć albo opuścić Zamek. Kartę może też usunąć Postać w Komnacie Magów.",
+      "labirynt_magow.zaklecia.r04_c03": "Postać wybiera rodzaj walki z Bestią i rzuca kostką, aby określić jej parametr. Jeśli wynik jest niekorzystny, może przyjąć, że Bestia ma taki sam parametr jak ona. Wtedy o zwycięstwie rozstrzyga rzut w walce. Kartę może usunąć tylko Postać w Komnacie Magów.",
+      "labirynt_magow.zaklecia.r04_c04": "Bestia opuściła Zamek. Rzuć kostką: 1 daje po 2 punkty Życia, Miecza i Magii, 2 daje 2 Życia oraz po 1 Miecza i Magii, 3 daje po 1 Życia, Miecza i Magii, 4 daje 1 Życia i 2 sztuki Złota, 5 daje 1 Życia i 1 sztukę Złota, 6 daje nic. Potem Postać natychmiast rusza ku Górnemu Kręgowi. Kartę może usunąć Postać w Komnacie Magów lub Postać w Zamku, jeśli przed wyjściem w dodatkowym rzucie wyrzuci 1.",
+      "labirynt_magow.zaklecia.r04_c05": "Czar Otchłani pochłania Postać wraz z jej rzeczami i Przyjaciółmi. Gracz odpada z rozgrywki lub może zacząć od nowa inną Postacią. Kartę może usunąć Postać w Komnacie Magów albo Postać, która dotarła do Zamku Bestii, jeśli wyrzuci 1. Postać, która wykonała rzut, może wtedy walczyć z Bestią."
+    }
+  },
+  "krypta_upiorow": {
+    "file": "asset_sources/skany/krypta_upiorow/instrukcja.pdf",
+    "page": 3,
+    "ocr": "asset_sources/pliki_robocze/board_import/rules/krypta_upiorow/instrukcja_3.json",
+    "label": "Instrukcja Krypty Upiorów · Smok i Księżniczka",
+    "cards_by_name": {
+      "Rycerz": "W grze w Smoka i Księżniczkę Rycerz wygrywa z Księżniczką, Smokiem i Miłością. Przegrywa ze Śmiercią.",
+      "Księżniczka": "W grze w Smoka i Księżniczkę Księżniczka wygrywa z Miłością. Przegrywa ze Smokiem, Rycerzem i Śmiercią.",
+      "Smok": "W grze w Smoka i Księżniczkę Smok wygrywa z Księżniczką i Miłością. Przegrywa z Rycerzem i Śmiercią.",
+      "Śmierć": "W grze w Smoka i Księżniczkę Śmierć wygrywa z Rycerzem, Smokiem i Księżniczką. Przegrywa z Miłością.",
+      "Miłość": "W grze w Smoka i Księżniczkę Miłość wygrywa ze Śmiercią. Przegrywa z Księżniczką, Smokiem i Rycerzem."
+    }
+  }
+}
