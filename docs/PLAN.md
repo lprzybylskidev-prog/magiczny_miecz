@@ -25,6 +25,7 @@
 - [x] Przygotować minimalny projekt i sprawdzić, czy otwiera się oraz uruchamia w edytorze Godota na hoście.
 - [x] Sprawdzić rozwiązanie z Vorna i skonfigurować most MCP lub odpowiednik do pracy Codexa z edytorem Godota. Zweryfikować połączenie i odczyt stanu otwartego projektu.
 - [x] Skonfigurować zestaw rozszerzeń VS Code do pracy z Godotem. Rozszerzenie Codexa właściciel instaluje ręcznie.
+- [x] Dodać rozszerzenia VS Code do pracy z Pythonem i sprawdzić konfigurację Dev Containers oraz start gry.
 - [x] Zapisać w `AGENTS.md` zasady dokumentacji i lokalnego AI.
 - [x] Sprawdzić istniejące skille do Godota i C#. Wykorzystać pasujące skille i zapisać ich źródła.
 - [x] Przygotować brakujące skille obsługi środowiska oraz pracy z Godotem. Zweryfikować strukturę skilli, sprawdzić opisane polecenia i uzupełnić `AGENTS.md`.
@@ -36,11 +37,14 @@ Etap jest gotowy, gdy projekt da się uruchomić obiema ścieżkami, a Codex ma 
 
 - [x] Rozdzielić katalog gotowych zasobów Godota od materiałów źródłowych i roboczych. Ujednolicić nazwy skanów i sprawdzić zgodność plików po przeniesieniu.
 - [ ] Przygotować osobny kontener lokalnego OCR i w tej samej zmianie dodać skill dla pierwszego modelu. Sprawdzić w praktyce procedurę zapisu źródła oraz użytego modelu lub narzędzia.
+- [ ] Rozwijać polecenia do cięcia, OCR, walidacji i przeglądania danych w jednym pakiecie `tools/`. Sprawdzić uruchamianie podkomend z jednego CLI i wczytywanie reguł cięcia z pliku.
 - [ ] Zrobić próbę od PDF-a do wpisu JSON na jednym arkuszu. Sprawdzić granice cięcia, rozmiar, jakość polskiego OCR i źródło tekstu.
 - [ ] Ustalić rozmiary PNG dla poszczególnych formatów kart i reguły dla arkuszy regularnych oraz mieszanych.
 - [ ] Wyciąć awersy i dostępne rewersy, rozpoznać identyczne kopie i nadać różnym wariantom osobne identyfikatory.
 - [ ] Odczytać lokalnie nazwy i opisy oraz zweryfikować liczby, polskie znaki i błędne nagłówki.
 - [ ] Zbudować katalog JSON. Sprawdzić identyfikatory, ścieżki, przypisania rewersów, wymiary i pokrycie względem audytu. Zapisać brakujące zasoby, w tym rewers „UPIÓR”.
+- [ ] Po zbudowaniu katalogu uruchomić lokalną przeglądarkę kart. Sprawdzić wyszukiwanie, filtr zestawu, awers, dostępny rewers, nazwę, opis i dostęp do źródła.
+- [ ] Dodać korektę nazwy i opisu obok podglądu skanu i surowego OCR. Sprawdzić zapis tych zmian do katalogu Godota oraz zachowanie ich po ponownym odczycie OCR.
 
 Etap jest gotowy, gdy katalog obejmuje wszystkie karty ze sprawdzonego zakresu, a każdy wpis ma sprawdzoną grafikę i odsyła do źródła. [Ustalenia o zasobach](ZASOBY.md)
 
@@ -52,6 +56,7 @@ Etap jest gotowy, gdy katalog obejmuje wszystkie karty ze sprawdzonego zakresu, 
 - [ ] Odczytać i sprawdzić nazwy oraz opisy wszystkich pól względem plansz.
 - [ ] Zapisać połączenia między polami, w tym przejścia między planszami. Oznaczyć ich kierunki i warunki do analizy zasad.
 - [ ] Sprawdzić kompletność danych, referencje połączeń i zgodność obrysów z grafiką.
+- [ ] Dodać do przeglądarki zakładkę plansz z klikalnymi obrysami pól. Sprawdzić dostęp do każdego pola, opis i przejścia oraz zapis ręcznej korekty nazwy i opisu.
 
 Etap jest gotowy, gdy każde pole w katalogu można odnaleźć na grafice i powiązać z jego opisem oraz przejściami. [Ustalenia o zasobach](ZASOBY.md)
 
@@ -62,6 +67,7 @@ Etap jest gotowy, gdy każde pole w katalogu można odnaleźć na grafice i powi
 - [ ] Opisać przebieg tury, kolejność efektów, czas ich trwania i rozstrzyganie konfliktów. Sprawdzić przypadki, w których efekty uruchamiają kolejne efekty.
 - [ ] Zebrać niejednoznaczne przypadki i uzgodnić decyzje, zanim trafią do obowiązujących zasad.
 - [ ] Wskazać minimalny zestaw mechanik potrzebny do etapu 5 i przygotować przykłady do późniejszej weryfikacji.
+- [ ] Pokazać w przeglądarce mechaniki przypisane do kart i pól. Sprawdzić odczyt powiązań ze wspólnego katalogu.
 
 Wynikiem etapu jest opis mechanik i interakcji. Implementacja zaczyna się w etapie 5. [Ustalenia o rozgrywce](ROZGRYWKA.md)
 

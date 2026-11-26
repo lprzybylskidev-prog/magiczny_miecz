@@ -5,7 +5,7 @@
 Projekt znajduje się w `game/`. Na hoście i w kontenerze używamy Godota **4.7.2 .NET**. Projekt jest kompilowany na **.NET 10** i korzysta z renderera Compatibility. Obraz Linux x86-64 zawiera .NET SDK 10.0.404, Node.js 24.15.0 i most Godot MCP 0.1.2. Na hoście sprawdzono SDK 10.0.115. [Godot i C#](https://docs.godotengine.org/en/stable/tutorials/scripting/c_sharp/index.html)
 
 1. Otwórz katalog główny projektu w VS Code i użyj **Dev Containers: Reopen in Container**. Uruchomi to usługę `dev` z projektem w `/workspace`.
-2. VS Code instaluje w kontenerze C#, C# Dev Kit i Godot Tools zgodnie z [konfiguracją devcontainera](../.devcontainer/devcontainer.json). Rozszerzenie Codexa właściciel instaluje ręcznie w oknie kontenera.
+2. VS Code instaluje w kontenerze C#, C# Dev Kit, Godot Tools, Python, Pylance i Python Debugger zgodnie z [konfiguracją devcontainera](../.devcontainer/devcontainer.json). Aby zastosować zmianę listy rozszerzeń w istniejącym środowisku, użyj **Dev Containers: Rebuild Container**. Rozszerzenie Codexa właściciel instaluje ręcznie w oknie kontenera.
 3. W terminalu kontenera wykonaj `bash scripts/check-game.sh`. Oczekiwany wynik to poprawna kompilacja, import bez błędów i `BOOTSTRAP_READY`.
 
 Ścieżka terminalowa z hosta działa przez `docker compose up -d --build dev`, a następnie `docker compose exec -T dev bash scripts/check-game.sh`. Domyślne UID i GID to 1000. Jeśli konto hosta ma inne wartości, ustaw `LOCAL_UID` i `LOCAL_GID` w lokalnym pliku `.env` przed budową.

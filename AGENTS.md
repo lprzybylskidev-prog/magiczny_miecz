@@ -15,6 +15,7 @@
 - Przygotuj skille już w etapie 1. Przed napisaniem nowego skilla sprawdź istniejące skille, zwłaszcza dla Godota i C#, i wykorzystaj pasujące rozwiązania.
 - Dodawaj lub aktualizuj odpowiedni skill w tej samej zmianie, w której wprowadzasz nowe narzędzie, model lub workflow, w tym pierwszy lokalny model OCR. Zapisz w nim sprawdzone polecenia, procedury i sposób weryfikacji. Etapy uruchomienia usług określa [plan](docs/PLAN.md).
 - W działającym devcontainerze sprawdzaj kompilację, import i start gry poleceniem `bash scripts/check-game.sh`. Odczyt otwartego projektu z edytora na hoście sprawdzaj poleceniem `python3 scripts/check-mcp.py`. [Skill środowiska](.agents/skills/magiczny-miecz-environment/SKILL.md) · [Skill Godota i C#](.agents/skills/magiczny-miecz-godot/SKILL.md)
+- Narzędzia Pythona do pracy nad grą rozwijaj w jednym pakiecie `tools/` z podkomendami `python3 -m tools`. Rozdzielaj odpowiedzialności między moduły, stosuj klasy do modelowania danych i reguł domeny, a konfigurację źródeł trzymaj w danych. [Architektura narzędzi](docs/NARZEDZIA.md)
 
 ## Język i Git
 

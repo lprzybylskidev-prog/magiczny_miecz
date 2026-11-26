@@ -63,6 +63,8 @@ Katalog obejmuje karty, rewersy i plansze. Każdy wpis ma stały identyfikator k
 
 Nazwy i opisy odczytamy za pomocą OCR i zweryfikujemy z grafikami. Sprawdzimy szczególnie polskie znaki, liczby i błędne nagłówki. Na tym etapie zapisujemy treść kart. Efekty potrzebne do mechaniki gry można później dopisać pod tymi samymi identyfikatorami.
 
+Kartę i jej źródło można porównać w lokalnej przeglądarce oraz zapisać poprawioną nazwę i opis do katalogu. Dane pól planszy korzystają z tej samej procedury. [Przeglądarka i edytor katalogu](NARZEDZIA.md#przeglądarka-i-edytor-katalogu)
+
 ## Plansze i definicje pól
 
 Całą grafikę planszy zachowujemy jako tło. Każde pole jest osobnym elementem gry z klikalnym obrysem nałożonym na grafikę. Kliknięcie pola otwiera panel z nazwą i pełnym, czytelnym opisem. Osobne wycinki ilustracji pól przygotujemy, jeśli przydadzą się w podglądzie.

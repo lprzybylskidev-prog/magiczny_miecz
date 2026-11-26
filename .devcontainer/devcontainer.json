@@ -12,7 +12,10 @@
       "extensions": [
         "ms-dotnettools.csharp",
         "ms-dotnettools.csdevkit",
-        "geequlim.godot-tools"
+        "geequlim.godot-tools",
+        "ms-python.python",
+        "ms-python.vscode-pylance",
+        "ms-python.debugpy"
       ],
       "settings": {
         "dotnet.defaultSolution": "game/MagicznyMiecz.sln",
