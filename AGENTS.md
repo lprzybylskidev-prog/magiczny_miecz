@@ -16,6 +16,7 @@
 - Dodawaj lub aktualizuj odpowiedni skill w tej samej zmianie, w której wprowadzasz nowe narzędzie, model lub workflow, w tym pierwszy lokalny model OCR. Zapisz w nim sprawdzone polecenia, procedury i sposób weryfikacji. Etapy uruchomienia usług określa [plan](docs/PLAN.md).
 - W działającym devcontainerze sprawdzaj kompilację, import i start gry poleceniem `bash scripts/check-game.sh`. Odczyt otwartego projektu z edytora na hoście sprawdzaj poleceniem `python3 scripts/check-mcp.py`. [Skill środowiska](.agents/skills/magiczny-miecz-environment/SKILL.md) · [Skill Godota i C#](.agents/skills/magiczny-miecz-godot/SKILL.md)
 - Narzędzia Pythona do pracy nad grą rozwijaj w jednym pakiecie `tools/` z podkomendami `python3 -m tools`. Rozdzielaj odpowiedzialności między moduły, stosuj klasy do modelowania danych i reguł domeny, a konfigurację źródeł trzymaj w danych. [Architektura narzędzi](docs/NARZEDZIA.md)
+- Z devcontainera zlecaj lokalny OCR poleceniem `python3 -m tools ocr`. Usługi narzędziowe dopisuj do `runServices`, aby były dostępne po otwarciu środowiska. Surowy JSON OCR z pochodzeniem tekstu zapisuj w katalogu roboczym. [Skill OCR](.agents/skills/magiczny-miecz-ocr/SKILL.md)
 
 ## Język i Git
 

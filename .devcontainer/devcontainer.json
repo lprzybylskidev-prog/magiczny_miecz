@@ -2,6 +2,7 @@
   "name": "Magiczny Miecz",
   "dockerComposeFile": "../compose.yaml",
   "service": "dev",
+  "runServices": ["dev", "ocr"],
   "workspaceFolder": "/workspace",
   "remoteUser": "app",
   "updateRemoteUserUID": true,
@@ -18,6 +19,12 @@
         "ms-python.debugpy"
       ],
       "settings": {
+        "terminal.integrated.defaultProfile.linux": "zsh",
+        "terminal.integrated.profiles.linux": {
+          "zsh": { "path": "/usr/bin/zsh" },
+          "bash": { "path": "/bin/bash" }
+        },
+        "terminal.integrated.scrollback": 10000,
         "dotnet.defaultSolution": "game/MagicznyMiecz.sln",
         "dotnetAcquisitionExtension.existingDotnetPath": [
           {

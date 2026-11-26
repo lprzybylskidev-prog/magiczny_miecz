@@ -1,0 +1,19 @@
+[[ -t 0 && -t 1 ]] || return
+
+HISTFILE="$HOME/.local/state/zsh/history"
+HISTSIZE=20000
+SAVEHIST=10000
+setopt SHARE_HISTORY HIST_IGNORE_ALL_DUPS HIST_IGNORE_SPACE
+
+bindkey -e
+autoload -Uz compinit vcs_info
+compinit
+
+setopt PROMPT_SUBST
+zstyle ':vcs_info:git:*' formats ' %F{magenta}(%b)%f'
+precmd_functions+=(vcs_info)
+PROMPT='%F{cyan}%~%f${vcs_info_msg_0_} %# '
+
+source /usr/share/doc/fzf/examples/key-bindings.zsh
+source /usr/share/zsh-autosuggestions/zsh-autosuggestions.zsh
+source /usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh

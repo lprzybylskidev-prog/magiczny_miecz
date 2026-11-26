@@ -11,5 +11,35 @@ services:
     network_mode: host
     pid: host
     init: true
+    depends_on:
+      ocr:
+        condition: service_healthy
+    environment:
+      OCR_SOCKET: /run/ocr/worker.sock
     volumes:
       - .:/workspace
+      - ocr_socket:/run/ocr:ro
+      - zsh_history:/home/app/.local/state/zsh
+      - codex_home:/home/app/.codex
+
+  ocr:
+    build:
+      context: ./containers/ocr
+    user: "${LOCAL_UID:-1000}:${LOCAL_GID:-1000}"
+    network_mode: none
+    init: true
+    healthcheck:
+      test: ["CMD", "python3", "-m", "tools.ocr_service", "--check"]
+      interval: 2s
+      timeout: 2s
+      retries: 5
+    volumes:
+      - ./tools:/workspace/tools:ro
+      - ./asset_sources/skany:/workspace/asset_sources/skany:ro
+      - ./asset_sources/pliki_robocze:/workspace/asset_sources/pliki_robocze
+      - ocr_socket:/run/ocr
+
+volumes:
+  ocr_socket:
+  zsh_history:
+  codex_home:

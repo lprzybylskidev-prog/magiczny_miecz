@@ -4,6 +4,9 @@ obj/
 .cache/
 .vscode/
 node_modules/
+__pycache__/
 .env
-/asset_sources/skany/
-/asset_sources/pliki_robocze/
+/asset_sources/skany/*
+!/asset_sources/skany/.gitkeep
+/asset_sources/pliki_robocze/*
+!/asset_sources/pliki_robocze/.gitkeep

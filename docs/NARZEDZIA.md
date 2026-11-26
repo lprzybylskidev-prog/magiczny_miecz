@@ -2,7 +2,7 @@
 
 ## Pakiet Pythona
 
-Narzędzia rozwijamy w jednym pakiecie `tools/`. Wspólny punkt wejścia `python3 -m tools` udostępnia podkomendy do cięcia arkuszy, OCR, walidacji katalogu i uruchamiania przeglądarki danych. Moduły przechowują logikę operacji, a CLI przyjmuje argumenty i wyświetla wynik.
+Narzędzia rozwijamy w jednym pakiecie `tools/`. Wspólny punkt wejścia `python3 -m tools` udostępnia podkomendę do OCR. Pod tym samym poleceniem dodamy cięcie arkuszy, walidację katalogu i uruchamianie przeglądarki danych. Moduły przechowują logikę operacji, a CLI przyjmuje argumenty i wyświetla wynik. [Uruchamianie OCR](SRODOWISKO.md#lokalny-ocr)
 
 Arkusz, układ cięcia i rekord katalogu mają własne modele z regułami dotyczącymi ich danych. Proste operacje, np. przeliczenie współrzędnych, zapisujemy jako funkcje. Dla nowych arkuszy dopisujemy konfiguracje siatki lub prostokątów. Poppler obsługuje PDF-y, Pillow wycina obrazy, a lokalny model OCR odczytuje tekst. [Formaty i pochodzenie danych](ZASOBY.md)
 

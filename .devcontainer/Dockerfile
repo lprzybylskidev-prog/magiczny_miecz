@@ -28,7 +28,30 @@ RUN test "$LOCAL_UID" -gt 0 && test "$LOCAL_GID" -gt 0 \
     && usermod -u "$LOCAL_UID" -g "$LOCAL_GID" app \
     && chown -R app:"$LOCAL_GID" /home/app
 
-ENV DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1
+# The base image excludes documentation, including the fzf key bindings.
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    -o Dpkg::Options::=--path-include=/usr/share/doc/fzf/examples/key-bindings.zsh \
+    poppler-utils python3-pil zsh zsh-autosuggestions zsh-syntax-highlighting fzf \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN usermod --shell /usr/bin/zsh app \
+    && install -d -m 0700 -o app -g "$LOCAL_GID" \
+       /home/app/.local /home/app/.local/state /home/app/.local/state/zsh
+COPY --chown=app:${LOCAL_GID} .devcontainer/zshrc /home/app/.zshrc
+
+ARG CODEX_CLI_VERSION=0.171.0-alpha.13
+RUN npm install --global --ignore-scripts --no-audit --no-fund \
+       --cache /tmp/codex-npm-cache "@openai/codex@${CODEX_CLI_VERSION}" \
+    && rm -rf /tmp/codex-npm-cache
+
+ENV CODEX_HOME=/home/app/.codex
+# Docker copies this private directory and its defaults into a new volume.
+RUN install -d -m 0700 -o app -g "$LOCAL_GID" "$CODEX_HOME" \
+    && printf 'cli_auth_credentials_store = "file"\n' > "$CODEX_HOME/config.toml" \
+    && chown "app:$LOCAL_GID" "$CODEX_HOME/config.toml" \
+    && chmod 0600 "$CODEX_HOME/config.toml"
+
+ENV DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1 SHELL=/usr/bin/zsh
 USER app
 WORKDIR /workspace
 CMD ["sleep", "infinity"]

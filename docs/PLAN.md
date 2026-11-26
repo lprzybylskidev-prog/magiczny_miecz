@@ -30,13 +30,18 @@
 - [x] Sprawdzić istniejące skille do Godota i C#. Wykorzystać pasujące skille i zapisać ich źródła.
 - [x] Przygotować brakujące skille obsługi środowiska oraz pracy z Godotem. Zweryfikować strukturę skilli, sprawdzić opisane polecenia i uzupełnić `AGENTS.md`.
 - [x] Udokumentować uruchomienie środowiska i sprawdzić ścieżkę od otwarcia devcontainera do uruchomienia projektu na hoście i w trybie headless.
+- [x] Ustawić Zsh jako domyślny terminal devcontainera. Sprawdzić podpowiedzi, uzupełnianie, wyszukiwanie historii i zachowanie jej po odtworzeniu kontenera oraz uruchomić test gry.
+- [x] Utrwalić `CODEX_HOME` w devcontainerze. Sprawdzić uprawnienia, uruchomienie CLI i `app-servera` oraz odczyt danych Codexa po odtworzeniu kontenera testowego.
+- [ ] Sprawdzić logowanie w panelu Codexa w VS Code i otwarcie rozmowy po przebudowie roboczego devcontainera.
 
 Etap jest gotowy, gdy projekt da się uruchomić obiema ścieżkami, a Codex ma działające połączenie z edytorem. OCR uruchomimy w etapie 2, a ComfyUI w etapie 10. [Ustalenia techniczne](SRODOWISKO.md)
 
 ## 2. Grafiki kart, OCR i katalog JSON
 
 - [x] Rozdzielić katalog gotowych zasobów Godota od materiałów źródłowych i roboczych. Ujednolicić nazwy skanów i sprawdzić zgodność plików po przeniesieniu.
-- [ ] Przygotować osobny kontener lokalnego OCR i w tej samej zmianie dodać skill dla pierwszego modelu. Sprawdzić w praktyce procedurę zapisu źródła oraz użytego modelu lub narzędzia.
+- [x] Przygotować osobny kontener lokalnego OCR i w tej samej zmianie dodać skill dla pierwszego modelu. Sprawdzić w praktyce procedurę zapisu źródła oraz użytego modelu lub narzędzia.
+- [x] Zbudować `ocr` z Tesseractem, polskim modelem z przypiętą sumą kontrolną, Popplerem i Pillow. Sprawdzić odczyt polskiego skanu i zapis surowego JSON-u przez `python3 -m tools ocr`.
+- [x] Uruchamiać kontenery narzędziowe razem z `dev`. Sprawdzić gotowość `ocr`, przygotowanie skanu i zapis wyniku poleceniem wykonanym wewnątrz devcontainera.
 - [ ] Rozwijać polecenia do cięcia, OCR, walidacji i przeglądania danych w jednym pakiecie `tools/`. Sprawdzić uruchamianie podkomend z jednego CLI i wczytywanie reguł cięcia z pliku.
 - [ ] Zrobić próbę od PDF-a do wpisu JSON na jednym arkuszu. Sprawdzić granice cięcia, rozmiar, jakość polskiego OCR i źródło tekstu.
 - [ ] Ustalić rozmiary PNG dla poszczególnych formatów kart i reguły dla arkuszy regularnych oraz mieszanych.
@@ -46,7 +51,7 @@ Etap jest gotowy, gdy projekt da się uruchomić obiema ścieżkami, a Codex ma 
 - [ ] Po zbudowaniu katalogu uruchomić lokalną przeglądarkę kart. Sprawdzić wyszukiwanie, filtr zestawu, awers, dostępny rewers, nazwę, opis i dostęp do źródła.
 - [ ] Dodać korektę nazwy i opisu obok podglądu skanu i surowego OCR. Sprawdzić zapis tych zmian do katalogu Godota oraz zachowanie ich po ponownym odczycie OCR.
 
-Etap jest gotowy, gdy katalog obejmuje wszystkie karty ze sprawdzonego zakresu, a każdy wpis ma sprawdzoną grafikę i odsyła do źródła. [Ustalenia o zasobach](ZASOBY.md)
+Etap jest gotowy, gdy katalog obejmuje wszystkie karty ze sprawdzonego zakresu, każdy wpis ma sprawdzoną grafikę i odsyła do źródła, a jego tekst można poprawić w przeglądarce. [Ustalenia o zasobach](ZASOBY.md)
 
 ## 3. Plansze i definicje pól
 
@@ -58,7 +63,7 @@ Etap jest gotowy, gdy katalog obejmuje wszystkie karty ze sprawdzonego zakresu, 
 - [ ] Sprawdzić kompletność danych, referencje połączeń i zgodność obrysów z grafiką.
 - [ ] Dodać do przeglądarki zakładkę plansz z klikalnymi obrysami pól. Sprawdzić dostęp do każdego pola, opis i przejścia oraz zapis ręcznej korekty nazwy i opisu.
 
-Etap jest gotowy, gdy każde pole w katalogu można odnaleźć na grafice i powiązać z jego opisem oraz przejściami. [Ustalenia o zasobach](ZASOBY.md)
+Etap jest gotowy, gdy każde pole w katalogu można kliknąć na grafice planszy w przeglądarce, powiązać z jego przejściami i poprawić jego opis. [Ustalenia o zasobach](ZASOBY.md)
 
 ## 4. Katalog mechanik i zasad
 
