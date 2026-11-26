@@ -1,14 +1,8 @@
-import hashlib
-import json
 import subprocess
 from dataclasses import dataclass
 from pathlib import Path
-from tempfile import NamedTemporaryFile
 
-
-def file_sha256(path: Path) -> str:
-    with path.open("rb") as file:
-        return hashlib.file_digest(file, "sha256").hexdigest()
+from .files import file_sha256, write_json
 
 
 @dataclass(frozen=True)
@@ -80,19 +74,6 @@ class TesseractOcr:
         ).stdout
 
 
-def write_ocr_record(path: Path, record: dict[str, object]) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    file = NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent, delete=False)
-    temporary_path = Path(file.name)
-    try:
-        with file:
-            json.dump(record, file, ensure_ascii=False, indent=2)
-            file.write("\n")
-        temporary_path.replace(path)
-    finally:
-        temporary_path.unlink(missing_ok=True)
-
-
 def run_ocr_job(
     model_directory: Path, image: Path, source: Path, output: Path,
     page: int | None, box: tuple[int, int, int, int] | None, psm: int,
@@ -101,4 +82,4 @@ def run_ocr_job(
         raise ValueError("--output must be a JSON file.")
     scan = ScanSource(source, page, box)
     engine = TesseractOcr(model_directory, psm)
-    write_ocr_record(output, engine.recognize(image, scan))
+    write_json(output, engine.recognize(image, scan))

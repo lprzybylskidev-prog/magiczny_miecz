@@ -45,3 +45,19 @@ Każdy nowy wpis zawiera datę, zakres, uzgodnioną decyzję, powód lub skutek 
 ## 26 listopada 2026 — wspólny start devcontainera i narzędzi
 
 **Zmiana.** Używane usługi narzędziowe startują wraz z `devcontainerem`. Pierwszy wariant uruchamiał kontener OCR osobno z terminala hosta. Automatyczny start i dostęp z poziomu `dev` pozwalają Codexowi wykonać cały odczyt w terminalu VS Code. Moment wdrożenia kolejnych usług wynika z planu. [Usługi lokalne](SRODOWISKO.md#usługi-lokalne)
+
+## 26 listopada 2026 — pomoc Jaskini i instrukcje poza etapem kart
+
+**Zmiana.** Wcześniejsze próby obejmowały pomiar obu stron pomocy Jaskini i osobny format PNG. Na polecenie właściciela etap 2 obejmuje teraz karty i ich rewersy. Pomoc Jaskini oraz instrukcje wrócą w osobnym zadaniu po kartach. [Zakres etapu 2](PLAN.md#2-grafiki-kart-ocr-i-katalog-json)
+
+## 26 listopada 2026 — porównanie stron kart i pionków
+
+**Zmiana.** Podgląd pokazuje strony karty jednocześnie, a przy postaci dodaje powiązany pionek i jego rewers. Widok arkuszy pozwala porównać pochodzenie wszystkich grafik bez przełączania stron pojedynczo. Kategoria karty i podtyp wydrukowany w nagłówku są osobnymi polami katalogu i filtrami. [Podgląd kart](NARZEDZIA.md#przeglądarka-i-edytor-katalogu) · [Pola katalogu](ZASOBY.md#katalog-json-i-pochodzenie-rekordów)
+
+## 26 listopada 2026 — ocena kart i uproszczenie listy
+
+**Zmiana.** Informację o korekcie OCR uzupełnia niezależna ocena całej karty w trzech stanach. Karty bez rewersu i z nieoznaczonym podtypem startują jako błędne. Pionki są dostępne w widoku postaci, a filtr podtypu pojawia się, gdy ma dostępne podtypy. [Podgląd kart](NARZEDZIA.md#przeglądarka-i-edytor-katalogu)
+
+## 26 listopada 2026 — układ grafik kart według kategorii
+
+**Zmiana.** Katalogi PNG w obrębie zestawów odpowiadają kategoriom i podtypom z podglądu. Wcześniej folder i nazwa pliku wynikały z arkusza, wiersza i kolumny. Te informacje pozostają w danych pochodzenia i stałych identyfikatorach. [Katalogi i nazwy zasobów](ZASOBY.md#katalogi-i-nazwy)

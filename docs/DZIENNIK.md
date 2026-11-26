@@ -60,3 +60,40 @@ Dopisujemy wpis po istotnej zmianie lub zakończeniu części etapu. Wpis obejmu
 
 - Usługa `ocr` odpowiedziała przez gniazdo Unix. Tesseract z kontenera OCR i przypięty polski model `tessdata_best` odczytały przygotowany wcześniej obraz drugiej strony instrukcji Jaskini. Tekst sprawdzono na standardowym wyjściu, bez tworzenia pliku. [Lokalny OCR](SRODOWISKO.md#lokalny-ocr)
 - `bash scripts/check-game.sh` potwierdził kompilację, import i `BOOTSTRAP_READY`. Następny krok obejmuje reguły cięcia i próbę od arkusza kart do wpisu katalogu. [Plan](PLAN.md#2-grafiki-kart-ocr-i-katalog-json)
+
+## 26 listopada 2026 — próba od arkusza kart do wpisu JSON
+
+- Dodano `cut` i `validate` do `python3 -m tools`. Pierwszą stronę `zdarzenia_1.pdf` wyrenderowano w 300 DPI w Popplerze 24.02.0. Pillow 10.2.0 wycięło 20 PNG w siatce 5 kolumn i 4 wierszy. Sprawdzono położenie linii cięcia, zgodność pikseli, wymiary 472–473 × 778–780 px i sumy SHA-256. Sprawdzono także cięcie z listy prostokątów oraz odrzucenie kadru poza stroną, powtórzonej granicy i nieistniejącej strony PDF. [Reguły cięcia i walidacja](NARZEDZIA.md#cięcie-arkuszy-i-walidacja)
+- Tesseract 5.3.4 z polskim modelem `tessdata_best` rozpoznał kartę „Godzina Duchów” z pierwszego wiersza i trzeciej kolumny. Tryb 11 na całym awersie dodał znaki z ilustracji i rozdzielił liczbę od jednostki. Osobne kadry w trybach 7 i 6 dały tytuł i opis z polskimi znakami, trzema zakresami rzutów i liczbą przy odzyskiwaniu Życia. Sprawdzono sumy oraz położenie obu kadrów. Roboczy `catalog.json`, PNG, surowe odczyty, manifest oraz `verification.log` są w `asset_sources/pliki_robocze/card_trial/`. [Procedura OCR kart](../.agents/skills/magiczny-miecz-ocr/SKILL.md#arkusz-kart)
+- Walidacja przyjęła próbny wpis i sprawdziła przykładowe powiązanie z rewersem. Odrzuciła powtórzony identyfikator, brak PNG, błędny numer strony, brak rewersu i różne wymiary awersu oraz rewersu. Kompilacja, import i start Godota przeszły z `BOOTSTRAP_READY`. Kolejny krok to ustalenie docelowych rozmiarów PNG i reguł dla rzeczywistych arkuszy mieszanych. [Plan](PLAN.md#2-grafiki-kart-ocr-i-katalog-json)
+
+## 26 listopada 2026 — rozmiary kart i reguły cięcia
+
+- Ustalono rozmiary 472 × 780 px dla małych kart, 790 × 980 px dla dużych kart i 1510 × 2490 px dla pomocy Jaskini. Rozszerzono `cut` o dobór formatu w regule i obsługę JPEG. Poppler 24.02.0 renderował PDF-y w 72 lub 300 DPI, a Pillow 10.2.0 wycinało i skalowało PNG filtrem Lanczos. [Formaty](ZASOBY.md#arkusze-kart-i-formaty-grafik) · [Reguły cięcia](NARZEDZIA.md#cięcie-arkuszy-i-walidacja)
+- Sprawdzono 90 PNG z dziewięciu plików źródłowych, w tym mieszany arkusz Grodu z pięcioma postaciami i czterema kredytami. Porównano położenie, piksele, rozmiary i sumy SHA-256 z manifestami. Maksymalna zmiana proporcji kadru wyniosła 1,20%. Próbny katalog z czterema parami awers–rewers oraz rewersem JPEG przeszedł walidację. Tesseract 5.3.4 z modelem `tessdata_best` odczytał kontrolny kredyt po skalowaniu. [Procedura pracy](../.agents/skills/magiczny-miecz-ocr/SKILL.md#arkusz-kart)
+- Poppler zgłosił błędy składni dwóch PDF-ów z rewersami podstawki, lecz wyrenderował oba pełne arkusze i zakończył się kodem 0. Wyniki i diagnostyka są w `asset_sources/pliki_robocze/card_formats/`. Godot przeszedł kompilację, import i start z `BOOTSTRAP_READY`. Następny krok to wycięcie całego zakresu, rozpoznanie kopii i nadanie identyfikatorów wariantom. [Plan](PLAN.md#2-grafiki-kart-ocr-i-katalog-json)
+
+## 26 listopada 2026 — katalog kart i podgląd
+
+- Zgodnie z aktualizacją zakresu odłożono pomoc Jaskini i instrukcje. Poppler 24.02.0 i Pillow 10.2.0 wycięły karty z 60 skonfigurowanych plików. Katalog zawiera 715 wpisów awersów i 82 wpisy rewersów. Zapisano źródła 104 scalonych kopii. Polecenie `cards audit` uzgodniło wszystkie 819 wycinków z liczbami według zestawów i talii, sprawdziło sumy PNG, pochodzenie, wymiary par i pięć brakujących powiązań Upiorów. Zachowano m.in. warianty Straży z Mieczem 5 i 8 oraz oba warianty Każdemu po równo. [Decyzja o zakresie](DECYZJE.md#26-listopada-2026--pomoc-jaskini-i-instrukcje-poza-etapem-kart) · [Spis kart](https://magiaimiecz.eu/magiczny-miecz/magiczny-miecz-spis-kart/)
+- Tesseract 5.3.4 z polskim modelem `tessdata_best` odczytał nazwy i opisy. Dopasowano regiony OCR dla ozdobnych nagłówków, kart pomijających opis i kart Upiór. Sprawdzono przykładowe liczby oraz polskie znaki i poprawiono rozpoznane błędy tytułów na podstawie skanów i spisu. Opisy są dostępne do ręcznej korekty ze statusem „Do weryfikacji”. Raport, dane surowe i diagnostyka Popplera są w `asset_sources/pliki_robocze/card_import/`. [Zasoby i pochodzenie](ZASOBY.md)
+- W Chromium sprawdzono awers, rewers, brakujący rewers, podgląd arkusza z ramką, wyszukiwanie, filtr zestawu i surowy OCR. Testowa korekta przetrwała przeładowanie strony, ponowny lokalny odczyt i odbudowę katalogu. Godot zaimportował 797 PNG i zwrócił `BOOTSTRAP_READY`. Kolejny etap obejmuje plansze i definicje pól. [Uruchamianie podglądu](NARZEDZIA.md#przeglądarka-i-edytor-katalogu) · [Plan](PLAN.md)
+
+## 26 listopada 2026 — kategorie kart i pionki w podglądzie
+
+- Rozdzielono kategorię od podtypu i dodano oba filtry. Na podstawie zapisanych nagłówków OCR przypisano 448 podtypów, w tym Spotkanie, Wróg – Bestia i Przedmiot magiczny. Dwa awersy z nadrukiem „Typ Karty” mają oznaczenie „Brak podtypu na skanie”. [Pola katalogu](ZASOBY.md#katalog-json-i-pochodzenie-rekordów)
+- Powiązano wszystkie 67 postaci z pionkami po nazwie i zestawie. Sprawdzono cztery grafiki oraz cztery kadry źródłowe dla każdej postaci. W Chromium zweryfikowano zestaw czterech osobnych arkuszy Awanturnika i dwa różne kadry pionka Jasnowidza na wspólnym arkuszu, a także filtry, korektę nazwy i układ mobilny. Audyt uzgodnił 797 wpisów z 819 wycinkami awersów. Test Godota zakończył się `BOOTSTRAP_READY`. [Podgląd kart](NARZEDZIA.md#przeglądarka-i-edytor-katalogu)
+
+## 26 listopada 2026 — statusy weryfikacji kart
+
+- Lista pokazuje 648 kart. 67 pionków jest dostępnych przy postaciach. Filtr podtypu pojawia się przy dostępnych podtypach. Pięć Upiorów bez rewersu i dwie karty z nadrukiem „Typ Karty” oznaczono jako błędne. Pozostałych 641 kart oczekuje na weryfikację. [Podgląd kart](NARZEDZIA.md#przeglądarka-i-edytor-katalogu)
+- W Chromium sprawdzono wszystkie filtry statusu, zatwierdzenie, oznaczenie błędu i powrót do weryfikacji. Zmiana statusu zachowała szkic opisu, a zapisana ocena przetrwała przeładowanie i odbudowę testowego katalogu. Audyt potwierdził 797 wpisów oraz 819 wycinków awersów. Test Godota zwrócił `BOOTSTRAP_READY`. [Pola katalogu](ZASOBY.md#katalog-json-i-pochodzenie-rekordów)
+
+## 26 listopada 2026 — poprawianie oceny i układ grafik
+
+- Przywrócono status „Błędna” siedmiu wcześniej oznaczonym kartom. W Chromium sprawdzono, że „Wróć do weryfikacji” pozostawia kartę otwartą przy filtrze „Błędna”. Przycisk „Oznacz jako błędną” pozwolił przywrócić ocenę bez ponownego wyszukiwania karty. [Podgląd kart](NARZEDZIA.md#przeglądarka-i-edytor-katalogu)
+- Ułożono 797 PNG według zestawu, kategorii i dostępnego podtypu. Sprawdzono sumy SHA-256 wszystkich obrazów oraz zgodność identyfikatorów, skanów, tekstu i powiązań w katalogu. Poprzednie ścieżki zachowano w lokalnym katalogu roboczym `asset_sources/pliki_robocze/card_import/previous_exports/before_category_layout/`. Audyt, podgląd obu stron postaci i pionka oraz import Godota zakończyły się poprawnie. [Układ zasobów](ZASOBY.md#katalogi-i-nazwy)
+
+## 26 listopada 2026 — akcje i kolory statusów
+
+- Przy każdym statusie pokazano dwie dostępne akcje. Przyciski, oznaczenia statusów i kropki na liście mają wspólną paletę. W Chromium sprawdzono kolory i dostępność akcji dla wszystkich trzech statusów oraz zachowanie otwartej karty podczas zmian przy aktywnym filtrze. [Podgląd kart](NARZEDZIA.md#przeglądarka-i-edytor-katalogu)

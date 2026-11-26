@@ -1,7 +1,7 @@
 # Plan prac
 
 - [x] 1. [Środowisko pracy](#1-środowisko-pracy)
-- [ ] 2. [Grafiki kart, OCR i katalog JSON](#2-grafiki-kart-ocr-i-katalog-json)
+- [x] 2. [Grafiki kart, OCR i katalog JSON](#2-grafiki-kart-ocr-i-katalog-json)
 - [ ] 3. [Plansze i definicje pól](#3-plansze-i-definicje-pól)
 - [ ] 4. [Katalog mechanik i zasad](#4-katalog-mechanik-i-zasad)
 - [ ] 5. [Pierwsza grywalna partia lokalna](#5-pierwsza-grywalna-partia-lokalna)
@@ -14,7 +14,7 @@
 - [ ] 12. [Gra przez internet](#12-gra-przez-internet)
 - [ ] 13. [Integracja ze Steamem](#13-integracja-ze-steamem)
 
-Środowisko pracy zostało sprawdzone. Kolejny etap obejmuje grafiki kart, lokalny OCR i katalog JSON. Odhaczamy zadania po sprawdzeniu wyniku. Przy rozpoczynaniu etapu rozwijamy jego podpunkty w miarę poznawania zależności i zakresu. [Spis dokumentacji](README.md) prowadzi do obowiązujących ustaleń, rejestru decyzji i dziennika prac.
+Środowisko pracy i katalog kart zostały sprawdzone. Kolejny etap obejmuje plansze i definicje pól. Odhaczamy zadania po sprawdzeniu wyniku. Przy rozpoczynaniu etapu rozwijamy jego podpunkty w miarę poznawania zależności i zakresu. [Spis dokumentacji](README.md) prowadzi do obowiązujących ustaleń, rejestru decyzji i dziennika prac.
 
 ## 1. Środowisko pracy
 
@@ -38,18 +38,35 @@ Etap jest gotowy, gdy projekt da się uruchomić obiema ścieżkami, a Codex ma 
 
 ## 2. Grafiki kart, OCR i katalog JSON
 
+Zakres obejmuje karty i dostępne rewersy. Pomoc Jaskini oraz instrukcje odkładamy do osobnego zadania. [Decyzja](DECYZJE.md#26-listopada-2026--pomoc-jaskini-i-instrukcje-poza-etapem-kart)
+
 - [x] Rozdzielić katalog gotowych zasobów Godota od materiałów źródłowych i roboczych. Ujednolicić nazwy skanów i sprawdzić zgodność plików po przeniesieniu.
 - [x] Przygotować osobny kontener lokalnego OCR i w tej samej zmianie dodać skill dla pierwszego modelu. Sprawdzić w praktyce procedurę zapisu źródła oraz użytego modelu lub narzędzia.
 - [x] Zbudować `ocr` z Tesseractem, polskim modelem z przypiętą sumą kontrolną, Popplerem i Pillow. Sprawdzić odczyt polskiego skanu i zapis surowego JSON-u przez `python3 -m tools ocr`.
 - [x] Uruchamiać kontenery narzędziowe razem z `dev`. Sprawdzić gotowość `ocr`, przygotowanie skanu i zapis wyniku poleceniem wykonanym wewnątrz devcontainera.
-- [ ] Rozwijać polecenia do cięcia, OCR, walidacji i przeglądania danych w jednym pakiecie `tools/`. Sprawdzić uruchamianie podkomend z jednego CLI i wczytywanie reguł cięcia z pliku.
-- [ ] Zrobić próbę od PDF-a do wpisu JSON na jednym arkuszu. Sprawdzić granice cięcia, rozmiar, jakość polskiego OCR i źródło tekstu.
-- [ ] Ustalić rozmiary PNG dla poszczególnych formatów kart i reguły dla arkuszy regularnych oraz mieszanych.
-- [ ] Wyciąć awersy i dostępne rewersy, rozpoznać identyczne kopie i nadać różnym wariantom osobne identyfikatory.
-- [ ] Odczytać lokalnie nazwy i opisy oraz zweryfikować liczby, polskie znaki i błędne nagłówki.
-- [ ] Zbudować katalog JSON. Sprawdzić identyfikatory, ścieżki, przypisania rewersów, wymiary i pokrycie względem audytu. Zapisać brakujące zasoby, w tym rewers „UPIÓR”.
-- [ ] Po zbudowaniu katalogu uruchomić lokalną przeglądarkę kart. Sprawdzić wyszukiwanie, filtr zestawu, awers, dostępny rewers, nazwę, opis i dostęp do źródła.
-- [ ] Dodać korektę nazwy i opisu obok podglądu skanu i surowego OCR. Sprawdzić zapis tych zmian do katalogu Godota oraz zachowanie ich po ponownym odczycie OCR.
+- [x] Rozwijać polecenia do cięcia, OCR, walidacji i przeglądania danych w jednym pakiecie `tools/`.
+  - [x] Wczytać układ siatki albo listę prostokątów z JSON-u. Sprawdzić nazwy podkomend, wymiary PNG i odrzucanie kadrów poza stroną.
+  - [x] Zweryfikować próbny katalog pod kątem identyfikatorów, grafik i pochodzenia. Sprawdzić poprawny wpis oraz przypadki błędne.
+  - [x] Podłączyć uruchamianie lokalnej przeglądarki do wspólnego CLI po zbudowaniu katalogu.
+- [x] Zrobić próbę od PDF-a do wpisu JSON na jednym arkuszu.
+  - [x] Wyciąć arkusz podstawki i sprawdzić skrajne kadry, liczbę i wymiary PNG oraz pochodzenie zapisane w manifeście.
+  - [x] Odczytać wycinki lokalnym OCR-em i złożyć roboczy wpis. Sprawdzić polskie znaki, liczby, jakość segmentacji i powiązanie z PDF-em oraz surowym OCR-em.
+- [x] Ustalić rozmiary PNG dla poszczególnych formatów kart i reguły dla arkuszy regularnych oraz mieszanych.
+  - [x] Zmierzyć reprezentatywne awersy i rewersy, w tym duże karty, i zapisać rozmiary docelowe we wspólnej konfiguracji.
+  - [x] Sprawdzić reguły na siatce i rzeczywistym arkuszu z różnymi typami kart. Zweryfikować orientację, wymiary wyjściowe i zachowanie współrzędnych źródłowych.
+- [x] Wyciąć awersy i dostępne rewersy, rozpoznać identyczne kopie i nadać różnym wariantom osobne identyfikatory.
+  - [x] Porównać każdy wpis z wycinkiem wskazanym w manifeście i sprawdzić znane warianty z audytu.
+- [x] Odczytać lokalnie nazwy i opisy oraz sprawdzić liczby w wariantach, polskie znaki i błędne nagłówki. Udostępnić opisy z OCR do ręcznej korekty.
+- [x] Zbudować katalog JSON. Sprawdzić identyfikatory, ścieżki, przypisania rewersów, wymiary i pokrycie względem audytu. Zapisać brakujące zasoby, w tym rewers „UPIÓR”.
+- [x] Po zbudowaniu katalogu uruchomić lokalną przeglądarkę kart. Sprawdzić wyszukiwanie, filtr zestawu, awers, dostępny rewers, nazwę, opis i dostęp do źródła.
+- [x] Dodać korektę nazwy i opisu obok podglądu skanu i surowego OCR. Sprawdzić zapis tych zmian do katalogu Godota oraz zachowanie ich po ponownym odczycie OCR.
+- [x] Pokazać kategorię i podtyp z nagłówka, dodać filtry obu pól i sprawdzić klasyfikację na skanach kart.
+- [x] Powiązać postacie z pionkami. Sprawdzić równoczesny podgląd obu stron karty oraz obu stron pionka i zaznaczenie czterech kadrów na arkuszach.
+- [x] Ograniczyć listę do kart, ukrywać pusty filtr podtypu i sprawdzić, że pionki pozostają dostępne w widoku postaci.
+- [x] Wprowadzić trzy statusy przeglądu. Sprawdzić początkowe oznaczenia, filtrowanie i zachowanie ręcznej oceny po ponownym imporcie.
+- [x] Zachować otwartą kartę po zmianie statusu, nawet gdy wypadnie z bieżącego filtra. Sprawdzić przywrócenie oceny przyciskiem „Oznacz jako błędną”.
+- [x] Pokazywać tylko akcje zmiany statusu i oznaczać je kolorami zgodnymi ze statusem docelowym. Sprawdzić wszystkie trzy stany w podglądzie.
+- [x] Przenieść grafiki do katalogów dodatku, kategorii i podtypu. Sprawdzić wszystkie ścieżki, sumy grafik i zachowanie danych katalogu.
 
 Etap jest gotowy, gdy katalog obejmuje wszystkie karty ze sprawdzonego zakresu, każdy wpis ma sprawdzoną grafikę i odsyła do źródła, a jego tekst można poprawić w przeglądarce. [Ustalenia o zasobach](ZASOBY.md)
 

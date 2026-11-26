@@ -1,0 +1,10 @@
+{
+  "source": "asset_sources/skany/podstawka/zdarzenia_1.pdf",
+  "page": 1,
+  "dpi": 300,
+  "grid": {
+    "format": "small_card",
+    "x_edges": [59, 532, 1004, 1476, 1949, 2421],
+    "y_edges": [59, 839, 1617, 2396, 3175]
+  }
+}

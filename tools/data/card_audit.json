@@ -1,0 +1,20 @@
+{
+  "podstawka": {
+    "zdarzenie": 165, "zaklecie": 30, "postac": 27, "wyposazenie": 30, "kamien": 4, "charakter": 4, "pion": 27
+  },
+  "grod": {
+    "grod": 60, "zdarzenie": 10, "zaklecie": 10, "postac": 5, "wyposazenie": 10, "kredyt": 4, "wyjety": 5, "pion": 5
+  },
+  "jaskinia": {
+    "jaskinia": 60, "zdarzenie": 40, "zaklecie": 10, "postac": 8, "wyposazenie": 10, "pion": 8
+  },
+  "labirynt_magow": {
+    "labirynt": 40, "zdarzenie": 40, "zaklecie": 16, "postac": 18, "zakonczenie": 6, "pion": 18
+  },
+  "krypta_upiorow": {
+    "krypta": 27, "zdarzenie": 2, "zaklecie": 9, "postac": 9, "specjalna": 10, "upior": 3, "pion": 9
+  },
+  "magia": {
+    "grod": 20, "zaklecie": 20, "labirynt": 20, "krypta": 18, "upior": 2
+  }
+}

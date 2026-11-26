@@ -31,6 +31,43 @@ def workspace_path(path: Path) -> str:
     return Path(os.path.abspath(path)).relative_to(PROJECT).as_posix()
 
 
+def run_cut(args: argparse.Namespace) -> None:
+    from .sheets import SheetLayout
+
+    SheetLayout.load(args.layout).cut(args.layout, args.output)
+
+
+def run_validate(args: argparse.Namespace) -> None:
+    from .catalog import validate_catalog
+
+    count = validate_catalog(args.catalog, args.images)
+    print(f"Validated {count} catalog entries.")
+
+
+def run_cards(args: argparse.Namespace) -> None:
+    from .card_audit import audit_cards
+    from .card_catalog import build_catalog
+    from .card_import import cut_sheets, load_sheets, read_cards
+
+    sheets = load_sheets()
+    if args.action in ("all", "cut"):
+        cut_sheets(sheets, args.jobs)
+    if args.action != "cut":
+        cards = [card for sheet in sheets for card in sheet.candidates()]
+        if args.action in ("all", "ocr"):
+            read_cards(cards, args.jobs, refresh=args.refresh_ocr)
+        if args.action in ("all", "build"):
+            build_catalog(cards)
+        if args.action in ("all", "audit"):
+            audit_cards(cards)
+
+
+def run_browse(args: argparse.Namespace) -> None:
+    from .card_viewer import serve
+
+    serve(args.port, args.catalog, args.images)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(prog="python3 -m tools", description="Game asset tools.")
     commands = parser.add_subparsers(required=True)
@@ -48,6 +85,24 @@ def main() -> None:
         help="Tesseract page segmentation mode (default: 3).",
     )
     ocr.add_argument("--output", type=Path, required=True, help="Destination JSON file.")
+    cut = commands.add_parser("cut", help="Cut a PDF or JPEG sheet into PNG files with a manifest.")
+    cut.set_defaults(run=run_cut)
+    cut.add_argument("layout", type=Path, help="JSON file describing the source and crop layout.")
+    cut.add_argument("--output", type=Path, required=True, help="New directory under asset_sources/pliki_robocze.")
+    validate = commands.add_parser("validate", help="Validate catalog entries, artwork and source references.")
+    validate.set_defaults(run=run_validate)
+    validate.add_argument("catalog", type=Path, help="Catalog JSON file.")
+    validate.add_argument("--images", type=Path, default=PROJECT / "game/assets", help="Root of catalog artwork.")
+    cards = commands.add_parser("cards", help="Import the configured card sheets.")
+    cards.set_defaults(run=run_cards)
+    cards.add_argument("action", choices=("all", "cut", "ocr", "build", "audit"))
+    cards.add_argument("--jobs", type=int, default=8)
+    cards.add_argument("--refresh-ocr", action="store_true", help="Replace previous raw OCR results.")
+    browse = commands.add_parser("browse", help="Open the local card catalog and editor.")
+    browse.set_defaults(run=run_browse)
+    browse.add_argument("--port", type=int, default=8765)
+    browse.add_argument("--catalog", type=Path, default=PROJECT / "game/assets/cards.json")
+    browse.add_argument("--images", type=Path, default=PROJECT / "game/assets")
     args = parser.parse_args()
     try:
         args.run(args)

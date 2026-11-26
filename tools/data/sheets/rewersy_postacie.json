@@ -1,0 +1,10 @@
+{
+  "source": "asset_sources/skany/rewersy/postacie_rewers.pdf",
+  "page": 1,
+  "dpi": 72,
+  "grid": {
+    "format": "large_card",
+    "x_edges": [48, 839, 1632, 2423],
+    "y_edges": [59, 1051, 2044, 3036]
+  }
+}

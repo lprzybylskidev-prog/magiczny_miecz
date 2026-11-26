@@ -1,0 +1,8 @@
+{
+  "source": "asset_sources/skany/rewersy/wyposazenie_rewersy.jpg",
+  "grid": {
+    "format": "small_card",
+    "x_edges": [59, 531, 1004, 1476, 1949, 2422],
+    "y_edges": [59, 839, 1618, 2398, 3178]
+  }
+}

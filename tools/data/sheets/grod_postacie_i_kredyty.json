@@ -1,0 +1,52 @@
+{
+  "source": "asset_sources/skany/grod/postacie_i_kredyty.pdf",
+  "page": 1,
+  "dpi": 300,
+  "rectangles": [
+    {
+      "name": "character_r01_c01",
+      "format": "large_card",
+      "box": [59, 59, 790, 981]
+    },
+    {
+      "name": "character_r01_c02",
+      "format": "large_card",
+      "box": [849, 59, 790, 981]
+    },
+    {
+      "name": "character_r01_c03",
+      "format": "large_card",
+      "box": [1639, 59, 791, 981]
+    },
+    {
+      "name": "character_r02_c01",
+      "format": "large_card",
+      "box": [59, 1040, 790, 980]
+    },
+    {
+      "name": "character_r02_c02",
+      "format": "large_card",
+      "box": [849, 1040, 790, 980]
+    },
+    {
+      "name": "credit_r02_c03",
+      "format": "large_card",
+      "box": [1639, 1040, 791, 980]
+    },
+    {
+      "name": "credit_r03_c01",
+      "format": "large_card",
+      "box": [59, 2020, 790, 980]
+    },
+    {
+      "name": "credit_r03_c02",
+      "format": "large_card",
+      "box": [849, 2020, 790, 980]
+    },
+    {
+      "name": "credit_r03_c03",
+      "format": "large_card",
+      "box": [1639, 2020, 791, 980]
+    }
+  ]
+}

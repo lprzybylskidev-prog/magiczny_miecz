@@ -1,0 +1,643 @@
+{
+  "grids": {
+    "small_card": {
+      "format": "small_card",
+      "x_edges": [59, 532, 1004, 1476, 1949, 2421],
+      "y_edges": [59, 839, 1617, 2396, 3175]
+    },
+    "large_card": {
+      "format": "large_card",
+      "x_edges": [59, 849, 1639, 2430],
+      "y_edges": [59, 1040, 2020, 3000]
+    }
+  },
+  "sheets": {
+    "grod/karty_grodu_1": {
+      "source": "asset_sources/skany/grod/karty_grodu_1.pdf",
+      "page": 1,
+      "dpi": 300,
+      "grid": "small_card",
+      "kind": "talia",
+      "deck": "grod"
+    },
+    "grod/karty_grodu_2": {
+      "source": "asset_sources/skany/grod/karty_grodu_2.pdf",
+      "page": 1,
+      "dpi": 300,
+      "grid": "small_card",
+      "kind": "talia",
+      "deck": "grod"
+    },
+    "grod/karty_grodu_3": {
+      "source": "asset_sources/skany/grod/karty_grodu_3.pdf",
+      "page": 1,
+      "dpi": 300,
+      "grid": "small_card",
+      "kind": "talia",
+      "deck": "grod"
+    },
+    "grod/kredyt_tyl": {
+      "layout": "grod_kredyt_tyl",
+      "back": "kredyt"
+    },
+    "grod/piony_postaci_zdarzenia": {
+      "source": "asset_sources/skany/grod/piony_postaci_zdarzenia.pdf",
+      "page": 1,
+      "dpi": 300,
+      "grid": "small_card",
+      "cells": [
+        "ppppp",
+        "ggggg",
+        "ddddd",
+        "ddddd"
+      ],
+      "pion_back": {
+        "sheet": "grod/piony_postaci_zdarzenia_tyly",
+        "mirror": true
+      }
+    },
+    "grod/piony_postaci_zdarzenia_tyly": {
+      "source": "asset_sources/skany/grod/piony_postaci_zdarzenia_tyly.pdf",
+      "page": 1,
+      "dpi": 300,
+      "grid": "small_card",
+      "back_sheet": true
+    },
+    "grod/postacie_i_kredyty": {
+      "layout": "grod_postacie_i_kredyty",
+      "cells": [
+        "ccc",
+        "cck",
+        "kkk"
+      ]
+    },
+    "grod/zaklecia_i_wyposazenie": {
+      "source": "asset_sources/skany/grod/zaklecia_i_wyposazenie.pdf",
+      "page": 1,
+      "dpi": 300,
+      "grid": "small_card",
+      "kind": "talia",
+      "deck": "grod"
+    },
+    "jaskinia/karty_jaskini_1": {
+      "source": "asset_sources/skany/jaskinia/karty_jaskini_1.pdf",
+      "page": 1,
+      "dpi": 300,
+      "grid": "small_card",
+      "kind": "talia",
+      "deck": "jaskinia"
+    },
+    "jaskinia/karty_jaskini_2": {
+      "source": "asset_sources/skany/jaskinia/karty_jaskini_2.pdf",
+      "page": 1,
+      "dpi": 300,
+      "grid": "small_card",
+      "kind": "talia",
+      "deck": "jaskinia"
+    },
+    "jaskinia/karty_jaskini_3": {
+      "source": "asset_sources/skany/jaskinia/karty_jaskini_3.pdf",
+      "page": 1,
+      "dpi": 300,
+      "grid": "small_card",
+      "kind": "talia",
+      "deck": "jaskinia"
+    },
+    "jaskinia/karty_zdarzen_1": {
+      "source": "asset_sources/skany/jaskinia/karty_zdarzen_1.pdf",
+      "page": 1,
+      "dpi": 300,
+      "grid": "small_card",
+      "kind": "talia",
+      "deck": "zdarzenie"
+    },
+    "jaskinia/karty_zdarzen_2": {
+      "source": "asset_sources/skany/jaskinia/karty_zdarzen_2.pdf",
+      "page": 1,
+      "dpi": 300,
+      "grid": "small_card",
+      "kind": "talia",
+      "deck": "zdarzenie"
+    },
+    "jaskinia/postacie": {
+      "source": "asset_sources/skany/jaskinia/postacie.pdf",
+      "page": 1,
+      "dpi": 300,
+      "grid": "large_card",
+      "cells": [
+        "ccc",
+        "ccc",
+        "cc-"
+      ]
+    },
+    "jaskinia/postacie_jaskinia": {
+      "source": "asset_sources/skany/jaskinia/postacie_jaskinia.pdf",
+      "page": 1,
+      "dpi": 300,
+      "grid": "small_card",
+      "cells": [
+        "ppppp",
+        "ppp--",
+        "bbbbb",
+        "bbb--"
+      ],
+      "pion_back": {
+        "sheet": "jaskinia/postacie_jaskinia",
+        "row_offset": 2
+      }
+    },
+    "jaskinia/zaklecia_i_wyposazenie": {
+      "source": "asset_sources/skany/jaskinia/zaklecia_i_wyposazenie.pdf",
+      "page": 1,
+      "dpi": 300,
+      "grid": "small_card",
+      "kind": "talia",
+      "deck": "jaskinia"
+    },
+    "krypta_upiorow/karty_krypty_1": {
+      "source": "asset_sources/skany/krypta_upiorow/karty_krypty_1.pdf",
+      "page": 1,
+      "dpi": 300,
+      "grid": "small_card",
+      "kind": "talia",
+      "deck": "krypta"
+    },
+    "krypta_upiorow/karty_krypty_2_zaklecia": {
+      "source": "asset_sources/skany/krypta_upiorow/karty_krypty_2_zaklecia.pdf",
+      "page": 1,
+      "dpi": 300,
+      "grid": "small_card",
+      "kind": "talia",
+      "deck": "krypta",
+      "overrides": {
+        "r02_c03": {
+          "kind": "upior",
+          "ocr": "upior"
+        },
+        "r02_c04": {
+          "kind": "upior",
+          "ocr": "upior"
+        },
+        "r02_c05": {
+          "kind": "upior",
+          "ocr": "upior"
+        },
+        "r04_c05": {
+          "kind": "zdarzenie"
+        }
+      }
+    },
+    "krypta_upiorow/piony_postaci_smok_i_ksiezniczka": {
+      "source": "asset_sources/skany/krypta_upiorow/piony_postaci_smok_i_ksiezniczka.pdf",
+      "page": 1,
+      "dpi": 300,
+      "grid": "small_card",
+      "cells": [
+        "ppppp",
+        "ppppd",
+        "mmmmm",
+        "mmmmm"
+      ],
+      "pion_back": {
+        "sheet": "krypta_upiorow/piony_postaci_smok_i_ksiezniczka_tyly",
+        "mirror": true
+      },
+      "overrides": {
+        "r03_c01": {
+          "ocr": "pion",
+          "back": "smok_bialy"
+        },
+        "r03_c02": {
+          "ocr": "pion",
+          "back": "smok_bialy"
+        },
+        "r03_c03": {
+          "ocr": "pion",
+          "back": "smok_bialy"
+        },
+        "r03_c04": {
+          "ocr": "pion",
+          "back": "smok_bialy"
+        },
+        "r03_c05": {
+          "ocr": "pion",
+          "back": "smok_bialy"
+        },
+        "r04_c01": {
+          "ocr": "pion",
+          "back": "smok_czarny"
+        },
+        "r04_c02": {
+          "ocr": "pion",
+          "back": "smok_czarny"
+        },
+        "r04_c03": {
+          "ocr": "pion",
+          "back": "smok_czarny"
+        },
+        "r04_c04": {
+          "ocr": "pion",
+          "back": "smok_czarny"
+        },
+        "r04_c05": {
+          "ocr": "pion",
+          "back": "smok_czarny"
+        }
+      }
+    },
+    "krypta_upiorow/piony_postaci_smok_i_ksiezniczka_tyly": {
+      "source": "asset_sources/skany/krypta_upiorow/piony_postaci_smok_i_ksiezniczka_tyly.pdf",
+      "page": 1,
+      "dpi": 300,
+      "grid": "small_card",
+      "back_sheet": true
+    },
+    "krypta_upiorow/postacie": {
+      "source": "asset_sources/skany/krypta_upiorow/postacie.pdf",
+      "page": 1,
+      "dpi": 300,
+      "grid": "large_card",
+      "kind": "postac"
+    },
+    "labirynt_magow/karty_labiryntu_1": {
+      "source": "asset_sources/skany/labirynt_magow/karty_labiryntu_1.pdf",
+      "page": 1,
+      "dpi": 300,
+      "grid": "small_card",
+      "kind": "talia",
+      "deck": "labirynt"
+    },
+    "labirynt_magow/karty_labiryntu_2": {
+      "source": "asset_sources/skany/labirynt_magow/karty_labiryntu_2.pdf",
+      "page": 1,
+      "dpi": 300,
+      "grid": "small_card",
+      "kind": "talia",
+      "deck": "labirynt"
+    },
+    "labirynt_magow/karty_zdarzen_1": {
+      "source": "asset_sources/skany/labirynt_magow/karty_zdarzen_1.pdf",
+      "page": 1,
+      "dpi": 300,
+      "grid": "small_card",
+      "kind": "talia",
+      "deck": "zdarzenie"
+    },
+    "labirynt_magow/karty_zdarzen_2": {
+      "source": "asset_sources/skany/labirynt_magow/karty_zdarzen_2.pdf",
+      "page": 1,
+      "dpi": 300,
+      "grid": "small_card",
+      "kind": "talia",
+      "deck": "zdarzenie",
+      "overrides": {
+        "r04_c02": {
+          "ocr": "entrance"
+        },
+        "r04_c03": {
+          "ocr": "entrance"
+        },
+        "r04_c04": {
+          "ocr": "entrance"
+        },
+        "r04_c05": {
+          "ocr": "entrance"
+        }
+      }
+    },
+    "labirynt_magow/piony_postaci": {
+      "source": "asset_sources/skany/labirynt_magow/piony_postaci.pdf",
+      "page": 1,
+      "dpi": 300,
+      "grid": "small_card",
+      "cells": [
+        "ppppp",
+        "ppppp",
+        "ppppp",
+        "pppmm"
+      ],
+      "pion_back": {
+        "sheet": "labirynt_magow/piony_postaci_tyly",
+        "mirror": true
+      },
+      "overrides": {
+        "r04_c04": {
+          "kind": "zakonczenie",
+          "ocr": "ending"
+        },
+        "r04_c05": {
+          "kind": "zakonczenie",
+          "ocr": "ending"
+        }
+      }
+    },
+    "labirynt_magow/piony_postaci_tyly": {
+      "source": "asset_sources/skany/labirynt_magow/piony_postaci_tyly.pdf",
+      "page": 1,
+      "dpi": 300,
+      "grid": "small_card",
+      "back_sheet": true
+    },
+    "labirynt_magow/postacie_arkusz_1": {
+      "source": "asset_sources/skany/labirynt_magow/postacie_arkusz_1.pdf",
+      "page": 1,
+      "dpi": 300,
+      "grid": "large_card",
+      "kind": "postac"
+    },
+    "labirynt_magow/postacie_arkusz_2": {
+      "source": "asset_sources/skany/labirynt_magow/postacie_arkusz_2.pdf",
+      "page": 1,
+      "dpi": 300,
+      "grid": "large_card",
+      "kind": "postac"
+    },
+    "labirynt_magow/zaklecia": {
+      "source": "asset_sources/skany/labirynt_magow/zaklecia.pdf",
+      "page": 1,
+      "dpi": 300,
+      "grid": "small_card",
+      "kind": "talia",
+      "deck": "zaklecie",
+      "overrides": {
+        "r04_c02": {
+          "kind": "zakonczenie",
+          "ocr": "ending"
+        },
+        "r04_c03": {
+          "kind": "zakonczenie",
+          "ocr": "ending"
+        },
+        "r04_c04": {
+          "kind": "zakonczenie",
+          "ocr": "ending"
+        },
+        "r04_c05": {
+          "kind": "zakonczenie",
+          "ocr": "ending"
+        }
+      }
+    },
+    "magia/karty_grodu": {
+      "source": "asset_sources/skany/magia/karty_grodu.pdf",
+      "page": 1,
+      "dpi": 300,
+      "grid": "small_card",
+      "kind": "talia",
+      "deck": "grod"
+    },
+    "magia/karty_krypty": {
+      "source": "asset_sources/skany/magia/karty_krypty.pdf",
+      "page": 1,
+      "dpi": 300,
+      "grid": "small_card",
+      "kind": "talia",
+      "deck": "krypta",
+      "overrides": {
+        "r04_c04": {
+          "kind": "upior",
+          "ocr": "upior_magia"
+        },
+        "r04_c05": {
+          "kind": "upior",
+          "ocr": "upior_magia"
+        }
+      }
+    },
+    "magia/karty_labiryntu": {
+      "source": "asset_sources/skany/magia/karty_labiryntu.pdf",
+      "page": 1,
+      "dpi": 300,
+      "grid": "small_card",
+      "kind": "talia",
+      "deck": "labirynt"
+    },
+    "magia/zaklecia": {
+      "source": "asset_sources/skany/magia/zaklecia.pdf",
+      "page": 1,
+      "dpi": 300,
+      "grid": "small_card",
+      "kind": "talia",
+      "deck": "zaklecie"
+    },
+    "podstawka/piony_postaci": {
+      "source": "asset_sources/skany/podstawka/piony_postaci.pdf",
+      "page": 1,
+      "dpi": 300,
+      "grid": "small_card",
+      "kind": "pion",
+      "pion_back": {
+        "sheet": "podstawka/piony_postaci_tyly",
+        "mirror": true
+      }
+    },
+    "podstawka/piony_postaci_tyly": {
+      "source": "asset_sources/skany/podstawka/piony_postaci_tyly.pdf",
+      "page": 1,
+      "dpi": 300,
+      "grid": "small_card",
+      "back_sheet": true
+    },
+    "podstawka/postacie_1": {
+      "layout": "podstawka_postacie_1",
+      "kind": "postac"
+    },
+    "podstawka/postacie_2": {
+      "source": "asset_sources/skany/podstawka/postacie_2.pdf",
+      "page": 1,
+      "dpi": 300,
+      "grid": "large_card",
+      "kind": "postac"
+    },
+    "podstawka/postacie_3": {
+      "source": "asset_sources/skany/podstawka/postacie_3.pdf",
+      "page": 1,
+      "dpi": 300,
+      "grid": "large_card",
+      "kind": "postac"
+    },
+    "podstawka/wyposazenie": {
+      "source": "asset_sources/skany/podstawka/wyposazenie.pdf",
+      "page": 1,
+      "dpi": 300,
+      "grid": "small_card",
+      "kind": "talia",
+      "deck": "wyposazenie"
+    },
+    "podstawka/wyposazenie_i_zaklecia": {
+      "source": "asset_sources/skany/podstawka/wyposazenie_i_zaklecia.pdf",
+      "page": 1,
+      "dpi": 300,
+      "grid": "small_card",
+      "kind": "talia",
+      "deck": "zdarzenie"
+    },
+    "podstawka/zaklecia": {
+      "source": "asset_sources/skany/podstawka/zaklecia.pdf",
+      "page": 1,
+      "dpi": 300,
+      "grid": "small_card",
+      "kind": "talia",
+      "deck": "zaklecie"
+    },
+    "podstawka/zdarzenia_1": {
+      "layout": "podstawka_zdarzenia_1",
+      "kind": "talia",
+      "deck": "zdarzenie"
+    },
+    "podstawka/zdarzenia_2": {
+      "source": "asset_sources/skany/podstawka/zdarzenia_2.pdf",
+      "page": 1,
+      "dpi": 300,
+      "grid": "small_card",
+      "kind": "talia",
+      "deck": "zdarzenie"
+    },
+    "podstawka/zdarzenia_3": {
+      "source": "asset_sources/skany/podstawka/zdarzenia_3.pdf",
+      "page": 1,
+      "dpi": 300,
+      "grid": "small_card",
+      "kind": "talia",
+      "deck": "zdarzenie"
+    },
+    "podstawka/zdarzenia_4": {
+      "source": "asset_sources/skany/podstawka/zdarzenia_4.pdf",
+      "page": 1,
+      "dpi": 300,
+      "grid": "small_card",
+      "kind": "talia",
+      "deck": "zdarzenie"
+    },
+    "podstawka/zdarzenia_5": {
+      "source": "asset_sources/skany/podstawka/zdarzenia_5.pdf",
+      "page": 1,
+      "dpi": 300,
+      "grid": "small_card",
+      "kind": "talia",
+      "deck": "zdarzenie"
+    },
+    "podstawka/zdarzenia_6": {
+      "source": "asset_sources/skany/podstawka/zdarzenia_6.pdf",
+      "page": 1,
+      "dpi": 300,
+      "grid": "small_card",
+      "kind": "talia",
+      "deck": "zdarzenie"
+    },
+    "podstawka/zdarzenia_7": {
+      "source": "asset_sources/skany/podstawka/zdarzenia_7.pdf",
+      "page": 1,
+      "dpi": 300,
+      "grid": "small_card",
+      "kind": "talia",
+      "deck": "zdarzenie"
+    },
+    "podstawka/zdarzenia_8": {
+      "source": "asset_sources/skany/podstawka/zdarzenia_8.pdf",
+      "page": 1,
+      "dpi": 300,
+      "grid": "small_card",
+      "kind": "talia",
+      "deck": "zdarzenie"
+    },
+    "podstawka/zdarzenia_9_dobry_zly_kamien_piony": {
+      "source": "asset_sources/skany/podstawka/zdarzenia_9_dobry_zly_kamien_piony.pdf",
+      "page": 1,
+      "dpi": 300,
+      "grid": "small_card",
+      "cells": [
+        "ddddd",
+        "ssssa",
+        "aaapp",
+        "ppppp"
+      ],
+      "pion_back": {
+        "sheet": "podstawka/zdarzenia_9_dobry_zly_kamien_piony_tyly",
+        "mirror": true
+      }
+    },
+    "podstawka/zdarzenia_9_dobry_zly_kamien_piony_tyly": {
+      "source": "asset_sources/skany/podstawka/zdarzenia_9_dobry_zly_kamien_piony_tyly.pdf",
+      "page": 1,
+      "dpi": 300,
+      "grid": "small_card",
+      "back_sheet": true
+    },
+    "rewersy/grod_rewersy": {
+      "source": "asset_sources/skany/rewersy/grod_rewersy.pdf",
+      "page": 1,
+      "dpi": 72,
+      "grid": {
+        "format": "small_card",
+        "x_edges": [59, 532, 1004, 1476, 1949, 2421],
+        "y_edges": [59, 839, 1617, 2396, 3175]
+      },
+      "back": "grod"
+    },
+    "rewersy/krypta_upiorow_rewers": {
+      "source": "asset_sources/skany/rewersy/krypta_upiorow_rewers.pdf",
+      "page": 1,
+      "dpi": 300,
+      "grid": {
+        "format": "small_card",
+        "x_edges": [62, 507, 949, 1394, 1838, 2280],
+        "y_edges": [58, 830, 1602, 2374, 3146]
+      },
+      "back": "krypta"
+    },
+    "rewersy/labirynt_magow_rewers": {
+      "source": "asset_sources/skany/rewersy/labirynt_magow_rewers.pdf",
+      "page": 1,
+      "dpi": 300,
+      "grid": {
+        "format": "small_card",
+        "x_edges": [62, 507, 949, 1394, 1838, 2280],
+        "y_edges": [58, 830, 1602, 2374, 3146]
+      },
+      "back": "labirynt"
+    },
+    "rewersy/postacie_rewers": {
+      "layout": "rewersy_postacie",
+      "back": "postac"
+    },
+    "rewersy/rewers_jaskinia": {
+      "source": "asset_sources/skany/rewersy/rewers_jaskinia.pdf",
+      "page": 1,
+      "dpi": 300,
+      "grid": {
+        "format": "small_card",
+        "x_edges": [89, 549, 1010, 1471, 1931, 2391],
+        "y_edges": [166, 960, 1752, 2545, 3339]
+      },
+      "back": "jaskinia"
+    },
+    "rewersy/wyposazenie_rewersy": {
+      "layout": "rewersy_wyposazenie",
+      "back": "wyposazenie"
+    },
+    "rewersy/zaklecie_rewersy": {
+      "source": "asset_sources/skany/rewersy/zaklecie_rewersy.pdf",
+      "page": 1,
+      "dpi": 72,
+      "grid": {
+        "format": "small_card",
+        "x_edges": [59, 532, 1004, 1477, 1950, 2422],
+        "y_edges": [59, 839, 1618, 2398, 3178]
+      },
+      "back": "zaklecie"
+    },
+    "rewersy/zdarzenia_1_rewersy": {
+      "layout": "rewersy_zdarzenia",
+      "back": "zdarzenie"
+    }
+  },
+  "semantic_backs": {
+    "wyjety": "grod/piony_postaci_zdarzenia_tyly/r02_c01",
+    "zakonczenie": "labirynt_magow/piony_postaci_tyly/r04_c01",
+    "charakter": "podstawka/zdarzenia_9_dobry_zly_kamien_piony_tyly/r02_c05",
+    "kamien": "podstawka/zdarzenia_9_dobry_zly_kamien_piony_tyly/r02_c01",
+    "smok_bialy": "krypta_upiorow/piony_postaci_smok_i_ksiezniczka_tyly/r03_c01",
+    "smok_czarny": "krypta_upiorow/piony_postaci_smok_i_ksiezniczka_tyly/r04_c01"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "source": "asset_sources/skany/podstawka/postacie_1.pdf",
+  "page": 1,
+  "dpi": 300,
+  "grid": {
+    "format": "large_card",
+    "x_edges": [59, 849, 1639, 2430],
+    "y_edges": [59, 1040, 2020, 3000]
+  }
+}

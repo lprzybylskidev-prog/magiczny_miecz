@@ -1,0 +1,12 @@
+{
+  "source": "asset_sources/skany/grod/kredyt_tyl.pdf",
+  "page": 1,
+  "dpi": 300,
+  "rectangles": [
+    {
+      "name": "credit_back",
+      "format": "large_card",
+      "box": [0, 0, 788, 980]
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "source": "asset_sources/skany/rewersy/zdarzenia_1_rewersy.pdf",
+  "page": 1,
+  "dpi": 72,
+  "grid": {
+    "format": "small_card",
+    "x_edges": [59, 531, 1004, 1477, 1950, 2422],
+    "y_edges": [59, 845, 1630, 2417, 3202]
+  }
+}
