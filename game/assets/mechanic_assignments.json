@@ -174,7 +174,9 @@
       {
         "mechanic_id": "repeat_attack",
         "trigger": "after_combat",
-        "parameters": {},
+        "parameters": {
+          "except_spoils": "health"
+        },
         "review_status": "approved",
         "optional": true
       }
@@ -804,15 +806,62 @@
             "max": 1,
             "actions": [
               {
-                "mechanic_id": "collect_tax",
+                "mechanic_id": "run_actions",
                 "trigger": "in_branch",
                 "parameters": {
-                  "group": "alignment",
-                  "alignment": "good",
-                  "gold": 1,
-                  "health": 1
+                  "scope": "alignment",
+                  "alignment": "good"
                 },
-                "review_status": "approved"
+                "review_status": "approved",
+                "branches": [
+                  {
+                    "label": "Czynności",
+                    "actions": [
+                      {
+                        "mechanic_id": "lose_stat",
+                        "parameters": {
+                          "stat": "health",
+                          "amount": 1,
+                          "target": "self"
+                        },
+                        "trigger": "in_branch",
+                        "review_status": "approved",
+                        "condition": {
+                          "all": [
+                            {
+                              "type": "stat_below",
+                              "parameters": {
+                                "stat": "gold",
+                                "amount": 1
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "mechanic_id": "lose_stat",
+                        "parameters": {
+                          "stat": "gold",
+                          "amount": 1,
+                          "target": "self"
+                        },
+                        "trigger": "in_branch",
+                        "review_status": "approved",
+                        "condition": {
+                          "all": [
+                            {
+                              "type": "resource_min",
+                              "parameters": {
+                                "resource": "gold",
+                                "amount": 1
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
               }
             ]
           },
@@ -821,15 +870,62 @@
             "max": 2,
             "actions": [
               {
-                "mechanic_id": "collect_tax",
+                "mechanic_id": "run_actions",
                 "trigger": "in_branch",
                 "parameters": {
-                  "group": "alignment",
-                  "alignment": "neutral",
-                  "gold": 1,
-                  "health": 1
+                  "scope": "alignment",
+                  "alignment": "neutral"
                 },
-                "review_status": "approved"
+                "review_status": "approved",
+                "branches": [
+                  {
+                    "label": "Czynności",
+                    "actions": [
+                      {
+                        "mechanic_id": "lose_stat",
+                        "parameters": {
+                          "stat": "health",
+                          "amount": 1,
+                          "target": "self"
+                        },
+                        "trigger": "in_branch",
+                        "review_status": "approved",
+                        "condition": {
+                          "all": [
+                            {
+                              "type": "stat_below",
+                              "parameters": {
+                                "stat": "gold",
+                                "amount": 1
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "mechanic_id": "lose_stat",
+                        "parameters": {
+                          "stat": "gold",
+                          "amount": 1,
+                          "target": "self"
+                        },
+                        "trigger": "in_branch",
+                        "review_status": "approved",
+                        "condition": {
+                          "all": [
+                            {
+                              "type": "resource_min",
+                              "parameters": {
+                                "resource": "gold",
+                                "amount": 1
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
               }
             ]
           },
@@ -838,15 +934,62 @@
             "max": 3,
             "actions": [
               {
-                "mechanic_id": "collect_tax",
+                "mechanic_id": "run_actions",
                 "trigger": "in_branch",
                 "parameters": {
-                  "group": "alignment",
-                  "alignment": "evil",
-                  "gold": 1,
-                  "health": 1
+                  "scope": "alignment",
+                  "alignment": "evil"
                 },
-                "review_status": "approved"
+                "review_status": "approved",
+                "branches": [
+                  {
+                    "label": "Czynności",
+                    "actions": [
+                      {
+                        "mechanic_id": "lose_stat",
+                        "parameters": {
+                          "stat": "health",
+                          "amount": 1,
+                          "target": "self"
+                        },
+                        "trigger": "in_branch",
+                        "review_status": "approved",
+                        "condition": {
+                          "all": [
+                            {
+                              "type": "stat_below",
+                              "parameters": {
+                                "stat": "gold",
+                                "amount": 1
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "mechanic_id": "lose_stat",
+                        "parameters": {
+                          "stat": "gold",
+                          "amount": 1,
+                          "target": "self"
+                        },
+                        "trigger": "in_branch",
+                        "review_status": "approved",
+                        "condition": {
+                          "all": [
+                            {
+                              "type": "resource_min",
+                              "parameters": {
+                                "resource": "gold",
+                                "amount": 1
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
               }
             ]
           },
@@ -855,15 +998,62 @@
             "max": 4,
             "actions": [
               {
-                "mechanic_id": "collect_tax",
+                "mechanic_id": "run_actions",
                 "trigger": "in_branch",
                 "parameters": {
-                  "group": "ring",
-                  "ring": "dolny_krag",
-                  "gold": 1,
-                  "health": 1
+                  "scope": "ring",
+                  "ring": "dolny_krag"
                 },
-                "review_status": "approved"
+                "review_status": "approved",
+                "branches": [
+                  {
+                    "label": "Czynności",
+                    "actions": [
+                      {
+                        "mechanic_id": "lose_stat",
+                        "parameters": {
+                          "stat": "health",
+                          "amount": 1,
+                          "target": "self"
+                        },
+                        "trigger": "in_branch",
+                        "review_status": "approved",
+                        "condition": {
+                          "all": [
+                            {
+                              "type": "stat_below",
+                              "parameters": {
+                                "stat": "gold",
+                                "amount": 1
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "mechanic_id": "lose_stat",
+                        "parameters": {
+                          "stat": "gold",
+                          "amount": 1,
+                          "target": "self"
+                        },
+                        "trigger": "in_branch",
+                        "review_status": "approved",
+                        "condition": {
+                          "all": [
+                            {
+                              "type": "resource_min",
+                              "parameters": {
+                                "resource": "gold",
+                                "amount": 1
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
               }
             ]
           },
@@ -872,15 +1062,62 @@
             "max": 5,
             "actions": [
               {
-                "mechanic_id": "collect_tax",
+                "mechanic_id": "run_actions",
                 "trigger": "in_branch",
                 "parameters": {
-                  "group": "ring",
-                  "ring": "srodkowy_krag",
-                  "gold": 1,
-                  "health": 1
+                  "scope": "ring",
+                  "ring": "srodkowy_krag"
                 },
-                "review_status": "approved"
+                "review_status": "approved",
+                "branches": [
+                  {
+                    "label": "Czynności",
+                    "actions": [
+                      {
+                        "mechanic_id": "lose_stat",
+                        "parameters": {
+                          "stat": "health",
+                          "amount": 1,
+                          "target": "self"
+                        },
+                        "trigger": "in_branch",
+                        "review_status": "approved",
+                        "condition": {
+                          "all": [
+                            {
+                              "type": "stat_below",
+                              "parameters": {
+                                "stat": "gold",
+                                "amount": 1
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "mechanic_id": "lose_stat",
+                        "parameters": {
+                          "stat": "gold",
+                          "amount": 1,
+                          "target": "self"
+                        },
+                        "trigger": "in_branch",
+                        "review_status": "approved",
+                        "condition": {
+                          "all": [
+                            {
+                              "type": "resource_min",
+                              "parameters": {
+                                "resource": "gold",
+                                "amount": 1
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
               }
             ]
           },
@@ -889,15 +1126,62 @@
             "max": 6,
             "actions": [
               {
-                "mechanic_id": "collect_tax",
+                "mechanic_id": "run_actions",
                 "trigger": "in_branch",
                 "parameters": {
-                  "group": "ring",
-                  "ring": "gorny_krag",
-                  "gold": 1,
-                  "health": 1
+                  "scope": "ring",
+                  "ring": "gorny_krag"
                 },
-                "review_status": "approved"
+                "review_status": "approved",
+                "branches": [
+                  {
+                    "label": "Czynności",
+                    "actions": [
+                      {
+                        "mechanic_id": "lose_stat",
+                        "parameters": {
+                          "stat": "health",
+                          "amount": 1,
+                          "target": "self"
+                        },
+                        "trigger": "in_branch",
+                        "review_status": "approved",
+                        "condition": {
+                          "all": [
+                            {
+                              "type": "stat_below",
+                              "parameters": {
+                                "stat": "gold",
+                                "amount": 1
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "mechanic_id": "lose_stat",
+                        "parameters": {
+                          "stat": "gold",
+                          "amount": 1,
+                          "target": "self"
+                        },
+                        "trigger": "in_branch",
+                        "review_status": "approved",
+                        "condition": {
+                          "all": [
+                            {
+                              "type": "resource_min",
+                              "parameters": {
+                                "resource": "gold",
+                                "amount": 1
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
               }
             ]
           }
@@ -1722,7 +2006,8 @@
         "trigger": "on_use",
         "parameters": {
           "resource": "gold",
-          "all_cards": true
+          "all_cards": true,
+          "card": "podstawka.zdarzenia_4.r02_c05"
         },
         "review_status": "approved"
       },
@@ -1768,6 +2053,32 @@
           "target": "self"
         },
         "review_status": "approved"
+      },
+      {
+        "mechanic_id": "restrict_action",
+        "trigger": "while_active",
+        "parameters": {
+          "action": "take_turn"
+        },
+        "review_status": "approved"
+      },
+      {
+        "mechanic_id": "restrict_action",
+        "trigger": "while_active",
+        "parameters": {
+          "action": "player_encounter"
+        },
+        "review_status": "approved"
+      },
+      {
+        "mechanic_id": "skip_turns",
+        "trigger": "on_use",
+        "review_status": "approved",
+        "parameters": {
+          "turns": 1,
+          "includes_current": true,
+          "target": "self"
+        }
       }
     ],
     "podstawka.zdarzenia_9_dobry_zly_kamien_piony.r02_c05": [
@@ -2254,22 +2565,70 @@
                     "max": 3,
                     "actions": [
                       {
-                        "mechanic_id": "change_alignment_from",
+                        "mechanic_id": "run_actions",
                         "trigger": "in_branch",
                         "parameters": {
-                          "source": "evil",
-                          "destination": "good"
+                          "scope": "once"
                         },
-                        "review_status": "approved"
+                        "review_status": "approved",
+                        "branches": [
+                          {
+                            "label": "Czynności",
+                            "actions": [
+                              {
+                                "mechanic_id": "set_alignment",
+                                "parameters": {
+                                  "alignment": "good"
+                                },
+                                "trigger": "in_branch",
+                                "review_status": "approved",
+                                "condition": {
+                                  "all": [
+                                    {
+                                      "type": "alignment",
+                                      "parameters": {
+                                        "alignment": "evil"
+                                      }
+                                    }
+                                  ]
+                                }
+                              }
+                            ]
+                          }
+                        ]
                       },
                       {
-                        "mechanic_id": "change_alignment_from",
+                        "mechanic_id": "run_actions",
                         "trigger": "in_branch",
                         "parameters": {
-                          "source": "neutral",
-                          "destination": "evil"
+                          "scope": "once"
                         },
-                        "review_status": "approved"
+                        "review_status": "approved",
+                        "branches": [
+                          {
+                            "label": "Czynności",
+                            "actions": [
+                              {
+                                "mechanic_id": "set_alignment",
+                                "parameters": {
+                                  "alignment": "evil"
+                                },
+                                "trigger": "in_branch",
+                                "review_status": "approved",
+                                "condition": {
+                                  "all": [
+                                    {
+                                      "type": "alignment",
+                                      "parameters": {
+                                        "alignment": "neutral"
+                                      }
+                                    }
+                                  ]
+                                }
+                              }
+                            ]
+                          }
+                        ]
                       }
                     ]
                   },
@@ -2698,10 +3057,11 @@
             "actions": [
               {
                 "trigger": "in_branch",
-                "mechanic_id": "lose_gold",
+                "mechanic_id": "lose_stat",
                 "parameters": {
                   "amount": 1,
-                  "target": "self"
+                  "target": "self",
+                  "stat": "gold"
                 },
                 "review_status": "approved"
               }

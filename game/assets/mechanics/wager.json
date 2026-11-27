@@ -4,13 +4,8 @@
   "description": "Wskazuje minigrę oraz zasób rozliczany między jej uczestnikami.",
   "parameters": {
     "game": {
-      "type": "enum",
-      "label": "Gra",
-      "options": {
-        "unresolved": "Do opracowania",
-        "dragon_princess": "Smok i Księżniczka",
-        "sphinx": "Zagadka Sfinksa"
-      },
+      "type": "symbol",
+      "label": "Identyfikator gry",
       "default": "unresolved"
     },
     "resource": {

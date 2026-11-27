@@ -1,4 +1,4 @@
-from .match_cards import ENCOUNTERS, SPELLS, MatchCards, change_stat, combat, compile_roll_table, condition_effect, matches, optional_action
+from .match_cards import ENCOUNTERS, SPELLS, MatchCards, inventory_trade, matches
 from .match_characters import CharacterRules
 
 
@@ -18,6 +18,7 @@ class MatchCatalog(MatchCards):
         self.fields = {field["id"]: field for board in self.boards for field in board["fields"]}
         self.assignments = snapshot["assignments"]
         self.diagnostics = []
+        self.compiling_status = {}
 
     def compile(self, version: int, revision: int) -> dict:
         for key, card in self.catalog_cards.items():
@@ -83,7 +84,7 @@ class MatchCatalog(MatchCards):
         markers = [card["id"] for card in cards if card.get("goodAlignmentSide")]
         if len(markers) > 1:
             self.report(", ".join(markers), "show_alignment", "Oczekiwano jednego znacznika natury.", blocking=True)
-        return dict(formatVersion=1, catalogVersion=version, revision=revision, diagnostics=self.diagnostics, setup=dict(
+        return dict(formatVersion=2, catalogVersion=version, revision=revision, diagnostics=self.diagnostics, setup=dict(
             players=[], spaces=spaces, progressGoal=1, characterPool=characters,
             cards=cards, decks=decks, spellDeck=SPELLS, alignmentMarker=next(iter(markers), None),
             boardImage=self.boards[0]["image"] if len(self.boards) == 1 else None,
@@ -147,7 +148,8 @@ class MatchCatalog(MatchCards):
                                 or draw["parameters"]["deck"] != "encounter":
                             raise ValueError(f"Nieobsługiwane przypisanie {draw_index} (fill_card_slots).")
                         space["draw"] = dict(deck=ENCOUNTERS, slots=draw["parameters"]["total"])
-                    space["effects"] = self.field_actions(record, actions)
+                    instructions = [action for action in actions if action["mechanic_id"] != "fill_card_slots"]
+                    space["effects"] = self.encounter_effects(record, instructions, "on_enter")
                     if not actions:
                         raise ValueError("Brak przypisania pola.")
                 except (KeyError, ValueError) as error:
@@ -178,7 +180,7 @@ class MatchCatalog(MatchCards):
             if card["type"] != "postac":
                 self.unavailable_field_rule(card["id"], action, str(index))
         if card["type"] == "zaklecie":
-            effect = self.spell(actions)
+            effect = self.spell(card, actions)
             if effect:
                 return dict(id=card["id"], name=card["name"], description=card["text"], **effect)
         setup = super().card_setup(card)
@@ -188,7 +190,7 @@ class MatchCatalog(MatchCards):
             setup["encounterKind"] = kind
         return setup
 
-    def spell(self, actions: list[dict]) -> dict:
+    def spell(self, card: dict, actions: list[dict]) -> dict:
         if not actions or any(action["review_status"] == "invalid" for action in actions):
             return {}
         if all(action["trigger"] in {"turn_start", "after_movement"}
@@ -205,90 +207,16 @@ class MatchCatalog(MatchCards):
                 "destination": "same_ring", "arrival": "encounter", "target": "self",
             }:
                 return dict(handTiming="replaceMovement")
-            if kind == "trade" and matches(action, kind, "turn_start", optional=True):
-                effect = self.trade(params, ValueError("Nieobsługiwana wymiana zasobów zaklęcia."))
-                return dict(handTiming="openingSpell", effects=[effect])
+        if all(a["trigger"] == "turn_start" for a in actions):
+            return dict(handTiming="openingSpell", effects=self.encounter_effects(card, actions, "turn_start"))
         return {}
-
-    def field_actions(self, record: dict, actions: list[dict], trigger="on_enter") -> list[dict]:
-        effects = []
-        for index, action in enumerate(actions, 1):
-            if trigger == "on_enter" and action["mechanic_id"] == "fill_card_slots":
-                continue
-            try:
-                effect = self.field_action(record, action, trigger)
-            except (KeyError, ValueError) as error:
-                raise ValueError(f"Przypisanie {index} ({action['mechanic_id']}): {error}") from error
-            if effect:
-                effects.append(effect)
-        return effects
-
-    def field_action(self, record: dict, action: dict, trigger: str) -> dict:
-        kind, params = action["mechanic_id"], action["parameters"]
-        error = ValueError(f"Nieobsługiwana akcja pola {record['name']}: {kind}.")
-        if action["trigger"] != trigger or "opponent" in action:
-            raise error
-
-        if kind == "choose_action":
-            branches = action.get("branches")
-            if not branches or (params.get("repeat") and not action.get("optional")):
-                raise error
-            options = [dict(label=branch["label"], effects=self.field_actions(record, branch["actions"], "in_branch"))
-                       for branch in branches
-                       if self.branch_is_available(record, branch["actions"])]
-            if not options and action.get("optional"):
-                return {}
-            if not options:
-                raise error
-            effect = dict(type="choose", prompt=record["name"], options=options,
-                          optional=action.get("optional", False), repeat=params.get("repeat", False))
-        elif kind == "roll_dice":
-            effect = compile_roll_table(action, lambda children: self.field_actions(record, children, "in_branch"))
-        elif kind in {"gain_stat", "lose_stat"} and params["stat"] in STATS and params["target"] == "self":
-            effect = change_stat(params["stat"], params["amount"] * (-1 if kind == "lose_stat" else 1))
-        elif kind == "discard_cards" and params == {"resource": "item", "amount": 1, "all_cards": False}:
-            effect = dict(type="inventoryLoss", resource="item")
-        elif kind == "lose_gold" and params["target"] == "self":
-            effect = change_stat("gold", -params["amount"])
-        elif kind == "combat" and params["strength"] > 0 and params["opponent"] != "unresolved":
-            effect = combat(params["stat"], params["strength"], params["opponent"])
-        elif kind == "restore_initial_health" and not params:
-            effect = dict(type="heal", amount=2**31 - 1)
-        elif kind == "extra_move":
-            effect = dict(type="extraMove", count=params["amount"])
-        elif kind == "relocate" and params["target"] == "self" and params["arrival"] in {"encounter", "end_turn"}:
-            destination = params["destination"]
-            if destination != "same_ring" and destination not in self.fields:
-                self.report(record["id"], kind, f"Niedostępny cel przeniesienia: {destination}.")
-            effect = dict(type="relocate", destination=destination, exploreOnArrival=params["arrival"] == "encounter",
-                          optional=action.get("optional", False))
-        elif kind == "trade":
-            effect = self.trade(params, error)
-        elif kind == "shop":
-            card = self.cards.get(params["item"])
-            if not card or card["type"] != "wyposazenie":
-                raise error
-            effect = dict(type="shop", deck=EQUIPMENT, card=card["id"], price=params["price"])
-        elif kind in {"apply_status_card", "change_alignment_from", "skip_turns", "no_effect"} or (
-            kind == "grant_resource" and params["resource"] in {"gold", "health", "spell"} and params["target"] == "self"
-        ):
-            action = {key: value for key, value in action.items() if key not in {"optional", "condition"}}
-            effect = self.encounter_effect(record, action)
-        else:
-            raise error
-
-        if not effect:
-            return {}
-        if action.get("optional") and kind not in {"choose_action", "relocate"}:
-            effect = optional_action(record["name"], "Wykonaj", effect)
-        return condition_effect(action.get("condition"), effect)
 
     def branch_is_available(self, record, actions):
         for action in actions:
             if action["mechanic_id"] == "crossing" and action["parameters"]["destination"] not in self.fields:
                 self.report(record["id"], "crossing", f"Niedostępna przeprawa do {action['parameters']['destination']}.")
                 return False
-            if action["mechanic_id"] == "roll_dice" and any(
+            if any(
                     not self.branch_is_available(record, row["actions"]) for row in action.get("branches", [])):
                 return False
         return True
@@ -297,8 +225,8 @@ class MatchCatalog(MatchCards):
     def trade(params: dict, error: ValueError) -> dict:
         offer, receive = params["offer"], params["receive"]
         repeat = params["quantity"] == "player"
-        if offer == "item" and params["offer_amount"] == 1 and receive == "gold":
-            return dict(type="sellEquipment", gold=params["receive_amount"], repeat=repeat)
+        if offer in {"item", "companion"}:
+            return dict(type="inventoryTrade", **inventory_trade(params))
         if offer in STATS and receive in STATS:
             return dict(type="trade", give=offer, giveAmount=params["offer_amount"], receive=receive,
                         receiveAmount=params["receive_amount"], repeat=repeat, limitReceiveToInitial=receive == "health")

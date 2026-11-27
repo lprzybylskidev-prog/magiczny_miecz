@@ -48,34 +48,25 @@
       "type": "enum",
       "label": "Plansza",
       "options": {
-        "podstawka": "Magiczny Miecz",
-        "jaskinia": "Jaskinia",
-        "grod": "Gród",
-        "labirynt_magow": "Labirynt Magów",
-        "krypta_upiorow": "Krypta Upiorów"
+        "unresolved": "Do opracowania"
       },
-      "default": "podstawka",
+      "default": "unresolved",
       "when": {
         "target": "board"
-      }
+      },
+      "catalog": "boards"
     },
     "area": {
       "type": "enum",
       "label": "Obszar",
       "options": {
-        "podstawka_gorny_krag": "Górny Krąg · Magiczny Miecz",
-        "podstawka_srodkowy_krag": "Środkowy Krąg · Magiczny Miecz",
-        "podstawka_dolny_krag": "Dolny Krąg · Magiczny Miecz",
-        "podstawka_kamienny_most": "Kamienny Most · Magiczny Miecz",
-        "jaskinia_jaskinia": "Jaskinia · Jaskinia",
-        "grod_grod": "Gród · Gród",
-        "labirynt_magow_labirynt_magow": "Labirynt Magów · Labirynt Magów",
-        "krypta_upiorow_krypta_upiorow": "Krypta Upiorów · Krypta Upiorów"
+        "unresolved": "Do opracowania"
       },
-      "default": "podstawka_gorny_krag",
+      "default": "unresolved",
       "when": {
         "duration": "in_area"
-      }
+      },
+      "catalog": "areas"
     },
     "start": {
       "type": "enum",

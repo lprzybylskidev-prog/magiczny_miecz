@@ -10,7 +10,8 @@
       "options": {
         "health": "Życie",
         "power": "Miecz",
-        "magic": "Magia"
+        "magic": "Magia",
+        "gold": "Złoto"
       }
     },
     "amount": {

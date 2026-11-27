@@ -96,7 +96,8 @@ internal static class CatalogChecks
         var origin = setup.Spaces.First(space => space.Links.Any(link => link.Destination == destination.Id));
         var player = setup.CharacterPool!.First(character => character.EncounterAbilities?.Any(ability => ability.Subject == witch.Id) == true);
         var opponent = setup.CharacterPool![0];
-        Check(shield.CombatProtectionRolls!.SequenceEqual(new[] { 1, 2 }), "published shield blocks one life on rolls one and two");
+        Check(shield.CombatLossRules!.Single().Effects.Single() is RollTableEffect shieldTable &&
+            shieldTable.Ranges.Any(row => row.Minimum == 1 && row.Maximum == 2 && row.Effects is [CancelCombatLossEffect]), "published shield blocks one life on rolls one and two");
         var decks = setup.Decks!.Select(deck => deck.Id == "encounters" ?
             deck with { Cards = new[] { witch.Id } } : deck).ToArray();
 

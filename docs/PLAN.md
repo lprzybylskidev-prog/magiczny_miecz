@@ -6,6 +6,7 @@
 - [x] 4. [Katalog mechanik i zasad](#4-katalog-mechanik-i-zasad)
 - [x] 5. [Pierwsza grywalna partia lokalna](#5-pierwsza-grywalna-partia-lokalna)
 - [x] 5A. [Refaktoryzacja architektury gry lokalnej](#5a-refaktoryzacja-architektury-gry-lokalnej)
+- [x] [Przebudowa banku mechanik](#przebudowa-banku-mechanik)
 - [ ] 5B. [Docelowy ekran rozgrywki lokalnej](#5b-docelowy-ekran-rozgrywki-lokalnej)
 - [ ] 6. [Tryb deweloperski](#6-tryb-deweloperski)
 - [ ] 7. [Zapis i wznawianie partii](#7-zapis-i-wznawianie-partii)
@@ -307,6 +308,15 @@ Odbiór zamknięty na wersji 1, rewizji 15. Eksport obu wydań x86-64 i start wy
 - [x] Poprawić przejście i potwierdzanie pełnego ekranu bez utraty bezpiecznego cofania zmian. Sprawdzić natywny Wayland, X11 i kompilację oraz eksport Windows. [Wyniki](DZIENNIK.md#27-listopada-2026--potwierdzenie-pełnego-ekranu)
 - [x] Sprawdzić uruchomienie osadzone w Godocie i osobne okno na układzie ekranów hosta. Zweryfikować komunikat w osadzeniu i przejście w pełny ekran w samodzielnej grze.
 - [ ] Sprawdzić uruchomienie i przełączanie pełnego ekranu na Windowsie.
+
+## Przebudowa banku mechanik
+
+- [x] Prześledzić bank od f567cfc do bieżących przypisań i wskazać specjalizacje.
+- [x] Zastąpić złożone efekty kompozycjami w źródle i przenieść wszystkie wersje SQLite z zachowaniem ocen.
+- [x] Sprawdzić zapis w edytorze, eksport, wykonanie zmienionych kompozycji i regresje.
+- [x] Utrwalić kryteria odbioru, kontrolę architektury i raport.
+
+[Raport, inwentarz i próby](BANK_MECHANIK.md)
 
 ## 5B. Docelowy ekran rozgrywki lokalnej
 

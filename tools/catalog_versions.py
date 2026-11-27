@@ -11,6 +11,7 @@ from tempfile import NamedTemporaryFile, TemporaryDirectory, gettempdir
 
 from .catalog import CATALOG_SOURCE, review_status
 from .files import file_sha256, write_json
+from .mechanic_migration import migrate_assignments
 from .match_catalog import MatchCatalog, RUNTIME_CATALOG
 from .mechanic_catalog import (
     BANK, MechanicBank, catalog_entries, migrate_action_statuses, read_json, require_approved_actions,
@@ -76,6 +77,14 @@ class CatalogVersions:
             else:
                 self.remove_card_rule_links(connection)
 
+            if connection.execute("PRAGMA user_version").fetchone()[0] < 3:
+                for row in connection.execute("SELECT id, assignments, cards FROM versions").fetchall():
+                    assignments = json.loads(row["assignments"])
+                    if migrate_assignments(assignments, json.loads(row["cards"])):
+                        connection.execute("UPDATE versions SET assignments=?, revision=revision+1 WHERE id=?",
+                                           (encode(assignments), row["id"]))
+                connection.execute("PRAGMA user_version=3")
+
     @staticmethod
     def remove_card_rule_links(connection) -> None:
         rows = connection.execute("""
@@ -124,6 +133,7 @@ class CatalogVersions:
             path = self.seed_assets / CATALOG_FILES[kind]
             snapshot[kind] = read_json(path) if path.is_file() else default
         snapshot["assignments"] = migrate_action_statuses(snapshot["assignments"])
+        migrate_assignments(snapshot["assignments"], snapshot["cards"])
         self.validate_rules(snapshot, BANK)
         archive = {}
         for kind in ("cards", "boards"):

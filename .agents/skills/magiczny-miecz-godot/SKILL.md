@@ -28,3 +28,7 @@ Przy sprawdzaniu osadzenia użyj `--wid ID_OKNA` przed separatorem i `-- --check
 ## Sprawdzenie menu i składu
 
 W skompilowanej i zaimportowanej kopii gry uruchom `godot --headless --path KOPIA_GRY --script "$PWD/tests/MenuChecks/roster.gd"`. Oczekuj `ROSTER_MENU_OK`. Próba obejmuje wybór i losowanie postaci, nazwy, powrót i zwalnianie scen. Osobno skopiuj [testową paczkę sześciu postaci](../../../tests/MenuChecks/fixtures/six_player_catalog.json) pod `KOPIA_GRY/assets/match_catalog.json` w drugiej kopii. Uruchom tę samą próbę z `-- --six` w trybie headless i osobno w samodzielnym oknie z profilem okienkowym. Sprawdź kod wyjścia i log Godota pod kątem `ERROR:` oraz `SCRIPT ERROR:`. Sprawdź dodawanie i usuwanie miejsc, 24-znakową nazwę, zastępczy podgląd grafiki i dostępność przycisków przy 640 × 480. `MM_DISPLAY_CAPTURE_DIR` wskazuje istniejący katalog na zrzuty. [Sceny i komponenty](../../../docs/OPRAWA.md#interfejs-po-refaktoryzacji)
+
+## Zmiana wykonania mechaniki
+
+Przed dodaniem typu efektu zestaw go z kompozycją przypisań i udokumentuj brakującą operację według [kontraktu projektu](../../../AGENTS.md#kontrakt-zmiany-banku-mechanik). Sprawdź przekazanie celu przez stos przy wyborze, rzucie, reakcji i wznowieniu. Obie kompozycje testowe mają korzystać z tej samej binarki. Uruchom próbę edytor–silnik i regresje z [raportu banku](../../../docs/BANK_MECHANIK.md#odtworzenie-prób).

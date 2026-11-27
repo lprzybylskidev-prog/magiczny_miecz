@@ -10,7 +10,9 @@
         "unresolved": "Do opracowania",
         "own_companions": "Posiadanie przyjaciół",
         "use_spells": "Używanie zaklęć",
-        "use_shield": "Jednoczesne użycie tarczy"
+        "use_shield": "Jednoczesne użycie tarczy",
+        "take_turn": "Rozegranie tury",
+        "player_encounter": "Spotkanie z inną postacią"
       },
       "default": "unresolved"
     }

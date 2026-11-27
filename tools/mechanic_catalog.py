@@ -26,7 +26,7 @@ TRIGGERS = {
     "on_loss": "Przy utracie karty", "after_combat": "Po walce", "while_active": "Gdy obowiązuje",
 }
 ID = re.compile(r"[a-z][a-z0-9_]*")
-PARAMETER_TYPES = {"integer", "boolean", "enum"}
+PARAMETER_TYPES = {"integer", "boolean", "enum", "symbols", "symbol"}
 class AssignmentConflict(ValueError):
     pass
 
@@ -38,6 +38,10 @@ def read_json(path: Path):
 def check_parameter(name: str, spec: dict, value) -> None:
     kind = spec["type"]
     valid = {
+        "symbol": isinstance(value, str) and len(value) <= 80 and bool(ID.fullmatch(value)),
+        "symbols": isinstance(value, list) and len(value) <= 100 and
+                   all(isinstance(tag, str) and len(tag) <= 80 and ID.fullmatch(tag) for tag in value) and
+                   len(value) == len(set(value)),
         "integer": type(value) is int and abs(value) <= 2**53 - 1,
         "boolean": type(value) is bool,
         "enum": isinstance(value, str) and value in spec.get("options", {}),
@@ -149,8 +153,8 @@ class MechanicBank:
             check_parameter(key, specs[key], value)
 
     def check_assignments(self, assignments: list, opponents: set[str], depth: int = 0,
-                          parent_trigger: str | None = None) -> None:
-        if depth > 4 or not isinstance(assignments, list) or len(assignments) > 100:
+                          parent_trigger: str | None = None, inventory_target=False, after_arrival=False) -> None:
+        if depth > 16 or not isinstance(assignments, list) or len(assignments) > 100:
             raise ValueError("Podaj listę do 100 przypisań.")
         for entry in assignments:
             if not isinstance(entry, dict) or entry.keys() - {"branches", "opponent", "condition", "optional"} != {"mechanic_id", "parameters", "trigger", "review_status"}:
@@ -174,6 +178,8 @@ class MechanicBank:
                     raise ValueError("Podaj od 1 do 30 warunków.")
                 for predicate in predicates:
                     self.check_predicate(predicate)
+                    if predicate["type"] == "area_changed" and not after_arrival:
+                        raise ValueError("Zmianę obszaru można sprawdzić po przeniesieniu.")
                     if predicate["type"] == "card_loss_resource" and trigger != "before_card_loss":
                         raise ValueError("Rodzaj nadchodzącej utraty można sprawdzić przed utratą karty.")
             if depth == 0 and entry["trigger"] == "in_branch":
@@ -183,18 +189,24 @@ class MechanicBank:
 
             if "opponent" in entry and (not isinstance(entry["opponent"], str) or entry["opponent"] not in opponents):
                 raise ValueError("Nieznana karta lub rodzaj przeciwnika.")
+            if entry["mechanic_id"] == "lose_item_or_companion" and entry["parameters"].get("resource") == "selected" and not inventory_target:
+                raise ValueError("Wybór bieżącej karty wymaga grupy powtarzanej dla ekwipunku.")
             if "branches" in entry:
                 branches = entry["branches"]
-                choice = entry["mechanic_id"] in {"choose_action", "choose_reward"}
+                choice = entry["mechanic_id"] in {"choose_action", "run_actions", "relocate"}
                 if not (choice or entry["mechanic_id"] == "roll_dice") or not isinstance(branches, list) or len(branches) > 100:
                     raise ValueError("Warianty można przypisać do rzutu lub wyboru akcji.")
+                child_target = inventory_target
+                if entry["mechanic_id"] == "run_actions" and entry["parameters"]["scope"] != "once":
+                    child_target = entry["parameters"]["scope"] in {"inventory", "item", "companion"}
                 ranges = []
                 for branch in branches:
                     if choice:
                         if (not isinstance(branch, dict) or branch.keys() != {"label", "actions"}
                                 or not isinstance(branch["label"], str) or not 0 < len(branch["label"].strip()) <= 120):
                             raise ValueError("Podaj nazwę wariantu wyboru (do 120 znaków).")
-                        self.check_assignments(branch["actions"], opponents, depth + 1, trigger)
+                        self.check_assignments(branch["actions"], opponents, depth + 1, trigger, child_target,
+                                               after_arrival or entry["mechanic_id"] == "relocate")
                         continue
                     if not isinstance(branch, dict) or branch.keys() != {"min", "max", "actions"}:
                         raise ValueError("Nieprawidłowy wiersz tabeli.")
@@ -204,7 +216,8 @@ class MechanicBank:
                     if any(low <= b and high >= a for a, b in ranges):
                         raise ValueError("Zakresy tego rzutu nakładają się.")
                     ranges.append((low, high))
-                    self.check_assignments(branch["actions"], opponents, depth + 1, trigger)
+                    self.check_assignments(branch["actions"], opponents, depth + 1, trigger, child_target,
+                                               after_arrival or entry["mechanic_id"] == "relocate")
 
 
 def action_issues(entry: dict) -> list[str]:
@@ -218,8 +231,10 @@ def action_issues(entry: dict) -> list[str]:
         value in ("unresolved", "scripted", "unspecified") for value in params.values()
     ):
         issues.append(f"{mechanic} — nieuzupełnione parametry lub moment uruchomienia")
+    if mechanic == "roll_dice" and params.get("context") == "stat_check" and params.get("adjustment", "none") == "none":
+        issues.append("Próba parametru wymaga korekty o wskazany parametr.")
     branches = entry.get("branches", [])
-    if mechanic in {"choose_action", "choose_reward"} and (not branches or any(not b["actions"] for b in branches)):
+    if mechanic in {"choose_action", "run_actions"} and (not branches or any(not b["actions"] for b in branches)):
         issues.append(f"{mechanic} — uzupełnij akcje wariantów")
     if mechanic == "combat" and params["strength"] == 0:
         issues.append("combat — nieustalona siła")
@@ -295,6 +310,10 @@ def catalog_entries(cards: list, boards: list) -> dict:
     return {
         "cards": [card for card in cards if usable_card(card)],
         "fields": [field for board in boards for field in board["fields"]],
+        "boards": boards,
+        "areas": [dict(id=board["id"] + "_" + area, name=name + " · " + board["name"])
+                  for board in boards for area, name in board["areas"].items()],
+        "rings": [dict(id=area, name=name) for board in boards for area, name in board["areas"].items()],
     }
 
 
@@ -308,7 +327,8 @@ def review_catalog(bank: MechanicBank, stored: dict, catalogs: dict) -> dict:
     summary = {}
     entries = {}
     opponents = set(ENEMIES) | {card["id"] for card in catalogs["cards"]}
-    for scope, records in catalogs.items():
+    for scope in ("cards", "fields"):
+        records = catalogs[scope]
         unknown = stored[scope].keys() - {record["id"] for record in records}
         if unknown:
             raise ValueError(f"Przypisania do nieistniejących rekordów: {', '.join(sorted(unknown))}")

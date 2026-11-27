@@ -1,6 +1,19 @@
 {
   "id": "repeat_attack",
   "name": "Ponów własny atak",
-  "description": "Po wygranej z postacią, gdy nie odebrano jej Życia, pozwala natychmiast powtórzyć własny atak.",
-  "parameters": {}
+  "description": "Pozwala raz ponowić wygrany atak po rozstrzygnięciu łupu.",
+  "parameters": {
+    "except_spoils": {
+      "type": "enum",
+      "label": "Łup wykluczający ponowienie",
+      "options": {
+        "health": "Życie",
+        "gold": "Złoto",
+        "item": "Przedmiot",
+        "any_reward": "Każda zdobycz",
+        "unrestricted": "Bez ograniczeń"
+      },
+      "default": "unrestricted"
+    }
+  }
 }

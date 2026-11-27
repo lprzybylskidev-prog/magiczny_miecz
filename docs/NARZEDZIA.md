@@ -254,3 +254,7 @@ python3 -m tools boards audit
 Rendery, OCR i raport są w `asset_sources/pliki_robocze/board_import/`. Audyt sprawdza sumy plików, inwentarz, obrysy, pozycje pionków i zwykłe trasy. Udane `boards all` i `boards build` tworzą nową wersję plansz.
 
 Przy imporcie jednego rodzaju danych drugi rodzaj jest pobierany z najnowszego importu tego rodzaju lub z katalogu początkowego. Dzięki temu w nowej wersji kart można otworzyć pola MGR. Nowa wersja zaczyna z pustym katalogiem przypisań mechanik. Eksport do Godota jest osobną akcją w edytorze.
+
+## Migracja kompozycji banku
+
+Edytor zapisuje kolejne grupy czynności oraz czynności po dotarciu w tych samych wersjonowanych przypisaniach co zakresy i wybory. Przy otwarciu dotychczasowej bazy migrator przegląda wszystkie wersje w jednej transakcji. Podnosi rewizję zmienionych wersji i utrwala numer schematu. Nazwy, oznaczenie wersji głównej, grafiki i oceny pozostają w swoich rekordach. Brakujący odpowiednik karty złota wymaga uzupełnienia w edytorze. Zwykły eksport publikuje format wykonawczy 2. Starszą pochodną migawkę odtwarza się przez eksport z jej wersji katalogu. [Odbiór banku](BANK_MECHANIK.md)

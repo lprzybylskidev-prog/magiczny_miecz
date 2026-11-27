@@ -2,6 +2,7 @@
 set -euo pipefail
 
 project_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+(cd "$project_root" && PYTHONPATH=. python3 tests/check_mechanic_architecture.py)
 scratch="$(mktemp -d)"
 trap 'rm -r -- "$scratch"' EXIT
 

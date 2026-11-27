@@ -141,7 +141,7 @@ def run(source, work):
 
     approved = deepcopy(previous_helmet)
     unsupported = deepcopy(approved)
-    unsupported[0]["optional"] = False
+    unsupported[0]["condition"]["all"][1]["parameters"]["result"] = "draw"
     set_rules(HELMET, approved, unsupported)
     assert any(item["record"] == HELMET and "1 (roll_dice)" in item["message"] and item["blocking"]
                for item in publish_as("unsupported")["diagnostics"])

@@ -10,7 +10,8 @@
       "options": {
         "item_or_companion": "Przedmiot lub przyjaciel",
         "item": "Przedmiot",
-        "companion": "Przyjaciel"
+        "companion": "Przyjaciel",
+        "selected": "Karta bieżącego powtórzenia"
       },
       "required": false
     }

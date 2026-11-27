@@ -1,4 +1,4 @@
-from .match_cards import compile_roll_table, matches
+from .match_cards import compile_roll_table, inventory_trade, matches
 
 
 class CharacterRules:
@@ -16,11 +16,15 @@ class CharacterRules:
             raise ValueError(f"Niepoprawne przypisanie postaci {player['name']}: {kind}.")
         if trigger in {"on_enter", "before_card_loss"}:
             return
+        if "condition" in action and kind not in {"choose_roll", "select_card", "transfer", "lose_stat"}:
+            raise ValueError(f"Nieobsługiwany warunek zdolności {kind}.")
+        if "opponent" in action and (kind, trigger) != ("roll_dice", "before_combat"):
+            raise ValueError(f"Nieobsługiwany przeciwnik dla {kind}.")
         if matches(action, "steal_spell", "on_encounter", optional=True) and "spellTheftCount" not in player:
             player["spellTheftCount"] = p["amount"]
             return
         if matches(action, "repeat_attack", "after_combat", optional=True):
-            player["canRepeatAttack"] = True
+            player["repeatAttackExceptSpoils"] = p["except_spoils"]
             return
         if kind == "choose_roll" and trigger == "before_roll" and "combatRollRule" not in player:
             if {predicate["type"] for predicate in predicates} == {"in_combat", "enemy_stat"} and len(predicates) == 2:
@@ -47,7 +51,7 @@ class CharacterRules:
             else:
                 player.setdefault("equipmentRecovery", []).append(dict(field=field, card=card["id"]))
             return
-        elif kind == "spell_reserve" and trigger == "while_active":
+        elif matches(action, "spell_reserve", "while_active"):
             player["spellReserve"] = p["minimum"]
             return
         elif kind == "ignore_encounter":
@@ -73,23 +77,20 @@ class CharacterRules:
                     subject=subject, optional=action.get("optional", False),
                     victoryRoll=compile_trial(action, "win_combat", "opponent", opponent)))
             return
-        elif kind == "reroll" and trigger == "after_roll" and p.get("context") == "prayer":
+        elif matches(action, "reroll", "after_roll", optional=True) and p.get("context") == "prayer":
             player["fieldRollRetry"] = dict(context=p["context"], attempts=p["attempts"])
             return
-        elif kind == "trade" and trigger == "on_use" and p == {
-            "offer": "companion", "offer_amount": 1, "receive": "health",
-            "receive_amount": p["receive_amount"], "quantity": "once",
-        }:
-            player["companionLife"] = p["receive_amount"]
+        elif matches(action, "trade", "on_use", optional=action.get("optional", False)):
+            player.setdefault("inventoryTrades", []).append(inventory_trade(p))
             return
-        elif kind == "displace_defeated" and trigger == "after_spoils" and action.get("optional"):
+        elif matches(action, "displace_defeated", "after_spoils", optional=True):
             player["displaceDefeated"] = dict(count=p["count"], sides=p["sides"])
             return
         elif trigger == "choose_spoils" and action.get("optional"):
             stat = next((item["parameters"]["stat"] for item in predicates if item["type"] == "enemy_stat"), None)
             transfer = kind == "transfer" and p["resource"] == "health" and p["source"] == "defeated" and p["recipient"] == "self"
             take = kind == "lose_stat" and p["stat"] == "health" and p["target"] == "one"
-            if stat in {"power", "magic"} and (take or transfer):
+            if len(predicates) == 1 and stat in {"power", "magic"} and (take or transfer):
                 player["combatLifeReward"] = dict(stat=stat, amount=p["amount"], transfer=transfer)
                 return
         raise ValueError(f"Nieobsługiwana akcja postaci {player['name']}: {kind} ({trigger}).")
@@ -99,7 +100,8 @@ def compile_trial(action: dict, mechanic: str, parameter: str, value: str) -> di
         if not children:
             return []
         if len(children) != 1 or children[0]["trigger"] != "in_branch" or children[0]["mechanic_id"] != mechanic or (
-            children[0]["parameters"].get(parameter) != value or children[0]["review_status"] == "invalid"
+            children[0]["parameters"].get(parameter) != value or children[0]["review_status"] == "invalid" or children[0].get("optional")
+            or "condition" in children[0] or "opponent" in children[0]
         ):
             raise ValueError(f"Próba zdolności wymaga rozstrzygnięcia {mechanic}.")
         return [True]

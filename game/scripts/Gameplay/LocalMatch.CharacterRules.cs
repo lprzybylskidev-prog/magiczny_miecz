@@ -7,7 +7,6 @@ using System.Linq;
 namespace MagicznyMiecz.Gameplay;
 
 internal sealed record RetryTableEffect(RollTableEffect Table, int Remaining) : MatchEffect;
-internal sealed record SacrificeCompanionEffect(int Index, int Amount) : MatchEffect;
 
 public sealed partial class LocalMatch
 {
@@ -27,7 +26,7 @@ public sealed partial class LocalMatch
         for (var index = 0; index < _playerDefinitions.Length; index++)
         {
             var player = _playerDefinitions[index];
-            if (player.StartingSpells < 0 || player.SpellReserve < 0 || player.CompanionLife < 0 ||
+            if (player.StartingSpells < 0 || player.SpellReserve < 0 ||
                 (_spellDeck is null && (player.StartingSpells > 0 || player.SpellReserve > 0)) ||
                 player.FieldRollRetry is { Attempts: < 1 or > 10 } ||
                 player.CombatLifeReward is { Stat: not ("power" or "magic") } or { Amount: < 1 } ||
@@ -187,20 +186,9 @@ public sealed partial class LocalMatch
         return true;
     }
 
-    public IEnumerable<ChoiceOption> CompanionLifeOptions =>
-        Phase is TurnPhase.Roll or TurnPhase.Resolve or TurnPhase.End && _choice is null && !MustDiscard &&
-        _playerDefinitions[ActivePlayerIndex].CompanionLife > 0
-            ? ActivePlayer.Inventory.Select((card, index) => (card, index))
-                .Where(entry => _cards[entry.card.Id].IsCompanion)
-                .Select(entry => new ChoiceOption(entry.index, entry.card.Name))
-            : Enumerable.Empty<ChoiceOption>();
+    public IEnumerable<ChoiceOption> CompanionLifeOptions => TradeOptions("companion", "health");
 
-    public void ExchangeCompanionForLife(int index)
-    {
-        if (!CompanionLifeOptions.Any(option => option.Index == index))
-            throw new InvalidOperationException("The companion cannot be exchanged.");
-        BeginEffects(new[] { new SacrificeCompanionEffect(index, _playerDefinitions[ActivePlayerIndex].CompanionLife) });
-    }
+    public void ExchangeCompanionForLife(int index) => ExchangeAvailableCard(index, "companion", "health");
 
     private void TakePlayerHealth(TakePlayerHealthEffect effect)
     {
@@ -228,11 +216,14 @@ public sealed partial class LocalMatch
         CollectEquipment(card);
     }
 
-    private void CollectEquipment(CardSetup card) =>
+    private void CollectEquipment(CardSetup card)
+    {
         _players[ActivePlayerIndex] = ActivePlayer with
         {
             Inventory = Array.AsReadOnly(ActivePlayer.Inventory.Append(ToCardView(card)).ToArray())
         };
+        ApplyOwnedBonuses(ActivePlayerIndex, card, 1);
+    }
 
     private bool OfferDisplacement(DisplacePlayerEffect effect)
     {
@@ -271,7 +262,7 @@ public sealed partial class LocalMatch
                 return true;
             case HandTiming.RestorePlayer:
                 BeginEffects(new[] { new ChooseEffect("Komu przywrócić początkowe Życie?",
-                    _players.Select((player, index) => EffectOptionFor(player.Name,
+                    Enumerable.Range(0, _players.Length).Where(index => !Restricted(index, "targeted_spell")).Select(index => EffectOptionFor(_players[index].Name,
                         new CastSpellEffect(spell, new HealPlayerEffect(index), index))).ToArray(), Optional: true) });
                 return true;
             case HandTiming.ReplaceMovement:

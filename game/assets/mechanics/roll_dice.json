@@ -53,7 +53,8 @@
       "required": false,
       "options": {
         "any": "Dowolna",
-        "prayer": "Modlitwa"
+        "prayer": "Modlitwa",
+        "stat_check": "Próba parametru z premią przed rzutem"
       }
     }
   }

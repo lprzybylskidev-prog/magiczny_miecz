@@ -39,6 +39,16 @@ function parameterControl(spec, value) {
     return [input, () => input.value];
   }
   const input = element("input");
+  if (spec.type === "symbol") {
+    input.value = value;
+    input.maxLength = 80;
+    input.pattern = "[a-z][a-z0-9_]*";
+    return [input, () => input.value.trim()];
+  }
+  if (spec.type === "symbols") {
+    input.value = value.join(" ");
+    return [input, () => input.value.trim().split(/\s+/).filter(Boolean)];
+  }
   if (spec.type === "boolean") {
     input.type = "checkbox";
     input.checked = value;
@@ -384,7 +394,7 @@ class MechanicsPanel {
         control.addEventListener("input", updateFields);
       }
       updateFields();
-      const choice = ["choose_action", "choose_reward"].includes(mechanic.value);
+      const choice = ["choose_action", "run_actions", "relocate"].includes(mechanic.value);
       const table = element("div");
       table.className = "roll-table";
       const addBranch = (branch, open = false) => {
@@ -462,13 +472,17 @@ class MechanicsPanel {
         for (const branch of branches) addBranch(branch);
         const heading = element("div");
         heading.className = "mechanic-section-header";
-        const add = iconButton("add", choice ? "Dodaj wariant wyboru" : "Dodaj zakres wyniku", () => {
+        const group = ["run_actions", "relocate"].includes(mechanic.value);
+        const addLabel = group ? "Dodaj grupę czynności" : choice ? "Dodaj wariant wyboru" : "Dodaj zakres wyniku";
+        const add = iconButton("add", addLabel, () => {
           const next = !choice && table.children.length ? table.lastElementChild.read().max + 1 : 1;
-          addBranch({label: "Nowy wariant", min: next, max: next, actions: []}, true);
+          addBranch({label: group ? "Czynności" : "Nowy wariant", min: next, max: next, actions: []}, true);
           this.changed();
           table.lastElementChild.querySelector("input").focus();
         });
-        heading.append(element("h4", choice ? "Warianty" : "Wyniki rzutu"), add);
+        const titles = {relocate: "Czynności po przeniesieniu", run_actions: "Kolejne grupy czynności",
+          choose_action: "Warianty", roll_dice: "Wyniki rzutu"};
+        heading.append(element("h4", titles[mechanic.value]), add);
         branchesSection.replaceChildren(heading, table);
         branchesSection.hidden = false;
       }

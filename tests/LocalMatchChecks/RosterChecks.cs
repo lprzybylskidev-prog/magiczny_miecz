@@ -270,7 +270,7 @@ internal static class RosterChecks
 
         var companion = new CardSetup("ally", "Ally", Collect: true, IsCompanion: true);
         players[0] = players[0] with { DisplaceDefeated = new DiceTrial(1, 6), CombatLifeReward = new LifeReward("power", 2),
-            CompanionLife = 1, InitialCards = new[] {companion.Id} };
+            InventoryTrades = new[] { new InventoryTradeEffect("companion", "health", 1) }, InitialCards = new[] {companion.Id} };
         var arena = Loop() with { Links = new[] {new BoardLink("hall", "forward")} };
         players[1] = players[1] with { StartSpace = "hall" };
         setup = Fixture(players) with { Cards = new[] {companion}, Spaces = new[]

@@ -209,7 +209,7 @@ internal static class LowerRingChecks
                 new BoardSpace("shop", "Workshop", new[] { new BoardLink("service", "forward") },
                     Effects: new MatchEffect[] { buy }),
                 new BoardSpace("service", "Counter", new[] { new BoardLink("shop", "forward") },
-                    Effects: new MatchEffect[] { new SellEquipmentEffect(3, Repeat: true) })
+                    Effects: new MatchEffect[] { new InventoryTradeEffect("item", "gold", 3, Repeat: true) })
             }, 0, 1, Stats: new[] { new StatSetup("gold", "Coins", 3) }, Cards: new[] { tool, potion },
             Decks: new[] { new DeckSetup("stock", new[] { tool.Id, potion.Id }, ReturnDiscarded: true) });
         var match = NewMatch(setup, 1, 1, 1, 1, 1);

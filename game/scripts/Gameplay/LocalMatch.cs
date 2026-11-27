@@ -30,8 +30,8 @@ public sealed partial class LocalMatch
     private readonly List<DrawnCard>[] _hands;
     private readonly bool[] _started;
     private readonly int[] _skippedTurns;
-    private readonly int[] _petrifiedTurns;
-    private readonly PetrifyEffect?[] _status;
+    private readonly Dictionary<string, TimedStatusEffect>[] _statuses;
+    private readonly HashSet<string> _activatedThisTurn = new();
     private int? _encounteredPlayer;
     private int _reactionPlayer;
     private readonly Dictionary<string, MatchDeck> _decks;
@@ -44,12 +44,15 @@ public sealed partial class LocalMatch
     private readonly Func<int> _rollDie;
     private readonly Func<int, int> _rollCustomDie;
     private readonly Random _random;
-    private readonly Stack<MatchEffect> _pendingEffects = new();
+    private CardView? _selectedCard;
+    private int? _selectedPlayer;
+    private readonly Stack<(MatchEffect Effect, CardView? Selected, int? Player)> _pendingEffects = new();
     private Action<bool>? _completeEffects;
     private ChooseEffect? _choice;
     private bool _endCurrentTurn;
     private bool _ignoreField;
     private bool _preventFieldHealthLoss;
+    private bool? _combatLossCancelled;
     private bool _inventoryLossPending;
     private bool _inventoryLossCancelled;
     private CastSpellEffect? _pendingSpell;
@@ -57,6 +60,7 @@ public sealed partial class LocalMatch
     private HashSet<string> _destinations = new(StringComparer.Ordinal);
     private readonly HashSet<string> _relocationTrail = new(StringComparer.Ordinal);
     private RelocateToEffect? _arrival;
+    private BoardSpace? _arrivalOrigin;
     private Action? _afterFieldCards;
     private int _extraMoves;
 
@@ -69,8 +73,7 @@ public sealed partial class LocalMatch
             throw new ArgumentException("Expected two to six players, a valid first player and a positive goal.", nameof(setup));
 
         _skippedTurns = new int[setup.Players.Count];
-        _petrifiedTurns = new int[setup.Players.Count];
-        _status = new PetrifyEffect?[setup.Players.Count];
+        _statuses = setup.Players.Select(_ => new Dictionary<string, TimedStatusEffect>()).ToArray();
         _rules = new MatchRules(setup);
         _cardsBeforeFieldEffects = setup.CardsBeforeFieldEffects;
         _playerContest = _rules.FreezePlayerContest(setup.PlayerContest);
@@ -81,13 +84,31 @@ public sealed partial class LocalMatch
                 !Enum.IsDefined(card.HandTiming) || card.ResolutionOrder is < 0 or > 6 ||
                 (card.Collect && (card.RemainOnField || card.RemainUnlessWon)) ||
                 (card.RemainUnlessWon && card.Effects is not [ChallengeEffect { IsCombat: true }]) ||
-                card.HealthStock < 0 || (card.HealthStock > 0 && !card.RemainOnField) || card.OwnedMagic < 0 ||
+                card.Stock < 0 || (card.Stock > 0 && !card.RemainOnField) ||
                 card.AutomaticVictories?.Any(string.IsNullOrWhiteSpace) == true)
                 throw new ArgumentException("Each card needs an ID, a name and supported timing.", nameof(setup));
 
+            if (card.Stock > 0)
+                _rules.RequireStat(card.StockStat);
             cards.Add(card.Id, card with
             {
+                OwnedBonuses = (card.OwnedBonuses ?? new Dictionary<string, int>()).ToDictionary(
+                    pair => _rules.RequireStat(pair.Key).Id, pair => pair.Value),
+                CombatOptions = card.CombatOptions?.Select(option => option with
+                {
+                    Stat = _rules.RequireStat(option.Stat).Id,
+                    Bonuses = Array.AsReadOnly(option.Bonuses.ToArray())
+                }).ToArray(),
+                InventoryTrades = _rules.FreezeTrades(card.InventoryTrades),
                 Effects = _rules.FreezeEffects(card.Effects),
+                CombatLossRules = card.CombatLossRules?.Select(rule =>
+                {
+                    if (rule.Stat != null)
+                        _rules.RequireStat(rule.Stat);
+                    if (!rule.Effects.All(MatchRules.SupportsPlayerTarget))
+                        throw new ArgumentException("Unsupported action in a combat loss reaction.");
+                    return rule with { Effects = _rules.FreezeEffects(rule.Effects, combatLoss: true) };
+                }).ToArray(),
                 Requirements = _rules.FreezeRequirements(card.Requirements),
                 FieldEntryRules = FreezeFieldRules(card.FieldEntryRules),
                 CardLossRules = FreezeFieldRules(card.CardLossRules, allowAnyField: true),
@@ -152,6 +173,7 @@ public sealed partial class LocalMatch
 
         _playerDefinitions = setup.Players.Select(player => player with
         {
+            InventoryTrades = _rules.FreezeTrades(player.InventoryTrades),
             SetupEffects = _rules.FreezeEffects(player.SetupEffects),
             TurnStartEffects = _rules.FreezeEffects(player.TurnStartEffects),
             InitialCards = FreezeRequiredCards(player.InitialCards, cards),
@@ -171,6 +193,9 @@ public sealed partial class LocalMatch
             new PlayerState(player.Name, player.StartSpace, 0, _initialStats[index],
                 Array.AsReadOnly(player.InitialCards!.Select(id => ToCardView(cards[id])).ToArray()),
                 player.Alignment)).ToArray();
+        for (var player = 0; player < _players.Length; player++)
+            foreach (var card in _players[player].Inventory)
+                ApplyOwnedBonuses(player, _cards[card.Id], 1);
         _hands = _players.Select(_ => new List<DrawnCard>()).ToArray();
         _started = new bool[_players.Length];
         InitializeCharacterRules(setup.SpellDeck);
@@ -189,9 +214,10 @@ public sealed partial class LocalMatch
     public int? LastRoll { get; private set; }
     public bool HasMoved { get; private set; }
     public IEnumerable<int> EncounterPlayers =>
-        Phase == TurnPhase.Resolve && _choice is null && !MustDiscard && _playerContest is not null
+        Phase == TurnPhase.Resolve && _choice is null && !MustDiscard && _playerContest is not null &&
+        !Restricted(ActivePlayerIndex, "player_encounter")
             ? Enumerable.Range(0, _players.Length).Where(index => index != ActivePlayerIndex &&
-                _petrifiedTurns[index] == 0 && _players[index].SpaceId == ActivePlayer.SpaceId)
+                !Restricted(index, "player_encounter") && _players[index].SpaceId == ActivePlayer.SpaceId)
             : Enumerable.Empty<int>();
     public bool CanMeetOtherPlayer => EncounterPlayers.Any();
     public bool CanStealSpell => EncounterPlayers.Any(CanStealSpellFrom);
@@ -200,7 +226,7 @@ public sealed partial class LocalMatch
     public string ReactionPlayer => _players[_reactionPlayer].Name;
     public bool HasAcceptedReaction { get; private set; }
     public bool MayCounter => Phase == TurnPhase.SpellReaction && HasAcceptedReaction &&
-        _status[_reactionPlayer]?.BlockSpells != true &&
+        !Restricted(_reactionPlayer, "use_spells") &&
         _hands[_reactionPlayer].Any(card => card.Card.HandTiming == HandTiming.CounterSpell);
     public bool MayResistSpell => Phase == TurnPhase.SpellReaction && HasAcceptedReaction &&
         !_triedSpellDefense && _pendingSpell?.Target == _reactionPlayer &&
@@ -219,13 +245,30 @@ public sealed partial class LocalMatch
         : Array.Empty<ChoiceOption>();
     public int? HandCapacity => IsTurnVisible ? _rules.HandCapacity(ActivePlayer.Stats) : null;
     public bool MustDiscard => HandCapacity is int capacity && ActiveHand.Count > capacity;
-    public IEnumerable<ChoiceOption> SaleOptions =>
-        Phase is TurnPhase.Roll or TurnPhase.End && _choice is null && !MustDiscard &&
-        ActivePlayer.Inventory.Any(card => _cards[card.Id].GoldPerItem > 0)
-            ? ActivePlayer.Inventory.Select((card, index) => (card, index))
-                .Where(entry => _cards[entry.card.Id].CanSell)
-                .Select(entry => new ChoiceOption(entry.index, entry.card.Name))
-            : Array.Empty<ChoiceOption>();
+    public IEnumerable<ChoiceOption> SaleOptions => TradeOptions("item", "gold");
+
+    public IEnumerable<InventoryTradeEffect> AvailableInventoryTrades
+    {
+        get
+        {
+            if (_choice is not null || MustDiscard || Phase is not (TurnPhase.Roll or TurnPhase.Resolve or TurnPhase.End))
+                return Array.Empty<InventoryTradeEffect>();
+            var trades = _playerDefinitions[ActivePlayerIndex].InventoryTrades!;
+            return (Phase == TurnPhase.Resolve ? trades : trades.Concat(
+                ActivePlayer.Inventory.SelectMany(card => _cards[card.Id].InventoryTrades!)))
+                .Distinct().Where(trade => EligibleCards(trade.Resource).Any());
+        }
+    }
+
+    private IEnumerable<ChoiceOption> EligibleCards(string resource) =>
+        ActivePlayer.Inventory.Select((card, index) => (Card: _cards[card.Id], Index: index))
+            .Where(entry => resource == "companion" ? entry.Card.IsCompanion : entry.Card.CanSell)
+            .Select(entry => new ChoiceOption(entry.Index, entry.Card.Name));
+
+    private IEnumerable<ChoiceOption> TradeOptions(string resource, string stat) =>
+        AvailableInventoryTrades.Any(trade => trade.Resource == resource && trade.Stat == stat)
+            ? EligibleCards(resource) : Array.Empty<ChoiceOption>();
+
     public IEnumerable<DeckStatus> Decks => _decks.Values.Select(deck => deck.Status);
     public IReadOnlyList<HandCardView> VisibleHand => IsTurnVisible
         ? ActiveHand.Select(drawn => new HandCardView(
@@ -290,7 +333,7 @@ public sealed partial class LocalMatch
             ? player.TurnStartEffects!
             : player.SetupEffects!.Concat(player.TurnStartEffects!).ToArray();
         _started[ActivePlayerIndex] = true;
-        if (_petrifiedTurns[ActivePlayerIndex] > 0)
+        if (Restricted(ActivePlayerIndex, "take_turn"))
         {
             Phase = TurnPhase.End;
             return;
@@ -411,7 +454,7 @@ public sealed partial class LocalMatch
             throw new InvalidOperationException("The other player cannot be encountered here.");
 
         _encounteredPlayer = index;
-        var challenge = CreatePlayerChallenge(contest, mayRepeat: _playerDefinitions[ActivePlayerIndex].CanRepeatAttack);
+        var challenge = CreatePlayerChallenge(contest, mayRepeat: _playerDefinitions[ActivePlayerIndex].RepeatAttackExceptSpoils is not null);
         BeginEffects(new[] { challenge }, _ => Phase = TurnPhase.End);
     }
 
@@ -501,8 +544,9 @@ public sealed partial class LocalMatch
             Phase = TurnPhase.End;
             return;
         }
-        if ((!drawn.Card.RemainOnField || drawn.Recruited ||
-            (drawn.Card.HealthStock > 0 && drawn.HealthStock == 0)) && !(ignored && drawn.Card.RemainUnlessWon))
+        if (!(drawn.Card.IsCompanion && Restricted(ActivePlayerIndex, "own_companions")) &&
+            ((!drawn.Card.RemainOnField || drawn.Recruited ||
+            (drawn.Card.Stock > 0 && drawn.Stock == 0)) && !(ignored && drawn.Card.RemainUnlessWon)))
         {
             foreach (var resolved in group)
                 _fieldCards[CurrentSpace.Id].Remove(resolved);
@@ -513,8 +557,7 @@ public sealed partial class LocalMatch
                 {
                     Inventory = Array.AsReadOnly(ActivePlayer.Inventory.Append(view).ToArray())
                 };
-                if (drawn.Card.OwnedMagic > 0)
-                    ChangeStat(ActivePlayerIndex, "magic", drawn.Card.OwnedMagic);
+                ApplyOwnedBonuses(ActivePlayerIndex, drawn.Card, 1);
             }
             else
             {
@@ -603,7 +646,7 @@ public sealed partial class LocalMatch
 
         _choice = null;
         if (choice.Repeat)
-            _pendingEffects.Push(choice);
+            _pendingEffects.Push((choice, _selectedCard, _selectedPlayer));
         PushEffects(choice.Options[index].Effects);
         ContinueEffects();
     }
@@ -627,33 +670,40 @@ public sealed partial class LocalMatch
         RefillSpellReserve(ActivePlayerIndex);
     }
 
-    public void SellItem(int index)
+    public void SellItem(int index) => ExchangeAvailableCard(index, "item", "gold");
+
+    private void ExchangeAvailableCard(int index, string resource, string stat)
     {
-        if (!SaleOptions.Any(option => option.Index == index))
-            throw new InvalidOperationException("The item cannot be converted to gold.");
-        var gold = ActivePlayer.Inventory.Max(card => _cards[card.Id].GoldPerItem);
-        ExchangeItemForGold(index, gold);
+        var trade = AvailableInventoryTrades.Where(entry => entry.Resource == resource && entry.Stat == stat)
+            .MaxBy(entry => entry.Amount) ?? throw new InvalidOperationException("No matching inventory trade.");
+        ExchangeInventory(index, trade);
     }
 
-    private void ExchangeItemForGold(int index, int gold)
+    public void ExchangeInventory(int index, InventoryTradeEffect trade)
     {
-        var item = RemoveInventory(ActivePlayerIndex, index);
-        DiscardInventory(item);
-        ChangeStat(ActivePlayerIndex, "gold", gold);
+        if (!AvailableInventoryTrades.Contains(trade) || !EligibleCards(trade.Resource).Any(card => card.Index == index))
+            throw new InvalidOperationException("This inventory trade is unavailable.");
+        ApplyInventoryTrade(index, trade);
+    }
+
+    private void ApplyInventoryTrade(int index, InventoryTradeEffect trade)
+    {
+        DiscardInventory(RemoveInventory(ActivePlayerIndex, index));
+        ChangeStat(ActivePlayerIndex, trade.Stat, trade.Amount);
     }
 
     public void EndTurn()
     {
         RequirePhase(TurnPhase.End);
-        if (!HasMoved)
-            TickPetrification(ActivePlayerIndex);
+        TickStatuses(ActivePlayerIndex);
+        _activatedThisTurn.Clear();
         do
         {
             ActivePlayerIndex = (ActivePlayerIndex + 1) % _players.Length;
             if (_skippedTurns[ActivePlayerIndex] == 0)
                 break;
             _skippedTurns[ActivePlayerIndex]--;
-            TickPetrification(ActivePlayerIndex);
+            TickStatuses(ActivePlayerIndex);
         } while (true);
         _encounteredPlayer = null;
         LastRoll = null;
@@ -677,14 +727,15 @@ public sealed partial class LocalMatch
     }
 
     private bool CanPlay(CardSetup card) =>
-        _choice is null && _status[ActivePlayerIndex]?.BlockSpells != true &&
+        _choice is null && !Restricted(ActivePlayerIndex, "use_spells") &&
         MeetsRequirements(card.Requirements!) && (card.HandTiming switch
         {
             HandTiming.BeforeRoll => Phase == TurnPhase.Roll,
             HandTiming.OpeningSpell => Phase == TurnPhase.Roll && !HasMoved,
             HandTiming.AfterEncounter => Phase == TurnPhase.End,
             HandTiming.MoveEvent or HandTiming.RemoveEvent => CanUseFieldSpell(card),
-            HandTiming.RestorePlayer => Phase is TurnPhase.Roll or TurnPhase.Move or TurnPhase.Resolve or TurnPhase.Encounter or TurnPhase.End,
+            HandTiming.RestorePlayer => (Phase is TurnPhase.Roll or TurnPhase.Move or TurnPhase.Resolve or TurnPhase.Encounter or TurnPhase.End) &&
+                Enumerable.Range(0, _players.Length).Any(index => !Restricted(index, "targeted_spell")),
             HandTiming.ReplaceMovement => Phase == TurnPhase.Roll && CurrentSpace.FixedMovement is null &&
                 RelocationDestinations("same_ring").Any(),
             _ => false
@@ -703,7 +754,7 @@ public sealed partial class LocalMatch
                 rule.Alignment is not null && (allowAnyField || rule.Alignment is not ("good" or "evil" or "neutral")) ||
                 rule.PreventHealthLoss && allowAnyField)
                 throw new ArgumentException("A field rule needs supported conditions.");
-            return rule with { Fields = rule.Fields.ToArray(), Effects = _rules.FreezeEffects(rule.Effects) };
+            return rule with { Fields = rule.Fields.ToArray(), Effects = _rules.FreezeEffects(rule.Effects, inventoryLoss: allowAnyField) };
         }).ToArray();
 
     private IEnumerable<BoardSpace> EventDestinations(string source) => _spaces.Values.Where(space =>
@@ -711,7 +762,7 @@ public sealed partial class LocalMatch
         space.Area == _spaces[source].Area);
 
     private bool MeetsRequirements(IReadOnlyList<StatRequirement> requirements) =>
-        requirements.All(requirement => ActivePlayer.Stats[requirement.Stat] >= requirement.Minimum);
+        requirements.All(requirement => _players[_selectedPlayer ?? ActivePlayerIndex].Stats[requirement.Stat] >= requirement.Minimum);
 
     private bool CanBuy(ShopEffect shop) =>
         ActivePlayer.Stats["gold"] >= shop.Price && _decks[shop.Deck].HasAvailable(shop.Card);
@@ -766,6 +817,8 @@ public sealed partial class LocalMatch
 
     private void BeginEffects(IReadOnlyList<MatchEffect> effects, Action<bool>? complete = null)
     {
+        _selectedCard = null;
+        _selectedPlayer = null;
         _completeEffects = complete;
         PushEffects(effects);
         ContinueEffects();
@@ -774,17 +827,21 @@ public sealed partial class LocalMatch
     private void PushEffects(IReadOnlyList<MatchEffect> effects)
     {
         for (var index = effects.Count - 1; index >= 0; index--)
-            _pendingEffects.Push(effects[index]);
+            _pendingEffects.Push((effects[index], _selectedCard, _selectedPlayer));
     }
 
     private void ContinueEffects()
     {
-        while (_pendingEffects.TryPop(out var effect))
+        while (_pendingEffects.TryPop(out var frame))
         {
+            var (effect, selectedCard, player) = frame;
+            _selectedPlayer = player;
+            var subject = player ?? ActivePlayerIndex;
+            _selectedCard = selectedCard;
             switch (effect)
             {
                 case ChangeStatEffect change:
-                    var index = change.OtherPlayer ? OtherPlayerIndex : ActivePlayerIndex;
+                    var index = change.OtherPlayer ? OtherPlayerIndex : subject;
                     if (!_preventFieldHealthLoss || change is not { Stat: "health", Amount: < 0, OtherPlayer: false })
                         ChangeStat(index, change.Stat, change.Amount);
                     break;
@@ -826,7 +883,7 @@ public sealed partial class LocalMatch
                     break;
                 case ExecuteTradeEffect purchase:
                     _players[ActivePlayerIndex] = ActivePlayer with { Stats = TradeStats(purchase.Trade)! };
-                    _pendingEffects.Push(purchase.Trade);
+                    _pendingEffects.Push((purchase.Trade, _selectedCard, _selectedPlayer));
                     break;
                 case ShopEffect shop:
                     if (CanBuy(shop) && _decks[shop.Deck].Take(shop.Card))
@@ -835,27 +892,42 @@ public sealed partial class LocalMatch
                         CollectEquipment(_cards[shop.Card]);
                     }
                     break;
-                case SellEquipmentEffect sale:
-                    var saleOptions = ActivePlayer.Inventory.Select((item, index) => (item, index))
-                        .Where(entry => _cards[entry.item.Id].CanSell)
-                        .Select(entry => EffectOptionFor($"{entry.item.Name} · +{sale.Gold} złota",
-                            new SellEquipmentItemEffect(entry.index, sale))).ToArray();
+                case InventoryTradeEffect sale:
+                    var saleOptions = EligibleCards(sale.Resource).Select(card =>
+                        EffectOptionFor($"{card.Label} · +{sale.Amount} {StatName(sale.Stat)}",
+                            new ExchangeInventoryEffect(card.Index, sale))).ToArray();
                     if (saleOptions.Length > 0)
                     {
-                        _choice = new ChooseEffect("Wybierz przedmiot do sprzedania", saleOptions, Optional: true);
+                        _choice = new ChooseEffect("Wybierz kartę do wymiany", saleOptions, Optional: true);
                         return;
                     }
                     break;
-                case SellEquipmentItemEffect item:
-                    ExchangeItemForGold(item.Index, item.Sale.Gold);
+                case ExchangeInventoryEffect item:
+                    ApplyInventoryTrade(item.Index, item.Sale);
                     if (item.Sale.Repeat)
-                        _pendingEffects.Push(item.Sale);
+                        _pendingEffects.Push((item.Sale, _selectedCard, _selectedPlayer));
+                    break;
+                case RollWithStatBonusEffect trial:
+                    ApplyRollResult(trial.Table, SumDice(trial.Table.Count, trial.Table.Sides), trial.Bonus);
+                    break;
+                case RollTableEffect { Context: "stat_check" } trial:
+                    var bonus = FieldBonusFor(trial.AdjustmentStat);
+                    if (bonus != 0)
+                    {
+                        _choice = new ChooseEffect("Premia do próby", new[]
+                        {
+                            EffectOptionFor("Bez premii", new RollWithStatBonusEffect(trial, 0)),
+                            EffectOptionFor($"Premia do parametru: {bonus:+0;-0}", new RollWithStatBonusEffect(trial, bonus))
+                        });
+                        return;
+                    }
+                    ApplyRollResult(trial, SumDice(trial.Count, trial.Sides));
                     break;
                 case RollTableEffect table:
                     var roll = SumDice(table.Count, table.Sides);
-                    if (OfferTableRetry(table, roll))
+                    if (_selectedPlayer is null && OfferTableRetry(table, roll))
                         return;
-                    if (!_inventoryLossPending && OfferBridgeDie(result => new ApplyRollResultEffect(table, result), roll))
+                    if (_selectedPlayer is null && !_inventoryLossPending && OfferRollBonus(result => new ApplyRollResultEffect(table, result), roll))
                         return;
                     ApplyRollResult(table, roll);
                     break;
@@ -869,8 +941,10 @@ public sealed partial class LocalMatch
                     ApplyRollResult(rolled.Table, rolled.Result);
                     break;
                 case ConditionalEffect condition:
-                    var matches = MeetsRequirements(condition.Requirements) &&
-                        (condition.Alignments is not { Count: > 0 } || condition.Alignments.Contains(ActivePlayer.Alignment));
+                    var matches = condition.Requirements.All(req => _players[subject].Stats[req.Stat] >= req.Minimum) &&
+                        (!condition.AreaChanged || _arrivalOrigin is { } origin && (origin.Board != CurrentSpace.Board ||
+                            origin.Area != CurrentSpace.Area)) &&
+                        (condition.Alignments is not { Count: > 0 } || condition.Alignments.Contains(_players[subject].Alignment));
                     PushEffects(matches ? condition.OnMatch : condition.Otherwise!);
                     break;
                 case ExtraMoveEffect movement:
@@ -888,21 +962,23 @@ public sealed partial class LocalMatch
                 case SkipTurnsEffect skip:
                     SkipTurns(skip);
                     break;
-                case TaxEffect tax:
-                    ApplyTax(tax);
-                    break;
                 case HealEffect heal:
                     Heal(heal.Amount);
                     break;
-                case TakeSourceHealthEffect takeStock:
-                    if (_encounter.TryPeek(out var tree) && tree.HealthStock > 0 &&
-                        ActivePlayer.Stats["health"] < _initialStats[ActivePlayerIndex]["health"])
+                case TakeStockEffect takeStock:
+                    if (_encounter.TryPeek(out var source) && source.Stock > 0)
                     {
-                        tree.HealthStock -= Heal(Math.Min(takeStock.Amount, tree.HealthStock));
+                        var stat = source.Card.StockStat;
+                        var before = ActivePlayer.Stats[stat];
+                        var available = Math.Min(takeStock.Amount, source.Stock);
+                        if (takeStock.LimitToInitial)
+                            available = Math.Min(available, Math.Max(0, _initialStats[ActivePlayerIndex][stat] - before));
+                        ChangeStat(ActivePlayerIndex, stat, available);
+                        source.Stock -= ActivePlayer.Stats[stat] - before;
                     }
                     break;
                 case RecruitSourceEffect recruit:
-                    if (_encounter.TryPeek(out var candidate) && ActivePlayer.Stats["health"] >= recruit.HealthCost)
+                    if (!Restricted(ActivePlayerIndex, "own_companions") && _encounter.TryPeek(out var candidate) && ActivePlayer.Stats["health"] >= recruit.HealthCost)
                     {
                         ChangeStat(ActivePlayerIndex, "health", -recruit.HealthCost);
                         candidate.Recruited = true;
@@ -915,22 +991,82 @@ public sealed partial class LocalMatch
                     if (_choice is not null)
                         return;
                     break;
-                case PetrifyEffect petrify:
-                    Petrify(petrify);
+                case GroupEffect group:
+                    if (group.Scope is "players" or "alignment" or "ring")
+                    {
+                        for (var participant = _players.Length - 1; participant >= 0; participant--)
+                        {
+                            if (group.Scope == "alignment" && _players[participant].Alignment != group.Alignment ||
+                                group.Scope == "ring" && _spaces[_players[participant].SpaceId].Area != group.Ring)
+                                continue;
+                            foreach (var child in group.Effects.Reverse())
+                                _pendingEffects.Push((child, null, participant));
+                        }
+                    }
+                    else if (group.Scope == "once")
+                        PushEffects(group.Effects);
+                    else
+                        foreach (var card in ActivePlayer.Inventory.Where(card => group.Scope == "inventory" ||
+                            _cards[card.Id].IsCompanion == (group.Scope == "companion")))
+                            foreach (var child in group.Effects.Reverse())
+                                _pendingEffects.Push((child, card, player));
                     break;
-                case FortuneNatureEffect changeNature:
-                    if (ActivePlayer.Alignment == changeNature.Source)
-                        _players[ActivePlayerIndex] = ActivePlayer with { Alignment = changeNature.Destination };
+                case TimedStatusEffect status:
+                    _statuses[ActivePlayerIndex][status.Marker] = status;
+                    _activatedThisTurn.Add(status.Marker);
+                    _players[ActivePlayerIndex] = ActivePlayer with { Marker = _cards[status.Marker].Name };
                     break;
-                case SwampEffect:
-                    StartInventoryLoss(new InventoryLossEffect());
+                case MoveInventoryEffect move:
+                    MoveInventory(move);
+                    break;
+                case DropStatEffect drop:
+                    var amount = ActivePlayer.Stats[drop.Stat];
+                    ChangeStat(ActivePlayerIndex, drop.Stat, -amount);
+                    for (var unit = 0; unit < amount; unit++)
+                        _fieldCards[CurrentSpace.Id].Add(new DrawnCard(null, _cards[drop.Card]));
+                    break;
+                case SetAlignmentEffect nature:
+                    _players[subject] = _players[subject] with { Alignment = nature.Alignment };
+                    break;
+                case InventoryLossEffect { Resource: "selected" }:
+                    if (_selectedCard is null)
+                        throw new InvalidOperationException("Selected card loss requires an inventory iteration.");
+                    for (var slot = 0; slot < ActivePlayer.Inventory.Count; slot++)
+                        if (ReferenceEquals(ActivePlayer.Inventory[slot], _selectedCard))
+                        {
+                            var resource = _cards[_selectedCard.Id].IsCompanion ? "companion" : "item";
+                            StartInventoryLoss(new InventoryLossEffect(resource), slot);
+                            break;
+                        }
+                    break;
+                case CombatLossReactionEffect reaction:
+                    _combatLossCancelled = false;
+                    _pendingEffects.Push((new FinishCombatLossEffect(reaction.Loss), _selectedCard, _selectedPlayer));
+                    foreach (var rule in reaction.Rules.Reverse())
+                    {
+                        if (rule.Optional)
+                            _pendingEffects.Push((new ChooseEffect($"{_players[reaction.Player].Name} · zastosować reakcję?", new[]
+                            {
+                                new EffectOption("Zastosuj", rule.Effects, Array.Empty<StatRequirement>()),
+                                new EffectOption("Pomiń", Array.Empty<MatchEffect>(), Array.Empty<StatRequirement>())
+                            }), null, reaction.Player));
+                        else
+                            foreach (var child in rule.Effects.Reverse())
+                                _pendingEffects.Push((child, null, reaction.Player));
+                    }
+                    break;
+                case CancelCombatLossEffect:
+                    if (!_combatLossCancelled.HasValue)
+                        throw new InvalidOperationException("Combat loss cancellation requires a pending combat loss.");
+                    _combatLossCancelled = true;
+                    break;
+                case FinishCombatLossEffect finish:
+                    if (_combatLossCancelled == false)
+                        PushEffects(finish.Loss);
+                    _combatLossCancelled = null;
                     break;
                 case InventoryLossEffect loss:
                     StartInventoryLoss(loss);
-                    break;
-                case SelectedInventoryLossEffect selected:
-                    var resource = _cards[ActivePlayer.Inventory[selected.Index].Id].IsCompanion ? "companion" : "item";
-                    StartInventoryLoss(new InventoryLossEffect(resource), selected.Index, selected.Field);
                     break;
                 case ContinueInventoryLossEffect nextLoss:
                     if (ContinueInventoryLoss(nextLoss))
@@ -940,30 +1076,6 @@ public sealed partial class LocalMatch
                     if (!_inventoryLossPending)
                         throw new InvalidOperationException("There is no pending inventory loss to cancel.");
                     _inventoryLossCancelled = true;
-                    break;
-                case CliffEffect cliff:
-                    ResolveCliff(cliff.Maximum);
-                    break;
-                case RavineEffect ravine:
-                    if ((LastTableRoll = RollDie()) >= ravine.Minimum)
-                        PushEffects(new[] { new ChallengeEffect("power", LastTableRoll.Value,
-                            OnFailure: new[] { new ChangeStatEffect("health", -1) }, RollAgainst: true,
-                            IsCombat: true, Opponent: ravine.Opponent) });
-                    break;
-                case BridgeTrapEffect trap:
-                    if (FieldBonusFor(trap.Stat) is int bonus && bonus != 0)
-                    {
-                        _choice = new ChooseEffect("Premia do próby", new[]
-                        {
-                            EffectOptionFor("Bez premii", new ResolveBridgeTrapEffect(trap, 0)),
-                            EffectOptionFor($"Premia do parametru: {bonus:+0;-0}", new ResolveBridgeTrapEffect(trap, bonus))
-                        });
-                        return;
-                    }
-                    ResolveBridgeTrap(trap, 0);
-                    break;
-                case ResolveBridgeTrapEffect trap:
-                    ResolveBridgeTrap(trap.Trap, trap.Bonus);
                     break;
                 case ResolveCombatRollEffect combat:
                     FinishChallengeRoll(combat.Challenge, combat.Roll);
@@ -1017,10 +1129,6 @@ public sealed partial class LocalMatch
                 case SpellEffects spellEffects:
                     PushEffects(spellEffects.Effects);
                     break;
-                case SacrificeCompanionEffect sacrifice:
-                    DiscardInventory(RemoveInventory(ActivePlayerIndex, sacrifice.Index));
-                    ChangeStat(ActivePlayerIndex, "health", sacrifice.Amount);
-                    break;
                 case ResolveEncounterAbilityEffect encounterAbility:
                     ResolveEncounterAbility(encounterAbility.Use);
                     return;
@@ -1045,6 +1153,8 @@ public sealed partial class LocalMatch
 
     private void FinishEffects(bool won)
     {
+        _selectedCard = null;
+        _selectedPlayer = null;
         var complete = _completeEffects;
         _completeEffects = null;
         complete?.Invoke(won);
@@ -1053,9 +1163,15 @@ public sealed partial class LocalMatch
             _arrival = null;
             _encounter.Clear();
             _afterFieldCards = null;
+            var origin = CurrentSpace;
             PlacePlayer(ActivePlayerIndex, arrival.Destination);
             _relocationTrail.Add(arrival.Destination);
             Phase = arrival.ExploreOnArrival ? TurnPhase.Resolve : TurnPhase.End;
+            if (arrival.OnArrival is { Count: > 0 } effects)
+            {
+                _arrivalOrigin = origin;
+                BeginEffects(effects, _ => _arrivalOrigin = null);
+            }
         }
         else if (won)
             Phase = TurnPhase.Finished;
@@ -1070,7 +1186,7 @@ public sealed partial class LocalMatch
     {
         _relocationTrail.Add(CurrentSpace.Id);
         var targets = RelocationDestinations(relocation.Destination)
-            .Select(space => EffectOptionFor(space.Name, new RelocateToEffect(space.Id, relocation.ExploreOnArrival)))
+            .Select(space => EffectOptionFor(space.Name, new RelocateToEffect(space.Id, relocation.ExploreOnArrival, relocation.OnArrival)))
             .ToArray();
         if (targets.Length == 0)
             return false;
@@ -1088,7 +1204,7 @@ public sealed partial class LocalMatch
 
     private void ChangeStat(int player, string stat, int amount)
     {
-        if (stat == "health" && amount < 0 && _status[player]?.PreventHealthLoss == true)
+        if (stat == "health" && amount < 0 && Restricted(player, "owner_health_loss"))
             return;
         _players[player] = _players[player] with
         {
@@ -1117,21 +1233,6 @@ public sealed partial class LocalMatch
             if (current)
                 _endCurrentTurn = true;
             _skippedTurns[index] = checked(_skippedTurns[index] + skip.Turns - (current ? 1 : 0));
-        }
-    }
-
-    private void ApplyTax(TaxEffect tax)
-    {
-        for (var index = 0; index < _players.Length; index++)
-        {
-            var player = _players[index];
-            if ((tax.Alignment is not null && tax.Alignment != player.Alignment) ||
-                (tax.Area is not null && tax.Area != _spaces[player.SpaceId].Area))
-                continue;
-            if (player.Stats["gold"] >= tax.Gold)
-                ChangeStat(index, "gold", -tax.Gold);
-            else
-                ChangeStat(index, "health", -tax.Health);
         }
     }
 
@@ -1172,6 +1273,12 @@ public sealed partial class LocalMatch
             ActiveHand.AddRange(candidates);
     }
 
+    private void ApplyOwnedBonuses(int player, CardSetup card, int sign)
+    {
+        foreach (var (stat, bonus) in card.OwnedBonuses!)
+            ChangeStat(player, stat, checked(sign * bonus));
+    }
+
     private CardSetup RemoveInventory(int playerIndex, int index)
     {
         var player = _players[playerIndex];
@@ -1180,48 +1287,42 @@ public sealed partial class LocalMatch
         {
             Inventory = Array.AsReadOnly(player.Inventory.Where((_, slot) => slot != index).ToArray())
         };
-        if (item.OwnedMagic > 0)
-            ChangeStat(playerIndex, "magic", -item.OwnedMagic);
+        ApplyOwnedBonuses(playerIndex, item, -1);
         return item;
     }
 
     private MatchDeck? SourceDeck(CardSetup card) => _decks.Values.FirstOrDefault(deck => deck.Contains(card.Id));
     private void DiscardInventory(CardSetup card) => SourceDeck(card)?.Discard(card);
 
-    private void Petrify(PetrifyEffect effect)
+    private bool Restricted(int player, string restriction) =>
+        _statuses[player].Values.Any(status => status.Restrictions.Contains(restriction));
+
+    private void TickStatuses(int player)
     {
-        var field = _fieldCards[CurrentSpace.Id];
-        var marker = _cards[effect.Marker];
-        _petrifiedTurns[ActivePlayerIndex] = effect.Turns;
-        _status[ActivePlayerIndex] = effect;
-        _players[ActivePlayerIndex] = ActivePlayer with { Marker = marker.Name };
-        for (var index = ActivePlayer.Inventory.Count - 1; index >= 0; index--)
+        var statuses = _statuses[player];
+        foreach (var status in statuses.Values.ToArray())
         {
-            var companion = _cards[ActivePlayer.Inventory[index].Id].IsCompanion;
-            if (companion ? !effect.DiscardCompanions : !effect.DropItems)
+            if (_activatedThisTurn.Contains(status.Marker))
                 continue;
-            var item = RemoveInventory(ActivePlayerIndex, index);
-            if (companion)
-                DiscardInventory(item);
+            if (status.Turns == 1)
+                statuses.Remove(status.Marker);
             else
-                field.Add(new DrawnCard(SourceDeck(item), item));
+                statuses[status.Marker] = status with { Turns = status.Turns - 1 };
         }
-        if (effect.DropGold && effect.OneGold is { } gold)
-        {
-            var amount = ActivePlayer.Stats["gold"];
-            ChangeStat(ActivePlayerIndex, "gold", -amount);
-            for (var coin = 0; coin < amount; coin++)
-                field.Add(new DrawnCard(null, _cards[gold]));
-        }
-        _endCurrentTurn = true;
+        _players[player] = _players[player] with { Marker = statuses.Keys.LastOrDefault() is { } marker ? _cards[marker].Name : null };
     }
 
-    private void TickPetrification(int index)
+    private void MoveInventory(MoveInventoryEffect move)
     {
-        if (_petrifiedTurns[index] > 0 && --_petrifiedTurns[index] == 0)
+        for (var slot = ActivePlayer.Inventory.Count - 1; slot >= 0; slot--)
         {
-            _status[index] = null;
-            _players[index] = _players[index] with { Marker = null };
+            if (_cards[ActivePlayer.Inventory[slot].Id].IsCompanion != (move.Resource == "companion"))
+                continue;
+            var card = RemoveInventory(ActivePlayerIndex, slot);
+            if (move.Drop)
+                _fieldCards[CurrentSpace.Id].Add(new DrawnCard(SourceDeck(card), card));
+            else
+                DiscardInventory(card);
         }
     }
 
@@ -1230,7 +1331,7 @@ public sealed partial class LocalMatch
         .Where(option => loss.Resource == "item_or_companion" ||
             _cards[ActivePlayer.Inventory[option.Index].Id].IsCompanion == (loss.Resource == "companion"));
 
-    private void StartInventoryLoss(InventoryLossEffect loss, int? selected = null, string? field = null)
+    private void StartInventoryLoss(InventoryLossEffect loss, int? selected = null)
     {
         if (_inventoryLossPending)
             throw new InvalidOperationException("An inventory loss reaction cannot start another inventory loss.");
@@ -1238,7 +1339,7 @@ public sealed partial class LocalMatch
             return;
         var ownedRules = ActivePlayer.Inventory.SelectMany(card => _cards[card.Id].CardLossRules!);
         var rules = ownedRules.Concat(_playerDefinitions[ActivePlayerIndex].CardLossRules!)
-            .Where(rule => (rule.Fields.Count == 0 || rule.Fields.Contains(field ?? CurrentSpace.Id)) &&
+            .Where(rule => (rule.Fields.Count == 0 || rule.Fields.Contains(_arrivalOrigin?.Id ?? CurrentSpace.Id)) &&
                 ActivePlayer.Inventory.Count >= rule.MinimumInventory &&
                 (rule.LossResource is null || rule.LossResource == loss.Resource)).ToArray();
         _inventoryLossPending = true;
@@ -1267,17 +1368,6 @@ public sealed partial class LocalMatch
         return true;
     }
 
-    private void ResolveCliff(int maximum)
-    {
-        if ((LastTableRoll = RollDie()) <= maximum)
-            ChangeStat(ActivePlayerIndex, "health", -1);
-        var losses = new List<SelectedInventoryLossEffect>();
-        for (var index = ActivePlayer.Inventory.Count - 1; index >= 0; index--)
-            if (_cards[ActivePlayer.Inventory[index].Id].IsCompanion && RollDie() <= maximum)
-                losses.Add(new SelectedInventoryLossEffect(index));
-        PushEffects(losses);
-    }
-
     private void OfferPlayerSpoils(PlayerSpoilsEffect effect)
     {
         var winner = effect.WinnerIsActive ? ActivePlayerIndex : OtherPlayerIndex;
@@ -1293,7 +1383,7 @@ public sealed partial class LocalMatch
         for (var index = 0; index < _players[loser].Inventory.Count; index++)
         {
             var card = _players[loser].Inventory[index];
-            if (_cards[card.Id].CanSell)
+            if (_cards[card.Id].CanSell && !(_cards[card.Id].IsCompanion && Restricted(winner, "own_companions")))
                 options.Add(Option($"Zabierz: {card.Name}", "item", index));
         }
         options.Add(Option("Zakończ bez zdobyczy", "none"));
@@ -1315,7 +1405,7 @@ public sealed partial class LocalMatch
         {
             case "health":
                 var loss = new[] { new TakePlayerHealthEffect(effect.Winner, effect.Loser, effect.Amount, effect.Transfer) };
-                PushEffects(effect.Stat == "power" && effect.Amount == 1 ? OfferHealthProtection(effect.Loser, loss) : loss);
+                PushEffects(CombatLossEffects(effect.Loser, effect.Stat, loss));
                 break;
             case "gold":
                 ChangeStat(effect.Loser, "gold", -1);
@@ -1328,9 +1418,12 @@ public sealed partial class LocalMatch
                 {
                     Inventory = Array.AsReadOnly(winner.Inventory.Append(ToCardView(card)).ToArray())
                 };
+                ApplyOwnedBonuses(effect.Winner, card, 1);
                 break;
         }
-        if (effect.MayRepeat && effect.Kind != "health" && _playerContest is { } contest)
+        var excluded = _playerDefinitions[effect.Winner].RepeatAttackExceptSpoils;
+        if (effect.MayRepeat && effect.Kind != excluded && (excluded != "any_reward" || effect.Kind == "none") &&
+            _playerContest is { } contest)
         {
             PushEffects(new[] { new ChooseEffect("Zaatakować drugi raz?", new[] {
                 new EffectOption("Zaatakuj ponownie", new[] { CreatePlayerChallenge(contest, mayRepeat: false) },
@@ -1349,7 +1442,7 @@ public sealed partial class LocalMatch
             return;
         }
         var roll = challenge.RollChoice == "lowest" ? rolls.Min() : rolls.Max();
-        if (!OfferBridgeDie(result => new ResolveCombatRollEffect(challenge, result), roll))
+        if (!OfferRollBonus(result => new ResolveCombatRollEffect(challenge, result), roll))
             FinishChallengeRoll(challenge, roll);
     }
 
@@ -1382,9 +1475,9 @@ public sealed partial class LocalMatch
         PushEffects(outcome switch
         {
             ChallengeOutcome.Success => challenge.OnSuccess!,
-            ChallengeOutcome.Failure => challenge.IsCombat && challenge.Stat == "power" &&
+            ChallengeOutcome.Failure => challenge.IsCombat &&
                 challenge.OnFailure is [ChangeStatEffect { Stat: "health", Amount: -1, OtherPlayer: false }]
-                ? OfferHealthProtection(ActivePlayerIndex, challenge.OnFailure) : challenge.OnFailure!,
+                ? CombatLossEffects(ActivePlayerIndex, challenge.Stat, challenge.OnFailure) : challenge.OnFailure!,
             _ => challenge.OnTie!
         });
     }
@@ -1394,7 +1487,7 @@ public sealed partial class LocalMatch
         .Where(bonus => bonus.Field == CurrentSpace.Id && bonus.Stat == stat)
         .Select(bonus => bonus.Amount).DefaultIfEmpty().Max();
 
-    private bool OfferBridgeDie(Func<int, MatchEffect> effect, int roll)
+    private bool OfferRollBonus(Func<int, MatchEffect> effect, int roll)
     {
         var bonus = FieldBonusFor(null);
         if (bonus == 0)
@@ -1410,46 +1503,27 @@ public sealed partial class LocalMatch
     private static EffectOption EffectOptionFor(string label, MatchEffect effect) =>
         new(label, new[] { effect }, Array.Empty<StatRequirement>());
 
-    private void ApplyRollResult(RollTableEffect table, int roll)
+    private void ApplyRollResult(RollTableEffect table, int roll, int bonus = 0)
     {
         LastTableRoll = roll;
         long tableRoll = roll;
         if (table.AdjustmentStat is { } stat)
         {
-            var adjustment = ActivePlayer.Stats[stat];
+            var adjustment = (long)_players[_selectedPlayer ?? ActivePlayerIndex].Stats[stat] + bonus;
             tableRoll += table.SubtractStat ? -(long)adjustment : adjustment;
         }
         else
         {
             tableRoll = Math.Min(table.Count * table.Sides, roll);
         }
+        var adjustedRoll = tableRoll;
         if (table.ClampToRanges)
             tableRoll = Math.Clamp(tableRoll, table.Ranges[0].Minimum, table.Ranges[^1].Maximum);
+        if (table.Context == "stat_check")
+            LastTableRoll = (int)Math.Clamp(adjustedRoll, 0, int.MaxValue);
         var range = table.Ranges.FirstOrDefault(range => tableRoll >= range.Minimum && tableRoll <= range.Maximum);
         if (range is not null)
             PushEffects(range.Effects);
-    }
-
-    private void ResolveBridgeTrap(BridgeTrapEffect trap, int bonus)
-    {
-        var roll = RollDie() + RollDie() + RollDie() - ActivePlayer.Stats[trap.Stat] - bonus;
-        LastTableRoll = Math.Max(0, roll);
-        if (roll <= 0)
-            return;
-        var destination = trap.Destinations[Math.Min(roll, trap.Destinations.Count) - 1];
-        if (!_spaces.TryGetValue(destination, out var target))
-            throw new InvalidOperationException($"The trap destination '{destination}' is absent.");
-        var source = CurrentSpace;
-        PlacePlayer(ActivePlayerIndex, target.Id);
-        if (source.Area != target.Area)
-        {
-            var losses = new List<SelectedInventoryLossEffect>();
-            for (var index = ActivePlayer.Inventory.Count - 1; index >= 0; index--)
-                if (RollDie() > 2)
-                    losses.Add(new SelectedInventoryLossEffect(index, source.Id));
-            PushEffects(losses);
-        }
-        _endCurrentTurn = true;
     }
 
     private bool OfferCombatChoices(ChallengeEffect challenge, bool forOpponent = false)
@@ -1461,19 +1535,19 @@ public sealed partial class LocalMatch
         var rule = _playerDefinitions[playerIndex].CombatRollRule;
         if (rule?.Stat is { } stat && stat != challenge.Stat)
             rule = null;
-        var weapons = challenge.Stat == "power"
-            ? player.Inventory.Select(card => _cards[card.Id]).Where(card => card.WeaponBonuses is { Count: > 0 }).Distinct().ToArray()
-            : Array.Empty<CardSetup>();
-        if (rule is null && weapons.Length == 0)
+        var modes = player.Inventory.Select(card => _cards[card.Id]).Distinct()
+            .SelectMany(card => card.CombatOptions ?? Array.Empty<CombatOption>())
+            .Where(option => option.Stat == challenge.Stat).ToArray();
+        if (rule is null && modes.Length == 0)
             return false;
         var options = new List<EffectOption>();
         AddOptions("Bez broni", 0);
-        foreach (var weapon in weapons)
+        foreach (var mode in modes)
         {
-            var bonus = weapon.WeaponBonuses!.Where(bonus => bonus.Opponent is null ||
+            var bonus = mode.Bonuses.Where(bonus => bonus.Opponent is null ||
                 bonus.Opponent == challenge.Opponent || challenge.AdditionalOpponents?.Contains(bonus.Opponent) == true)
                 .Sum(bonus => bonus.Amount);
-            AddOptions(weapon.Name, bonus);
+            AddOptions(mode.Label, bonus);
         }
         _choice = new ChooseEffect($"{player.Name} · wybierz sposób walki", options);
         return true;
@@ -1496,21 +1570,12 @@ public sealed partial class LocalMatch
         }
     }
 
-    private IReadOnlyList<MatchEffect> OfferHealthProtection(int playerIndex, IReadOnlyList<MatchEffect> loss)
+    private IReadOnlyList<MatchEffect> CombatLossEffects(int player, string stat, IReadOnlyList<MatchEffect> loss)
     {
-        var player = _players[playerIndex];
-        var protection = player.Inventory.Select(card => _cards[card.Id])
-            .FirstOrDefault(card => card.CombatProtectionRolls is { Count: > 0 });
-        if (protection is null)
-            return loss;
-        var roll = new RollTableEffect(Enumerable.Range(1, 6)
-            .Select(value => new RollRange(value, value, protection.CombatProtectionRolls!.Contains(value)
-                ? Array.Empty<MatchEffect>() : loss)).ToArray());
-        return new[] { new ChooseEffect($"{player.Name} · użyć ochrony: {protection.Name}?", new[]
-        {
-            new EffectOption("Rzuć kością za ochronę", new[] { roll }, Array.Empty<StatRequirement>()),
-            new EffectOption("Przyjmij stratę Życia", loss, Array.Empty<StatRequirement>())
-        }) };
+        var rules = _players[player].Inventory.SelectMany(card =>
+            _cards[card.Id].CombatLossRules ?? Array.Empty<CombatLossRule>())
+            .Where(rule => rule.Stat == null || rule.Stat == stat).ToArray();
+        return rules.Length == 0 ? loss : new[] { new CombatLossReactionEffect(player, rules, loss) };
     }
 
     private int RollDie(int sides = 6)

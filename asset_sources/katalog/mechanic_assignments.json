@@ -100,10 +100,11 @@
       },
       {
         "trigger": "on_encounter",
-        "mechanic_id": "lose_gold",
+        "mechanic_id": "lose_stat",
         "parameters": {
           "amount": 1,
-          "target": "self"
+          "target": "self",
+          "stat": "gold"
         },
         "review_status": "pending"
       }
@@ -121,10 +122,11 @@
       },
       {
         "trigger": "on_encounter",
-        "mechanic_id": "lose_gold",
+        "mechanic_id": "lose_stat",
         "parameters": {
           "amount": 1,
-          "target": "self"
+          "target": "self",
+          "stat": "gold"
         },
         "review_status": "pending"
       },
@@ -2067,10 +2069,11 @@
       },
       {
         "trigger": "on_encounter",
-        "mechanic_id": "lose_gold",
+        "mechanic_id": "lose_stat",
         "parameters": {
           "amount": 1,
-          "target": "self"
+          "target": "self",
+          "stat": "gold"
         },
         "review_status": "pending"
       },
@@ -5959,7 +5962,7 @@
       },
       {
         "trigger": "on_encounter",
-        "mechanic_id": "choose_reward",
+        "mechanic_id": "choose_action",
         "parameters": {},
         "review_status": "invalid"
       },
@@ -6000,7 +6003,7 @@
       },
       {
         "trigger": "on_encounter",
-        "mechanic_id": "choose_reward",
+        "mechanic_id": "choose_action",
         "parameters": {},
         "review_status": "invalid"
       },
@@ -6124,11 +6127,11 @@
         "trigger": "on_use",
         "mechanic_id": "duel_card",
         "parameters": {
-          "dragon": true,
-          "princess": true,
-          "love": true,
-          "knight": false,
-          "death": false
+          "defeats": [
+            "dragon",
+            "princess",
+            "love"
+          ]
         },
         "review_status": "pending"
       }
@@ -6138,11 +6141,9 @@
         "trigger": "on_use",
         "mechanic_id": "duel_card",
         "parameters": {
-          "dragon": false,
-          "princess": false,
-          "love": true,
-          "knight": false,
-          "death": false
+          "defeats": [
+            "love"
+          ]
         },
         "review_status": "pending"
       }
@@ -6152,11 +6153,10 @@
         "trigger": "on_use",
         "mechanic_id": "duel_card",
         "parameters": {
-          "dragon": false,
-          "princess": true,
-          "love": true,
-          "knight": false,
-          "death": false
+          "defeats": [
+            "princess",
+            "love"
+          ]
         },
         "review_status": "pending"
       }
@@ -6166,11 +6166,11 @@
         "trigger": "on_use",
         "mechanic_id": "duel_card",
         "parameters": {
-          "dragon": true,
-          "princess": true,
-          "love": false,
-          "knight": true,
-          "death": false
+          "defeats": [
+            "dragon",
+            "princess",
+            "knight"
+          ]
         },
         "review_status": "pending"
       }
@@ -6180,11 +6180,9 @@
         "trigger": "on_use",
         "mechanic_id": "duel_card",
         "parameters": {
-          "dragon": false,
-          "princess": false,
-          "love": false,
-          "knight": false,
-          "death": true
+          "defeats": [
+            "death"
+          ]
         },
         "review_status": "pending"
       }
@@ -6194,11 +6192,11 @@
         "trigger": "on_use",
         "mechanic_id": "duel_card",
         "parameters": {
-          "dragon": true,
-          "princess": true,
-          "love": true,
-          "knight": false,
-          "death": false
+          "defeats": [
+            "dragon",
+            "princess",
+            "love"
+          ]
         },
         "review_status": "pending"
       }
@@ -6208,11 +6206,9 @@
         "trigger": "on_use",
         "mechanic_id": "duel_card",
         "parameters": {
-          "dragon": false,
-          "princess": false,
-          "love": true,
-          "knight": false,
-          "death": false
+          "defeats": [
+            "love"
+          ]
         },
         "review_status": "pending"
       }
@@ -6222,11 +6218,10 @@
         "trigger": "on_use",
         "mechanic_id": "duel_card",
         "parameters": {
-          "dragon": false,
-          "princess": true,
-          "love": true,
-          "knight": false,
-          "death": false
+          "defeats": [
+            "princess",
+            "love"
+          ]
         },
         "review_status": "pending"
       }
@@ -6236,11 +6231,11 @@
         "trigger": "on_use",
         "mechanic_id": "duel_card",
         "parameters": {
-          "dragon": true,
-          "princess": true,
-          "love": false,
-          "knight": true,
-          "death": false
+          "defeats": [
+            "dragon",
+            "princess",
+            "knight"
+          ]
         },
         "review_status": "pending"
       }
@@ -6250,11 +6245,9 @@
         "trigger": "on_use",
         "mechanic_id": "duel_card",
         "parameters": {
-          "dragon": false,
-          "princess": false,
-          "love": false,
-          "knight": false,
-          "death": true
+          "defeats": [
+            "death"
+          ]
         },
         "review_status": "pending"
       }
@@ -8422,10 +8415,11 @@
     "podstawka.zdarzenia_4.r02_c04": [
       {
         "trigger": "on_encounter",
-        "mechanic_id": "lose_gold",
+        "mechanic_id": "lose_stat",
         "parameters": {
           "amount": 1,
-          "target": "self"
+          "target": "self",
+          "stat": "gold"
         },
         "condition": {
           "all": [
@@ -9502,10 +9496,11 @@
             "actions": [
               {
                 "trigger": "in_branch",
-                "mechanic_id": "lose_gold",
+                "mechanic_id": "lose_stat",
                 "parameters": {
                   "amount": 1,
-                  "target": "self"
+                  "target": "self",
+                  "stat": "gold"
                 },
                 "review_status": "pending"
               }
@@ -9517,10 +9512,11 @@
             "actions": [
               {
                 "trigger": "in_branch",
-                "mechanic_id": "lose_gold",
+                "mechanic_id": "lose_stat",
                 "parameters": {
                   "amount": 2,
-                  "target": "self"
+                  "target": "self",
+                  "stat": "gold"
                 },
                 "review_status": "pending"
               }
@@ -9532,10 +9528,11 @@
             "actions": [
               {
                 "trigger": "in_branch",
-                "mechanic_id": "lose_gold",
+                "mechanic_id": "lose_stat",
                 "parameters": {
                   "amount": 3,
-                  "target": "self"
+                  "target": "self",
+                  "stat": "gold"
                 },
                 "review_status": "pending"
               }
@@ -9547,10 +9544,11 @@
             "actions": [
               {
                 "trigger": "in_branch",
-                "mechanic_id": "lose_gold",
+                "mechanic_id": "lose_stat",
                 "parameters": {
                   "amount": 4,
-                  "target": "self"
+                  "target": "self",
+                  "stat": "gold"
                 },
                 "review_status": "pending"
               }
@@ -9562,10 +9560,11 @@
             "actions": [
               {
                 "trigger": "in_branch",
-                "mechanic_id": "lose_gold",
+                "mechanic_id": "lose_stat",
                 "parameters": {
                   "amount": 5,
-                  "target": "self"
+                  "target": "self",
+                  "stat": "gold"
                 },
                 "review_status": "pending"
               }
@@ -9577,10 +9576,11 @@
             "actions": [
               {
                 "trigger": "in_branch",
-                "mechanic_id": "lose_gold",
+                "mechanic_id": "lose_stat",
                 "parameters": {
                   "amount": 6,
-                  "target": "self"
+                  "target": "self",
+                  "stat": "gold"
                 },
                 "review_status": "pending"
               }
@@ -9683,10 +9683,11 @@
       },
       {
         "trigger": "on_encounter",
-        "mechanic_id": "lose_gold",
+        "mechanic_id": "lose_stat",
         "parameters": {
           "amount": 2,
-          "target": "self"
+          "target": "self",
+          "stat": "gold"
         },
         "review_status": "pending"
       }
@@ -9808,10 +9809,11 @@
               },
               {
                 "trigger": "in_branch",
-                "mechanic_id": "lose_gold",
+                "mechanic_id": "lose_stat",
                 "parameters": {
                   "amount": 1,
-                  "target": "self"
+                  "target": "self",
+                  "stat": "gold"
                 },
                 "review_status": "pending"
               }
@@ -10213,10 +10215,11 @@
             "actions": [
               {
                 "trigger": "in_branch",
-                "mechanic_id": "lose_gold",
+                "mechanic_id": "lose_stat",
                 "parameters": {
                   "amount": 1,
-                  "target": "self"
+                  "target": "self",
+                  "stat": "gold"
                 },
                 "review_status": "pending"
               }
@@ -12871,10 +12874,11 @@
             "actions": [
               {
                 "trigger": "in_branch",
-                "mechanic_id": "lose_gold",
+                "mechanic_id": "lose_stat",
                 "parameters": {
                   "amount": 1,
-                  "target": "self"
+                  "target": "self",
+                  "stat": "gold"
                 },
                 "review_status": "pending"
               }
@@ -13331,10 +13335,11 @@
             "actions": [
               {
                 "trigger": "in_branch",
-                "mechanic_id": "lose_gold",
+                "mechanic_id": "lose_stat",
                 "parameters": {
                   "amount": 1,
-                  "target": "self"
+                  "target": "self",
+                  "stat": "gold"
                 },
                 "review_status": "pending"
               }
@@ -15569,7 +15574,7 @@
             "actions": [
               {
                 "trigger": "in_branch",
-                "mechanic_id": "choose_reward",
+                "mechanic_id": "choose_action",
                 "parameters": {},
                 "review_status": "invalid"
               }
@@ -17168,7 +17173,7 @@
     "magia.karty_labiryntu.r04_c05": [
       {
         "trigger": "on_encounter",
-        "mechanic_id": "choose_reward",
+        "mechanic_id": "choose_action",
         "parameters": {},
         "review_status": "invalid"
       },
@@ -17366,7 +17371,9 @@
       {
         "mechanic_id": "repeat_attack",
         "trigger": "after_combat",
-        "parameters": {},
+        "parameters": {
+          "except_spoils": "health"
+        },
         "review_status": "approved",
         "optional": true
       }
@@ -18173,15 +18180,62 @@
             "max": 1,
             "actions": [
               {
-                "mechanic_id": "collect_tax",
+                "mechanic_id": "run_actions",
                 "trigger": "in_branch",
                 "parameters": {
-                  "group": "alignment",
-                  "alignment": "good",
-                  "gold": 1,
-                  "health": 1
+                  "scope": "alignment",
+                  "alignment": "good"
                 },
-                "review_status": "approved"
+                "review_status": "approved",
+                "branches": [
+                  {
+                    "label": "Czynności",
+                    "actions": [
+                      {
+                        "mechanic_id": "lose_stat",
+                        "parameters": {
+                          "stat": "health",
+                          "amount": 1,
+                          "target": "self"
+                        },
+                        "trigger": "in_branch",
+                        "review_status": "approved",
+                        "condition": {
+                          "all": [
+                            {
+                              "type": "stat_below",
+                              "parameters": {
+                                "stat": "gold",
+                                "amount": 1
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "mechanic_id": "lose_stat",
+                        "parameters": {
+                          "stat": "gold",
+                          "amount": 1,
+                          "target": "self"
+                        },
+                        "trigger": "in_branch",
+                        "review_status": "approved",
+                        "condition": {
+                          "all": [
+                            {
+                              "type": "resource_min",
+                              "parameters": {
+                                "resource": "gold",
+                                "amount": 1
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
               }
             ]
           },
@@ -18190,15 +18244,62 @@
             "max": 2,
             "actions": [
               {
-                "mechanic_id": "collect_tax",
+                "mechanic_id": "run_actions",
                 "trigger": "in_branch",
                 "parameters": {
-                  "group": "alignment",
-                  "alignment": "neutral",
-                  "gold": 1,
-                  "health": 1
+                  "scope": "alignment",
+                  "alignment": "neutral"
                 },
-                "review_status": "approved"
+                "review_status": "approved",
+                "branches": [
+                  {
+                    "label": "Czynności",
+                    "actions": [
+                      {
+                        "mechanic_id": "lose_stat",
+                        "parameters": {
+                          "stat": "health",
+                          "amount": 1,
+                          "target": "self"
+                        },
+                        "trigger": "in_branch",
+                        "review_status": "approved",
+                        "condition": {
+                          "all": [
+                            {
+                              "type": "stat_below",
+                              "parameters": {
+                                "stat": "gold",
+                                "amount": 1
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "mechanic_id": "lose_stat",
+                        "parameters": {
+                          "stat": "gold",
+                          "amount": 1,
+                          "target": "self"
+                        },
+                        "trigger": "in_branch",
+                        "review_status": "approved",
+                        "condition": {
+                          "all": [
+                            {
+                              "type": "resource_min",
+                              "parameters": {
+                                "resource": "gold",
+                                "amount": 1
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
               }
             ]
           },
@@ -18207,15 +18308,62 @@
             "max": 3,
             "actions": [
               {
-                "mechanic_id": "collect_tax",
+                "mechanic_id": "run_actions",
                 "trigger": "in_branch",
                 "parameters": {
-                  "group": "alignment",
-                  "alignment": "evil",
-                  "gold": 1,
-                  "health": 1
+                  "scope": "alignment",
+                  "alignment": "evil"
                 },
-                "review_status": "approved"
+                "review_status": "approved",
+                "branches": [
+                  {
+                    "label": "Czynności",
+                    "actions": [
+                      {
+                        "mechanic_id": "lose_stat",
+                        "parameters": {
+                          "stat": "health",
+                          "amount": 1,
+                          "target": "self"
+                        },
+                        "trigger": "in_branch",
+                        "review_status": "approved",
+                        "condition": {
+                          "all": [
+                            {
+                              "type": "stat_below",
+                              "parameters": {
+                                "stat": "gold",
+                                "amount": 1
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "mechanic_id": "lose_stat",
+                        "parameters": {
+                          "stat": "gold",
+                          "amount": 1,
+                          "target": "self"
+                        },
+                        "trigger": "in_branch",
+                        "review_status": "approved",
+                        "condition": {
+                          "all": [
+                            {
+                              "type": "resource_min",
+                              "parameters": {
+                                "resource": "gold",
+                                "amount": 1
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
               }
             ]
           },
@@ -18224,15 +18372,62 @@
             "max": 4,
             "actions": [
               {
-                "mechanic_id": "collect_tax",
+                "mechanic_id": "run_actions",
                 "trigger": "in_branch",
                 "parameters": {
-                  "group": "ring",
-                  "ring": "dolny_krag",
-                  "gold": 1,
-                  "health": 1
+                  "scope": "ring",
+                  "ring": "dolny_krag"
                 },
-                "review_status": "approved"
+                "review_status": "approved",
+                "branches": [
+                  {
+                    "label": "Czynności",
+                    "actions": [
+                      {
+                        "mechanic_id": "lose_stat",
+                        "parameters": {
+                          "stat": "health",
+                          "amount": 1,
+                          "target": "self"
+                        },
+                        "trigger": "in_branch",
+                        "review_status": "approved",
+                        "condition": {
+                          "all": [
+                            {
+                              "type": "stat_below",
+                              "parameters": {
+                                "stat": "gold",
+                                "amount": 1
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "mechanic_id": "lose_stat",
+                        "parameters": {
+                          "stat": "gold",
+                          "amount": 1,
+                          "target": "self"
+                        },
+                        "trigger": "in_branch",
+                        "review_status": "approved",
+                        "condition": {
+                          "all": [
+                            {
+                              "type": "resource_min",
+                              "parameters": {
+                                "resource": "gold",
+                                "amount": 1
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
               }
             ]
           },
@@ -18241,15 +18436,62 @@
             "max": 5,
             "actions": [
               {
-                "mechanic_id": "collect_tax",
+                "mechanic_id": "run_actions",
                 "trigger": "in_branch",
                 "parameters": {
-                  "group": "ring",
-                  "ring": "srodkowy_krag",
-                  "gold": 1,
-                  "health": 1
+                  "scope": "ring",
+                  "ring": "srodkowy_krag"
                 },
-                "review_status": "approved"
+                "review_status": "approved",
+                "branches": [
+                  {
+                    "label": "Czynności",
+                    "actions": [
+                      {
+                        "mechanic_id": "lose_stat",
+                        "parameters": {
+                          "stat": "health",
+                          "amount": 1,
+                          "target": "self"
+                        },
+                        "trigger": "in_branch",
+                        "review_status": "approved",
+                        "condition": {
+                          "all": [
+                            {
+                              "type": "stat_below",
+                              "parameters": {
+                                "stat": "gold",
+                                "amount": 1
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "mechanic_id": "lose_stat",
+                        "parameters": {
+                          "stat": "gold",
+                          "amount": 1,
+                          "target": "self"
+                        },
+                        "trigger": "in_branch",
+                        "review_status": "approved",
+                        "condition": {
+                          "all": [
+                            {
+                              "type": "resource_min",
+                              "parameters": {
+                                "resource": "gold",
+                                "amount": 1
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
               }
             ]
           },
@@ -18258,15 +18500,62 @@
             "max": 6,
             "actions": [
               {
-                "mechanic_id": "collect_tax",
+                "mechanic_id": "run_actions",
                 "trigger": "in_branch",
                 "parameters": {
-                  "group": "ring",
-                  "ring": "gorny_krag",
-                  "gold": 1,
-                  "health": 1
+                  "scope": "ring",
+                  "ring": "gorny_krag"
                 },
-                "review_status": "approved"
+                "review_status": "approved",
+                "branches": [
+                  {
+                    "label": "Czynności",
+                    "actions": [
+                      {
+                        "mechanic_id": "lose_stat",
+                        "parameters": {
+                          "stat": "health",
+                          "amount": 1,
+                          "target": "self"
+                        },
+                        "trigger": "in_branch",
+                        "review_status": "approved",
+                        "condition": {
+                          "all": [
+                            {
+                              "type": "stat_below",
+                              "parameters": {
+                                "stat": "gold",
+                                "amount": 1
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "mechanic_id": "lose_stat",
+                        "parameters": {
+                          "stat": "gold",
+                          "amount": 1,
+                          "target": "self"
+                        },
+                        "trigger": "in_branch",
+                        "review_status": "approved",
+                        "condition": {
+                          "all": [
+                            {
+                              "type": "resource_min",
+                              "parameters": {
+                                "resource": "gold",
+                                "amount": 1
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
               }
             ]
           }
@@ -18648,7 +18937,7 @@
       },
       {
         "trigger": "on_encounter",
-        "mechanic_id": "choose_reward",
+        "mechanic_id": "choose_action",
         "parameters": {},
         "review_status": "invalid"
       },
@@ -19533,7 +19822,8 @@
         "trigger": "on_use",
         "parameters": {
           "resource": "gold",
-          "all_cards": true
+          "all_cards": true,
+          "card": "podstawka.zdarzenia_4.r02_c05"
         },
         "review_status": "approved"
       },
@@ -19579,6 +19869,32 @@
           "target": "self"
         },
         "review_status": "approved"
+      },
+      {
+        "mechanic_id": "restrict_action",
+        "trigger": "while_active",
+        "parameters": {
+          "action": "take_turn"
+        },
+        "review_status": "approved"
+      },
+      {
+        "mechanic_id": "restrict_action",
+        "trigger": "while_active",
+        "parameters": {
+          "action": "player_encounter"
+        },
+        "review_status": "approved"
+      },
+      {
+        "mechanic_id": "skip_turns",
+        "trigger": "on_use",
+        "review_status": "approved",
+        "parameters": {
+          "turns": 1,
+          "includes_current": true,
+          "target": "self"
+        }
       }
     ],
     "jaskinia.karty_zdarzen_2.r02_c04": [
@@ -19766,7 +20082,7 @@
               },
               {
                 "trigger": "in_branch",
-                "mechanic_id": "choose_reward",
+                "mechanic_id": "choose_action",
                 "parameters": {},
                 "review_status": "invalid"
               }
@@ -21902,33 +22218,315 @@
     ],
     "podstawka.urwisko": [
       {
-        "mechanic_id": "roll_cliff",
+        "mechanic_id": "run_actions",
         "trigger": "on_enter",
         "parameters": {
-          "maximum": 2
+          "scope": "once"
         },
-        "review_status": "pending"
+        "review_status": "pending",
+        "branches": [
+          {
+            "label": "Czynności",
+            "actions": [
+              {
+                "mechanic_id": "roll_dice",
+                "parameters": {
+                  "count": 1,
+                  "sides": 6
+                },
+                "trigger": "in_branch",
+                "review_status": "pending",
+                "branches": [
+                  {
+                    "min": 1,
+                    "max": 2,
+                    "actions": [
+                      {
+                        "mechanic_id": "lose_stat",
+                        "parameters": {
+                          "stat": "health",
+                          "amount": 1,
+                          "target": "self"
+                        },
+                        "trigger": "in_branch",
+                        "review_status": "pending"
+                      }
+                    ]
+                  },
+                  {
+                    "min": 3,
+                    "max": 6,
+                    "actions": [
+                      {
+                        "mechanic_id": "no_effect",
+                        "parameters": {},
+                        "trigger": "in_branch",
+                        "review_status": "pending"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "mechanic_id": "run_actions",
+                "parameters": {
+                  "scope": "companion"
+                },
+                "trigger": "in_branch",
+                "review_status": "pending",
+                "branches": [
+                  {
+                    "label": "Czynności",
+                    "actions": [
+                      {
+                        "mechanic_id": "roll_dice",
+                        "parameters": {
+                          "count": 1,
+                          "sides": 6
+                        },
+                        "trigger": "in_branch",
+                        "review_status": "pending",
+                        "branches": [
+                          {
+                            "min": 1,
+                            "max": 2,
+                            "actions": [
+                              {
+                                "mechanic_id": "lose_item_or_companion",
+                                "parameters": {
+                                  "resource": "selected"
+                                },
+                                "trigger": "in_branch",
+                                "review_status": "pending"
+                              }
+                            ]
+                          },
+                          {
+                            "min": 3,
+                            "max": 6,
+                            "actions": [
+                              {
+                                "mechanic_id": "no_effect",
+                                "parameters": {},
+                                "trigger": "in_branch",
+                                "review_status": "pending"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
       }
     ],
     "podstawka.urwisko_poludnie": [
       {
-        "mechanic_id": "roll_cliff",
+        "mechanic_id": "run_actions",
         "trigger": "on_enter",
         "parameters": {
-          "maximum": 2
+          "scope": "once"
         },
-        "review_status": "pending"
+        "review_status": "pending",
+        "branches": [
+          {
+            "label": "Czynności",
+            "actions": [
+              {
+                "mechanic_id": "roll_dice",
+                "parameters": {
+                  "count": 1,
+                  "sides": 6
+                },
+                "trigger": "in_branch",
+                "review_status": "pending",
+                "branches": [
+                  {
+                    "min": 1,
+                    "max": 2,
+                    "actions": [
+                      {
+                        "mechanic_id": "lose_stat",
+                        "parameters": {
+                          "stat": "health",
+                          "amount": 1,
+                          "target": "self"
+                        },
+                        "trigger": "in_branch",
+                        "review_status": "pending"
+                      }
+                    ]
+                  },
+                  {
+                    "min": 3,
+                    "max": 6,
+                    "actions": [
+                      {
+                        "mechanic_id": "no_effect",
+                        "parameters": {},
+                        "trigger": "in_branch",
+                        "review_status": "pending"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "mechanic_id": "run_actions",
+                "parameters": {
+                  "scope": "companion"
+                },
+                "trigger": "in_branch",
+                "review_status": "pending",
+                "branches": [
+                  {
+                    "label": "Czynności",
+                    "actions": [
+                      {
+                        "mechanic_id": "roll_dice",
+                        "parameters": {
+                          "count": 1,
+                          "sides": 6
+                        },
+                        "trigger": "in_branch",
+                        "review_status": "pending",
+                        "branches": [
+                          {
+                            "min": 1,
+                            "max": 2,
+                            "actions": [
+                              {
+                                "mechanic_id": "lose_item_or_companion",
+                                "parameters": {
+                                  "resource": "selected"
+                                },
+                                "trigger": "in_branch",
+                                "review_status": "pending"
+                              }
+                            ]
+                          },
+                          {
+                            "min": 3,
+                            "max": 6,
+                            "actions": [
+                              {
+                                "mechanic_id": "no_effect",
+                                "parameters": {},
+                                "trigger": "in_branch",
+                                "review_status": "pending"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
       }
     ],
     "podstawka.wilczy_parow": [
       {
-        "mechanic_id": "roll_ravine",
+        "mechanic_id": "roll_dice",
         "trigger": "on_enter",
         "parameters": {
-          "minimum": 4,
-          "opponent": "podstawka.zdarzenia_2.r04_c05"
+          "count": 1,
+          "sides": 6
         },
-        "review_status": "pending"
+        "review_status": "pending",
+        "branches": [
+          {
+            "min": 1,
+            "max": 1,
+            "actions": [
+              {
+                "mechanic_id": "no_effect",
+                "parameters": {},
+                "trigger": "in_branch",
+                "review_status": "pending"
+              }
+            ]
+          },
+          {
+            "min": 2,
+            "max": 2,
+            "actions": [
+              {
+                "mechanic_id": "no_effect",
+                "parameters": {},
+                "trigger": "in_branch",
+                "review_status": "pending"
+              }
+            ]
+          },
+          {
+            "min": 3,
+            "max": 3,
+            "actions": [
+              {
+                "mechanic_id": "no_effect",
+                "parameters": {},
+                "trigger": "in_branch",
+                "review_status": "pending"
+              }
+            ]
+          },
+          {
+            "min": 4,
+            "max": 4,
+            "actions": [
+              {
+                "mechanic_id": "combat",
+                "parameters": {
+                  "stat": "power",
+                  "strength": 4,
+                  "opponent": "podstawka.zdarzenia_2.r04_c05"
+                },
+                "trigger": "in_branch",
+                "review_status": "pending"
+              }
+            ]
+          },
+          {
+            "min": 5,
+            "max": 5,
+            "actions": [
+              {
+                "mechanic_id": "combat",
+                "parameters": {
+                  "stat": "power",
+                  "strength": 5,
+                  "opponent": "podstawka.zdarzenia_2.r04_c05"
+                },
+                "trigger": "in_branch",
+                "review_status": "pending"
+              }
+            ]
+          },
+          {
+            "min": 6,
+            "max": 6,
+            "actions": [
+              {
+                "mechanic_id": "combat",
+                "parameters": {
+                  "stat": "power",
+                  "strength": 6,
+                  "opponent": "podstawka.zdarzenia_2.r04_c05"
+                },
+                "trigger": "in_branch",
+                "review_status": "pending"
+              }
+            ]
+          }
+        ]
       }
     ],
     "podstawka.krypta_upiorow": [
@@ -23378,22 +23976,70 @@
                     "max": 3,
                     "actions": [
                       {
-                        "mechanic_id": "change_alignment_from",
+                        "mechanic_id": "run_actions",
                         "trigger": "in_branch",
                         "parameters": {
-                          "source": "evil",
-                          "destination": "good"
+                          "scope": "once"
                         },
-                        "review_status": "approved"
+                        "review_status": "approved",
+                        "branches": [
+                          {
+                            "label": "Czynności",
+                            "actions": [
+                              {
+                                "mechanic_id": "set_alignment",
+                                "parameters": {
+                                  "alignment": "good"
+                                },
+                                "trigger": "in_branch",
+                                "review_status": "approved",
+                                "condition": {
+                                  "all": [
+                                    {
+                                      "type": "alignment",
+                                      "parameters": {
+                                        "alignment": "evil"
+                                      }
+                                    }
+                                  ]
+                                }
+                              }
+                            ]
+                          }
+                        ]
                       },
                       {
-                        "mechanic_id": "change_alignment_from",
+                        "mechanic_id": "run_actions",
                         "trigger": "in_branch",
                         "parameters": {
-                          "source": "neutral",
-                          "destination": "evil"
+                          "scope": "once"
                         },
-                        "review_status": "approved"
+                        "review_status": "approved",
+                        "branches": [
+                          {
+                            "label": "Czynności",
+                            "actions": [
+                              {
+                                "mechanic_id": "set_alignment",
+                                "parameters": {
+                                  "alignment": "evil"
+                                },
+                                "trigger": "in_branch",
+                                "review_status": "approved",
+                                "condition": {
+                                  "all": [
+                                    {
+                                      "type": "alignment",
+                                      "parameters": {
+                                        "alignment": "neutral"
+                                      }
+                                    }
+                                  ]
+                                }
+                              }
+                            ]
+                          }
+                        ]
                       }
                     ]
                   },
@@ -23724,10 +24370,11 @@
             "actions": [
               {
                 "trigger": "in_branch",
-                "mechanic_id": "lose_gold",
+                "mechanic_id": "lose_stat",
                 "parameters": {
                   "amount": 1,
-                  "target": "self"
+                  "target": "self",
+                  "stat": "gold"
                 },
                 "review_status": "approved"
               }
@@ -23863,34 +24510,1054 @@
     ],
     "podstawka.pulapka": [
       {
-        "mechanic_id": "bridge_trap",
+        "mechanic_id": "roll_dice",
         "trigger": "on_enter",
         "parameters": {
-          "stat": "power",
-          "destination_1": "podstawka.wejscie_zachod",
-          "destination_2": "podstawka.ruiny_twierdzy",
-          "destination_3": "podstawka.ruiny_twierdzy",
-          "destination_4": "podstawka.twierdza_strzegaca_drog",
-          "destination_5": "podstawka.twierdza_strzegaca_drog",
-          "destination_6": "podstawka.osada"
+          "count": 3,
+          "sides": 6,
+          "adjustment": "subtract_power",
+          "unmatched": "clamp",
+          "context": "stat_check"
         },
-        "review_status": "pending"
+        "review_status": "pending",
+        "branches": [
+          {
+            "min": 0,
+            "max": 0,
+            "actions": [
+              {
+                "mechanic_id": "no_effect",
+                "parameters": {},
+                "trigger": "in_branch",
+                "review_status": "pending"
+              }
+            ]
+          },
+          {
+            "min": 1,
+            "max": 1,
+            "actions": [
+              {
+                "mechanic_id": "relocate",
+                "parameters": {
+                  "destination": "podstawka.wejscie_zachod",
+                  "target": "self",
+                  "arrival": "end_turn"
+                },
+                "trigger": "in_branch",
+                "review_status": "pending",
+                "branches": [
+                  {
+                    "label": "Po przeniesieniu",
+                    "actions": [
+                      {
+                        "mechanic_id": "run_actions",
+                        "parameters": {
+                          "scope": "inventory"
+                        },
+                        "trigger": "in_branch",
+                        "review_status": "pending",
+                        "branches": [
+                          {
+                            "label": "Czynności",
+                            "actions": [
+                              {
+                                "mechanic_id": "roll_dice",
+                                "parameters": {
+                                  "count": 1,
+                                  "sides": 6
+                                },
+                                "trigger": "in_branch",
+                                "review_status": "pending",
+                                "branches": [
+                                  {
+                                    "min": 1,
+                                    "max": 2,
+                                    "actions": [
+                                      {
+                                        "mechanic_id": "no_effect",
+                                        "parameters": {},
+                                        "trigger": "in_branch",
+                                        "review_status": "pending"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "min": 3,
+                                    "max": 6,
+                                    "actions": [
+                                      {
+                                        "mechanic_id": "lose_item_or_companion",
+                                        "parameters": {
+                                          "resource": "selected"
+                                        },
+                                        "trigger": "in_branch",
+                                        "review_status": "pending"
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ],
+                        "condition": {
+                          "all": [
+                            {
+                              "type": "area_changed",
+                              "parameters": {}
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "min": 2,
+            "max": 2,
+            "actions": [
+              {
+                "mechanic_id": "relocate",
+                "parameters": {
+                  "destination": "podstawka.ruiny_twierdzy",
+                  "target": "self",
+                  "arrival": "end_turn"
+                },
+                "trigger": "in_branch",
+                "review_status": "pending",
+                "branches": [
+                  {
+                    "label": "Po przeniesieniu",
+                    "actions": [
+                      {
+                        "mechanic_id": "run_actions",
+                        "parameters": {
+                          "scope": "inventory"
+                        },
+                        "trigger": "in_branch",
+                        "review_status": "pending",
+                        "branches": [
+                          {
+                            "label": "Czynności",
+                            "actions": [
+                              {
+                                "mechanic_id": "roll_dice",
+                                "parameters": {
+                                  "count": 1,
+                                  "sides": 6
+                                },
+                                "trigger": "in_branch",
+                                "review_status": "pending",
+                                "branches": [
+                                  {
+                                    "min": 1,
+                                    "max": 2,
+                                    "actions": [
+                                      {
+                                        "mechanic_id": "no_effect",
+                                        "parameters": {},
+                                        "trigger": "in_branch",
+                                        "review_status": "pending"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "min": 3,
+                                    "max": 6,
+                                    "actions": [
+                                      {
+                                        "mechanic_id": "lose_item_or_companion",
+                                        "parameters": {
+                                          "resource": "selected"
+                                        },
+                                        "trigger": "in_branch",
+                                        "review_status": "pending"
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ],
+                        "condition": {
+                          "all": [
+                            {
+                              "type": "area_changed",
+                              "parameters": {}
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "min": 3,
+            "max": 3,
+            "actions": [
+              {
+                "mechanic_id": "relocate",
+                "parameters": {
+                  "destination": "podstawka.ruiny_twierdzy",
+                  "target": "self",
+                  "arrival": "end_turn"
+                },
+                "trigger": "in_branch",
+                "review_status": "pending",
+                "branches": [
+                  {
+                    "label": "Po przeniesieniu",
+                    "actions": [
+                      {
+                        "mechanic_id": "run_actions",
+                        "parameters": {
+                          "scope": "inventory"
+                        },
+                        "trigger": "in_branch",
+                        "review_status": "pending",
+                        "branches": [
+                          {
+                            "label": "Czynności",
+                            "actions": [
+                              {
+                                "mechanic_id": "roll_dice",
+                                "parameters": {
+                                  "count": 1,
+                                  "sides": 6
+                                },
+                                "trigger": "in_branch",
+                                "review_status": "pending",
+                                "branches": [
+                                  {
+                                    "min": 1,
+                                    "max": 2,
+                                    "actions": [
+                                      {
+                                        "mechanic_id": "no_effect",
+                                        "parameters": {},
+                                        "trigger": "in_branch",
+                                        "review_status": "pending"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "min": 3,
+                                    "max": 6,
+                                    "actions": [
+                                      {
+                                        "mechanic_id": "lose_item_or_companion",
+                                        "parameters": {
+                                          "resource": "selected"
+                                        },
+                                        "trigger": "in_branch",
+                                        "review_status": "pending"
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ],
+                        "condition": {
+                          "all": [
+                            {
+                              "type": "area_changed",
+                              "parameters": {}
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "min": 4,
+            "max": 4,
+            "actions": [
+              {
+                "mechanic_id": "relocate",
+                "parameters": {
+                  "destination": "podstawka.twierdza_strzegaca_drog",
+                  "target": "self",
+                  "arrival": "end_turn"
+                },
+                "trigger": "in_branch",
+                "review_status": "pending",
+                "branches": [
+                  {
+                    "label": "Po przeniesieniu",
+                    "actions": [
+                      {
+                        "mechanic_id": "run_actions",
+                        "parameters": {
+                          "scope": "inventory"
+                        },
+                        "trigger": "in_branch",
+                        "review_status": "pending",
+                        "branches": [
+                          {
+                            "label": "Czynności",
+                            "actions": [
+                              {
+                                "mechanic_id": "roll_dice",
+                                "parameters": {
+                                  "count": 1,
+                                  "sides": 6
+                                },
+                                "trigger": "in_branch",
+                                "review_status": "pending",
+                                "branches": [
+                                  {
+                                    "min": 1,
+                                    "max": 2,
+                                    "actions": [
+                                      {
+                                        "mechanic_id": "no_effect",
+                                        "parameters": {},
+                                        "trigger": "in_branch",
+                                        "review_status": "pending"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "min": 3,
+                                    "max": 6,
+                                    "actions": [
+                                      {
+                                        "mechanic_id": "lose_item_or_companion",
+                                        "parameters": {
+                                          "resource": "selected"
+                                        },
+                                        "trigger": "in_branch",
+                                        "review_status": "pending"
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ],
+                        "condition": {
+                          "all": [
+                            {
+                              "type": "area_changed",
+                              "parameters": {}
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "min": 5,
+            "max": 5,
+            "actions": [
+              {
+                "mechanic_id": "relocate",
+                "parameters": {
+                  "destination": "podstawka.twierdza_strzegaca_drog",
+                  "target": "self",
+                  "arrival": "end_turn"
+                },
+                "trigger": "in_branch",
+                "review_status": "pending",
+                "branches": [
+                  {
+                    "label": "Po przeniesieniu",
+                    "actions": [
+                      {
+                        "mechanic_id": "run_actions",
+                        "parameters": {
+                          "scope": "inventory"
+                        },
+                        "trigger": "in_branch",
+                        "review_status": "pending",
+                        "branches": [
+                          {
+                            "label": "Czynności",
+                            "actions": [
+                              {
+                                "mechanic_id": "roll_dice",
+                                "parameters": {
+                                  "count": 1,
+                                  "sides": 6
+                                },
+                                "trigger": "in_branch",
+                                "review_status": "pending",
+                                "branches": [
+                                  {
+                                    "min": 1,
+                                    "max": 2,
+                                    "actions": [
+                                      {
+                                        "mechanic_id": "no_effect",
+                                        "parameters": {},
+                                        "trigger": "in_branch",
+                                        "review_status": "pending"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "min": 3,
+                                    "max": 6,
+                                    "actions": [
+                                      {
+                                        "mechanic_id": "lose_item_or_companion",
+                                        "parameters": {
+                                          "resource": "selected"
+                                        },
+                                        "trigger": "in_branch",
+                                        "review_status": "pending"
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ],
+                        "condition": {
+                          "all": [
+                            {
+                              "type": "area_changed",
+                              "parameters": {}
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "min": 6,
+            "max": 6,
+            "actions": [
+              {
+                "mechanic_id": "relocate",
+                "parameters": {
+                  "destination": "podstawka.osada",
+                  "target": "self",
+                  "arrival": "end_turn"
+                },
+                "trigger": "in_branch",
+                "review_status": "pending",
+                "branches": [
+                  {
+                    "label": "Po przeniesieniu",
+                    "actions": [
+                      {
+                        "mechanic_id": "run_actions",
+                        "parameters": {
+                          "scope": "inventory"
+                        },
+                        "trigger": "in_branch",
+                        "review_status": "pending",
+                        "branches": [
+                          {
+                            "label": "Czynności",
+                            "actions": [
+                              {
+                                "mechanic_id": "roll_dice",
+                                "parameters": {
+                                  "count": 1,
+                                  "sides": 6
+                                },
+                                "trigger": "in_branch",
+                                "review_status": "pending",
+                                "branches": [
+                                  {
+                                    "min": 1,
+                                    "max": 2,
+                                    "actions": [
+                                      {
+                                        "mechanic_id": "no_effect",
+                                        "parameters": {},
+                                        "trigger": "in_branch",
+                                        "review_status": "pending"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "min": 3,
+                                    "max": 6,
+                                    "actions": [
+                                      {
+                                        "mechanic_id": "lose_item_or_companion",
+                                        "parameters": {
+                                          "resource": "selected"
+                                        },
+                                        "trigger": "in_branch",
+                                        "review_status": "pending"
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ],
+                        "condition": {
+                          "all": [
+                            {
+                              "type": "area_changed",
+                              "parameters": {}
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
       }
     ],
     "podstawka.magiczna_pulapka": [
       {
-        "mechanic_id": "bridge_trap",
+        "mechanic_id": "roll_dice",
         "trigger": "on_enter",
         "parameters": {
-          "stat": "magic",
-          "destination_1": "podstawka.wejscie_wschod",
-          "destination_2": "podstawka.wymarle_miasto",
-          "destination_3": "podstawka.wymarle_miasto",
-          "destination_4": "podstawka.swiatynia_bogini_nemed",
-          "destination_5": "podstawka.swiatynia_bogini_nemed",
-          "destination_6": "podstawka.karczma"
+          "count": 3,
+          "sides": 6,
+          "adjustment": "subtract_magic",
+          "unmatched": "clamp",
+          "context": "stat_check"
         },
-        "review_status": "pending"
+        "review_status": "pending",
+        "branches": [
+          {
+            "min": 0,
+            "max": 0,
+            "actions": [
+              {
+                "mechanic_id": "no_effect",
+                "parameters": {},
+                "trigger": "in_branch",
+                "review_status": "pending"
+              }
+            ]
+          },
+          {
+            "min": 1,
+            "max": 1,
+            "actions": [
+              {
+                "mechanic_id": "relocate",
+                "parameters": {
+                  "destination": "podstawka.wejscie_wschod",
+                  "target": "self",
+                  "arrival": "end_turn"
+                },
+                "trigger": "in_branch",
+                "review_status": "pending",
+                "branches": [
+                  {
+                    "label": "Po przeniesieniu",
+                    "actions": [
+                      {
+                        "mechanic_id": "run_actions",
+                        "parameters": {
+                          "scope": "inventory"
+                        },
+                        "trigger": "in_branch",
+                        "review_status": "pending",
+                        "branches": [
+                          {
+                            "label": "Czynności",
+                            "actions": [
+                              {
+                                "mechanic_id": "roll_dice",
+                                "parameters": {
+                                  "count": 1,
+                                  "sides": 6
+                                },
+                                "trigger": "in_branch",
+                                "review_status": "pending",
+                                "branches": [
+                                  {
+                                    "min": 1,
+                                    "max": 2,
+                                    "actions": [
+                                      {
+                                        "mechanic_id": "no_effect",
+                                        "parameters": {},
+                                        "trigger": "in_branch",
+                                        "review_status": "pending"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "min": 3,
+                                    "max": 6,
+                                    "actions": [
+                                      {
+                                        "mechanic_id": "lose_item_or_companion",
+                                        "parameters": {
+                                          "resource": "selected"
+                                        },
+                                        "trigger": "in_branch",
+                                        "review_status": "pending"
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ],
+                        "condition": {
+                          "all": [
+                            {
+                              "type": "area_changed",
+                              "parameters": {}
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "min": 2,
+            "max": 2,
+            "actions": [
+              {
+                "mechanic_id": "relocate",
+                "parameters": {
+                  "destination": "podstawka.wymarle_miasto",
+                  "target": "self",
+                  "arrival": "end_turn"
+                },
+                "trigger": "in_branch",
+                "review_status": "pending",
+                "branches": [
+                  {
+                    "label": "Po przeniesieniu",
+                    "actions": [
+                      {
+                        "mechanic_id": "run_actions",
+                        "parameters": {
+                          "scope": "inventory"
+                        },
+                        "trigger": "in_branch",
+                        "review_status": "pending",
+                        "branches": [
+                          {
+                            "label": "Czynności",
+                            "actions": [
+                              {
+                                "mechanic_id": "roll_dice",
+                                "parameters": {
+                                  "count": 1,
+                                  "sides": 6
+                                },
+                                "trigger": "in_branch",
+                                "review_status": "pending",
+                                "branches": [
+                                  {
+                                    "min": 1,
+                                    "max": 2,
+                                    "actions": [
+                                      {
+                                        "mechanic_id": "no_effect",
+                                        "parameters": {},
+                                        "trigger": "in_branch",
+                                        "review_status": "pending"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "min": 3,
+                                    "max": 6,
+                                    "actions": [
+                                      {
+                                        "mechanic_id": "lose_item_or_companion",
+                                        "parameters": {
+                                          "resource": "selected"
+                                        },
+                                        "trigger": "in_branch",
+                                        "review_status": "pending"
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ],
+                        "condition": {
+                          "all": [
+                            {
+                              "type": "area_changed",
+                              "parameters": {}
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "min": 3,
+            "max": 3,
+            "actions": [
+              {
+                "mechanic_id": "relocate",
+                "parameters": {
+                  "destination": "podstawka.wymarle_miasto",
+                  "target": "self",
+                  "arrival": "end_turn"
+                },
+                "trigger": "in_branch",
+                "review_status": "pending",
+                "branches": [
+                  {
+                    "label": "Po przeniesieniu",
+                    "actions": [
+                      {
+                        "mechanic_id": "run_actions",
+                        "parameters": {
+                          "scope": "inventory"
+                        },
+                        "trigger": "in_branch",
+                        "review_status": "pending",
+                        "branches": [
+                          {
+                            "label": "Czynności",
+                            "actions": [
+                              {
+                                "mechanic_id": "roll_dice",
+                                "parameters": {
+                                  "count": 1,
+                                  "sides": 6
+                                },
+                                "trigger": "in_branch",
+                                "review_status": "pending",
+                                "branches": [
+                                  {
+                                    "min": 1,
+                                    "max": 2,
+                                    "actions": [
+                                      {
+                                        "mechanic_id": "no_effect",
+                                        "parameters": {},
+                                        "trigger": "in_branch",
+                                        "review_status": "pending"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "min": 3,
+                                    "max": 6,
+                                    "actions": [
+                                      {
+                                        "mechanic_id": "lose_item_or_companion",
+                                        "parameters": {
+                                          "resource": "selected"
+                                        },
+                                        "trigger": "in_branch",
+                                        "review_status": "pending"
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ],
+                        "condition": {
+                          "all": [
+                            {
+                              "type": "area_changed",
+                              "parameters": {}
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "min": 4,
+            "max": 4,
+            "actions": [
+              {
+                "mechanic_id": "relocate",
+                "parameters": {
+                  "destination": "podstawka.swiatynia_bogini_nemed",
+                  "target": "self",
+                  "arrival": "end_turn"
+                },
+                "trigger": "in_branch",
+                "review_status": "pending",
+                "branches": [
+                  {
+                    "label": "Po przeniesieniu",
+                    "actions": [
+                      {
+                        "mechanic_id": "run_actions",
+                        "parameters": {
+                          "scope": "inventory"
+                        },
+                        "trigger": "in_branch",
+                        "review_status": "pending",
+                        "branches": [
+                          {
+                            "label": "Czynności",
+                            "actions": [
+                              {
+                                "mechanic_id": "roll_dice",
+                                "parameters": {
+                                  "count": 1,
+                                  "sides": 6
+                                },
+                                "trigger": "in_branch",
+                                "review_status": "pending",
+                                "branches": [
+                                  {
+                                    "min": 1,
+                                    "max": 2,
+                                    "actions": [
+                                      {
+                                        "mechanic_id": "no_effect",
+                                        "parameters": {},
+                                        "trigger": "in_branch",
+                                        "review_status": "pending"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "min": 3,
+                                    "max": 6,
+                                    "actions": [
+                                      {
+                                        "mechanic_id": "lose_item_or_companion",
+                                        "parameters": {
+                                          "resource": "selected"
+                                        },
+                                        "trigger": "in_branch",
+                                        "review_status": "pending"
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ],
+                        "condition": {
+                          "all": [
+                            {
+                              "type": "area_changed",
+                              "parameters": {}
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "min": 5,
+            "max": 5,
+            "actions": [
+              {
+                "mechanic_id": "relocate",
+                "parameters": {
+                  "destination": "podstawka.swiatynia_bogini_nemed",
+                  "target": "self",
+                  "arrival": "end_turn"
+                },
+                "trigger": "in_branch",
+                "review_status": "pending",
+                "branches": [
+                  {
+                    "label": "Po przeniesieniu",
+                    "actions": [
+                      {
+                        "mechanic_id": "run_actions",
+                        "parameters": {
+                          "scope": "inventory"
+                        },
+                        "trigger": "in_branch",
+                        "review_status": "pending",
+                        "branches": [
+                          {
+                            "label": "Czynności",
+                            "actions": [
+                              {
+                                "mechanic_id": "roll_dice",
+                                "parameters": {
+                                  "count": 1,
+                                  "sides": 6
+                                },
+                                "trigger": "in_branch",
+                                "review_status": "pending",
+                                "branches": [
+                                  {
+                                    "min": 1,
+                                    "max": 2,
+                                    "actions": [
+                                      {
+                                        "mechanic_id": "no_effect",
+                                        "parameters": {},
+                                        "trigger": "in_branch",
+                                        "review_status": "pending"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "min": 3,
+                                    "max": 6,
+                                    "actions": [
+                                      {
+                                        "mechanic_id": "lose_item_or_companion",
+                                        "parameters": {
+                                          "resource": "selected"
+                                        },
+                                        "trigger": "in_branch",
+                                        "review_status": "pending"
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ],
+                        "condition": {
+                          "all": [
+                            {
+                              "type": "area_changed",
+                              "parameters": {}
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "min": 6,
+            "max": 6,
+            "actions": [
+              {
+                "mechanic_id": "relocate",
+                "parameters": {
+                  "destination": "podstawka.karczma",
+                  "target": "self",
+                  "arrival": "end_turn"
+                },
+                "trigger": "in_branch",
+                "review_status": "pending",
+                "branches": [
+                  {
+                    "label": "Po przeniesieniu",
+                    "actions": [
+                      {
+                        "mechanic_id": "run_actions",
+                        "parameters": {
+                          "scope": "inventory"
+                        },
+                        "trigger": "in_branch",
+                        "review_status": "pending",
+                        "branches": [
+                          {
+                            "label": "Czynności",
+                            "actions": [
+                              {
+                                "mechanic_id": "roll_dice",
+                                "parameters": {
+                                  "count": 1,
+                                  "sides": 6
+                                },
+                                "trigger": "in_branch",
+                                "review_status": "pending",
+                                "branches": [
+                                  {
+                                    "min": 1,
+                                    "max": 2,
+                                    "actions": [
+                                      {
+                                        "mechanic_id": "no_effect",
+                                        "parameters": {},
+                                        "trigger": "in_branch",
+                                        "review_status": "pending"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "min": 3,
+                                    "max": 6,
+                                    "actions": [
+                                      {
+                                        "mechanic_id": "lose_item_or_companion",
+                                        "parameters": {
+                                          "resource": "selected"
+                                        },
+                                        "trigger": "in_branch",
+                                        "review_status": "pending"
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ],
+                        "condition": {
+                          "all": [
+                            {
+                              "type": "area_changed",
+                              "parameters": {}
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
       }
     ],
     "podstawka.gra_ze_smiercia": [
@@ -27684,10 +29351,11 @@
                     "actions": [
                       {
                         "trigger": "in_branch",
-                        "mechanic_id": "lose_gold",
+                        "mechanic_id": "lose_stat",
                         "parameters": {
                           "amount": 2,
-                          "target": "self"
+                          "target": "self",
+                          "stat": "gold"
                         },
                         "review_status": "pending"
                       }
@@ -27907,10 +29575,11 @@
             "actions": [
               {
                 "trigger": "in_branch",
-                "mechanic_id": "lose_gold",
+                "mechanic_id": "lose_stat",
                 "parameters": {
                   "amount": 1,
-                  "target": "self"
+                  "target": "self",
+                  "stat": "gold"
                 },
                 "review_status": "pending"
               }
@@ -28855,10 +30524,11 @@
             "actions": [
               {
                 "trigger": "in_branch",
-                "mechanic_id": "lose_gold",
+                "mechanic_id": "lose_stat",
                 "parameters": {
                   "amount": 1,
-                  "target": "self"
+                  "target": "self",
+                  "stat": "gold"
                 },
                 "review_status": "pending"
               }
@@ -28870,10 +30540,11 @@
             "actions": [
               {
                 "trigger": "in_branch",
-                "mechanic_id": "lose_gold",
+                "mechanic_id": "lose_stat",
                 "parameters": {
                   "amount": 2,
-                  "target": "self"
+                  "target": "self",
+                  "stat": "gold"
                 },
                 "review_status": "pending"
               }
@@ -30722,7 +32393,7 @@
       },
       {
         "trigger": "on_enter",
-        "mechanic_id": "choose_reward",
+        "mechanic_id": "choose_action",
         "parameters": {},
         "review_status": "invalid"
       }

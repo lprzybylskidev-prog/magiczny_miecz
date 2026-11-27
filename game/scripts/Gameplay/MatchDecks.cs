@@ -14,7 +14,7 @@ internal sealed class DrawnCard(MatchDeck? deck, CardSetup card)
 {
     public MatchDeck? Deck { get; } = deck;
     public CardSetup Card { get; } = card;
-    public int HealthStock { get; set; } = card.HealthStock;
+    public int Stock { get; set; } = card.Stock;
     public bool Recruited { get; set; }
     public bool Revealed { get; set; } = true;
 }

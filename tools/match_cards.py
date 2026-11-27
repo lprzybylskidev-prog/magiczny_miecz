@@ -20,6 +20,14 @@ def optional_action(prompt: str, label: str, *effects: dict) -> dict:
     return dict(type="choose", prompt=prompt, optional=True, options=[dict(label=label, effects=list(effects))])
 
 
+def inventory_trade(params):
+    if params["offer"] not in {"item", "companion"} or params["offer_amount"] != 1 or params["receive"] not in {
+            "gold", "health", "power", "magic"}:
+        raise ValueError("Wymiana ekwipunku wymaga jednej karty oraz nagrody w punktach.")
+    return dict(resource=params["offer"], stat=params["receive"],
+                amount=params["receive_amount"], repeat=params["quantity"] == "player")
+
+
 def combat(stat: str, strength: int, opponent: str) -> dict:
     return dict(type="challenge", stat=stat, target=strength, isCombat=True, opponent=opponent,
                 rollAgainst=True, onFailure=[change_stat("health", -1)])
@@ -41,41 +49,15 @@ def compile_roll_table(action, compile_branch) -> dict:
         dict(minimum=row["min"], maximum=row["max"], effects=compile_branch(row["actions"]))
         for row in branches
     ])
-    if params.get("context") == "prayer":
-        table["context"] = "prayer"
+    if params.get("context", "any") != "any":
+        table["context"] = params["context"]
     if adjustment != "none":
         sign, stat = adjustment.split("_", 1)
         table.update(adjustmentStat=stat, subtractStat=sign == "subtract", clampToRanges=unmatched == "clamp")
     return table
 
 
-def compile_field_override(action: dict, *, before_loss: bool) -> dict:
-    mechanic = action["mechanic_id"]
-    params = action["parameters"]
-    if mechanic == "ignore_encounter" and params["subject"] == "field_rule" and not before_loss:
-        effect = dict(type="ignoreField")
-    elif mechanic == "cancel_card_loss" and before_loss:
-        effect = dict(type="cancelInventoryLoss")
-    elif mechanic == "no_effect":
-        return {}
-    elif mechanic in {"gain_stat", "lose_stat"} and params["target"] == "self":
-        amount = params["amount"] if mechanic == "gain_stat" else -params["amount"]
-        effect = change_stat(params["stat"], amount)
-    elif mechanic == "roll_dice" and params.get("adjustment", "none") == "none":
-        def compile_branch(children):
-            if any(child["trigger"] != "in_branch" or "condition" in child or "opponent" in child for child in children):
-                raise ValueError("Tabela tej reakcji obsługuje akcje wariantu bez dodatkowych warunków.")
-            return [value for child in children if (value := compile_field_override(child, before_loss=before_loss))]
-
-        effect = compile_roll_table(action, compile_branch)
-    else:
-        raise ValueError(f"Nieobsługiwana akcja w tym momencie: {mechanic}.")
-    if action.get("optional"):
-        return optional_action("Użyć zdolności na tym polu?", "Użyj zdolności", effect)
-    return effect
-
-
-def compile_field_rules(actions: list[dict], trigger: str) -> list[dict]:
+def compile_field_rules(actions: list[dict], trigger: str, compile_action) -> list[dict]:
     before_loss = trigger == "before_card_loss"
     rules = []
     for action in actions:
@@ -105,7 +87,12 @@ def compile_field_rules(actions: list[dict], trigger: str) -> list[dict]:
                 and action["parameters"] == {"effect": "owner_health_loss", "target": "self"}):
             rules.append(dict(rule, preventHealthLoss=True))
             continue
-        effect = compile_field_override(action, before_loss=before_loss)
+        if any(a["mechanic_id"] == "ignore_encounter" for a in walk_actions([action])) and before_loss:
+            raise ValueError("Pominięcie pola wymaga reakcji wejścia.")
+        if before_loss and any(a["mechanic_id"] in {"lose_item_or_companion", "discard_cards", "drop_cards", "apply_status_card"}
+                               for a in walk_actions([action])):
+            raise ValueError("Reakcja na utratę nie może zmienić ekwipunku w trakcie tej samej utraty.")
+        effect = compile_action({key: value for key, value in action.items() if key != "condition"})
         if effect:
             rules.append(dict(rule, effects=[effect]))
     return rules
@@ -125,10 +112,10 @@ class MatchCards:
     def ids_by_type(self, kind: str) -> list[str]:
         return [key for key, card in self.cards.items() if card["type"] == kind]
 
-    @staticmethod
-    def add_field_rules(result: dict, actions: list[dict]) -> None:
+    def add_field_rules(self, result: dict, actions: list[dict]) -> None:
         for key, trigger in (("fieldEntryRules", "on_enter"), ("cardLossRules", "before_card_loss")):
-            if rules := compile_field_rules(actions, trigger):
+            record = dict(result, id=result.get("id", result.get("characterCard")))
+            if rules := compile_field_rules(actions, trigger, lambda action: self.encounter_effect(record, action)):
                 result[key] = rules
 
     def card_setup(self, card: dict) -> dict:
@@ -169,20 +156,17 @@ class MatchCards:
                 raise ValueError("Nieobsługiwane przypisania wroga: " + self.action_list(actions))
             p = actions[0]["parameters"]
             return dict(result, remainUnlessWon=True, effects=[combat(p["stat"], p["strength"], key)])
-        if mechanics == ["card_pool", "consume_card_pool"]:
-            pool, take = actions
-            if (matches(pool, "card_pool", "on_draw") and pool["parameters"]["resource"] == "health"
-                    and matches(take, "consume_card_pool", "on_encounter", optional=True)):
-                return dict(result, remainOnField=True, healthStock=pool["parameters"]["amount"],
-                            effects=self.encounter_effects(card, [take]))
-            raise ValueError("Nieobsługiwany zapas karty: " + self.action_list(actions))
-        if "recruit_companion" in mechanics:
+        pools = [a for a in actions if a["trigger"] == "on_draw" and a["mechanic_id"] == "card_pool"]
+        if pools:
+            if len(pools) != 1 or not matches(pools[0], "card_pool", "on_draw"):
+                raise ValueError("Karta wymaga jednego bezwarunkowego zapasu na początku.")
+            pool = pools[0]["parameters"]
+            if pool["resource"] not in {"gold", "magic", "power", "health"}:
+                raise ValueError(f"Nieobsługiwany zasób zapasu: {pool['resource']}.")
+            return dict(result, remainOnField=True, stock=pool["amount"], stockStat=pool["resource"],
+                        effects=self.encounter_effects(card, [a for a in actions if a is not pools[0]]))
+        if subtype == "przyjaciel":
             return self.companion_setup(card, result, actions)
-        if len(actions) == 1 and matches(actions[0], "trade", "on_use", optional=True, condition=OWNER):
-            trade = actions[0]["parameters"]
-            if (trade["offer"] == "item" and trade["offer_amount"] == 1 and trade["receive"] == "gold"
-                    and trade["quantity"] == "player"):
-                return dict(result, collect=True, isCompanion=True, goldPerItem=trade["receive_amount"])
         if not actions:
             raise ValueError("Brak przypisań spotkania.")
         remain = subtype in {"nieznajomy", "miejsce"}
@@ -194,46 +178,60 @@ class MatchCards:
     def action_list(actions):
         return ", ".join(f"{index} ({action['mechanic_id']})" for index, action in enumerate(actions, 1))
 
+    @staticmethod
+    def owned_bonus(result, action):
+        if not matches(action, "bonus_stat", "while_active", condition=OWNER):
+            return False
+        params = action["parameters"]
+        bonuses = result.setdefault("ownedBonuses", {})
+        stat = params["stat"]
+        bonuses[stat] = bonuses.get(stat, 0) + params["delta"]
+        return True
+
     def inventory_rules(self, result, actions):
         self.add_field_rules(result, actions)
         for index, action in enumerate(actions, 1):
             kind, trigger, p = action["mechanic_id"], action["trigger"], action["parameters"]
-            if trigger in {"on_enter", "before_card_loss"}:
+            if trigger in {"on_enter", "before_card_loss"} or self.owned_bonus(result, action):
                 continue
-            if (kind == "bonus_stat" and p["stat"] == "power" and trigger == "while_active"
-                    and not action.get("optional")
-                    and action.get("condition") == {"all": [{"type": "in_combat", "parameters": {}}]}):
-                result.setdefault("weaponBonuses", []).append(dict(amount=p["delta"], opponent=action.get("opponent")))
+            if matches(action, "trade", "on_use", optional=action.get("optional", False), condition=OWNER):
+                result.setdefault("inventoryTrades", []).append(inventory_trade(p))
+                continue
+            if matches(action, "bonus_stat", "while_active", condition={"all": [{"type": "in_combat", "parameters": {}}]}):
+                result.setdefault("combatOptions", []).append(dict(label=result["name"], stat=p["stat"],
+                    bonuses=[dict(amount=p["delta"], opponent=action.get("opponent"))]))
                 continue
             if kind == "choose_action" and trigger == "before_combat":
-                condition = {"all": [*OWNER["all"], {"type": "enemy_stat", "parameters": {"stat": "power"}}]}
-                if (matches(action, kind, trigger, optional=True, condition=condition)
-                        and not p.get("repeat") and len(action["branches"]) == 1):
-                    children = action["branches"][0]["actions"]
-                    if children and all(child["mechanic_id"] == "bonus_stat" and child["trigger"] == "in_branch"
-                                        and child["parameters"]["stat"] == "power"
-                                        and not child.get("optional") and not child.get("condition") for child in children):
-                        result.setdefault("weaponBonuses", []).extend(
-                            dict(amount=child["parameters"]["delta"], opponent=child.get("opponent")) for child in children)
+                filters = action.get("condition", {}).get("all", [])
+                stat = next((f["parameters"]["stat"] for f in filters if f["type"] == "enemy_stat"), None)
+                if (stat and len(filters) == 2 and OWNER["all"][0] in filters and action.get("optional")
+                        and "opponent" not in action and not p.get("repeat")):
+                    for branch in action["branches"]:
+                        bonuses = []
+                        for child in branch["actions"]:
+                            if (child["mechanic_id"] != "bonus_stat" or child["trigger"] != "in_branch" or
+                                    child["parameters"]["stat"] != stat or child.get("optional") or child.get("condition")):
+                                raise ValueError(f"Nieobsługiwana czynność w wariancie walki {branch['label']}.")
+                            bonuses.append(dict(amount=child["parameters"]["delta"], opponent=child.get("opponent")))
+                        result.setdefault("combatOptions", []).append(dict(label=branch["label"], stat=stat, bonuses=bonuses))
+                    continue
+            if trigger == "after_combat" and "opponent" not in action:
+                predicates = action.get("condition", {}).get("all", [])
+                loss = {"type": "combat_result", "parameters": {"result": "loss"}}
+                if loss in predicates:
+                    stats = {c["parameters"]["stat"] for c in predicates if c["type"] == "enemy_stat"}
+                    if len(stats) > 1:
                         continue
-            if kind == "roll_dice" and trigger == "after_combat" and "combatProtectionRolls" not in result:
-                condition = {"all": [*OWNER["all"], {"type": "combat_result", "parameters": {"result": "loss"}},
-                                     {"type": "enemy_stat", "parameters": {"stat": "power"}}]}
-                if matches(action, kind, trigger, optional=True, condition=condition):
-                    def protects(children):
-                        if not children or len(children) == 1 and matches(children[0], "no_effect", "in_branch"):
-                            return []
-                        if (len(children) == 1 and matches(children[0], "prevent_effect", "in_branch")
-                                and children[0]["parameters"] == {"effect": "combat_health_loss", "target": "self"}):
-                            return [True]
-                        raise ValueError("Nieobsługiwany wariant ochrony w walce.")
-
-                    table = compile_roll_table(action, protects)
-                    if p == {"adjustment": "none", "count": 1, "sides": 6}:
-                        result["combatProtectionRolls"] = [
-                            value for row in table["ranges"] if row["effects"]
-                            for value in range(row["minimum"], row["maximum"] + 1)]
-                        continue
+                    remaining = [c for c in predicates if c not in [loss, *OWNER["all"]] and c["type"] != "enemy_stat"]
+                    reaction = {k: v for k, v in action.items() if k not in {"optional", "condition"}}
+                    if remaining:
+                        reaction["condition"] = {"all": remaining}
+                    effect = self.encounter_effect(result, reaction)
+                    if effect:
+                        validate_player_effect(effect, combat_loss=True)
+                        result.setdefault("combatLossRules", []).append(dict(stat=next(iter(stats), None),
+                            optional=action.get("optional", False), effects=[effect]))
+                    continue
             if matches(action, "win_combat", "on_encounter", condition=OWNER):
                 opponent = p["opponent"]
                 if opponent == "demon" or opponent in self.cards:
@@ -250,13 +248,15 @@ class MatchCards:
             raise ValueError(f"Nieobsługiwane przypisanie {index} ({kind}) w ekwipunku.")
 
     def companion_setup(self, card, result, actions):
-        recruits = []
+        encounters = []
         for index, action in enumerate(actions, 1):
             p = action["parameters"]
-            if action["mechanic_id"] == "recruit_companion" and action["trigger"] == "on_encounter":
-                recruits.append(action)
-            elif matches(action, "bonus_stat", "while_active", condition=OWNER) and p["stat"] == "magic":
-                result["ownedMagic"] = result.get("ownedMagic", 0) + p["delta"]
+            if action["trigger"] == "on_encounter":
+                encounters.append(action)
+            elif matches(action, "trade", "on_use", optional=action.get("optional", False), condition=OWNER):
+                result.setdefault("inventoryTrades", []).append(inventory_trade(p))
+            elif self.owned_bonus(result, action):
+                continue
             elif (matches(action, "draw_select", "before_spell_draw",
                           optional=action.get("optional", False), condition=OWNER)
                   and (p["deck"], p["quantity"], p["keep"]) == ("spell", "fixed", "keep_one")
@@ -265,7 +265,9 @@ class MatchCards:
                 result["optionalSpellSelection"] = action.get("optional", False)
             else:
                 raise ValueError(f"Nieobsługiwane przypisanie {index} ({action['mechanic_id']}) przyjaciela.")
-        return dict(result, remainOnField=True, isCompanion=True, effects=self.encounter_effects(card, recruits))
+        requires_recruitment = any(a["mechanic_id"] == "recruit_companion" for a in walk_actions(encounters))
+        return dict(result, remainOnField=requires_recruitment, collect=not requires_recruitment, isCompanion=True,
+                    effects=self.encounter_effects(card, encounters))
 
     def encounter_effects(self, card: dict, actions: list[dict], trigger="on_encounter") -> list[dict]:
         effects = []
@@ -274,6 +276,12 @@ class MatchCards:
                 if action["trigger"] != trigger or "opponent" in action:
                     raise ValueError(f"Nieobsługiwany moment {action['trigger']} lub dodatkowy kontekst.")
                 effect = self.encounter_effect(card, action)
+                if trigger in {"on_enter", "on_use", "on_encounter"}:
+                    for child in walk_actions([action]):
+                        if child["mechanic_id"] == "prevent_effect" and child["parameters"]["effect"] == "combat_health_loss":
+                            raise ValueError("Zapobieganie stracie bojowej wymaga reakcji po walce.")
+                        if child["mechanic_id"] == "ignore_encounter" and child["parameters"]["subject"] == "field_rule":
+                            raise ValueError("Pominięcie pola wymaga reakcji postaci lub wyposażenia.")
             except (KeyError, ValueError) as error:
                 raise ValueError(f"Przypisanie {index} ({action['mechanic_id']}): {error}") from error
             if effect:
@@ -291,13 +299,36 @@ class MatchCards:
             return {}
         if mechanic == "no_effect":
             return {}
-        if mechanic == "roll_dice" and p.get("adjustment", "none") == "none":
+        if mechanic == "run_actions":
+            effect = self.group(action, lambda children: self.encounter_effects(card, children, "in_branch"))
+        elif mechanic == "extra_move":
+            effect = dict(type="extraMove", count=p["amount"])
+        elif mechanic == "restore_initial_health" and not p:
+            effect = dict(type="heal", amount=2**31 - 1)
+        elif mechanic == "trade":
+            effect = self.trade(p, ValueError("Nieobsługiwana wymiana."))
+        elif mechanic == "shop":
+            stock = self.cards.get(p["item"])
+            if not stock or stock["type"] != "wyposazenie":
+                raise ValueError(f"Niedostępny towar: {p['item']}.")
+            effect = dict(type="shop", deck="equipment", card=stock["id"], price=p["price"])
+        elif mechanic == "relocate" and p["target"] == "self" and p["arrival"] in {"encounter", "end_turn"}:
+            effect = dict(self.relocation(card, p), optional=action.get("optional", False))
+            if "branches" in action:
+                effect["onArrival"] = [effect for row in action["branches"]
+                                       for effect in self.encounter_effects(card, row["actions"], "in_branch")]
+        elif mechanic == "roll_dice":
             effect = compile_roll_table(action, lambda children: self.encounter_effects(card, children, "in_branch"))
-        elif mechanic == "combat":
-            effect = combat(p["stat"], p["strength"], p["opponent"])
-        elif mechanic == "gain_stat" and p["stat"] in {"power", "magic"}:
+        elif mechanic == "combat" and p["strength"] > 0 and p["opponent"] != "unresolved":
+            opponent = p["opponent"]
+            if opponent == "source_card":
+                opponent = card["id"]
+            elif opponent in self.source_card_ids and opponent not in self.cards:
+                self.report(card["id"], "combat", f"Przeciwnik {opponent} poza talią. Starcie użyje wartości z przypisania.")
+            effect = combat(p["stat"], p["strength"], opponent)
+        elif mechanic == "gain_stat" and p["stat"] in {"power", "magic", "health", "gold"}:
             effect = change_stat(p["stat"], p["amount"])
-        elif mechanic in {"grant_resource", "lose_stat"} and p.get("resource", p.get("stat")) in {"gold", "health"}:
+        elif mechanic in {"grant_resource", "lose_stat"} and p.get("resource", p.get("stat")) in {"gold", "health", "power", "magic"}:
             effect = change_stat(p.get("resource", p.get("stat")),
                                  p["amount"] if mechanic == "grant_resource" else -p["amount"])
         elif (mechanic == "draw_cards" and p["deck"] == "spell" or
@@ -307,85 +338,144 @@ class MatchCards:
             effect = dict(type="heal", amount=p["amount"])
         elif mechanic == "skip_turns":
             effect = dict(type="skipTurns", turns=p["turns"], includesCurrent=p["includes_current"], target=p["target"])
-        elif mechanic == "collect_tax":
-            selector = {"alignment": p["alignment"]} if p["group"] == "alignment" else {"area": p["ring"]}
-            effect = dict(type="tax", gold=p["gold"], health=p["health"], **selector)
         elif mechanic == "consume_card_pool":
-            effect = dict(type="takeSourceHealth", amount=p["amount"])
+            effect = dict(type="takeStock", amount=p["amount"], limitToInitial=p.get("limit_to_initial", True))
         elif mechanic == "recruit_companion":
             effect = dict(type="recruitSource", healthCost=p["health_cost"])
         elif mechanic == "lose_item_or_companion":
             effect = dict(type="inventoryLoss", resource=p.get("resource", "item_or_companion"))
         elif mechanic == "discard_cards" and p == {"resource": "item", "amount": 1, "all_cards": False}:
             effect = dict(type="inventoryLoss", resource="item")
-        elif mechanic == "roll_cliff":
-            effect = dict(type="cliff", maximum=p["maximum"])
-        elif mechanic == "roll_ravine":
-            effect = dict(type="ravine", minimum=p["minimum"], opponent=p["opponent"])
-        elif mechanic == "bridge_trap":
-            effect = dict(type="bridgeTrap", stat=p["stat"],
-                          destinations=[p[f"destination_{value}"] for value in range(1, 7)])
-        elif mechanic == "change_alignment_from":
-            effect = dict(type="fortuneNature", source=p["source"], destination=p["destination"])
-        elif mechanic == "choose_action" and action.get("branches") and not p.get("repeat"):
+        elif mechanic == "set_alignment" and p["alignment"] in {"good", "neutral", "evil"}:
+            effect = dict(type="setAlignment", alignment=p["alignment"])
+        elif mechanic == "choose_action" and action.get("branches"):
+            if p.get("repeat") and not action.get("optional"):
+                raise ValueError("Powtarzany wybór musi pozwalać na zakończenie.")
+            options = [dict(label=row["label"], effects=self.encounter_effects(card, row["actions"], "in_branch"))
+                       for row in action["branches"] if self.branch_is_available(card, row["actions"])]
+            if not options:
+                if action.get("optional"):
+                    return {}
+                raise ValueError("Brak dostępnych wariantów obowiązkowego wyboru.")
             effect = dict(type="choose", prompt=card["name"], optional=action.get("optional", False),
-                          options=[dict(label=row["label"], effects=self.encounter_effects(card, row["actions"], "in_branch"))
-                                   for row in action["branches"]])
+                          repeat=p.get("repeat", False), options=options)
+        elif mechanic == "set_status" and card["id"] in self.compiling_status and p["duration"] == "turns":
+            effect = dict(type="timedStatus", marker=card["id"], turns=p["turns"],
+                          restrictions=self.compiling_status[card["id"]])
+        elif mechanic in {"drop_cards", "discard_cards"} and p["all_cards"] and p["resource"] in {"companion", "item"}:
+            effect = dict(type="moveInventory", resource=p["resource"], drop=mechanic == "drop_cards")
+        elif mechanic == "drop_cards" and p["resource"] == "gold" and p["all_cards"]:
+            if p.get("card") not in self.cards:
+                raise ValueError(f"Niedostępna karta reprezentująca złoto: {p.get('card')}.")
+            effect = dict(type="dropStat", stat="gold", card=p["card"])
+        elif mechanic == "prevent_effect" and p == {"effect": "combat_health_loss", "target": "self"}:
+            effect = dict(type="cancelCombatLoss")
+        elif mechanic == "cancel_card_loss":
+            effect = dict(type="cancelInventoryLoss")
+        elif mechanic == "ignore_encounter" and p["subject"] == "field_rule":
+            effect = dict(type="ignoreField")
         elif mechanic == "apply_status_card":
             marker = p["card"]
             effect = self.status_effect(marker)
         else:
             raise ValueError(f"Nieobsługiwana akcja rekordu {card['name']}: {mechanic}.")
-        if action.get("optional") and mechanic != "choose_action":
+        if action.get("optional") and mechanic not in {"choose_action", "relocate"}:
             effect = optional_action(f"{card['name']} · użyć efektu?", "Użyj", effect)
         return condition_effect(action.get("condition"), effect)
 
     def status_effect(self, marker: str) -> dict:
+        if marker in self.compiling_status:
+            raise ValueError(f"Cykl odwołań do karty stanu: {marker}.")
+        self.compiling_status[marker] = []
+        try:
+            return self.compile_status(marker)
+        finally:
+            del self.compiling_status[marker]
+
+    def compile_status(self, marker: str) -> dict:
         actions = self.assignments["cards"].get(marker, [])
-        if self.cards.get(marker, {}).get("type") != "kamien":
+        if marker not in self.cards or not actions:
             raise ValueError(f"Niedostępna karta stanu: {marker}.")
-        for index, action in enumerate(actions, 1):
+        restrictions = []
+        for action in actions:
+            if action["trigger"] != "while_active":
+                continue
             p = action["parameters"]
-            valid = (
-                matches(action, "set_status", "on_use") and p["target"] == "self" and p["status"] == "petrified"
-                or matches(action, "drop_cards", "on_use") and p["all_cards"] and p["resource"] in {"item", "gold"}
-                or matches(action, "discard_cards", "on_use") and p == {"resource": "companion", "all_cards": True}
-                or matches(action, "restrict_action", "while_active") and p["action"] in {"own_companions", "use_spells"}
-                or matches(action, "prevent_effect", "while_active") and p["target"] == "self"
-                   and p["effect"] in {"owner_health_loss", "targeted_spell"}
-            )
-            if not valid:
-                raise ValueError(f"{marker}: nieobsługiwane przypisanie {index} ({action['mechanic_id']}) stanu.")
-        states = [a["parameters"] for a in actions
-                  if a["mechanic_id"] == "set_status" and a["parameters"]["status"] == "petrified"]
-        if len(states) != 1 or states[0]["duration"] != "turns":
-            raise ValueError("Karta stanu musi definiować czas przemiany w turach.")
-        drop = {a["parameters"]["resource"] for a in actions
-                if a["mechanic_id"] == "drop_cards" and a["parameters"]["all_cards"]}
-        discard = {a["parameters"]["resource"] for a in actions
-                   if a["mechanic_id"] == "discard_cards" and a["parameters"]["all_cards"]}
-        blocked = {a["parameters"]["action"] for a in actions if a["mechanic_id"] == "restrict_action"}
-        prevented = {a["parameters"]["effect"] for a in actions if a["mechanic_id"] == "prevent_effect"}
-        coin = next((key for key in self.ids_by_type("zdarzenie")
-                     if any(a["mechanic_id"] == "grant_resource" and a["parameters"] ==
-                            {"resource": "gold", "amount": 1, "target": "self"}
-                            for a in self.assignments["cards"].get(key, []))), None)
-        if "gold" in drop and coin is None:
-            raise ValueError("Do odłożenia złota potrzeba karty przyznającej jedną sztukę złota.")
-        return dict(type="petrify", turns=states[0]["turns"], marker=marker, oneGold=coin, deck=ENCOUNTERS,
-                    dropItems="item" in drop, dropGold="gold" in drop, discardCompanions="companion" in discard,
-                    blockSpells="use_spells" in blocked, preventHealthLoss="owner_health_loss" in prevented)
+            if matches(action, "restrict_action", "while_active") and p["action"] in {
+                    "own_companions", "use_spells", "take_turn", "player_encounter"}:
+                restrictions.append(p["action"])
+            elif matches(action, "prevent_effect", "while_active") and p["target"] == "self" and p["effect"] in {
+                    "owner_health_loss", "targeted_spell"}:
+                restrictions.append(p["effect"])
+            else:
+                raise ValueError(f"{marker}: nieobsługiwane ograniczenie {action['mechanic_id']}.")
+        self.compiling_status[marker] = restrictions
+        active = [action for action in actions if action["trigger"] != "while_active"]
+        if restrictions and not any(a["mechanic_id"] == "set_status" for a in walk_actions(active)):
+            raise ValueError(f"{marker}: ograniczenia wymagają czasu obowiązywania stanu.")
+        return dict(type="group", scope="once", effects=self.encounter_effects(self.cards[marker], active, "on_use"))
+
+    @staticmethod
+    def group(action, compile_branch):
+        effects = [effect for row in action["branches"] for effect in compile_branch(row["actions"])]
+        if action["parameters"]["scope"] in {"players", "alignment", "ring"}:
+            for effect in effects:
+                validate_player_effect(effect)
+        return dict(type="group", **action["parameters"], effects=effects)
+
+    def relocation(self, record, params):
+        destination = params["destination"]
+        if destination != "same_ring" and destination not in self.fields:
+            self.report(record["id"], "relocate", f"Niedostępny cel przeniesienia: {destination}.")
+        return dict(type="relocate", destination=destination, exploreOnArrival=params["arrival"] == "encounter")
 
 
+def validate_player_effect(effect, *, combat_loss=False):
+    kind = effect["type"]
+    if kind in {"changeStat", "setAlignment"} or kind == "cancelCombatLoss" and combat_loss:
+        return
+    if kind == "conditional":
+        children = effect["onMatch"] + effect.get("otherwise", [])
+    elif kind == "group" and effect["scope"] == "once":
+        children = effect["effects"]
+    elif kind in {"rollTable", "choose"}:
+        children = [child for row in effect.get("ranges", effect.get("options", [])) for child in row["effects"]]
+    else:
+        raise ValueError(f"Operacja {kind} nie obsługuje wskazanej postaci.")
+    for child in children:
+        validate_player_effect(child, combat_loss=combat_loss)
+
+
+def walk_actions(actions):
+    for action in actions:
+        yield action
+        for branch in action.get("branches", []):
+            yield from walk_actions(branch["actions"])
 
 
 def condition_effect(condition, effect):
     if not condition:
         return effect
     predicates = next(iter(condition.values()))
-    if not predicates or any(predicate["type"] != "alignment" for predicate in predicates):
-        raise ValueError("W tym momencie obsługiwane są warunki natury.")
-    alignments = {predicate["parameters"]["alignment"] for predicate in predicates}
-    if "all" in condition and len(alignments) > 1:
-        return {}
-    return dict(type="conditional", requirements=[], alignments=sorted(alignments), onMatch=[effect])
+    def guarded(predicate, yes, no):
+        kind, params = predicate["type"], predicate["parameters"]
+        test = dict(type="conditional", requirements=[], onMatch=yes, otherwise=no)
+        if kind == "area_changed":
+            test["areaChanged"] = True
+        elif kind == "alignment":
+            test["alignments"] = [params["alignment"]]
+        elif kind in {"resource_min", "stat_below"} and params.get("stat", params.get("resource")) in {
+                "health", "power", "gold", "magic"}:
+            test["requirements"] = [dict(stat=params.get("stat", params.get("resource")), minimum=params["amount"])]
+            if kind == "stat_below":
+                test.update(onMatch=no, otherwise=yes)
+        else:
+            raise ValueError(f"Nieobsługiwany warunek w tym momencie: {kind}.")
+        return test
+
+    if not predicates:
+        raise ValueError("Pusty warunek.")
+    result = [effect] if "all" in condition else []
+    for predicate in reversed(predicates):
+        result = [guarded(predicate, result, []) if "all" in condition else guarded(predicate, [effect], result)]
+    return result[0]

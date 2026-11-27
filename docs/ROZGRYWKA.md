@@ -263,3 +263,7 @@ Silnik przekazuje graczowi komputerowemu listę legalnych akcji i stan gry dost�
 1. Zaczniemy od klasycznego bota, który ocenia legalne akcje według ryzyka, stanu postaci i szansy na postęp. Karty i pola z fanowskich rozszerzeń ocenia przez wspólne efekty silnika. W trybie deweloperskim zobaczymy, co wpłynęło na jego wybór.
 2. Jeśli ocena pojedynczej akcji okaże się zbyt krótkowzroczna, sprawdzimy symulowanie kilku tur z różnymi wariantami. Symulacje przydadzą się też do sprawdzania interakcji mechanik.
 3. Gdy silnik będzie mógł szybko rozgrywać partie bez grafiki, rozważymy lokalny trening małego modelu oceniającego legalne akcje. Klasyczny bot może być przeciwnikiem treningowym i punktem odniesienia. Porównamy jakość decyzji, czas ruchu oraz zachowanie po włączeniu fanowskich rozszerzeń.
+
+## Kompozycja mechanik po 5A
+
+Karty spotkań i pola używają wspólnego kompilatora akcji. Tabela, wybór i grupa zawierają uporządkowane akcje. Grupa wiąże wskazaną postać albo egzemplarz karty na czas wykonania, także po wyborze gracza. Przeniesienie zleca czynności po rzeczywistym dotarciu. Reakcja na utratę obejmuje najbliższą rozpatrywaną stratę. Stan czasowy przechowuje znacznik, czas i ograniczenia. Czynności jednorazowe karty stanu wykonują się według kolejności przypisań. [Raport i granice obsługi](BANK_MECHANIK.md)

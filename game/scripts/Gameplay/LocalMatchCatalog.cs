@@ -27,7 +27,7 @@ public sealed class LocalMatchCatalog
 
     private LocalMatchCatalog(Package package)
     {
-        if (package.FormatVersion != 1 || package.CatalogVersion < 1 || package.Revision < 0 ||
+        if (package.FormatVersion != 2 || package.CatalogVersion < 1 || package.Revision < 0 ||
             package.Setup is not { Players.Count: 0, CharacterPool: not null, Spaces: not null, Cards: not null, Decks: not null } ||
             package.Diagnostics is null || package.Diagnostics.Any(diagnostic => diagnostic is null))
             throw new JsonException("Nieprawidłowa paczka danych partii.");

@@ -37,7 +37,7 @@
       "initialCards": [
         "podstawka.wyposazenie.r01_c03"
       ],
-      "canRepeatAttack": true,
+      "repeatAttackExceptSpoils": "health",
       "fieldEntryRules": [
         {
           "fields": [
@@ -227,8 +227,61 @@
       },
       "effects": [
         {
-          "type": "cliff",
-          "maximum": 2
+          "type": "group",
+          "scope": "once",
+          "effects": [
+            {
+              "type": "rollTable",
+              "count": 1,
+              "sides": 6,
+              "ranges": [
+                {
+                  "minimum": 1,
+                  "maximum": 2,
+                  "effects": [
+                    {
+                      "type": "changeStat",
+                      "stat": "health",
+                      "amount": -1
+                    }
+                  ]
+                },
+                {
+                  "minimum": 3,
+                  "maximum": 6,
+                  "effects": []
+                }
+              ]
+            },
+            {
+              "type": "group",
+              "scope": "companion",
+              "effects": [
+                {
+                  "type": "rollTable",
+                  "count": 1,
+                  "sides": 6,
+                  "ranges": [
+                    {
+                      "minimum": 1,
+                      "maximum": 2,
+                      "effects": [
+                        {
+                          "type": "inventoryLoss",
+                          "resource": "selected"
+                        }
+                      ]
+                    },
+                    {
+                      "minimum": 3,
+                      "maximum": 6,
+                      "effects": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
         }
       ]
     },
@@ -306,9 +359,89 @@
       },
       "effects": [
         {
-          "type": "ravine",
-          "minimum": 4,
-          "opponent": "podstawka.zdarzenia_2.r04_c05"
+          "type": "rollTable",
+          "count": 1,
+          "sides": 6,
+          "ranges": [
+            {
+              "minimum": 1,
+              "maximum": 1,
+              "effects": []
+            },
+            {
+              "minimum": 2,
+              "maximum": 2,
+              "effects": []
+            },
+            {
+              "minimum": 3,
+              "maximum": 3,
+              "effects": []
+            },
+            {
+              "minimum": 4,
+              "maximum": 4,
+              "effects": [
+                {
+                  "type": "challenge",
+                  "stat": "power",
+                  "target": 4,
+                  "isCombat": true,
+                  "opponent": "podstawka.zdarzenia_2.r04_c05",
+                  "rollAgainst": true,
+                  "onFailure": [
+                    {
+                      "type": "changeStat",
+                      "stat": "health",
+                      "amount": -1
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "minimum": 5,
+              "maximum": 5,
+              "effects": [
+                {
+                  "type": "challenge",
+                  "stat": "power",
+                  "target": 5,
+                  "isCombat": true,
+                  "opponent": "podstawka.zdarzenia_2.r04_c05",
+                  "rollAgainst": true,
+                  "onFailure": [
+                    {
+                      "type": "changeStat",
+                      "stat": "health",
+                      "amount": -1
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "minimum": 6,
+              "maximum": 6,
+              "effects": [
+                {
+                  "type": "challenge",
+                  "stat": "power",
+                  "target": 6,
+                  "isCombat": true,
+                  "opponent": "podstawka.zdarzenia_2.r04_c05",
+                  "rollAgainst": true,
+                  "onFailure": [
+                    {
+                      "type": "changeStat",
+                      "stat": "health",
+                      "amount": -1
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
         }
       ]
     },
@@ -507,8 +640,61 @@
       },
       "effects": [
         {
-          "type": "cliff",
-          "maximum": 2
+          "type": "group",
+          "scope": "once",
+          "effects": [
+            {
+              "type": "rollTable",
+              "count": 1,
+              "sides": 6,
+              "ranges": [
+                {
+                  "minimum": 1,
+                  "maximum": 2,
+                  "effects": [
+                    {
+                      "type": "changeStat",
+                      "stat": "health",
+                      "amount": -1
+                    }
+                  ]
+                },
+                {
+                  "minimum": 3,
+                  "maximum": 6,
+                  "effects": []
+                }
+              ]
+            },
+            {
+              "type": "group",
+              "scope": "companion",
+              "effects": [
+                {
+                  "type": "rollTable",
+                  "count": 1,
+                  "sides": 6,
+                  "ranges": [
+                    {
+                      "minimum": 1,
+                      "maximum": 2,
+                      "effects": [
+                        {
+                          "type": "inventoryLoss",
+                          "resource": "selected"
+                        }
+                      ]
+                    },
+                    {
+                      "minimum": 3,
+                      "maximum": 6,
+                      "effects": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
         }
       ]
     },
@@ -1122,16 +1308,43 @@
                       "maximum": 2,
                       "effects": [
                         {
-                          "type": "petrify",
-                          "turns": 3,
-                          "marker": "podstawka.zdarzenia_9_dobry_zly_kamien_piony.r02_c01",
-                          "oneGold": "podstawka.zdarzenia_4.r02_c05",
-                          "deck": "encounters",
-                          "dropItems": true,
-                          "dropGold": true,
-                          "discardCompanions": true,
-                          "blockSpells": true,
-                          "preventHealthLoss": true
+                          "type": "group",
+                          "scope": "once",
+                          "effects": [
+                            {
+                              "type": "timedStatus",
+                              "marker": "podstawka.zdarzenia_9_dobry_zly_kamien_piony.r02_c01",
+                              "turns": 3,
+                              "restrictions": [
+                                "take_turn",
+                                "player_encounter",
+                                "targeted_spell",
+                                "own_companions",
+                                "use_spells",
+                                "owner_health_loss"
+                              ]
+                            },
+                            {
+                              "type": "moveInventory",
+                              "resource": "item",
+                              "drop": true
+                            },
+                            {
+                              "type": "dropStat",
+                              "stat": "gold",
+                              "card": "podstawka.zdarzenia_4.r02_c05"
+                            },
+                            {
+                              "type": "moveInventory",
+                              "resource": "companion",
+                              "drop": false
+                            },
+                            {
+                              "type": "skipTurns",
+                              "turns": 1,
+                              "includesCurrent": true
+                            }
+                          ]
                         }
                       ]
                     },
@@ -1140,14 +1353,44 @@
                       "maximum": 3,
                       "effects": [
                         {
-                          "type": "fortuneNature",
-                          "source": "evil",
-                          "destination": "good"
+                          "type": "group",
+                          "scope": "once",
+                          "effects": [
+                            {
+                              "type": "conditional",
+                              "requirements": [],
+                              "onMatch": [
+                                {
+                                  "type": "setAlignment",
+                                  "alignment": "good"
+                                }
+                              ],
+                              "otherwise": [],
+                              "alignments": [
+                                "evil"
+                              ]
+                            }
+                          ]
                         },
                         {
-                          "type": "fortuneNature",
-                          "source": "neutral",
-                          "destination": "evil"
+                          "type": "group",
+                          "scope": "once",
+                          "effects": [
+                            {
+                              "type": "conditional",
+                              "requirements": [],
+                              "onMatch": [
+                                {
+                                  "type": "setAlignment",
+                                  "alignment": "evil"
+                                }
+                              ],
+                              "otherwise": [],
+                              "alignments": [
+                                "neutral"
+                              ]
+                            }
+                          ]
                         }
                       ]
                     },
@@ -1398,16 +1641,314 @@
       },
       "effects": [
         {
-          "type": "bridgeTrap",
-          "stat": "power",
-          "destinations": [
-            "podstawka.wejscie_zachod",
-            "podstawka.ruiny_twierdzy",
-            "podstawka.ruiny_twierdzy",
-            "podstawka.twierdza_strzegaca_drog",
-            "podstawka.twierdza_strzegaca_drog",
-            "podstawka.osada"
-          ]
+          "type": "rollTable",
+          "count": 3,
+          "sides": 6,
+          "ranges": [
+            {
+              "minimum": 0,
+              "maximum": 0,
+              "effects": []
+            },
+            {
+              "minimum": 1,
+              "maximum": 1,
+              "effects": [
+                {
+                  "type": "relocate",
+                  "destination": "podstawka.wejscie_zachod",
+                  "exploreOnArrival": false,
+                  "optional": false,
+                  "onArrival": [
+                    {
+                      "type": "conditional",
+                      "requirements": [],
+                      "onMatch": [
+                        {
+                          "type": "group",
+                          "scope": "inventory",
+                          "effects": [
+                            {
+                              "type": "rollTable",
+                              "count": 1,
+                              "sides": 6,
+                              "ranges": [
+                                {
+                                  "minimum": 1,
+                                  "maximum": 2,
+                                  "effects": []
+                                },
+                                {
+                                  "minimum": 3,
+                                  "maximum": 6,
+                                  "effects": [
+                                    {
+                                      "type": "inventoryLoss",
+                                      "resource": "selected"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ],
+                      "areaChanged": true
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "minimum": 2,
+              "maximum": 2,
+              "effects": [
+                {
+                  "type": "relocate",
+                  "destination": "podstawka.ruiny_twierdzy",
+                  "exploreOnArrival": false,
+                  "optional": false,
+                  "onArrival": [
+                    {
+                      "type": "conditional",
+                      "requirements": [],
+                      "onMatch": [
+                        {
+                          "type": "group",
+                          "scope": "inventory",
+                          "effects": [
+                            {
+                              "type": "rollTable",
+                              "count": 1,
+                              "sides": 6,
+                              "ranges": [
+                                {
+                                  "minimum": 1,
+                                  "maximum": 2,
+                                  "effects": []
+                                },
+                                {
+                                  "minimum": 3,
+                                  "maximum": 6,
+                                  "effects": [
+                                    {
+                                      "type": "inventoryLoss",
+                                      "resource": "selected"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ],
+                      "areaChanged": true
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "minimum": 3,
+              "maximum": 3,
+              "effects": [
+                {
+                  "type": "relocate",
+                  "destination": "podstawka.ruiny_twierdzy",
+                  "exploreOnArrival": false,
+                  "optional": false,
+                  "onArrival": [
+                    {
+                      "type": "conditional",
+                      "requirements": [],
+                      "onMatch": [
+                        {
+                          "type": "group",
+                          "scope": "inventory",
+                          "effects": [
+                            {
+                              "type": "rollTable",
+                              "count": 1,
+                              "sides": 6,
+                              "ranges": [
+                                {
+                                  "minimum": 1,
+                                  "maximum": 2,
+                                  "effects": []
+                                },
+                                {
+                                  "minimum": 3,
+                                  "maximum": 6,
+                                  "effects": [
+                                    {
+                                      "type": "inventoryLoss",
+                                      "resource": "selected"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ],
+                      "areaChanged": true
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "minimum": 4,
+              "maximum": 4,
+              "effects": [
+                {
+                  "type": "relocate",
+                  "destination": "podstawka.twierdza_strzegaca_drog",
+                  "exploreOnArrival": false,
+                  "optional": false,
+                  "onArrival": [
+                    {
+                      "type": "conditional",
+                      "requirements": [],
+                      "onMatch": [
+                        {
+                          "type": "group",
+                          "scope": "inventory",
+                          "effects": [
+                            {
+                              "type": "rollTable",
+                              "count": 1,
+                              "sides": 6,
+                              "ranges": [
+                                {
+                                  "minimum": 1,
+                                  "maximum": 2,
+                                  "effects": []
+                                },
+                                {
+                                  "minimum": 3,
+                                  "maximum": 6,
+                                  "effects": [
+                                    {
+                                      "type": "inventoryLoss",
+                                      "resource": "selected"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ],
+                      "areaChanged": true
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "minimum": 5,
+              "maximum": 5,
+              "effects": [
+                {
+                  "type": "relocate",
+                  "destination": "podstawka.twierdza_strzegaca_drog",
+                  "exploreOnArrival": false,
+                  "optional": false,
+                  "onArrival": [
+                    {
+                      "type": "conditional",
+                      "requirements": [],
+                      "onMatch": [
+                        {
+                          "type": "group",
+                          "scope": "inventory",
+                          "effects": [
+                            {
+                              "type": "rollTable",
+                              "count": 1,
+                              "sides": 6,
+                              "ranges": [
+                                {
+                                  "minimum": 1,
+                                  "maximum": 2,
+                                  "effects": []
+                                },
+                                {
+                                  "minimum": 3,
+                                  "maximum": 6,
+                                  "effects": [
+                                    {
+                                      "type": "inventoryLoss",
+                                      "resource": "selected"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ],
+                      "areaChanged": true
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "minimum": 6,
+              "maximum": 6,
+              "effects": [
+                {
+                  "type": "relocate",
+                  "destination": "podstawka.osada",
+                  "exploreOnArrival": false,
+                  "optional": false,
+                  "onArrival": [
+                    {
+                      "type": "conditional",
+                      "requirements": [],
+                      "onMatch": [
+                        {
+                          "type": "group",
+                          "scope": "inventory",
+                          "effects": [
+                            {
+                              "type": "rollTable",
+                              "count": 1,
+                              "sides": 6,
+                              "ranges": [
+                                {
+                                  "minimum": 1,
+                                  "maximum": 2,
+                                  "effects": []
+                                },
+                                {
+                                  "minimum": 3,
+                                  "maximum": 6,
+                                  "effects": [
+                                    {
+                                      "type": "inventoryLoss",
+                                      "resource": "selected"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ],
+                      "areaChanged": true
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "context": "stat_check",
+          "adjustmentStat": "power",
+          "subtractStat": true,
+          "clampToRanges": true
         }
       ],
       "fixedMovement": 1,
@@ -1592,16 +2133,314 @@
       },
       "effects": [
         {
-          "type": "bridgeTrap",
-          "stat": "magic",
-          "destinations": [
-            "podstawka.wejscie_wschod",
-            "podstawka.wymarle_miasto",
-            "podstawka.wymarle_miasto",
-            "podstawka.swiatynia_bogini_nemed",
-            "podstawka.swiatynia_bogini_nemed",
-            "podstawka.karczma"
-          ]
+          "type": "rollTable",
+          "count": 3,
+          "sides": 6,
+          "ranges": [
+            {
+              "minimum": 0,
+              "maximum": 0,
+              "effects": []
+            },
+            {
+              "minimum": 1,
+              "maximum": 1,
+              "effects": [
+                {
+                  "type": "relocate",
+                  "destination": "podstawka.wejscie_wschod",
+                  "exploreOnArrival": false,
+                  "optional": false,
+                  "onArrival": [
+                    {
+                      "type": "conditional",
+                      "requirements": [],
+                      "onMatch": [
+                        {
+                          "type": "group",
+                          "scope": "inventory",
+                          "effects": [
+                            {
+                              "type": "rollTable",
+                              "count": 1,
+                              "sides": 6,
+                              "ranges": [
+                                {
+                                  "minimum": 1,
+                                  "maximum": 2,
+                                  "effects": []
+                                },
+                                {
+                                  "minimum": 3,
+                                  "maximum": 6,
+                                  "effects": [
+                                    {
+                                      "type": "inventoryLoss",
+                                      "resource": "selected"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ],
+                      "areaChanged": true
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "minimum": 2,
+              "maximum": 2,
+              "effects": [
+                {
+                  "type": "relocate",
+                  "destination": "podstawka.wymarle_miasto",
+                  "exploreOnArrival": false,
+                  "optional": false,
+                  "onArrival": [
+                    {
+                      "type": "conditional",
+                      "requirements": [],
+                      "onMatch": [
+                        {
+                          "type": "group",
+                          "scope": "inventory",
+                          "effects": [
+                            {
+                              "type": "rollTable",
+                              "count": 1,
+                              "sides": 6,
+                              "ranges": [
+                                {
+                                  "minimum": 1,
+                                  "maximum": 2,
+                                  "effects": []
+                                },
+                                {
+                                  "minimum": 3,
+                                  "maximum": 6,
+                                  "effects": [
+                                    {
+                                      "type": "inventoryLoss",
+                                      "resource": "selected"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ],
+                      "areaChanged": true
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "minimum": 3,
+              "maximum": 3,
+              "effects": [
+                {
+                  "type": "relocate",
+                  "destination": "podstawka.wymarle_miasto",
+                  "exploreOnArrival": false,
+                  "optional": false,
+                  "onArrival": [
+                    {
+                      "type": "conditional",
+                      "requirements": [],
+                      "onMatch": [
+                        {
+                          "type": "group",
+                          "scope": "inventory",
+                          "effects": [
+                            {
+                              "type": "rollTable",
+                              "count": 1,
+                              "sides": 6,
+                              "ranges": [
+                                {
+                                  "minimum": 1,
+                                  "maximum": 2,
+                                  "effects": []
+                                },
+                                {
+                                  "minimum": 3,
+                                  "maximum": 6,
+                                  "effects": [
+                                    {
+                                      "type": "inventoryLoss",
+                                      "resource": "selected"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ],
+                      "areaChanged": true
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "minimum": 4,
+              "maximum": 4,
+              "effects": [
+                {
+                  "type": "relocate",
+                  "destination": "podstawka.swiatynia_bogini_nemed",
+                  "exploreOnArrival": false,
+                  "optional": false,
+                  "onArrival": [
+                    {
+                      "type": "conditional",
+                      "requirements": [],
+                      "onMatch": [
+                        {
+                          "type": "group",
+                          "scope": "inventory",
+                          "effects": [
+                            {
+                              "type": "rollTable",
+                              "count": 1,
+                              "sides": 6,
+                              "ranges": [
+                                {
+                                  "minimum": 1,
+                                  "maximum": 2,
+                                  "effects": []
+                                },
+                                {
+                                  "minimum": 3,
+                                  "maximum": 6,
+                                  "effects": [
+                                    {
+                                      "type": "inventoryLoss",
+                                      "resource": "selected"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ],
+                      "areaChanged": true
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "minimum": 5,
+              "maximum": 5,
+              "effects": [
+                {
+                  "type": "relocate",
+                  "destination": "podstawka.swiatynia_bogini_nemed",
+                  "exploreOnArrival": false,
+                  "optional": false,
+                  "onArrival": [
+                    {
+                      "type": "conditional",
+                      "requirements": [],
+                      "onMatch": [
+                        {
+                          "type": "group",
+                          "scope": "inventory",
+                          "effects": [
+                            {
+                              "type": "rollTable",
+                              "count": 1,
+                              "sides": 6,
+                              "ranges": [
+                                {
+                                  "minimum": 1,
+                                  "maximum": 2,
+                                  "effects": []
+                                },
+                                {
+                                  "minimum": 3,
+                                  "maximum": 6,
+                                  "effects": [
+                                    {
+                                      "type": "inventoryLoss",
+                                      "resource": "selected"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ],
+                      "areaChanged": true
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "minimum": 6,
+              "maximum": 6,
+              "effects": [
+                {
+                  "type": "relocate",
+                  "destination": "podstawka.karczma",
+                  "exploreOnArrival": false,
+                  "optional": false,
+                  "onArrival": [
+                    {
+                      "type": "conditional",
+                      "requirements": [],
+                      "onMatch": [
+                        {
+                          "type": "group",
+                          "scope": "inventory",
+                          "effects": [
+                            {
+                              "type": "rollTable",
+                              "count": 1,
+                              "sides": 6,
+                              "ranges": [
+                                {
+                                  "minimum": 1,
+                                  "maximum": 2,
+                                  "effects": []
+                                },
+                                {
+                                  "minimum": 3,
+                                  "maximum": 6,
+                                  "effects": [
+                                    {
+                                      "type": "inventoryLoss",
+                                      "resource": "selected"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ],
+                      "areaChanged": true
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "context": "stat_check",
+          "adjustmentStat": "magic",
+          "subtractStat": true,
+          "clampToRanges": true
         }
       ],
       "fixedMovement": 1,
@@ -1690,12 +2529,56 @@
       "id": "podstawka.wyposazenie.r01_c01",
       "name": "Hełm",
       "description": "Posiadacz Hełmu, który utracił podczas walki 1 punkt Życia ma prawo wykonać rzut kostką: wynik równy 1 oznacza, że Hełm go ochronił. Nie traci punktu Życia, aczkolwiek przegrał walkę.",
-      "combatProtectionRolls": [
-        1
-      ],
       "collect": true,
       "canSell": true,
-      "image": "cards/podstawka/wyposazenie/helm.png"
+      "image": "cards/podstawka/wyposazenie/helm.png",
+      "combatLossRules": [
+        {
+          "stat": "power",
+          "optional": true,
+          "effects": [
+            {
+              "type": "rollTable",
+              "ranges": [
+                {
+                  "minimum": 1,
+                  "maximum": 1,
+                  "effects": [
+                    {
+                      "type": "cancelCombatLoss"
+                    }
+                  ]
+                },
+                {
+                  "minimum": 2,
+                  "maximum": 2,
+                  "effects": []
+                },
+                {
+                  "minimum": 3,
+                  "maximum": 3,
+                  "effects": []
+                },
+                {
+                  "minimum": 4,
+                  "maximum": 4,
+                  "effects": []
+                },
+                {
+                  "minimum": 5,
+                  "maximum": 5,
+                  "effects": []
+                },
+                {
+                  "minimum": 6,
+                  "maximum": 6,
+                  "effects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "podstawka.wyposazenie.r01_c03",
@@ -1782,10 +2665,45 @@
               "maximum": 1,
               "effects": [
                 {
-                  "type": "tax",
-                  "gold": 1,
-                  "health": 1,
-                  "alignment": "good"
+                  "type": "group",
+                  "scope": "alignment",
+                  "alignment": "good",
+                  "effects": [
+                    {
+                      "type": "conditional",
+                      "requirements": [
+                        {
+                          "stat": "gold",
+                          "minimum": 1
+                        }
+                      ],
+                      "onMatch": [],
+                      "otherwise": [
+                        {
+                          "type": "changeStat",
+                          "stat": "health",
+                          "amount": -1
+                        }
+                      ]
+                    },
+                    {
+                      "type": "conditional",
+                      "requirements": [
+                        {
+                          "stat": "gold",
+                          "minimum": 1
+                        }
+                      ],
+                      "onMatch": [
+                        {
+                          "type": "changeStat",
+                          "stat": "gold",
+                          "amount": -1
+                        }
+                      ],
+                      "otherwise": []
+                    }
+                  ]
                 }
               ]
             },
@@ -1794,10 +2712,45 @@
               "maximum": 2,
               "effects": [
                 {
-                  "type": "tax",
-                  "gold": 1,
-                  "health": 1,
-                  "alignment": "neutral"
+                  "type": "group",
+                  "scope": "alignment",
+                  "alignment": "neutral",
+                  "effects": [
+                    {
+                      "type": "conditional",
+                      "requirements": [
+                        {
+                          "stat": "gold",
+                          "minimum": 1
+                        }
+                      ],
+                      "onMatch": [],
+                      "otherwise": [
+                        {
+                          "type": "changeStat",
+                          "stat": "health",
+                          "amount": -1
+                        }
+                      ]
+                    },
+                    {
+                      "type": "conditional",
+                      "requirements": [
+                        {
+                          "stat": "gold",
+                          "minimum": 1
+                        }
+                      ],
+                      "onMatch": [
+                        {
+                          "type": "changeStat",
+                          "stat": "gold",
+                          "amount": -1
+                        }
+                      ],
+                      "otherwise": []
+                    }
+                  ]
                 }
               ]
             },
@@ -1806,10 +2759,45 @@
               "maximum": 3,
               "effects": [
                 {
-                  "type": "tax",
-                  "gold": 1,
-                  "health": 1,
-                  "alignment": "evil"
+                  "type": "group",
+                  "scope": "alignment",
+                  "alignment": "evil",
+                  "effects": [
+                    {
+                      "type": "conditional",
+                      "requirements": [
+                        {
+                          "stat": "gold",
+                          "minimum": 1
+                        }
+                      ],
+                      "onMatch": [],
+                      "otherwise": [
+                        {
+                          "type": "changeStat",
+                          "stat": "health",
+                          "amount": -1
+                        }
+                      ]
+                    },
+                    {
+                      "type": "conditional",
+                      "requirements": [
+                        {
+                          "stat": "gold",
+                          "minimum": 1
+                        }
+                      ],
+                      "onMatch": [
+                        {
+                          "type": "changeStat",
+                          "stat": "gold",
+                          "amount": -1
+                        }
+                      ],
+                      "otherwise": []
+                    }
+                  ]
                 }
               ]
             },
@@ -1818,10 +2806,45 @@
               "maximum": 4,
               "effects": [
                 {
-                  "type": "tax",
-                  "gold": 1,
-                  "health": 1,
-                  "area": "dolny_krag"
+                  "type": "group",
+                  "scope": "ring",
+                  "ring": "dolny_krag",
+                  "effects": [
+                    {
+                      "type": "conditional",
+                      "requirements": [
+                        {
+                          "stat": "gold",
+                          "minimum": 1
+                        }
+                      ],
+                      "onMatch": [],
+                      "otherwise": [
+                        {
+                          "type": "changeStat",
+                          "stat": "health",
+                          "amount": -1
+                        }
+                      ]
+                    },
+                    {
+                      "type": "conditional",
+                      "requirements": [
+                        {
+                          "stat": "gold",
+                          "minimum": 1
+                        }
+                      ],
+                      "onMatch": [
+                        {
+                          "type": "changeStat",
+                          "stat": "gold",
+                          "amount": -1
+                        }
+                      ],
+                      "otherwise": []
+                    }
+                  ]
                 }
               ]
             },
@@ -1830,10 +2853,45 @@
               "maximum": 5,
               "effects": [
                 {
-                  "type": "tax",
-                  "gold": 1,
-                  "health": 1,
-                  "area": "srodkowy_krag"
+                  "type": "group",
+                  "scope": "ring",
+                  "ring": "srodkowy_krag",
+                  "effects": [
+                    {
+                      "type": "conditional",
+                      "requirements": [
+                        {
+                          "stat": "gold",
+                          "minimum": 1
+                        }
+                      ],
+                      "onMatch": [],
+                      "otherwise": [
+                        {
+                          "type": "changeStat",
+                          "stat": "health",
+                          "amount": -1
+                        }
+                      ]
+                    },
+                    {
+                      "type": "conditional",
+                      "requirements": [
+                        {
+                          "stat": "gold",
+                          "minimum": 1
+                        }
+                      ],
+                      "onMatch": [
+                        {
+                          "type": "changeStat",
+                          "stat": "gold",
+                          "amount": -1
+                        }
+                      ],
+                      "otherwise": []
+                    }
+                  ]
                 }
               ]
             },
@@ -1842,10 +2900,45 @@
               "maximum": 6,
               "effects": [
                 {
-                  "type": "tax",
-                  "gold": 1,
-                  "health": 1,
-                  "area": "gorny_krag"
+                  "type": "group",
+                  "scope": "ring",
+                  "ring": "gorny_krag",
+                  "effects": [
+                    {
+                      "type": "conditional",
+                      "requirements": [
+                        {
+                          "stat": "gold",
+                          "minimum": 1
+                        }
+                      ],
+                      "onMatch": [],
+                      "otherwise": [
+                        {
+                          "type": "changeStat",
+                          "stat": "health",
+                          "amount": -1
+                        }
+                      ]
+                    },
+                    {
+                      "type": "conditional",
+                      "requirements": [
+                        {
+                          "stat": "gold",
+                          "minimum": 1
+                        }
+                      ],
+                      "onMatch": [
+                        {
+                          "type": "changeStat",
+                          "stat": "gold",
+                          "amount": -1
+                        }
+                      ],
+                      "otherwise": []
+                    }
+                  ]
                 }
               ]
             }
@@ -2069,27 +3162,32 @@
       "name": "Arondight",
       "description": "Miecz Lancelota użyty w walce dodaje właścicielowi 1 punkt Miecza, a w walce z Wilkołakiem – 2 punkty Miecza.",
       "resolutionOrder": 5,
-      "weaponBonuses": [
-        {
-          "amount": 1,
-          "opponent": null
-        },
-        {
-          "amount": 1,
-          "opponent": "podstawka.zdarzenia_2.r04_c05"
-        }
-      ],
       "fieldBonuses": [],
       "collect": true,
       "canSell": true,
-      "image": "cards/podstawka/zdarzenia/przedmiot_magiczny/arondight.png"
+      "image": "cards/podstawka/zdarzenia/przedmiot_magiczny/arondight.png",
+      "combatOptions": [
+        {
+          "label": "Arondight",
+          "stat": "power",
+          "bonuses": [
+            {
+              "amount": 1,
+              "opponent": null
+            },
+            {
+              "amount": 1,
+              "opponent": "podstawka.zdarzenia_2.r04_c05"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "podstawka.zdarzenia_6.r02_c04",
       "name": "Czarodziejska Kość",
       "description": "Właściciel Kości ma prawo dodać sobie 1 punkt Miecza lub Magii w Pułapce albo Magicznej Pułapce. Może również dodać 1 do każdego wyniku rzutu w pozostałych Obszarach na Kamiennym Moście.",
       "resolutionOrder": 5,
-      "weaponBonuses": [],
       "fieldBonuses": [
         {
           "field": "podstawka.pulapka",
@@ -2139,7 +3237,8 @@
       ],
       "collect": true,
       "canSell": true,
-      "image": "cards/podstawka/zdarzenia/przedmiot_magiczny/czarodziejska_kosc.png"
+      "image": "cards/podstawka/zdarzenia/przedmiot_magiczny/czarodziejska_kosc.png",
+      "combatOptions": []
     },
     {
       "id": "podstawka.zdarzenia_7.r03_c03",
@@ -2148,8 +3247,15 @@
       "resolutionOrder": 5,
       "collect": true,
       "isCompanion": true,
-      "goldPerItem": 1,
-      "image": "cards/podstawka/zdarzenia/przyjaciel/alchemik.png"
+      "image": "cards/podstawka/zdarzenia/przyjaciel/alchemik.png",
+      "inventoryTrades": [
+        {
+          "resource": "item",
+          "stat": "gold",
+          "amount": 1,
+          "repeat": true
+        }
+      ]
     },
     {
       "id": "podstawka.zdarzenia_7.r03_c04",
@@ -2159,7 +3265,9 @@
       "remainOnField": true,
       "isCompanion": true,
       "spellChoiceCount": 2,
-      "ownedMagic": 2,
+      "ownedBonuses": {
+        "magic": 2
+      },
       "effects": [
         {
           "type": "choose",
@@ -2186,7 +3294,7 @@
       "description": "Po znalezieniu Drzewa, połóż przy nim 4 punkty Życia. Każdy, kto tu trafi, będzie mógł zjeść owoc odzyskując 1 punkt Życia i zmniejszając tym samym liczbę punktów przy Drzewie. Po wykorzystaniu 4 punktów, Drzewo usycha, należy odłożyć jego Kartę.",
       "resolutionOrder": 6,
       "remainOnField": true,
-      "healthStock": 4,
+      "stock": 4,
       "effects": [
         {
           "type": "choose",
@@ -2197,7 +3305,7 @@
               "label": "Użyj",
               "effects": [
                 {
-                  "type": "takeSourceHealth",
+                  "type": "takeStock",
                   "amount": 1
                 }
               ]

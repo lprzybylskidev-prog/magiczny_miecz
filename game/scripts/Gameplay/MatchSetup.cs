@@ -21,25 +21,29 @@ public sealed record HandLimitSetup(string Stat, IReadOnlyList<HandLimitBand> Ba
 [JsonDerivedType(typeof(ConditionalEffect), "conditional")]
 [JsonDerivedType(typeof(WinMatchEffect), "winMatch")]
 [JsonDerivedType(typeof(SkipTurnsEffect), "skipTurns")]
-[JsonDerivedType(typeof(TaxEffect), "tax")]
 [JsonDerivedType(typeof(HealEffect), "heal")]
-[JsonDerivedType(typeof(TakeSourceHealthEffect), "takeSourceHealth")]
+[JsonDerivedType(typeof(TakeStockEffect), "takeStock")]
 [JsonDerivedType(typeof(RecruitSourceEffect), "recruitSource")]
 [JsonDerivedType(typeof(OfferSpellEffect), "offerSpell")]
-[JsonDerivedType(typeof(PetrifyEffect), "petrify")]
-[JsonDerivedType(typeof(FortuneNatureEffect), "fortuneNature")]
-[JsonDerivedType(typeof(SwampEffect), "swamp")]
+[JsonDerivedType(typeof(SetAlignmentEffect), "setAlignment")]
 [JsonDerivedType(typeof(InventoryLossEffect), "inventoryLoss")]
+[JsonDerivedType(typeof(CancelCombatLossEffect), "cancelCombatLoss")]
 [JsonDerivedType(typeof(CancelInventoryLossEffect), "cancelInventoryLoss")]
-[JsonDerivedType(typeof(CliffEffect), "cliff")]
-[JsonDerivedType(typeof(RavineEffect), "ravine")]
-[JsonDerivedType(typeof(BridgeTrapEffect), "bridgeTrap")]
 [JsonDerivedType(typeof(IgnoreFieldEffect), "ignoreField")]
 [JsonDerivedType(typeof(ExtraMoveEffect), "extraMove")]
 [JsonDerivedType(typeof(RelocateEffect), "relocate")]
 [JsonDerivedType(typeof(ShopEffect), "shop")]
-[JsonDerivedType(typeof(SellEquipmentEffect), "sellEquipment")]
+[JsonDerivedType(typeof(InventoryTradeEffect), "inventoryTrade")]
+[JsonDerivedType(typeof(GroupEffect), "group")]
+[JsonDerivedType(typeof(TimedStatusEffect), "timedStatus")]
+[JsonDerivedType(typeof(MoveInventoryEffect), "moveInventory")]
+[JsonDerivedType(typeof(DropStatEffect), "dropStat")]
 public abstract record MatchEffect;
+
+public sealed record GroupEffect(string Scope, IReadOnlyList<MatchEffect> Effects, string? Alignment = null, string? Ring = null) : MatchEffect;
+public sealed record TimedStatusEffect(string Marker, int Turns, IReadOnlyList<string> Restrictions) : MatchEffect;
+public sealed record MoveInventoryEffect(string Resource, bool Drop) : MatchEffect;
+public sealed record DropStatEffect(string Stat, string Card) : MatchEffect;
 
 public sealed record ChangeStatEffect(string Stat, [property: JsonRequired] int Amount, bool OtherPlayer = false) : MatchEffect;
 public sealed record DrawHandEffect(string Deck, [property: JsonRequired] int Count) : MatchEffect;
@@ -78,33 +82,32 @@ public sealed record ConditionalEffect(
     IReadOnlyList<StatRequirement> Requirements,
     IReadOnlyList<MatchEffect> OnMatch,
     IReadOnlyList<MatchEffect>? Otherwise = null,
-    IReadOnlyList<string>? Alignments = null
+    IReadOnlyList<string>? Alignments = null, bool AreaChanged = false
 ) : MatchEffect;
 public sealed record WinMatchEffect : MatchEffect;
 public sealed record SkipTurnsEffect(int Turns, bool IncludesCurrent = false, string Target = "self") : MatchEffect;
-public sealed record TaxEffect(int Gold, int Health, string? Alignment = null, string? Area = null) : MatchEffect;
 public sealed record HealEffect(int Amount) : MatchEffect;
-public sealed record TakeSourceHealthEffect(int Amount = 1) : MatchEffect;
+public sealed record TakeStockEffect(int Amount = 1, bool LimitToInitial = true) : MatchEffect;
 public sealed record RecruitSourceEffect(int HealthCost) : MatchEffect;
 public sealed record OfferSpellEffect(string Deck, string Alignment, int Count = 1) : MatchEffect;
-public sealed record PetrifyEffect(int Turns, string Marker, string? OneGold, string Deck,
-    bool DropItems, bool DropGold, bool DiscardCompanions, bool BlockSpells, bool PreventHealthLoss) : MatchEffect;
-public sealed record FortuneNatureEffect(string Source, string Destination) : MatchEffect;
-public sealed record SwampEffect : MatchEffect;
+public sealed record SetAlignmentEffect(string Alignment) : MatchEffect;
 public sealed record InventoryLossEffect(string Resource = "item_or_companion") : MatchEffect;
+public sealed record CancelCombatLossEffect : MatchEffect;
+public sealed record CombatLossRule(string? Stat, bool Optional, IReadOnlyList<MatchEffect> Effects);
+internal sealed record CombatLossReactionEffect(int Player, IReadOnlyList<CombatLossRule> Rules,
+    IReadOnlyList<MatchEffect> Loss) : MatchEffect;
+internal sealed record FinishCombatLossEffect(IReadOnlyList<MatchEffect> Loss) : MatchEffect;
 public sealed record CancelInventoryLossEffect : MatchEffect;
-public sealed record CliffEffect(int Maximum = 2) : MatchEffect;
-public sealed record RavineEffect(string Opponent, int Minimum = 4) : MatchEffect;
-public sealed record BridgeTrapEffect(string Stat, IReadOnlyList<string> Destinations) : MatchEffect;
 public sealed record IgnoreFieldEffect : MatchEffect;
 public sealed record ExtraMoveEffect(int Count) : MatchEffect;
-public sealed record RelocateEffect(string Destination, bool ExploreOnArrival, bool Optional = false) : MatchEffect;
+public sealed record RelocateEffect(string Destination, bool ExploreOnArrival, bool Optional = false,
+    IReadOnlyList<MatchEffect>? OnArrival = null) : MatchEffect;
 public sealed record ShopEffect(string Deck, string Card, int Price) : MatchEffect;
-public sealed record SellEquipmentEffect(int Gold, bool Repeat = false) : MatchEffect;
-internal sealed record RelocateToEffect(string Destination, bool ExploreOnArrival) : MatchEffect;
+public sealed record InventoryTradeEffect(string Resource, string Stat, int Amount, bool Repeat = false) : MatchEffect;
+internal sealed record RelocateToEffect(string Destination, bool ExploreOnArrival, IReadOnlyList<MatchEffect>? OnArrival = null) : MatchEffect;
 internal sealed record ExecuteTradeEffect(TradeEffect Trade) : MatchEffect;
-internal sealed record SellEquipmentItemEffect(int Index, SellEquipmentEffect Sale) : MatchEffect;
-internal sealed record ResolveBridgeTrapEffect(BridgeTrapEffect Trap, int Bonus) : MatchEffect;
+internal sealed record ExchangeInventoryEffect(int Index, InventoryTradeEffect Sale) : MatchEffect;
+internal sealed record RollWithStatBonusEffect(RollTableEffect Table, int Bonus) : MatchEffect;
 internal sealed record ApplyRollResultEffect(RollTableEffect Table, int Result) : MatchEffect;
 internal sealed record ResolveCombatRollEffect(ChallengeEffect Challenge, int Roll) : MatchEffect;
 internal sealed record ResolveOpposedRollEffect(ChallengeEffect Challenge, int Roll, int OpposingRoll) : MatchEffect;
@@ -115,7 +118,6 @@ internal sealed record SpellEffects(IReadOnlyList<MatchEffect> Effects) : MatchE
 internal sealed record RelocatePlayerEffect(int Player, string Destination) : MatchEffect;
 internal sealed record DisplacePlayerEffect(int Player, DiceTrial Trial) : MatchEffect;
 internal sealed record LeaveInventoryEffect(int Player, int Index) : MatchEffect;
-internal sealed record SelectedInventoryLossEffect(int Index, string? Field = null) : MatchEffect;
 internal sealed record ContinueInventoryLossEffect(InventoryLossEffect Loss, IReadOnlyList<FieldEntryRule> Rules,
     int NextRule, int? Selected = null) : MatchEffect;
 internal sealed record DrawSpellChoiceEffect(MatchDeck Deck, int Count) : MatchEffect;
@@ -140,15 +142,16 @@ public sealed record CardSetup(
     int ResolutionOrder = 0,
     bool RemainOnField = false,
     bool RemainUnlessWon = false,
-    int HealthStock = 0,
-    int OwnedMagic = 0,
-    IReadOnlyList<int>? CombatProtectionRolls = null,
-    IReadOnlyList<WeaponBonus>? WeaponBonuses = null,
+    int Stock = 0,
+    string StockStat = "health",
+    IReadOnlyDictionary<string, int>? OwnedBonuses = null,
+    IReadOnlyList<CombatLossRule>? CombatLossRules = null,
+    IReadOnlyList<CombatOption>? CombatOptions = null,
     IReadOnlyList<FieldBonus>? FieldBonuses = null,
     IReadOnlyList<string>? SpellTriggers = null,
     string? GoodAlignmentSide = null,
     bool CanSell = false,
-    int GoldPerItem = 0,
+    IReadOnlyList<InventoryTradeEffect>? InventoryTrades = null,
     bool IsCompanion = false,
     IReadOnlyList<FieldEntryRule>? FieldEntryRules = null,
     int SpellChoiceCount = 0,
@@ -173,6 +176,7 @@ public sealed record PlayerContestSetup(
     bool ChooseSpoils = false
 );
 public sealed record CombatRollRule(string? Stat, int Count, string Choice, bool Optional);
+public sealed record CombatOption(string Label, string Stat, IReadOnlyList<WeaponBonus> Bonuses);
 public sealed record WeaponBonus(int Amount, string? Opponent);
 public sealed record FieldBonus(string Field, int Amount, string? Stat);
 public sealed record FieldEntryRule(IReadOnlyList<string> Fields, IReadOnlyList<MatchEffect> Effects, int MinimumInventory = 0,
@@ -194,7 +198,7 @@ public sealed record LocalPlayer(
     CombatRollRule? CombatRollRule = null,
     string? Alignment = null,
     int SpellTheftCount = 0,
-    bool CanRepeatAttack = false,
+    string? RepeatAttackExceptSpoils = null,
     IReadOnlyList<FieldEntryRule>? FieldEntryRules = null,
     IReadOnlyList<FieldEntryRule>? CardLossRules = null,
     string? CharacterCard = null,
@@ -206,7 +210,7 @@ public sealed record LocalPlayer(
     RollRetry? FieldRollRetry = null,
     DiceTrial? DisplaceDefeated = null,
     LifeReward? CombatLifeReward = null,
-    int CompanionLife = 0,
+    IReadOnlyList<InventoryTradeEffect>? InventoryTrades = null,
     IReadOnlyList<EquipmentRecovery>? EquipmentRecovery = null
 );
 

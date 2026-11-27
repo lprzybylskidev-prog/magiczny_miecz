@@ -47,3 +47,12 @@
 
 - Gotowe zasoby Godota umieszczaj w `game/assets/`. Skany, koncepcje i pliki robocze przechowuj w `asset_sources/` zgodnie z [podziałem katalogów](docs/ZASOBY.md#katalogi-i-nazwy).
 - W nazwach plików i katalogów zasobów używaj małych liter ASCII, cyfr i podkreśleń. Polskie nazwy wyświetlane w grze zapisuj z zachowaniem polskich znaków.
+
+## Kontrakt zmiany banku mechanik
+
+- Przed edycją opisz regułę bez nazw własnych. Wskaż moment, podmiot, cel, warunek, koszt, kolejność, rozgałęzienia, czas i skutki. Wypisz identyfikatory sprawdzonych operacji oraz próbę złożenia reguły w edytorze.
+- Jeśli da się zapisać regułę obecnymi przypisaniami, zmieniaj wyłącznie dane źródłowe. Jeżeli zmienia się tylko cel, parametr albo dostępny wynik jednej operacji, rozszerz tę operację. Nowy element banku wymaga wskazania brakującej odpowiedzialności oraz dwóch różnych zastosowań z inną konsekwencją lub innym układem operacji.
+- Próg rzutu, statystyka, filtr, identyfikator celu, kolejność i skutki każdej gałęzi należą do przypisania. Przykład poprawny to rzut, przedział, przeniesienie i osobna grupa po dotarciu. Zabronione są typ „pułapka”, rozpoznawanie nazwy, ID, opisu OCR, konkretnej listy akcji, konkretnej liczby ścian lub zestawu parametrów jako sygnatury karty. Zakaz dotyczy także eksporterów, generatorów, prototypów, demonstracji i refaktoryzacji.
+- Zachowuj atomowość zapłaty i wymiany oraz standardowe reguły tury i walki. Gdy podmiana kary na nagrodę, zmiana kolejności albo dodanie drugiej czynności wymaga nowego przypadku w silniku, wróć do modelu kompozycji. Nie kopiuj specjalizacji do innego języka ani nie zastępuj zachowania ukrytymi flagami.
+- Nie pomijaj warunków, opcjonalności ani zagnieżdżonych operacji przy kompilacji. Nieobsługiwane przypisanie wymaga diagnostyki. Migracja wszystkich wersji zachowuje rekordy, treść użytkownika, oceny i własne parametry.
+- Odbiór wymaga odczytu po zapisie przez edytor, zwykłego eksportu, uruchomienia partii z tej paczki i testu drugiej kompozycji po zmianie wyłącznie danych. Uwzględnij odmienny typ elementu, kolejność, warunek niespełniony, brak zależności, reakcję i zagnieżdżenie. Uruchom kontrolę architektury oraz regresje z [procedury odbioru](docs/BANK_MECHANIK.md). Sam inny identyfikator w tej samej próbie nie wystarcza.

@@ -2,6 +2,7 @@
 
 | Plik | Zawartość |
 | --- | --- |
+| [Audyt banku mechanik](BANK_MECHANIK.md) | Kompozycja, migracja SQLite, granice wykonania i testy przed 5B. |
 | [Odbiór refaktoryzacji 5A](ODBIOR_5A.md) | Zakres, wyniki prób, platformy, inwentarz plików i przekazanie do 5B. |
 | [Plan prac](PLAN.md) | Kolejność etapów, checklista refaktoryzacji gry lokalnej i sprawdzenia końcowe. |
 | [Środowisko pracy i lokalne AI](SRODOWISKO.md) | Godot, devcontainer, usługi lokalne i skille. |

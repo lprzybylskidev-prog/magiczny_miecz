@@ -193,3 +193,7 @@ Standardowy eksport podczas odbioru 5A udostępniał dwie zatwierdzone postacie.
 ## 27 listopada 2026 — potwierdzenie pełnego ekranu
 
 Dotąd odliczanie zaczynało się w chwili wysłania żądania, a naciśnięcie „Zachowaj ustawienia” wymagało natychmiastowej zgodności trybu i rozmiaru. Właściciel zgłosił cofnięcie pełnego ekranu i potwierdził wymóg X11, natywnego Waylanda i Windowsa przed odbiorem. Gra czeka na odpowiedź systemu przed włączeniem zapisu i rozpoczęciem odliczania. Na Waylandzie wcześniejszą pozycję „Okno bez ramek” opisuje teraz „Pełny ekran”, z zachowaniem zapisanej wartości trybu. [Aktualne zachowanie](OPRAWA.md#ustawienia-wyświetlania)
+
+## 27 listopada 2026 — kompozycje przed ekranem partii
+
+Właściciel zlecił dodatkowy etap przed 5B. W etapie 5 akceptowano próby funkcjonalne wykonywane na tych samych regułach po podmianie identyfikatora. Pozwalało to utrwalić tabelę, ruch i straty w jednej procedurze. Nowy odbiór wymaga zmiany konsekwencji i kompozycji w danych oraz wykonania obu wariantów po zwykłym eksporcie. Usunięte identyfikatory obsługuje migracja katalogu. [Raport](BANK_MECHANIK.md)

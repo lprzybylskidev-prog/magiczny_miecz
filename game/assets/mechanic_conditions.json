@@ -33,7 +33,8 @@
         "options": {
           "power": "Miecz",
           "magic": "Magia",
-          "health": "Życie"
+          "health": "Życie",
+          "gold": "Złoto"
         },
         "default": "power"
       },
@@ -121,14 +122,11 @@
       "board": {
         "type": "enum",
         "label": "Plansza",
-        "default": "podstawka",
+        "default": "unresolved",
         "options": {
-          "podstawka": "Magiczny Miecz",
-          "jaskinia": "Jaskinia",
-          "grod": "Gród",
-          "labirynt_magow": "Labirynt Magów",
-          "krypta_upiorow": "Krypta Upiorów"
-        }
+          "unresolved": "Do opracowania"
+        },
+        "catalog": "boards"
       }
     }
   },
@@ -157,5 +155,9 @@
         }
       }
     }
+  },
+  "area_changed": {
+    "name": "Przeniesienie zmieniło obszar",
+    "parameters": {}
   }
 }

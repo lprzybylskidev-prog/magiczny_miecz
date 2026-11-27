@@ -1,0 +1,46 @@
+{
+  "id": "run_actions",
+  "name": "Wykonaj grupę czynności",
+  "description": "Wykonuje czynności w kolejności, raz albo dla każdej posiadanej karty wskazanego rodzaju.",
+  "parameters": {
+    "scope": {
+      "type": "enum",
+      "label": "Powtórzenie",
+      "default": "once",
+      "options": {
+        "once": "Raz",
+        "inventory": "Każda karta ekwipunku",
+        "item": "Każdy przedmiot",
+        "companion": "Każdy przyjaciel",
+        "players": "Każda wskazana postać",
+        "alignment": "Postacie o wskazanej naturze",
+        "ring": "Postacie we wskazanym kręgu"
+      }
+    },
+    "alignment": {
+      "type": "enum",
+      "label": "Natura",
+      "options": {
+        "good": "Dobra",
+        "neutral": "Chaotyczna",
+        "evil": "Zła"
+      },
+      "default": "good",
+      "when": {
+        "scope": "alignment"
+      }
+    },
+    "ring": {
+      "type": "enum",
+      "label": "Krąg",
+      "options": {
+        "unresolved": "Do opracowania"
+      },
+      "default": "unresolved",
+      "when": {
+        "scope": "ring"
+      },
+      "catalog": "rings"
+    }
+  }
+}

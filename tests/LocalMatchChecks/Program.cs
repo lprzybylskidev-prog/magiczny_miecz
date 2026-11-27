@@ -287,6 +287,8 @@ Throws<ArgumentException>(() => new LocalMatch(venue with
 CheckInventoryLossRules();
 if (args is ["--catalog", var catalog, ..])
     CatalogChecks.Run(catalog, args.Length > 2 ? args[2] : null, args.Length > 3 ? args[3] : null, args.Length > 4 ? args[4] : null);
+else if (args is ["--composition", var firstVariant, var secondVariant])
+    CompositionChecks.Run(firstVariant, secondVariant);
 else if (args is ["--lower-ring", var lowerRing, ..])
     LowerRingChecks.Run(lowerRing, args.Length > 2 ? args[2] : null);
 else if (args is ["--edited-displacement", var editedDisplacement])
@@ -400,18 +402,39 @@ static void CheckInventoryLossRules()
     var companionLoss = setup with
     {
         Stats = new[] { new StatSetup("health", "Health", 4) },
-        Spaces = new[] { setup.Spaces[0], setup.Spaces[1] with { Effects = new[] { new CliffEffect() } } },
+        Spaces = new[] { setup.Spaces[0], setup.Spaces[1] with { Effects = new[] { new GroupEffect("companion", new[] { new InventoryLossEffect("selected") }) } } },
         Cards = new[] { setup.Cards![0] with { CardLossRules = new[]
         {
             protection with { LossResource = "companion", Effects = new[] { new CancelInventoryLossEffect() } }
         } }, setup.Cards[1] }
     };
-    var cliffDice = new Queue<int>(new[] { 1, 3, 2 });
-    var preservesCompanion = new LocalMatch(companionLoss, cliffDice.Dequeue);
+    var preservesCompanion = new LocalMatch(companionLoss, () => 1);
     preservesCompanion.AcceptTurn();
     Arrive(preservesCompanion);
     Check(preservesCompanion.Phase == TurnPhase.End && preservesCompanion.ActivePlayer.Inventory.Count == 2,
         "a selected companion loss must also allow protection");
+
+    foreach (var area in new[] { "inner", "outer" })
+    {
+        var afterArrival = new ConditionalEffect(Array.Empty<StatRequirement>(), new MatchEffect[]
+        {
+            new GroupEffect("inventory", new[] { new InventoryLossEffect("selected") })
+        }, AreaChanged: true);
+        var crossing = companionLoss with { Spaces = new[]
+        {
+            setup.Spaces[0],
+            setup.Spaces[1] with { Area = "outer", Effects = new[]
+                { new RelocateEffect("arrival", false, OnArrival: new[] { afterArrival }) } },
+            new BoardSpace("arrival", "Arrival", Array.Empty<BoardLink>(), Area: area)
+        } };
+        var moved = new LocalMatch(crossing, () => 1);
+        moved.AcceptTurn();
+        Arrive(moved);
+        Check(moved.ActivePlayer.SpaceId == "arrival" && moved.Phase == TurnPhase.End &&
+            moved.ActivePlayer.Inventory.Count == (area == "outer" ? 2 : 1) &&
+            moved.ActivePlayer.Inventory.Any(card => card.Id == "guide"),
+            "arrival reactions require an actual area change and retain the departure field for loss protection");
+    }
     Console.WriteLine("INVENTORY_LOSS_RULES_OK");
 
     LocalMatch ReplaceLoss(MatchEffect effect)

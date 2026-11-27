@@ -1,7 +1,7 @@
 {
-  "formatVersion": 1,
+  "formatVersion": 2,
   "catalogVersion": 1,
-  "revision": 35,
+  "revision": 39,
   "diagnostics": [
     {
       "record": "podstawka.uroczysko",
@@ -110,6 +110,18 @@
       "assignment": "9 (change_roll)",
       "message": "Niedostępne pola: podstawka.wejscie_wschod",
       "blocking": false
+    },
+    {
+      "record": "podstawka.zdarzenia_8.r03_c04",
+      "assignment": "combat",
+      "message": "Przeciwnik podstawka.zdarzenia_2.r01_c05 poza talią. Starcie użyje wartości z przypisania.",
+      "blocking": false
+    },
+    {
+      "record": "podstawka.zdarzenia_8.r03_c04",
+      "assignment": "combat",
+      "message": "Przeciwnik podstawka.zdarzenia_2.r04_c05 poza talią. Starcie użyje wartości z przypisania.",
+      "blocking": false
     }
   ],
   "setup": {
@@ -177,23 +189,21 @@
           {
             "type": "conditional",
             "requirements": [],
-            "alignments": [
-              "good"
-            ],
             "onMatch": [
               {
                 "type": "changeStat",
                 "stat": "health",
                 "amount": -1
               }
+            ],
+            "otherwise": [],
+            "alignments": [
+              "good"
             ]
           },
           {
             "type": "conditional",
             "requirements": [],
-            "alignments": [
-              "neutral"
-            ],
             "onMatch": [
               {
                 "type": "rollTable",
@@ -224,22 +234,23 @@
                   }
                 ]
               }
+            ],
+            "otherwise": [],
+            "alignments": [
+              "neutral"
             ]
           },
           {
             "type": "conditional",
             "requirements": [],
-            "alignments": [
-              "evil"
-            ],
             "onMatch": [
               {
                 "type": "choose",
-                "prompt": "Czarci Młyn",
+                "prompt": "Czarci Młyn · użyć efektu?",
                 "optional": true,
                 "options": [
                   {
-                    "label": "Wykonaj",
+                    "label": "Użyj",
                     "effects": [
                       {
                         "type": "rollTable",
@@ -319,6 +330,10 @@
                   }
                 ]
               }
+            ],
+            "otherwise": [],
+            "alignments": [
+              "evil"
             ]
           }
         ]
@@ -438,13 +453,12 @@
           {
             "type": "conditional",
             "requirements": [],
-            "alignments": [
-              "good"
-            ],
             "onMatch": [
               {
                 "type": "choose",
                 "prompt": "Studnia Wieczności",
+                "optional": false,
+                "repeat": false,
                 "options": [
                   {
                     "label": "Odzyskaj początkowe Życie",
@@ -505,24 +519,27 @@
                       }
                     ]
                   }
-                ],
-                "optional": false,
-                "repeat": false
+                ]
               }
+            ],
+            "otherwise": [],
+            "alignments": [
+              "good"
             ]
           },
           {
             "type": "conditional",
             "requirements": [],
-            "alignments": [
-              "evil"
-            ],
             "onMatch": [
               {
                 "type": "changeStat",
                 "stat": "health",
                 "amount": -1
               }
+            ],
+            "otherwise": [],
+            "alignments": [
+              "evil"
             ]
           }
         ]
@@ -589,6 +606,8 @@
           {
             "type": "choose",
             "prompt": "Gród",
+            "optional": true,
+            "repeat": false,
             "options": [
               {
                 "label": "Wróżbita",
@@ -615,16 +634,44 @@
                         "maximum": 2,
                         "effects": [
                           {
-                            "type": "petrify",
-                            "turns": 3,
-                            "marker": "podstawka.zdarzenia_9_dobry_zly_kamien_piony.r02_c01",
-                            "oneGold": "podstawka.zdarzenia_4.r02_c05",
-                            "deck": "encounters",
-                            "dropItems": true,
-                            "dropGold": true,
-                            "discardCompanions": true,
-                            "blockSpells": true,
-                            "preventHealthLoss": true
+                            "type": "group",
+                            "scope": "once",
+                            "effects": [
+                              {
+                                "type": "timedStatus",
+                                "marker": "podstawka.zdarzenia_9_dobry_zly_kamien_piony.r02_c01",
+                                "turns": 3,
+                                "restrictions": [
+                                  "own_companions",
+                                  "use_spells",
+                                  "targeted_spell",
+                                  "owner_health_loss",
+                                  "take_turn",
+                                  "player_encounter"
+                                ]
+                              },
+                              {
+                                "type": "moveInventory",
+                                "resource": "item",
+                                "drop": true
+                              },
+                              {
+                                "type": "dropStat",
+                                "stat": "gold",
+                                "card": "podstawka.zdarzenia_4.r02_c05"
+                              },
+                              {
+                                "type": "moveInventory",
+                                "resource": "companion",
+                                "drop": false
+                              },
+                              {
+                                "type": "skipTurns",
+                                "turns": 1,
+                                "includesCurrent": true,
+                                "target": "self"
+                              }
+                            ]
                           }
                         ]
                       },
@@ -633,14 +680,44 @@
                         "maximum": 3,
                         "effects": [
                           {
-                            "type": "fortuneNature",
-                            "source": "evil",
-                            "destination": "good"
+                            "type": "group",
+                            "scope": "once",
+                            "effects": [
+                              {
+                                "type": "conditional",
+                                "requirements": [],
+                                "onMatch": [
+                                  {
+                                    "type": "setAlignment",
+                                    "alignment": "good"
+                                  }
+                                ],
+                                "otherwise": [],
+                                "alignments": [
+                                  "evil"
+                                ]
+                              }
+                            ]
                           },
                           {
-                            "type": "fortuneNature",
-                            "source": "neutral",
-                            "destination": "evil"
+                            "type": "group",
+                            "scope": "once",
+                            "effects": [
+                              {
+                                "type": "conditional",
+                                "requirements": [],
+                                "onMatch": [
+                                  {
+                                    "type": "setAlignment",
+                                    "alignment": "evil"
+                                  }
+                                ],
+                                "otherwise": [],
+                                "alignments": [
+                                  "neutral"
+                                ]
+                              }
+                            ]
                           }
                         ]
                       },
@@ -657,15 +734,15 @@
                 "label": "Lichwiarz",
                 "effects": [
                   {
-                    "type": "sellEquipment",
-                    "gold": 1,
+                    "type": "inventoryTrade",
+                    "resource": "item",
+                    "stat": "gold",
+                    "amount": 1,
                     "repeat": true
                   }
                 ]
               }
-            ],
-            "optional": true,
-            "repeat": false
+            ]
           }
         ]
       },
@@ -699,6 +776,8 @@
           {
             "type": "choose",
             "prompt": "Osada",
+            "optional": true,
+            "repeat": false,
             "options": [
               {
                 "label": "Czarownica",
@@ -715,6 +794,8 @@
                           {
                             "type": "choose",
                             "prompt": "Osada",
+                            "optional": false,
+                            "repeat": false,
                             "options": [
                               {
                                 "label": "Strać 1 Miecz",
@@ -736,9 +817,7 @@
                                   }
                                 ]
                               }
-                            ],
-                            "optional": false,
-                            "repeat": false
+                            ]
                           }
                         ]
                       },
@@ -749,6 +828,8 @@
                           {
                             "type": "choose",
                             "prompt": "Osada",
+                            "optional": false,
+                            "repeat": false,
                             "options": [
                               {
                                 "label": "Zyskaj 1 Miecz",
@@ -770,9 +851,7 @@
                                   }
                                 ]
                               }
-                            ],
-                            "optional": false,
-                            "repeat": false
+                            ]
                           }
                         ]
                       },
@@ -803,6 +882,8 @@
                   {
                     "type": "choose",
                     "prompt": "Osada",
+                    "optional": true,
+                    "repeat": true,
                     "options": [
                       {
                         "label": "Miecz · 2 złota",
@@ -837,9 +918,7 @@
                           }
                         ]
                       }
-                    ],
-                    "optional": true,
-                    "repeat": true
+                    ]
                   }
                 ]
               },
@@ -857,9 +936,7 @@
                   }
                 ]
               }
-            ],
-            "optional": true,
-            "repeat": false
+            ]
           }
         ]
       },
@@ -1252,7 +1329,7 @@
         },
         "alignment": "neutral",
         "characterCard": "podstawka.postacie_1.r01_c02",
-        "canRepeatAttack": true
+        "repeatAttackExceptSpoils": "health"
       },
       {
         "name": "Czarodziej",
@@ -1385,11 +1462,11 @@
             "effects": [
               {
                 "type": "choose",
-                "prompt": "Użyć zdolności na tym polu?",
+                "prompt": "Troll · użyć efektu?",
                 "optional": true,
                 "options": [
                   {
-                    "label": "Użyj zdolności",
+                    "label": "Użyj",
                     "effects": [
                       {
                         "type": "ignoreField"
@@ -1417,7 +1494,14 @@
           "podstawka.wyposazenie.r03_c04",
           "podstawka.wyposazenie_i_zaklecia.r01_c03"
         ],
-        "companionLife": 1,
+        "inventoryTrades": [
+          {
+            "resource": "companion",
+            "stat": "health",
+            "amount": 1,
+            "repeat": false
+          }
+        ],
         "combatLifeReward": {
           "stat": "power",
           "amount": 2,
@@ -1502,8 +1586,34 @@
         "id": "podstawka.wyposazenie.r01_c01",
         "name": "Hełm",
         "description": "Posiadacz Hełmu, który utracił podczas walki 1 punkt Życia ma prawo wykonać rzut kostką: wynik równy 1 oznacza, że Hełm go ochronił. Nie traci punktu Życia, aczkolwiek przegrał walkę.",
-        "combatProtectionRolls": [
-          1
+        "combatLossRules": [
+          {
+            "stat": "power",
+            "optional": true,
+            "effects": [
+              {
+                "type": "rollTable",
+                "count": 1,
+                "sides": 6,
+                "ranges": [
+                  {
+                    "minimum": 1,
+                    "maximum": 1,
+                    "effects": [
+                      {
+                        "type": "cancelCombatLoss"
+                      }
+                    ]
+                  },
+                  {
+                    "minimum": 2,
+                    "maximum": 6,
+                    "effects": []
+                  }
+                ]
+              }
+            ]
+          }
         ],
         "collect": true,
         "canSell": true,
@@ -1526,10 +1636,16 @@
         "id": "podstawka.wyposazenie.r03_c04",
         "name": "Miecz",
         "description": "Miecz podczas walki dodaje\nwłaścicielowi 1 punkt Miecza.",
-        "weaponBonuses": [
+        "combatOptions": [
           {
-            "amount": 1,
-            "opponent": null
+            "label": "Miecz",
+            "stat": "power",
+            "bonuses": [
+              {
+                "amount": 1,
+                "opponent": null
+              }
+            ]
           }
         ],
         "collect": true,
@@ -1542,10 +1658,16 @@
         "id": "podstawka.wyposazenie.r04_c05",
         "name": "Sztylet",
         "description": "Sztylet podczas walki dodaje\nwłaścicielowi 1 punkt Miecza.",
-        "weaponBonuses": [
+        "combatOptions": [
           {
-            "amount": 1,
-            "opponent": null
+            "label": "Sztylet",
+            "stat": "power",
+            "bonuses": [
+              {
+                "amount": 1,
+                "opponent": null
+              }
+            ]
           }
         ],
         "collect": true,
@@ -1558,9 +1680,29 @@
         "id": "podstawka.wyposazenie_i_zaklecia.r01_c03",
         "name": "Tarcza",
         "description": "Posiadacz Tarczy, który utracił\npodczas walki 1 punkt Życia ma\nprawo wykonać rzut kostką: wynik\nrówny 1 lub 2 oznacza, że zdołał\nzasłonić się Tarczą. Nie traci punktu\nŻycia, aczkolwiek przegrał walkę.",
-        "combatProtectionRolls": [
-          1,
-          2
+        "combatLossRules": [
+          {
+            "stat": "power",
+            "optional": true,
+            "effects": [
+              {
+                "type": "rollTable",
+                "count": 1,
+                "sides": 6,
+                "ranges": [
+                  {
+                    "minimum": 1,
+                    "maximum": 2,
+                    "effects": [
+                      {
+                        "type": "cancelCombatLoss"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
         ],
         "collect": true,
         "canSell": true,
@@ -1648,10 +1790,45 @@
                 "maximum": 1,
                 "effects": [
                   {
-                    "type": "tax",
-                    "gold": 1,
-                    "health": 1,
-                    "alignment": "good"
+                    "type": "group",
+                    "scope": "alignment",
+                    "alignment": "good",
+                    "effects": [
+                      {
+                        "type": "conditional",
+                        "requirements": [
+                          {
+                            "stat": "gold",
+                            "minimum": 1
+                          }
+                        ],
+                        "onMatch": [],
+                        "otherwise": [
+                          {
+                            "type": "changeStat",
+                            "stat": "health",
+                            "amount": -1
+                          }
+                        ]
+                      },
+                      {
+                        "type": "conditional",
+                        "requirements": [
+                          {
+                            "stat": "gold",
+                            "minimum": 1
+                          }
+                        ],
+                        "onMatch": [
+                          {
+                            "type": "changeStat",
+                            "stat": "gold",
+                            "amount": -1
+                          }
+                        ],
+                        "otherwise": []
+                      }
+                    ]
                   }
                 ]
               },
@@ -1660,10 +1837,45 @@
                 "maximum": 2,
                 "effects": [
                   {
-                    "type": "tax",
-                    "gold": 1,
-                    "health": 1,
-                    "alignment": "neutral"
+                    "type": "group",
+                    "scope": "alignment",
+                    "alignment": "neutral",
+                    "effects": [
+                      {
+                        "type": "conditional",
+                        "requirements": [
+                          {
+                            "stat": "gold",
+                            "minimum": 1
+                          }
+                        ],
+                        "onMatch": [],
+                        "otherwise": [
+                          {
+                            "type": "changeStat",
+                            "stat": "health",
+                            "amount": -1
+                          }
+                        ]
+                      },
+                      {
+                        "type": "conditional",
+                        "requirements": [
+                          {
+                            "stat": "gold",
+                            "minimum": 1
+                          }
+                        ],
+                        "onMatch": [
+                          {
+                            "type": "changeStat",
+                            "stat": "gold",
+                            "amount": -1
+                          }
+                        ],
+                        "otherwise": []
+                      }
+                    ]
                   }
                 ]
               },
@@ -1672,10 +1884,45 @@
                 "maximum": 3,
                 "effects": [
                   {
-                    "type": "tax",
-                    "gold": 1,
-                    "health": 1,
-                    "alignment": "evil"
+                    "type": "group",
+                    "scope": "alignment",
+                    "alignment": "evil",
+                    "effects": [
+                      {
+                        "type": "conditional",
+                        "requirements": [
+                          {
+                            "stat": "gold",
+                            "minimum": 1
+                          }
+                        ],
+                        "onMatch": [],
+                        "otherwise": [
+                          {
+                            "type": "changeStat",
+                            "stat": "health",
+                            "amount": -1
+                          }
+                        ]
+                      },
+                      {
+                        "type": "conditional",
+                        "requirements": [
+                          {
+                            "stat": "gold",
+                            "minimum": 1
+                          }
+                        ],
+                        "onMatch": [
+                          {
+                            "type": "changeStat",
+                            "stat": "gold",
+                            "amount": -1
+                          }
+                        ],
+                        "otherwise": []
+                      }
+                    ]
                   }
                 ]
               },
@@ -1684,10 +1931,45 @@
                 "maximum": 4,
                 "effects": [
                   {
-                    "type": "tax",
-                    "gold": 1,
-                    "health": 1,
-                    "area": "dolny_krag"
+                    "type": "group",
+                    "scope": "ring",
+                    "ring": "dolny_krag",
+                    "effects": [
+                      {
+                        "type": "conditional",
+                        "requirements": [
+                          {
+                            "stat": "gold",
+                            "minimum": 1
+                          }
+                        ],
+                        "onMatch": [],
+                        "otherwise": [
+                          {
+                            "type": "changeStat",
+                            "stat": "health",
+                            "amount": -1
+                          }
+                        ]
+                      },
+                      {
+                        "type": "conditional",
+                        "requirements": [
+                          {
+                            "stat": "gold",
+                            "minimum": 1
+                          }
+                        ],
+                        "onMatch": [
+                          {
+                            "type": "changeStat",
+                            "stat": "gold",
+                            "amount": -1
+                          }
+                        ],
+                        "otherwise": []
+                      }
+                    ]
                   }
                 ]
               },
@@ -1696,10 +1978,45 @@
                 "maximum": 5,
                 "effects": [
                   {
-                    "type": "tax",
-                    "gold": 1,
-                    "health": 1,
-                    "area": "srodkowy_krag"
+                    "type": "group",
+                    "scope": "ring",
+                    "ring": "srodkowy_krag",
+                    "effects": [
+                      {
+                        "type": "conditional",
+                        "requirements": [
+                          {
+                            "stat": "gold",
+                            "minimum": 1
+                          }
+                        ],
+                        "onMatch": [],
+                        "otherwise": [
+                          {
+                            "type": "changeStat",
+                            "stat": "health",
+                            "amount": -1
+                          }
+                        ]
+                      },
+                      {
+                        "type": "conditional",
+                        "requirements": [
+                          {
+                            "stat": "gold",
+                            "minimum": 1
+                          }
+                        ],
+                        "onMatch": [
+                          {
+                            "type": "changeStat",
+                            "stat": "gold",
+                            "amount": -1
+                          }
+                        ],
+                        "otherwise": []
+                      }
+                    ]
                   }
                 ]
               },
@@ -1708,10 +2025,45 @@
                 "maximum": 6,
                 "effects": [
                   {
-                    "type": "tax",
-                    "gold": 1,
-                    "health": 1,
-                    "area": "gorny_krag"
+                    "type": "group",
+                    "scope": "ring",
+                    "ring": "gorny_krag",
+                    "effects": [
+                      {
+                        "type": "conditional",
+                        "requirements": [
+                          {
+                            "stat": "gold",
+                            "minimum": 1
+                          }
+                        ],
+                        "onMatch": [],
+                        "otherwise": [
+                          {
+                            "type": "changeStat",
+                            "stat": "health",
+                            "amount": -1
+                          }
+                        ]
+                      },
+                      {
+                        "type": "conditional",
+                        "requirements": [
+                          {
+                            "stat": "gold",
+                            "minimum": 1
+                          }
+                        ],
+                        "onMatch": [
+                          {
+                            "type": "changeStat",
+                            "stat": "gold",
+                            "amount": -1
+                          }
+                        ],
+                        "otherwise": []
+                      }
+                    ]
                   }
                 ]
               }
@@ -1918,9 +2270,6 @@
           {
             "type": "conditional",
             "requirements": [],
-            "alignments": [
-              "good"
-            ],
             "onMatch": [
               {
                 "type": "offerSpell",
@@ -1928,6 +2277,10 @@
                 "alignment": "any",
                 "count": 1
               }
+            ],
+            "otherwise": [],
+            "alignments": [
+              "good"
             ]
           }
         ],
@@ -2008,16 +2361,44 @@
                 "maximum": 6,
                 "effects": [
                   {
-                    "type": "petrify",
-                    "turns": 3,
-                    "marker": "podstawka.zdarzenia_9_dobry_zly_kamien_piony.r02_c01",
-                    "oneGold": "podstawka.zdarzenia_4.r02_c05",
-                    "deck": "encounters",
-                    "dropItems": true,
-                    "dropGold": true,
-                    "discardCompanions": true,
-                    "blockSpells": true,
-                    "preventHealthLoss": true
+                    "type": "group",
+                    "scope": "once",
+                    "effects": [
+                      {
+                        "type": "timedStatus",
+                        "marker": "podstawka.zdarzenia_9_dobry_zly_kamien_piony.r02_c01",
+                        "turns": 3,
+                        "restrictions": [
+                          "own_companions",
+                          "use_spells",
+                          "targeted_spell",
+                          "owner_health_loss",
+                          "take_turn",
+                          "player_encounter"
+                        ]
+                      },
+                      {
+                        "type": "moveInventory",
+                        "resource": "item",
+                        "drop": true
+                      },
+                      {
+                        "type": "dropStat",
+                        "stat": "gold",
+                        "card": "podstawka.zdarzenia_4.r02_c05"
+                      },
+                      {
+                        "type": "moveInventory",
+                        "resource": "companion",
+                        "drop": false
+                      },
+                      {
+                        "type": "skipTurns",
+                        "turns": 1,
+                        "includesCurrent": true,
+                        "target": "self"
+                      }
+                    ]
                   }
                 ]
               }
@@ -2067,14 +2448,20 @@
         "id": "podstawka.zdarzenia_6.r02_c03",
         "name": "Arondight",
         "description": "Miecz Lancelota użyty w walce dodaje właścicielowi 1 punkt Miecza, a w walce z Wilkołakiem – 2 punkty Miecza.",
-        "weaponBonuses": [
+        "combatOptions": [
           {
-            "amount": 1,
-            "opponent": null
-          },
-          {
-            "amount": 1,
-            "opponent": "podstawka.zdarzenia_2.r04_c05"
+            "label": "Użyj Arondight",
+            "stat": "power",
+            "bonuses": [
+              {
+                "amount": 1,
+                "opponent": null
+              },
+              {
+                "amount": 1,
+                "opponent": "podstawka.zdarzenia_2.r04_c05"
+              }
+            ]
           }
         ],
         "resolutionOrder": 5,
@@ -2137,9 +2524,18 @@
         "name": "Alchemik",
         "description": "Alchemik, jako twój Przyjaciel, może zamienić każdy z twoich Przedmiotów w złoto (1 Przedmiot zamienia się w 1 Sztukę cennego kruszcu). Proces ten jest nieodwracalny.",
         "resolutionOrder": 5,
+        "inventoryTrades": [
+          {
+            "resource": "item",
+            "stat": "gold",
+            "amount": 1,
+            "repeat": true
+          }
+        ],
+        "remainOnField": false,
         "collect": true,
         "isCompanion": true,
-        "goldPerItem": 1,
+        "effects": [],
         "image": "cards/podstawka/zdarzenia/przyjaciel/alchemik.png",
         "backImage": "catalog_export/7f2e217376151bf46e8ebd0872faad18658bc094a6bb10cf9a6d3e850f5fe3f1.png",
         "pawnImage": null
@@ -2149,10 +2545,13 @@
         "name": "Chochlik",
         "description": "Chochlik zostanie twoim Przyjacielem, jeżeli poświęcisz mu 1 punkt twojego Życia. Gdy to uczynisz, Chochlik będzie dodawał 2 punkty do twojej Magii. Ponadto, gdy będziesz chciał wziąć Zaklęcie, Przyjaciel pozwoli ci obejrzeć pierwsze 2 Karty ze stosu i wybrać tę, która najbardziej ci odpowiada.",
         "resolutionOrder": 5,
-        "ownedMagic": 2,
+        "ownedBonuses": {
+          "magic": 2
+        },
         "spellChoiceCount": 2,
         "optionalSpellSelection": true,
         "remainOnField": true,
+        "collect": false,
         "isCompanion": true,
         "effects": [
           {
@@ -2182,7 +2581,8 @@
         "description": "Po znalezieniu Drzewa, połóż przy nim 4 punkty Życia. Każdy, kto tu trafi, będzie mógł zjeść owoc odzyskując 1 punkt Życia i zmniejszając tym samym liczbę punktów przy Drzewie. Po wykorzystaniu 4 punktów, Drzewo usycha, należy odłożyć jego Kartę.",
         "resolutionOrder": 6,
         "remainOnField": true,
-        "healthStock": 4,
+        "stock": 4,
+        "stockStat": "health",
         "effects": [
           {
             "type": "choose",
@@ -2193,8 +2593,9 @@
                 "label": "Użyj",
                 "effects": [
                   {
-                    "type": "takeSourceHealth",
-                    "amount": 1
+                    "type": "takeStock",
+                    "amount": 1,
+                    "limitToInitial": true
                   }
                 ]
               }

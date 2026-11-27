@@ -11,10 +11,12 @@ internal sealed class MatchRules
 {
     private readonly Dictionary<string, StatSetup> _stats = new(StringComparer.Ordinal);
     private readonly Dictionary<string, DeckSetup> _decks = new(StringComparer.Ordinal);
+    private readonly HashSet<string> _cardIds;
     private readonly HandLimitSetup? _handLimit;
 
     public MatchRules(MatchSetup setup)
     {
+        _cardIds = (setup.Cards ?? Array.Empty<CardSetup>()).Select(card => card.Id).ToHashSet();
         foreach (var stat in setup.Stats ?? Array.Empty<StatSetup>())
         {
             if (stat is null || string.IsNullOrWhiteSpace(stat.Id) || string.IsNullOrWhiteSpace(stat.Name) ||
@@ -128,11 +130,17 @@ internal sealed class MatchRules
         return Array.AsReadOnly(copy);
     }
 
-    public IReadOnlyList<MatchEffect> FreezeEffects(IReadOnlyList<MatchEffect>? effects) =>
-        Array.AsReadOnly(effects?.Select(FreezeEffect).ToArray() ?? Array.Empty<MatchEffect>());
+    public IReadOnlyList<MatchEffect> FreezeEffects(IReadOnlyList<MatchEffect>? effects,
+        bool inventoryTarget = false, bool combatLoss = false, bool onArrival = false, bool inventoryLoss = false) =>
+        Array.AsReadOnly(effects?.Select(effect => FreezeEffect(effect, inventoryTarget, combatLoss, onArrival, inventoryLoss))
+            .ToArray() ?? Array.Empty<MatchEffect>());
 
-    private MatchEffect FreezeEffect(MatchEffect effect)
+    private MatchEffect FreezeEffect(MatchEffect effect, bool inventoryTarget = false, bool combatLoss = false,
+        bool onArrival = false, bool inventoryLoss = false)
     {
+        IReadOnlyList<MatchEffect> Children(IReadOnlyList<MatchEffect>? children) =>
+            FreezeEffects(children, inventoryTarget, combatLoss, onArrival, inventoryLoss);
+
         switch (effect)
         {
             case ChangeStatEffect change:
@@ -147,9 +155,9 @@ internal sealed class MatchRules
                     throw new ArgumentException("A challenge must have between one and twenty rolls.");
                 return challenge with
                 {
-                    OnSuccess = FreezeEffects(challenge.OnSuccess),
-                    OnFailure = FreezeEffects(challenge.OnFailure),
-                    OnTie = FreezeEffects(challenge.OnTie)
+                    OnSuccess = Children(challenge.OnSuccess),
+                    OnFailure = Children(challenge.OnFailure),
+                    OnTie = Children(challenge.OnTie)
                 };
             case ChooseEffect choice:
                 if (string.IsNullOrWhiteSpace(choice.Prompt) || choice.Options is not { Count: > 0 } ||
@@ -161,7 +169,7 @@ internal sealed class MatchRules
                 {
                     Options = Array.AsReadOnly(choice.Options.Select(option => option with
                     {
-                        Effects = FreezeEffects(option.Effects),
+                        Effects = Children(option.Effects),
                         Requirements = FreezeRequirements(option.Requirements)
                     }).ToArray())
                 };
@@ -171,7 +179,7 @@ internal sealed class MatchRules
                 if (trade.Give == trade.Receive || trade.GiveAmount <= 0 || trade.ReceiveAmount <= 0)
                     throw new ArgumentException("A trade needs two distinct stats and positive quantities.");
 
-                return trade with { OnUnavailable = FreezeEffects(trade.OnUnavailable) };
+                return trade with { OnUnavailable = Children(trade.OnUnavailable) };
             case RollTableEffect table:
                 if (table.Count is < 1 or > 100 || table.Sides is < 2 or > 1000 ||
                     table.Ranges is not { Count: > 0 } ||
@@ -191,32 +199,29 @@ internal sealed class MatchRules
                 return table with
                 {
                     Ranges = Array.AsReadOnly(ranges.Select(range => range with
-                        { Effects = FreezeEffects(range.Effects) }).ToArray())
+                        { Effects = Children(range.Effects) }).ToArray())
                 };
             case ConditionalEffect condition:
-                if (condition.OnMatch is null || condition.Requirements is null ||
-                    (condition.Requirements.Count == 0 && condition.Alignments is not { Count: > 0 }) ||
+                if (condition.AreaChanged && !onArrival || condition.OnMatch is null || condition.Requirements is null ||
+                    (condition.Requirements.Count == 0 && condition.Alignments is not { Count: > 0 } && !condition.AreaChanged) ||
                     condition.Alignments?.Any(alignment => alignment is not ("good" or "neutral" or "evil")) == true)
                     throw new ArgumentException("A conditional effect needs requirements and a matching branch.");
 
                 return condition with
                 {
                     Requirements = FreezeRequirements(condition.Requirements),
-                    OnMatch = FreezeEffects(condition.OnMatch),
-                    Otherwise = FreezeEffects(condition.Otherwise),
+                    OnMatch = Children(condition.OnMatch),
+                    Otherwise = Children(condition.Otherwise),
                     Alignments = Array.AsReadOnly(condition.Alignments?.ToArray() ?? Array.Empty<string>())
                 };
             case WinMatchEffect:
                 return effect;
             case SkipTurnsEffect skip when skip.Turns is > 0 and <= 100 && skip.Target is "self" or "all" or "ring":
                 return skip;
-            case TaxEffect tax when tax.Gold > 0 && tax.Health > 0 && (tax.Alignment is null) != (tax.Area is null):
-                RequireStat("gold");
-                RequireStat("health");
-                return tax;
             case HealEffect { Amount: > 0 }:
-            case TakeSourceHealthEffect { Amount: > 0 }:
                 RequireStat("health");
+                return effect;
+            case TakeStockEffect { Amount: > 0 }:
                 return effect;
             case RecruitSourceEffect recruit when recruit.HealthCost > 0:
                 RequireStat("health");
@@ -224,31 +229,35 @@ internal sealed class MatchRules
             case OfferSpellEffect offer:
                 ValidateDraw(offer.Deck, 1, isPrivate: true);
                 return offer;
-            case PetrifyEffect petrify when petrify.Turns is > 0 and <= 100:
-                RequireStat("gold");
-                ValidateDraw(petrify.Deck, 1, isPrivate: false);
-                return petrify;
-            case FortuneNatureEffect or SwampEffect or IgnoreFieldEffect:
+            case GroupEffect group when group.Scope == "players" || group.Scope == "alignment" &&
+                    group.Alignment is "good" or "neutral" or "evil" || group.Scope == "ring" && !string.IsNullOrEmpty(group.Ring):
+                if (!group.Effects.All(SupportsPlayerTarget))
+                    throw new ArgumentException("Unsupported action for a player group.");
+                return group with { Effects = Children(group.Effects) };
+            case GroupEffect group when group.Scope is "once" or "inventory" or "companion" or "item":
+                return group with { Effects = FreezeEffects(group.Effects, inventoryTarget || group.Scope != "once",
+                    combatLoss, onArrival, inventoryLoss) };
+            case TimedStatusEffect status when status.Turns is > 0 and <= 100 && _cardIds.Contains(status.Marker) &&
+                    status.Restrictions != null && status.Restrictions.All(value => value is "own_companions" or
+                        "use_spells" or "take_turn" or "player_encounter" or "targeted_spell" or "owner_health_loss"):
+                return status with { Restrictions = Array.AsReadOnly(status.Restrictions.ToArray()) };
+            case DropStatEffect drop when _cardIds.Contains(drop.Card):
+                RequireStat(drop.Stat);
+                return drop;
+            case MoveInventoryEffect { Resource: "companion" or "item" }:
+            case SetAlignmentEffect { Alignment: "good" or "neutral" or "evil" }:
+            case IgnoreFieldEffect:
+            case CancelInventoryLossEffect when inventoryLoss:
+            case CancelCombatLossEffect when combatLoss:
                 return effect;
-            case InventoryLossEffect loss when IsLossResource(loss.Resource):
+            case InventoryLossEffect loss when IsLossResource(loss.Resource) || inventoryTarget && loss.Resource == "selected":
                 return loss;
-            case CancelInventoryLossEffect:
-                return effect;
-            case CliffEffect:
-                RequireStat("health");
-                return effect;
-            case RavineEffect:
-                RequireStat("power");
-                RequireStat("health");
-                return effect;
-            case BridgeTrapEffect trap when trap.Destinations is { Count: 6 }:
-                RequireStat(trap.Stat);
-                return trap with { Destinations = Array.AsReadOnly(trap.Destinations.ToArray()) };
             case ExtraMoveEffect { Count: > 0 and <= 100 }:
-            case RelocateEffect { Destination.Length: > 0 }:
                 return effect;
-            case SellEquipmentEffect { Gold: > 0 }:
-                RequireStat("gold");
+            case RelocateEffect { Destination.Length: > 0 } relocation:
+                return relocation with { OnArrival = FreezeEffects(relocation.OnArrival, onArrival: true) };
+            case InventoryTradeEffect { Resource: "item" or "companion", Amount: > 0 } tradeItem:
+                RequireStat(tradeItem.Stat);
                 return effect;
             case ShopEffect shop when shop.Price >= 0 && _decks.TryGetValue(shop.Deck, out var stock) &&
                 stock.ReturnDiscarded && !stock.IsPrivate && stock.Cards.Contains(shop.Card):
@@ -259,6 +268,20 @@ internal sealed class MatchRules
         }
     }
 
+    public static bool SupportsPlayerTarget(MatchEffect effect) => effect switch
+    {
+        ChangeStatEffect { OtherPlayer: false } or SetAlignmentEffect or CancelCombatLossEffect => true,
+        RollTableEffect table => table.Ranges.All(row => row.Effects.All(SupportsPlayerTarget)),
+        ChooseEffect choice => choice.Options.All(row => row.Effects.All(SupportsPlayerTarget)),
+        GroupEffect { Scope: "once" } group => group.Effects.All(SupportsPlayerTarget),
+        ConditionalEffect condition => condition.OnMatch.All(SupportsPlayerTarget) &&
+            (condition.Otherwise?.All(SupportsPlayerTarget) ?? true),
+        _ => false
+    };
+
+    public IReadOnlyList<InventoryTradeEffect> FreezeTrades(IReadOnlyList<InventoryTradeEffect>? trades) =>
+        Array.AsReadOnly((trades ?? Array.Empty<InventoryTradeEffect>()).Select(trade => (InventoryTradeEffect)FreezeEffect(trade)).ToArray());
+
     public void ValidateDraw(string id, int count, bool isPrivate)
     {
         if (string.IsNullOrWhiteSpace(id) || !_decks.TryGetValue(id, out var deck) ||
@@ -266,7 +289,7 @@ internal sealed class MatchRules
             throw new ArgumentException($"Invalid deck reference or draw count for '{id}'.");
     }
 
-    private StatSetup RequireStat(string id)
+    public StatSetup RequireStat(string id)
     {
         if (string.IsNullOrWhiteSpace(id) || !_stats.TryGetValue(id, out var stat))
             throw new ArgumentException($"Unknown stat '{id}'.");

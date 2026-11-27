@@ -27,6 +27,19 @@
       "label": "Zostaw wszystkie wskazane karty",
       "type": "boolean",
       "default": false
+    },
+    "card": {
+      "type": "enum",
+      "label": "Karta za jednostkę złota",
+      "default": "unresolved",
+      "required": false,
+      "options": {
+        "unresolved": "Do opracowania"
+      },
+      "catalog": "cards",
+      "when": {
+        "resource": "gold"
+      }
     }
   }
 }
