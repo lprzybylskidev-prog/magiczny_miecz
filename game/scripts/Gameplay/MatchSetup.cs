@@ -35,6 +35,10 @@ public sealed record HandLimitSetup(string Stat, IReadOnlyList<HandLimitBand> Ba
 [JsonDerivedType(typeof(RavineEffect), "ravine")]
 [JsonDerivedType(typeof(BridgeTrapEffect), "bridgeTrap")]
 [JsonDerivedType(typeof(IgnoreFieldEffect), "ignoreField")]
+[JsonDerivedType(typeof(ExtraMoveEffect), "extraMove")]
+[JsonDerivedType(typeof(RelocateEffect), "relocate")]
+[JsonDerivedType(typeof(ShopEffect), "shop")]
+[JsonDerivedType(typeof(SellEquipmentEffect), "sellEquipment")]
 public abstract record MatchEffect;
 
 public sealed record ChangeStatEffect(string Stat, [property: JsonRequired] int Amount, bool OtherPlayer = false) : MatchEffect;
@@ -61,16 +65,20 @@ public sealed record ChallengeEffect(
 ) : MatchEffect;
 public sealed record EffectOption(
     string Label, IReadOnlyList<MatchEffect> Effects, IReadOnlyList<StatRequirement>? Requirements = null);
-public sealed record ChooseEffect(string Prompt, IReadOnlyList<EffectOption> Options, bool Optional = false) : MatchEffect;
+public sealed record ChooseEffect(string Prompt, IReadOnlyList<EffectOption> Options, bool Optional = false,
+    bool Repeat = false) : MatchEffect;
 public sealed record TradeEffect(
-    string Give, int GiveAmount, string Receive, int ReceiveAmount, IReadOnlyList<MatchEffect>? OnUnavailable = null)
+    string Give, int GiveAmount, string Receive, int ReceiveAmount, IReadOnlyList<MatchEffect>? OnUnavailable = null,
+    bool Repeat = false, bool LimitReceiveToInitial = false)
     : MatchEffect;
 public sealed record RollRange(int Minimum, int Maximum, IReadOnlyList<MatchEffect> Effects);
-public sealed record RollTableEffect(IReadOnlyList<RollRange> Ranges, int Sides = 6, int Count = 1) : MatchEffect;
+public sealed record RollTableEffect(IReadOnlyList<RollRange> Ranges, int Sides = 6, int Count = 1,
+    string? Context = null) : MatchEffect;
 public sealed record ConditionalEffect(
     IReadOnlyList<StatRequirement> Requirements,
     IReadOnlyList<MatchEffect> OnMatch,
-    IReadOnlyList<MatchEffect>? Otherwise = null
+    IReadOnlyList<MatchEffect>? Otherwise = null,
+    IReadOnlyList<string>? Alignments = null
 ) : MatchEffect;
 public sealed record WinMatchEffect : MatchEffect;
 public sealed record SkipTurnsEffect(int Turns, bool IncludesCurrent = false, string Target = "self") : MatchEffect;
@@ -89,21 +97,35 @@ public sealed record CliffEffect(int Maximum = 2) : MatchEffect;
 public sealed record RavineEffect(string Opponent, int Minimum = 4) : MatchEffect;
 public sealed record BridgeTrapEffect(string Stat, IReadOnlyList<string> Destinations) : MatchEffect;
 public sealed record IgnoreFieldEffect : MatchEffect;
+public sealed record ExtraMoveEffect(int Count) : MatchEffect;
+public sealed record RelocateEffect(string Destination, bool ExploreOnArrival, bool Optional = false) : MatchEffect;
+public sealed record ShopEffect(string Deck, string Card, int Price) : MatchEffect;
+public sealed record SellEquipmentEffect(int Gold, bool Repeat = false) : MatchEffect;
+internal sealed record RelocateToEffect(string Destination, bool ExploreOnArrival) : MatchEffect;
+internal sealed record ExecuteTradeEffect(TradeEffect Trade) : MatchEffect;
+internal sealed record SellEquipmentItemEffect(int Index, SellEquipmentEffect Sale) : MatchEffect;
 internal sealed record ResolveBridgeTrapEffect(BridgeTrapEffect Trap, int Bonus) : MatchEffect;
 internal sealed record ApplyRollResultEffect(RollTableEffect Table, int Result) : MatchEffect;
 internal sealed record ResolveCombatRollEffect(ChallengeEffect Challenge, int Roll) : MatchEffect;
 internal sealed record ResolveOpposedRollEffect(ChallengeEffect Challenge, int Roll, int OpposingRoll) : MatchEffect;
-internal sealed record MoveEventSpellEffect(DrawnCard Spell, DrawnCard Event, string Source, string Destination) : MatchEffect;
+internal sealed record CastSpellEffect(DrawnCard Spell, MatchEffect Outcome, int? Target = null) : MatchEffect;
+internal sealed record FieldCardSpellEffect(DrawnCard Event, string Source, string? Destination = null) : MatchEffect;
+internal sealed record HealPlayerEffect(int Player) : MatchEffect;
+internal sealed record SpellEffects(IReadOnlyList<MatchEffect> Effects) : MatchEffect;
+internal sealed record RelocatePlayerEffect(int Player, string Destination) : MatchEffect;
+internal sealed record DisplacePlayerEffect(int Player, DiceTrial Trial) : MatchEffect;
 internal sealed record LeaveInventoryEffect(int Player, int Index) : MatchEffect;
 internal sealed record SelectedInventoryLossEffect(int Index, string? Field = null) : MatchEffect;
 internal sealed record ContinueInventoryLossEffect(InventoryLossEffect Loss, IReadOnlyList<FieldEntryRule> Rules,
     int NextRule, int? Selected = null) : MatchEffect;
 internal sealed record KeepSpellEffect(DrawnCard Chosen, IReadOnlyList<DrawnCard> Unchosen) : MatchEffect;
-internal sealed record PlayerSpoilsEffect(bool WinnerIsActive, bool MayRepeat) : MatchEffect;
-internal sealed record TakeSpoilsEffect(int Winner, int Loser, string Kind, int Item, bool MayRepeat) : MatchEffect;
+internal sealed record PlayerSpoilsEffect(bool WinnerIsActive, bool MayRepeat, string Stat) : MatchEffect;
+internal sealed record TakeSpoilsEffect(int Winner, int Loser, string Kind, int Item, bool MayRepeat, string Stat,
+    int Amount = 1, bool Transfer = false) : MatchEffect;
+internal sealed record TakePlayerHealthEffect(int Winner, int Loser, int Amount, bool Transfer) : MatchEffect;
 
 [JsonConverter(typeof(JsonStringEnumConverter<HandTiming>))]
-public enum HandTiming { BeforeRoll, AfterEncounter, MoveEvent, CounterSpell }
+public enum HandTiming { BeforeRoll, AfterEncounter, MoveEvent, CounterSpell, RemoveEvent, RestorePlayer, ReplaceMovement, OpeningSpell }
 
 public sealed record CardSetup(
     string Id,
@@ -130,10 +152,12 @@ public sealed record CardSetup(
     IReadOnlyList<FieldEntryRule>? FieldEntryRules = null,
     int SpellChoiceCount = 0,
     IReadOnlyList<FieldEntryRule>? CardLossRules = null,
-    string? Image = null
+    string? Image = null,
+    string? EncounterKind = null
 );
 
-public sealed record DeckSetup(string Id, IReadOnlyList<string> Cards, bool IsPrivate = false, bool Shuffle = false);
+public sealed record DeckSetup(string Id, IReadOnlyList<string> Cards, bool IsPrivate = false, bool Shuffle = false,
+    bool ReturnDiscarded = false, bool RecycleDiscarded = false);
 public sealed record FieldDraw(string Deck, int Slots);
 public sealed record PlayerContestSetup(
     string Stat,
@@ -147,6 +171,12 @@ public sealed record WeaponBonus(int Amount, string? Opponent);
 public sealed record FieldBonus(string Field, int Amount, string? Stat);
 public sealed record FieldEntryRule(IReadOnlyList<string> Fields, IReadOnlyList<MatchEffect> Effects, int MinimumInventory = 0,
     string? LossResource = null);
+public sealed record DiceRange(int Minimum, int Maximum);
+public sealed record DiceTrial(int Count, int Sides, IReadOnlyList<DiceRange>? Success = null);
+public sealed record EncounterAbility(string Subject, bool Optional = false, bool NewlyDrawn = false, DiceTrial? VictoryRoll = null);
+public sealed record RollRetry(string Context, int Attempts);
+public sealed record LifeReward(string Stat, int Amount, bool Transfer = false);
+public sealed record EquipmentRecovery(string Field, string Card);
 
 public sealed record LocalPlayer(
     string Name,
@@ -160,7 +190,18 @@ public sealed record LocalPlayer(
     int SpellTheftCount = 0,
     bool CanRepeatAttack = false,
     IReadOnlyList<FieldEntryRule>? FieldEntryRules = null,
-    IReadOnlyList<FieldEntryRule>? CardLossRules = null
+    IReadOnlyList<FieldEntryRule>? CardLossRules = null,
+    string? CharacterCard = null,
+    int StartingSpells = 0,
+    int SpellReserve = 0,
+    bool SkipFieldFaceDown = false,
+    IReadOnlyList<EncounterAbility>? EncounterAbilities = null,
+    DiceTrial? SpellDefense = null,
+    RollRetry? FieldRollRetry = null,
+    DiceTrial? DisplaceDefeated = null,
+    LifeReward? CombatLifeReward = null,
+    int CompanionLife = 0,
+    IReadOnlyList<EquipmentRecovery>? EquipmentRecovery = null
 );
 
 public sealed record BoardPoint(float X, float Y);
@@ -204,5 +245,8 @@ public sealed record MatchSetup(
     string Description = "",
     IReadOnlyList<MatchTestPreset>? TestPresets = null,
     string? AlignmentMarker = null,
-    string? BoardImage = null
+    string? BoardImage = null,
+    bool CardsBeforeFieldEffects = false,
+    IReadOnlyList<LocalPlayer>? CharacterPool = null,
+    string? SpellDeck = null
 );

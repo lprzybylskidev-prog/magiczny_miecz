@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from .card_fields import ENEMIES
-from .catalog import REVIEW_STATUSES
+from .catalog import CATALOG_SOURCE, REVIEW_STATUSES
 from .ocr_service import PROJECT
 
 
@@ -19,6 +19,9 @@ TRIGGERS = {
     "after_movement": "Po zakończeniu ruchu", "on_spell": "Po rzuceniu zaklęcia",
     "before_spell_draw": "Przed dobraniem zaklęcia",
     "before_card_loss": "Przed utratą karty",
+    "before_explore": "Przed badaniem pola", "before_spell_effect": "Przed skutkiem zaklęcia",
+    "choose_spoils": "Przy wyborze skutku wygranej", "after_spoils": "Po wykonaniu skutku wygranej",
+    "instead_of_movement": "Zamiast zwykłego ruchu",
     "before_roll": "Przed rzutem", "after_roll": "Po rzucie", "before_combat": "Przed walką",
     "on_loss": "Przy utracie karty", "after_combat": "Po walce", "while_active": "Gdy obowiązuje",
 }
@@ -57,7 +60,9 @@ class MechanicBank:
     @classmethod
     def load(cls, directory: Path, catalogs: dict | None = None) -> "MechanicBank":
         definitions = {}
-        catalogs = catalogs if catalogs is not None else catalog_entries(read_json(ASSETS / "cards.json"), read_json(ASSETS / "boards.json"))
+        if catalogs is None:
+            catalogs = catalog_entries(read_json(CATALOG_SOURCE / "cards.json"),
+                                       read_json(CATALOG_SOURCE / "boards.json"))
         references = {
             scope: {row["id"]: f'{row["name"]} · {row["id"]}' for row in rows}
             for scope, rows in catalogs.items()
@@ -246,6 +251,23 @@ def rule_issues(actions: list) -> list[str]:
         for branch in entry.get("branches", []):
             issues.extend(rule_issues(branch["actions"]))
     return issues
+
+
+def unapproved_actions(actions: list) -> list[str]:
+    labels = {"pending": "do weryfikacji", "invalid": "błędna"}
+    issues = []
+    for action in actions:
+        status = action.get("review_status", "pending")
+        if status != "approved":
+            issues.append(f"{action['mechanic_id']} ({labels.get(status, status)})")
+        for branch in action.get("branches", []):
+            issues.extend(unapproved_actions(branch["actions"]))
+    return list(dict.fromkeys(issues))
+
+
+def require_approved_actions(entry: dict, actions: list) -> None:
+    if issues := unapproved_actions(actions):
+        raise ValueError(f"{entry['name']} — mechaniki bez zatwierdzenia: {', '.join(issues)}.")
 
 
 def migrate_action_statuses(assignments: dict) -> dict:

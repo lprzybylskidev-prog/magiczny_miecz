@@ -9,6 +9,7 @@
 
 ## Reguły gry i edytor
 
+- Przy niejasnej regule albo błędzie oryginalnej gry sprawdź ustalenia społeczności Magicznego Miecza przed pytaniem do właściciela. Zapisuj pochodzenie przyjętych korekt w opracowaniu zasad.
 - Zachowania kart, postaci i pól konfiguruj w edytorze przez przypisania z banku mechanik. Silnik wykonuje wspólne operacje, a konkretne efekty, parametry, warunki, kolejność i momenty uruchomienia wynikają z danych. Rdzeń zasad, np. limit zaklęć i przebieg tury, może być częścią kodu.
 - Najpierw sprawdź, czy regułę da się złożyć z istniejących elementów. Brak uzupełniaj wielokrotnego użytku akcją, parametrem, warunkiem, wyzwalaczem, modyfikatorem lub wyborem celu. Rozszerzaj bank na podstawie rzeczywistych reguł.
 - Każdy nowy element banku używany przez grę musi działać w edytorze i silniku. Sprawdź zapis oraz wykonanie reguły i dodaj automatyczny test na danych niezależnych od oryginalnej karty. Zgłaszaj konfiguracje, których silnik jeszcze nie wykonuje.
@@ -16,6 +17,7 @@
 
 ## Środowisko i lokalne narzędzia
 
+- Rozwijaj grę tak, aby ten sam projekt Godot .NET dało się skompilować i wyeksportować na Linuksa oraz Windowsa. Kod zależny od systemu izoluj za wspólnym interfejsem i zapewnij działające ścieżki dla obu platform.
 - Pracuj w uzgodnionym środowisku Godota. Konfiguracja VS Code w devcontainerze pomija automatyczną instalację rozszerzenia Codexa. Rozszerzenie instaluje ręcznie właściciel.
 - OCR, generowanie grafik i pozostałe zadania, dla których projekt ma lokalne modele lub narzędzia, zlecaj tym narzędziom. Codex przygotowuje wejścia, kolejkuje pracę, odbiera wyniki i sprawdza ich format oraz kompletność. Zapisuj pochodzenie wyniku oraz faktycznie użyte narzędzie, model lub workflow.
 - W razie awarii zgłoś problem i zachowaj diagnostykę. Samodzielne odczytywanie materiałów graficznych jako zastępstwo OCR, tworzenie grafiki przez Codexa lub skrypt oraz korzystanie z ImageGen lub innej usługi zewnętrznej w pipeline wymagają wyraźnej prośby użytkownika.

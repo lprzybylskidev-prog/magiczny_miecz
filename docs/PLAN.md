@@ -140,6 +140,10 @@ Bank obejmuje 71 definicji, 1661 przypisań na 647 kartach oraz 744 na 166 polac
 - [x] Zapisywać kolejne importy jako osobne wersje. Sprawdzić dwa importy, izolację zapisanych korekt i eksport JSON wybranej wersji do Godota.
 - [x] Dodać w edytorze przełączanie, oznaczanie i usuwanie wersji. Sprawdzić ochronę kilku wersji i zapis z dwóch otwartych widoków.
 - [x] Zastąpić notatki trzema ocenami akcji, także w wariantach. Sprawdzić migrację, zapis, filtrowanie eksportu reguł i czytelność formularza w Chromium.
+- [x] Ograniczyć eksport wybranej wersji do gotowej zawartości. Sprawdzić kartę, postać, pole, rewers, pionek, trasy oraz ponowny eksport po cofnięciu statusu.
+- [x] Zablokować zatwierdzenie elementu z niegotową mechaniką, także w tabelach i wyborach. Sprawdzić odmowę zapisu i zatrzymanie eksportu po zmianie oceny mechaniki.
+- [x] Usunąć metadane po imporcie i przenieść katalog źródłowy poza zasoby Godota. Porównać przypisania mechanik, utworzyć świeżą bazę edytora i uruchomić grę z pozostałymi zasobami.
+- [x] Usunąć eksport scenariuszy z edytora. Sprawdzić w Chromium przycisk eksportu katalogu oraz odpowiedzi 404 z dawnych tras scenariuszy.
 
 ### Uzupełnienie — czytelność formularzy i nawigacji
 
@@ -182,7 +186,27 @@ Bank obejmuje 71 definicji, 1661 przypisań na 647 kartach oraz 744 na 166 polac
 - [x] Udostępnić pierwszą partię bezpośrednio w menu gry. Sprawdzić planszę, pozycje graczy, pole celu, wskazania legalnego ruchu i awers odkrytej karty.
 - [x] Przejść pełną partię w oknie Godota przez zwykłe akcje z menu do wyniku. Sprawdzić także rozpoczęcie rewanżu.
 
-Dwie osoby mogą rozpocząć i skończyć uproszczoną partię na jednym komputerze. Dolny Krąg przeszedł od menu do wygranej przy Studni Wieczności. [Uruchomienie i zakres partii](ROZGRYWKA.md#karty-testowe-podstawki)
+Dwie osoby mogły przejść wariant techniczny Dolnego Kręgu do wyniku przy Studni Wieczności. Etap 5 trwa dalej. Etap 6 czeka na dopracowanie gry lokalnej.
+
+- [x] Zastąpić wybór wariantów przyciskiem „Nowa gra”. W Godocie sprawdzić ekran ustawień dwóch graczy ludzkich, zmianę postaci, podgląd kart, danych startowych i przejście do partii.
+- [x] Rozpoczynać partię na polach MGR i ograniczyć wszystkie drogi do Dolnego Kręgu. Sprawdzić obie kolejności postaci, legalne kierunki i brak celu testowego przy Studni Wieczności.
+- [x] Wykonać przypisania wszystkich pól Dolnego Kręgu. Sprawdzić dobieranie, rzuty, walki, usługi, naturę, dodatkowy ruch i przeniesienie przez edytor, eksport i testy deterministyczne. Zapisać przyjęte interpretacje i ograniczenia.
+  - [x] Uzgodnić tabelę Czarownicy z materiałem społeczności, zapisać opis i przypisanie w edytorze. Sprawdzić sześć wyników, obie opcje zmiany statystyk i sumę kontrolną grafiki planszy. [Korekta Osady](ZASADY_ZRODLOWE.md#czarownica-w-osadzie)
+- [x] Przygotować listę miejsc dla 2–6 graczy i osobny wybór postaci. W Godocie sprawdzić dodawanie, usuwanie, anulowanie, zachowanie wyborów i blokadę startu przy pustym miejscu.
+- [x] Dodać sześć postaci z kart podstawki i przypisaniami z Banku Mechanik. Sprawdzić pola MGR, statystyki, efekty startowe i wykonanie zdolności. Zdolności zależne od pól i rodzaju walki sprawdzić także na danych syntetycznych. [Pula postaci](ROZGRYWKA.md#postacie-dostępne-w-nowej-grze)
+- [x] Sprawdzić pełną kolejkę sześciu graczy, wybór celu na wspólnym polu, rozliczenie starcia i kolejność reakcji na zaklęcie.
+- [ ] W późniejszym terminie podłączyć „Nową grę” bezpośrednio do zatwierdzonego katalogu. Sprawdzić Dolny Krąg, wybór postaci, budowę talii i dostępność nowej zatwierdzonej karty po zwykłym eksporcie.
+- [ ] Po sprawdzeniu ekranu ustawień, postaci i zasad pól przejść do widoku mapy.
+
+### Ustawienia wyświetlania
+
+- [x] Dodać tryby okna, wybór monitora i rozmiaru oraz skrót Alt+Enter. Sprawdzić trzy tryby i odłączenie ekranu na X11 oraz obsługiwane tryby na natywnym Waylandzie.
+- [x] Zapisać zatwierdzone ustawienia w `user://`. Sprawdzić wartości domyślne, uszkodzony plik, ponowny start i automatyczne cofnięcie po 15 sekundach.
+- [x] Udostępnić ustawienia z menu i partii. Sprawdzić sześć skal HUD, reakcję na odmowę VSync, limit FPS oraz zachowanie stanu partii.
+- [x] Sprawdzić układ w 13 rozmiarach i obejrzeć zrzuty sześciu proporcji. Sprawdzić planszę, podgląd karty i dostępność dialogów. Zapisać [wyniki i ograniczenia](OPRAWA.md#ustawienia-wyświetlania).
+- [x] Zastąpić formularz w oknie sceną „Opcje” z górnymi zakładkami. Sprawdzić otwarcie z menu i partii, wypełnienie widoku, powrót do tury i potwierdzenie zmian.
+- [x] Umieścić „Opcje” i „Wyjdź z gry” na liście akcji menu głównego. Sprawdzić zamknięcie procesu z zapisem bieżącego rozmiaru okna.
+- [ ] Sprawdzić eksport i działanie okna na Windowsie. Potwierdzić VSync na sterowniku z obsługą przełączania i przejścia między fizycznymi monitorami o różnych DPI.
 
 ## 6. Tryb deweloperski
 

@@ -10,6 +10,18 @@ Każdy nowy wpis zawiera datę, zakres, uzgodnioną decyzję, powód lub skutek 
 
 **Zmiana.** Właściciel przekazał wstępny dobór Codexowi i wskazał kolejność katalogu jako kryterium. Zakres obejmuje po dwie pozycje, z wyjątkiem pojedynczych wpisów Charakteru i Kamienia. Zmiana zastępuje wcześniejsze ustalenie o wyborze przez właściciela. Sam dobór ma status listy do przeglądu. [Bieżące ustalenia](ROZGRYWKA.md#zakres-pierwszej-wersji-i-kolejność-trybów)
 
+## 27 listopada 2026 — dopracowanie partii przed etapem 6
+
+**Decyzja.** Po przejściu próbnej partii właściciel pozostawił projekt w etapie 5. Menu gry zaczyna od „Nowej gry”, wyboru dwóch graczy ludzkich i postaci, a rozgrywka obejmuje pełny obieg pól Dolnego Kręgu. Po tym zakresie zajmiemy się widokiem mapy. Dotychczasowe scenariusze zachowujemy do testów technicznych. [Plan etapu 5](PLAN.md#5-pierwsza-grywalna-partia-lokalna) · [Uruchomienie](ROZGRYWKA.md#nowa-gra-w-dolnym-kręgu)
+
+## 27 listopada 2026 — tabela Czarownicy w Osadzie
+
+**Zmiana.** Poprzedni opis odwzorowywał dwukrotnie podany wynik 2 z oryginalnej planszy, więc ten przypadek pozostawał otwarty. Właściciel przyjął tabelę opracowaną przez społeczność w 2007 r. jako świadomą korektę oryginalnego błędu. Wdrożono wybór straty przy 1–2 i wybór premii przy 3–4. Podstawą decyzji jest reguła społeczności. Oficjalna errata wydawcy nie była podstawą tej zmiany. Zachowano oryginalną grafikę, surowy OCR oraz pozostałe zasady Osady. Przy kolejnych niejasnościach przegląd ustaleń społeczności poprzedza pytanie do właściciela. [Tabela w dokumentacji](ZASADY_ZRODLOWE.md#czarownica-w-osadzie) · [Dyskusja społeczności, pkt 13](https://forum.magiaimiecz.eu/viewtopic.php?start=250&t=1192)
+
+## 27 listopada 2026 — miejsca graczy i osobny wybór postaci
+
+**Zmiana.** Poprzedni ekran przydzielał od razu Awanturnika i Barbarzyńcę i pokazywał dwie karty w konfiguracji. Właściciel ustalił dwa puste miejsca na start, zakres 2–6 osób i osobny ekran wyboru. Karty są unikatowe w obrębie partii. Zatwierdzenie przydziela postać do jednego miejsca, a anulowanie zachowuje poprzedni wybór. Do puli dołączono sześć kart podstawki z polami MGR w Dolnym Kręgu. [Ustawienia i postacie](ROZGRYWKA.md#nowa-gra-w-dolnym-kręgu)
+
 ## Środowisko uruchamiane etapami
 
 **Zmiana.** Pierwsza wersja środowiska obejmuje devcontainer, Godota i połączenie z edytorem hosta. OCR uruchomimy przy obróbce kart, a ComfyUI przy oprawie. Rozszerzenie Codexa właściciel instaluje ręcznie ze względu na problemy z automatyczną instalacją w devcontainerze. [Środowisko](SRODOWISKO.md)
@@ -132,3 +144,17 @@ Uzgodniono rzut obronny Barbarzyńcy przed stratą na Bagnach, utratę tury tylk
 ## 27 listopada 2026 — zdarzenie utraty karty
 
 Ochronę Barbarzyńcy oraz Kija i Sznura pierwotnie uruchamiano przy wejściu na pole. Sukces pomijał instrukcję pola, ponieważ pola przewidywały samą stratę karty. Ochrona reaguje teraz na wspólne zdarzenie przed utratą karty. Dzięki temu działa również w instrukcji zawierającej dalsze skutki. [Opis partii testowej](ROZGRYWKA.md#karty-testowe-podstawki) · [Zasady architektury](../AGENTS.md#reguły-gry-i-edytor)
+
+## 27 listopada 2026 — pełnoekranowa scena opcji
+
+Pierwsza implementacja pokazywała ustawienia wyświetlania w małym, osadzonym oknie. Właściciel doprecyzował docelową nawigację. „Opcje” otwierają osobną scenę wypełniającą obszar gry, z zakładkami nad formularzem. Pierwsza zakładka to „Wyświetlanie”. Powrót prowadzi do poprzedniego widoku, również po otwarciu z trwającej partii. [Układ sceny](OPRAWA.md#ustawienia-wyświetlania)
+
+W menu głównym „Opcje” należą do listy akcji obok „Nowa gra” i „Wyjdź z gry”. Podczas partii przycisk „Opcje” jest nad panelem akcji. [Menu główne](OPRAWA.md#motyw-interfejsu-menu-i-okładki)
+
+## 27 listopada 2026 — eksport zatwierdzonego katalogu
+
+Eksport wcześniej kopiował całą wybraną wersję z grafikami. Właściciel ustalił, że eksport obejmuje zatwierdzone elementy, których wszystkie przypisane akcje są zatwierdzone. Pełny katalog początkowy z grafikami jest źródłem edytora poza projektem Godota. Usunięto przycisk „Partia testowa” z edytora. Scenariusz regresji można odtworzyć z terminala. Właściciel potwierdził gotowość wcześniej przygotowanych 26 kart i polecił zatwierdzić ich przypisania. [Eksport i statusy](NARZEDZIA.md#wersje-katalogu-i-eksport-do-godota)
+
+## 27 listopada 2026 — wycofanie eksportu scenariuszy z edytora
+
+Edytor udostępniał osobny eksport Dolnego Kręgu aktualizujący pulę „Nowej gry”. Właściciel polecił usunąć tę funkcję z edytora i odłożył przebudowę gry. Docelowo „Nowa gra” pobiera zawartość Dolnego Kręgu z zatwierdzonego katalogu. [Plan etapu 5](PLAN.md#5-pierwsza-grywalna-partia-lokalna)

@@ -6,16 +6,17 @@ Obowiązujące ustalenia o materiałach wejściowych, grafikach i katalogu danyc
 
 | Katalog | Przeznaczenie |
 | --- | --- |
-| `game/assets/` | Gotowe zasoby używane w Godocie, w tym zaakceptowane grafiki i gotowe sceny wielokrotnego użytku, jeśli gra z nich korzysta. |
+| `game/assets/` | Zasoby bieżącej gry, bank mechanik i eksport zatwierdzonych rekordów. |
+| `asset_sources/katalog/` | Pełny katalog początkowy edytora z wycinkami kart, renderami plansz i przypisaniami. |
 | `asset_sources/skany/` | Materiały wejściowe z podziałem na podstawkę, dodatki i osobny katalog rewersów. |
 | `asset_sources/koncepcje/` | Grafiki koncepcyjne, warianty i materiały referencyjne. |
 | `asset_sources/pliki_robocze/` | Pliki do dalszej obróbki, w tym edytowalne materiały i robocze prefabrykaty. |
 
-Projekt Godot będzie w `game/`. Po zatwierdzeniu wyniku potrzebny plik trafia do `game/assets/`. Skany PDF i JPG pozostają materiałami wejściowymi.
+Projekt Godot jest w `game/`. Po zatwierdzeniu wyniku potrzebny plik trafia do `game/assets/`. Godot może lokalnie odtworzyć pliki `.import`, które Git pomija w tym katalogu.
 
 Nazwy plików i katalogów zasobów stosują `snake_case`. Używamy małych liter ASCII, cyfr i podkreśleń. Kropka oddziela rozszerzenie, np. `karty_grodu_1.pdf` albo `ksiazecy_edykt.png`. Nazwy widoczne dla gracza zachowują polskie znaki.
 
-Grafiki w `game/assets/cards/` układamy według zestawu, kategorii i dostępnego podtypu. Przykładowe ścieżki to `grod/zdarzenia/spotkanie/ksiazecy_edykt.png` i `podstawka/postacie/awanturnik.png`. Obie strony pionka leżą w `postacie/pionki/` danego zestawu. Wspólne rewersy leżą w `wspolne/` w katalogach odpowiednich kategorii.
+Grafiki katalogu początkowego w `asset_sources/katalog/cards/` układamy według zestawu, kategorii i dostępnego podtypu. Przykładowe ścieżki to `grod/zdarzenia/spotkanie/ksiazecy_edykt.png` i `podstawka/postacie/awanturnik.png`. Obie strony pionka leżą w `postacie/pionki/` danego zestawu. Wspólne rewersy leżą w `wspolne/` w katalogach odpowiednich kategorii.
 
 Nazwa PNG pochodzi z nazwy karty ustalonej podczas importu. Przy tej samej nazwie w jednym katalogu wariant może otrzymać przyrostek ze statystyką, np. `straz_miecz_5.png`, lub z numerem wariantu. Arkusz i położenie wycinka są zapisane w `source` i identyfikatorze karty.
 
@@ -51,7 +52,7 @@ Rozmiary wynikają z pomiarów awersów i rewersów w rozdzielczości zbliżonej
 
 ## Katalog JSON i pochodzenie rekordów
 
-Katalog kart jest w `game/assets/cards.json`, a PNG w `game/assets/cards/`. Każdy wpis ma stały identyfikator kodowy, zestaw, rodzaj elementu, nazwę oraz ścieżkę do grafiki. Identyfikator awersu korzysta z klucza arkusza, wiersza i kolumny, dzięki czemu korekta OCR nie zmienia odwołań. Dla kart zapisujemy też stronę i powiązanie z dostępnym rewersem. Źródło wskazuje skan i pozycję na arkuszu.
+Pełny katalog kart jest w `asset_sources/katalog/cards.json`, a PNG w `asset_sources/katalog/cards/`. Każdy wpis ma stały identyfikator kodowy, zestaw, rodzaj elementu, nazwę oraz ścieżkę do grafiki. Identyfikator awersu korzysta z klucza arkusza, wiersza i kolumny, dzięki czemu korekta OCR nie zmienia odwołań. Dla kart zapisujemy też stronę i powiązanie z dostępnym rewersem. Źródło wskazuje skan i pozycję na arkuszu.
 
 ```json
 {
@@ -95,7 +96,7 @@ Wgrane grafiki trafiają do katalogu grafik wersji jako PNG nazwane sumą SHA-25
 
 ## Plansze i definicje pól
 
-[Katalog plansz](../game/assets/boards.json) obejmuje wszystkie pięć plansz z lokalnych skanów. Rozszerzenie Magia dostarcza karty do istniejących plansz.
+[Katalog plansz](../asset_sources/katalog/boards.json) obejmuje wszystkie pięć plansz z lokalnych skanów. Rozszerzenie Magia dostarcza karty do istniejących plansz.
 
 | Plansza | Identyfikator | Liczba pól |
 | --- | --- | ---: |
@@ -114,7 +115,7 @@ Dla każdego pola zapisujemy:
 - Połączenia z następnymi polami zwykłego ruchu, również gdy kierunek określa rzut, jak w Krypcie, albo plansza narzuca kierunek, jak w Labiryncie.
 - Status przeglądu pola `pending`, `approved` lub `invalid`, niezależny od zapisu korekty OCR. Pierwszy import ustawia `pending`.
 
-Grafiki w `game/assets/boards/` są pełnymi renderami PDF-ów w 300 DPI zapisanymi jako JPEG. Podstawka jest obrócona o 90° przeciwnie do ruchu wskazówek zegara. Współrzędne klikalnego `polygon` i punktu `pawn` odnoszą się do gotowej grafiki, od jej lewego górnego rogu. `source.box` w polu odnosi się do nieobróconego renderu PDF-u. `source.ocr_rotation` podaje dodatkowy obrót samego wycinka. Identyfikator złożony z identyfikatora planszy i pola pozostaje stały po korekcie tekstu. Zduplikowane nadruki, np. „Ruchome Skały”, mają osobne identyfikatory. W Grodzie obrys obejmuje tabliczkę lub nadruk wskazujący pole. Obszary podstawki odpowiadają kręgom z instrukcji i Kamiennemu Mostowi.
+Grafiki w `asset_sources/katalog/boards/` są pełnymi renderami PDF-ów w 300 DPI zapisanymi jako JPEG. Podstawka jest obrócona o 90° przeciwnie do ruchu wskazówek zegara. Współrzędne klikalnego `polygon` i punktu `pawn` odnoszą się do gotowej grafiki, od jej lewego górnego rogu. `source.box` w polu odnosi się do nieobróconego renderu PDF-u. `source.ocr_rotation` podaje dodatkowy obrót samego wycinka. Identyfikator złożony z identyfikatora planszy i pola pozostaje stały po korekcie tekstu. Zduplikowane nadruki, np. „Ruchome Skały”, mają osobne identyfikatory. W Grodzie obrys obejmuje tabliczkę lub nadruk wskazujący pole. Obszary podstawki odpowiadają kręgom z instrukcji i Kamiennemu Mostowi.
 
 `links` łączy następne pola zwykłego ruchu w tym samym obszarze i na tej samej planszy. `start` i `end` określają kierunek, a `two_way` pozwala przejść w obie strony. `kind` to `path` dla następnego pola lub `wrap` dla przejścia na przeciwległy brzeg Krypty. W Krypcie kierunek i wynik rzutu mają osobne pola `direction` i `roll`. Przy wyniku 5 Postać pozostaje na miejscu, a przy 6 wybiera kierunek.
 

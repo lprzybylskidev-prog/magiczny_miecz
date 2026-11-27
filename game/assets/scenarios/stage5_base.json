@@ -1,5 +1,4 @@
 {
-  "description": "Cel testowy: zbadaj dwa pola z dobieraniem i zakończ turę przy Studni Wieczności. Wyposażenie startowe i Władca Zdarzeń na ręce Awanturnika służą do testów kart.",
   "players": [
     {
       "name": "Awanturnik",
@@ -8,10 +7,10 @@
         "power": 3,
         "magic": 3
       },
+      "alignment": "neutral",
       "initialCards": [
         "podstawka.wyposazenie.r01_c01"
       ],
-      "alignment": "neutral",
       "spellTheftCount": 1,
       "combatRollRule": {
         "stat": "power",
@@ -34,10 +33,10 @@
         "power": 5,
         "magic": 1
       },
+      "alignment": "neutral",
       "initialCards": [
         "podstawka.wyposazenie.r01_c03"
       ],
-      "alignment": "neutral",
       "canRepeatAttack": true,
       "fieldEntryRules": [
         {
@@ -1085,7 +1084,7 @@
           "direction": "forward"
         }
       ],
-      "description": "”.- Wróżbitę: rzuć kostką 1 - zyskujesz 1 Zaklęcie; 2 - zc\nb Zaklęty w Kamień; 3 - jeżeli jesteś Zły stajesz się Dobry\nY jesteś Chaotyczny stajesz się Zły; 4-6 zostałeś zignorc\n» Lichwiarza - możesz wymienić dowolne Przedmioty n\nIL. (odłóż ic i weź po 1 Sz Zaza każd x ©",
+      "description": "Możesz odwiedzić Wróżbitę lub Lichwiarza. U Wróżbity rzuć kostką. 1: zyskujesz zaklęcie. 2: zamieniasz się w kamień. 3: zmieniasz naturę ze złej na dobrą albo z chaotycznej na złą. 4–6: zostajesz zignorowany. Lichwiarz płaci 1 sztukę złota za każdy oddany przedmiot.",
       "isFinish": false,
       "area": "dolny_krag",
       "pawn": {
@@ -1178,7 +1177,7 @@
           "direction": "forward"
         }
       ],
-      "description": "Możesz odwiedzić Czarownicę, Płatnerza lub Medyka. U Czarownicy rzuć kostką. 1–2 — tracisz 1 punkt Miecza. 2 — zyskujesz 1 punkt Miecza lub Magii. 3–4 — zyskujesz 1 punkt Magii lub Miecza. 5 — zyskujesz Zaklęcie. 6 — zostajesz zignorowany. [W odczycie planszy wynik 2 występuje dwukrotnie.] U Płatnerza miecz kosztuje 2 Sztuki Złota, sztylet 3, a hełm 1. Medyk przywraca punkt Życia za każdą Sztukę Złota.\nW tym teście instrukcja pola służy do podglądu.",
+      "description": "Możesz odwiedzić Czarownicę, Płatnerza lub Medyka. U Czarownicy rzuć kostką. 1–2 — wybierz, czy tracisz 1 punkt Miecza, czy Magii. 3–4 — wybierz, czy zyskujesz 1 punkt Miecza, czy Magii. 5 — zyskujesz 1 Zaklęcie. 6 — zostajesz zignorowany (brak efektu). U Płatnerza miecz kosztuje 2 Sztuki Złota, sztylet 3, a hełm 1. Medyk przywraca punkt Życia za każdą Sztukę Złota.\nW tym teście instrukcja pola służy do podglądu.",
       "isFinish": false,
       "area": "dolny_krag",
       "pawn": {
@@ -1651,26 +1650,6 @@
       }
     ]
   },
-  "testPresets": [
-    {
-      "name": "Górny Krąg · Bagna i Urwisko",
-      "starts": [
-        "podstawka.dolina_czaszek",
-        "podstawka.ruchome_skaly_polnoc"
-      ],
-      "finish": "podstawka.rownina_traw",
-      "swapEquipment": true
-    },
-    {
-      "name": "Kamienny Most · Czarodziejska Kość",
-      "starts": [
-        "podstawka.wejscie_zachod",
-        "podstawka.wejscie_wschod"
-      ],
-      "finish": "podstawka.zamek_bestii",
-      "extraItem": "podstawka.zdarzenia_6.r02_c04"
-    }
-  ],
   "stats": [
     {
       "id": "power",
@@ -2391,6 +2370,27 @@
         "podstawka.wyposazenie_i_zaklecia.r03_c01"
       ],
       "isPrivate": true
+    }
+  ],
+  "description": "Cel testowy: zbadaj dwa pola z dobieraniem i zakończ turę przy Studni Wieczności. Wyposażenie startowe i Władca Zdarzeń na ręce Awanturnika służą do testów kart.",
+  "testPresets": [
+    {
+      "name": "Górny Krąg · Bagna i Urwisko",
+      "starts": [
+        "podstawka.dolina_czaszek",
+        "podstawka.ruchome_skaly_polnoc"
+      ],
+      "finish": "podstawka.rownina_traw",
+      "swapEquipment": true
+    },
+    {
+      "name": "Kamienny Most · Czarodziejska Kość",
+      "starts": [
+        "podstawka.wejscie_zachod",
+        "podstawka.wejscie_wschod"
+      ],
+      "finish": "podstawka.zamek_bestii",
+      "extraItem": "podstawka.zdarzenia_6.r02_c04"
     }
   ],
   "boardImage": "boards/podstawka.jpg"

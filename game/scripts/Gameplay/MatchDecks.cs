@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace MagicznyMiecz.Gameplay;
 
@@ -15,6 +16,7 @@ internal sealed class DrawnCard(MatchDeck? deck, CardSetup card)
     public CardSetup Card { get; } = card;
     public int HealthStock { get; set; } = card.HealthStock;
     public bool Recruited { get; set; }
+    public bool Revealed { get; set; } = true;
 }
 
 internal sealed class MatchDeck
@@ -22,11 +24,17 @@ internal sealed class MatchDeck
     private readonly Queue<CardSetup> _available;
     private readonly List<CardSetup> _discarded = new();
     private readonly HashSet<string> _cardIds;
+    private readonly bool _returnDiscarded;
+    private readonly Random _random;
+    private readonly bool _recycleDiscarded;
 
     public MatchDeck(DeckSetup setup, CardSetup[] cards, Random random)
     {
         Id = setup.Id;
         IsPrivate = setup.IsPrivate;
+        _returnDiscarded = setup.ReturnDiscarded;
+        _recycleDiscarded = setup.RecycleDiscarded;
+        _random = random;
         if (setup.Shuffle)
             random.Shuffle(cards);
         _available = new Queue<CardSetup>(cards);
@@ -35,19 +43,52 @@ internal sealed class MatchDeck
 
     public string Id { get; }
     public bool IsPrivate { get; }
+    public bool IsEquipmentStock => _returnDiscarded;
     public DeckStatus Status => new(Id, _available.Count, _discarded.Count);
     public bool Contains(string cardId) => _cardIds.Contains(cardId);
 
-    public void DrawInto(List<DrawnCard> destination, int count)
+    public void DrawInto(List<DrawnCard> destination, int count, bool revealed = true)
     {
-        while (count > 0 && _available.TryDequeue(out var card))
+        while (count > 0)
         {
-            destination.Add(new DrawnCard(this, card));
+            if (_available.Count == 0 && _recycleDiscarded && _discarded.Count > 0)
+            {
+                var cards = _discarded.ToArray();
+                _discarded.Clear();
+                _random.Shuffle(cards);
+                foreach (var recycled in cards)
+                    _available.Enqueue(recycled);
+            }
+            if (!_available.TryDequeue(out var card))
+                break;
+            destination.Add(new DrawnCard(this, card) { Revealed = revealed });
             count--;
         }
     }
 
-    public void Discard(CardSetup card) => _discarded.Add(card);
+    public bool HasAvailable(string id) => _available.Any(card => card.Id == id);
+
+    public bool Take(string id)
+    {
+        var taken = false;
+        for (var index = _available.Count; index > 0; index--)
+        {
+            var card = _available.Dequeue();
+            if (!taken && card.Id == id)
+                taken = true;
+            else
+                _available.Enqueue(card);
+        }
+        return taken;
+    }
+
+    public void Discard(CardSetup card)
+    {
+        if (_returnDiscarded)
+            _available.Enqueue(card);
+        else
+            _discarded.Add(card);
+    }
 
     public void ReturnToTop(CardSetup card)
     {

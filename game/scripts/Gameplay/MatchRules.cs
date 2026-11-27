@@ -95,7 +95,8 @@ internal sealed class MatchRules
         var minimum = give.UseInitialAsMinimum ? initial[effect.Give] : give.Minimum;
         var remaining = (long)current[effect.Give] - effect.GiveAmount;
         var received = (long)current[effect.Receive] + effect.ReceiveAmount;
-        if (remaining < minimum || received > receive.Maximum)
+        var maximum = effect.LimitReceiveToInitial ? initial[effect.Receive] : receive.Maximum;
+        if (remaining < minimum || received > maximum)
             return null;
 
         return new ReadOnlyDictionary<string, int>(new Dictionary<string, int>(current, StringComparer.Ordinal)
@@ -152,6 +153,7 @@ internal sealed class MatchRules
                 };
             case ChooseEffect choice:
                 if (string.IsNullOrWhiteSpace(choice.Prompt) || choice.Options is not { Count: > 0 } ||
+                    (choice.Repeat && !choice.Optional) ||
                     choice.Options.Any(option => option is null || string.IsNullOrWhiteSpace(option.Label) || option.Effects is null))
                     throw new ArgumentException("A choice needs a prompt and labeled options with effects.");
 
@@ -190,14 +192,17 @@ internal sealed class MatchRules
                         { Effects = FreezeEffects(range.Effects) }).ToArray())
                 };
             case ConditionalEffect condition:
-                if (condition.Requirements is not { Count: > 0 } || condition.OnMatch is null)
+                if (condition.OnMatch is null || condition.Requirements is null ||
+                    (condition.Requirements.Count == 0 && condition.Alignments is not { Count: > 0 }) ||
+                    condition.Alignments?.Any(alignment => alignment is not ("good" or "neutral" or "evil")) == true)
                     throw new ArgumentException("A conditional effect needs requirements and a matching branch.");
 
                 return condition with
                 {
                     Requirements = FreezeRequirements(condition.Requirements),
                     OnMatch = FreezeEffects(condition.OnMatch),
-                    Otherwise = FreezeEffects(condition.Otherwise)
+                    Otherwise = FreezeEffects(condition.Otherwise),
+                    Alignments = Array.AsReadOnly(condition.Alignments?.ToArray() ?? Array.Empty<string>())
                 };
             case WinMatchEffect:
                 return effect;
@@ -237,6 +242,16 @@ internal sealed class MatchRules
             case BridgeTrapEffect trap when trap.Destinations is { Count: 6 }:
                 RequireStat(trap.Stat);
                 return trap with { Destinations = Array.AsReadOnly(trap.Destinations.ToArray()) };
+            case ExtraMoveEffect { Count: > 0 and <= 100 }:
+            case RelocateEffect { Destination.Length: > 0 }:
+                return effect;
+            case SellEquipmentEffect { Gold: > 0 }:
+                RequireStat("gold");
+                return effect;
+            case ShopEffect shop when shop.Price >= 0 && _decks.TryGetValue(shop.Deck, out var stock) &&
+                stock.ReturnDiscarded && !stock.IsPrivate && stock.Cards.Contains(shop.Card):
+                RequireStat("gold");
+                return shop;
             default:
                 throw new ArgumentException("The scenario contains an unsupported effect.");
         }

@@ -1,0 +1,230 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using MagicznyMiecz.Gameplay;
+
+internal static class LowerRingChecks
+{
+    public static void Run(string path, string? editedPath = null)
+    {
+        var options = new JsonSerializerOptions(JsonSerializerDefaults.Web)
+        {
+            UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
+            AllowOutOfOrderMetadataProperties = true
+        };
+        var setup = JsonSerializer.Deserialize<MatchSetup>(File.ReadAllText(path), options)!;
+        var spaces = setup.Spaces.ToDictionary(space => space.Id);
+        Check(spaces.Count == 14 && spaces.Values.Count(space => space.Draw is not null) == 7,
+            "the ring contains fourteen fields including seven draw fields");
+        Check(spaces.Values.All(space => space.Area == "dolny_krag" && !space.IsFinish &&
+            space.Links.Count == 2 && space.Links.All(link => spaces.ContainsKey(link.Destination))),
+            "every route stays in the ring and no field is a test finish");
+        foreach (var players in new[] { setup.Players, setup.Players.Reverse().ToArray() })
+        {
+            var start = NewMatch(setup with { Players = players }, 1);
+            Check(start.Players.Select(player => player.SpaceId).SequenceEqual(players.Select(player => player.StartSpace)) &&
+                start.Players.All(player => player.Inventory.Count == 0 && player.Stats["gold"] == 1 &&
+                                             player.Stats["health"] == 4), "starting fields and resources follow each player");
+            Check(players.All(player => setup.Cards!.Any(card => card.Id == player.CharacterCard &&
+                !string.IsNullOrWhiteSpace(card.Image) && !string.IsNullOrWhiteSpace(card.Description))),
+                "both players have complete character previews");
+        }
+
+        foreach (var space in spaces.Values.Where(space => space.Draw is not null))
+        {
+            var match = Visit(setup, space.Id, new[] { 1 });
+            Check(match.EncounterCount == space.Draw!.Slots, $"fill the slots on {space.Name}");
+        }
+
+        var mill = Visit(setup, Id("czarci_mlyn"), new[] { 1 }, "good");
+        Check(mill.ActivePlayer.Stats["health"] == 3 && mill.LastTableRoll is null, "mill costs good players one life");
+        mill = Visit(setup, Id("czarci_mlyn"), new[] { 1, 1 }, "neutral");
+        Check(mill.ActivePlayer.Stats["health"] == 5, "a life gain can raise current health above the initial value");
+        mill = Visit(setup, Id("czarci_mlyn"), new[] { 1, 4, 2 }, "evil");
+        Check(mill.ChoicePrompt is not null && mill.LastTableRoll is null, "evil players can decide whether to roll");
+        mill.ChooseOption(0);
+        Check(mill.Phase == TurnPhase.Roll && mill.ActivePlayerIndex == 0, "extra movement belongs to the same turn");
+        mill.RollForMovement();
+        Check(mill.LastRoll == 2 && mill.Destinations.Count() == 2, "extra movement rolls and follows ring links");
+
+        var circle = Visit(setup, Id("krag_mocy"), new[] { 1, 1, 1, 6 });
+        circle.ChooseOption(0);
+        Check(circle.LastChallenge is { Stat: "power", Target: 11 } && circle.ActivePlayer.Stats["health"] == 3,
+            "the guardian fights with power five");
+        var noEncounters = setup with { Decks = setup.Decks!.Select(deck => deck.Id == "encounters" ?
+            deck with { Cards = Array.Empty<string>() } : deck).ToArray() };
+        var skip = Visit(noEncounters, Id("krag_mocy"), new[] { 1, 2, 1 });
+        skip.EndTurn();
+        skip.AcceptTurn();
+        skip.RollForMovement();
+        skip.MoveTo(skip.Destinations.First(space => space.Draw is not null).Id);
+        skip.ResolveSpace();
+        skip.EndTurn();
+        Check(skip.ActivePlayerIndex == 1, "the next turn of the affected player is skipped");
+
+        var mound = Visit(setup, Id("kurhan"), new[] { 1, 6, 1, 6 });
+        Check(mound.LastChallenge is { Stat: "magic", Target: 10 } && mound.ActivePlayer.Stats["health"] == 3,
+            "the spirit uses magic four");
+        var well = Visit(setup, Id("studnia_wiecznosci"), new[] { 1 }, "good", healthDelta: -2);
+        Pick(well, "Odzyskaj początkowe Życie");
+        Check(well.ActivePlayer.Stats["health"] == 4 && well.Phase == TurnPhase.End, "the well restores life without a test win");
+        var wellSpell = Visit(setup, Id("studnia_wiecznosci"), new[] { 1, 5 }, "neutral");
+        Check(wellSpell.VisibleHand.Count == 1, "the well grants a spell within capacity");
+
+        var inn = Visit(setup, Id("karczma"), new[] { 1, 5, 1 });
+        Check(!inn.ChoiceOptions.Any(option => option.Label == "Świątynia Bogini Nemed"),
+            "relocation offers fields inside the ring");
+        Pick(inn, "Czarci Młyn");
+        Check(inn.Phase == TurnPhase.Resolve && inn.CurrentSpace.Id == Id("czarci_mlyn"), "the elixir leads to a new encounter");
+        inn.ResolveSpace();
+        Check(inn.ActivePlayer.Stats["health"] == 5, "the relocated player resolves the destination");
+        inn = Visit(setup, Id("karczma"), new[] { 1, 6 });
+        Check(inn.Phase == TurnPhase.End && inn.CurrentSpace.Id == Id("karczma"), "the other-ring elixir is disabled");
+
+        var town = Visit(setup, Id("grod"), new[] { 1, 3 }, "neutral");
+        Pick(town, "Wróżbita");
+        Check(town.ActivePlayer.Alignment == "evil", "the fortune teller changes a neutral player to evil");
+        var stone = Visit(setup, Id("grod"), new[] { 1, 2 });
+        Pick(stone, "Wróżbita");
+        Check(stone.ActivePlayer.Marker is not null && stone.Phase == TurnPhase.End, "the curse turns a player to stone");
+
+        CheckWitch(setup);
+        var medic = Visit(setup, Id("osada"), new[] { 1 }, healthDelta: -2, gold: 3);
+        Pick(medic, "Medyk");
+        medic.ChooseOption(0);
+        medic.ChooseOption(0);
+        Check(medic.ActivePlayer.Stats["gold"] == 1 && medic.ActivePlayer.Stats["health"] == 4 &&
+              medic.Phase == TurnPhase.End, "paid healing stops at starting health");
+
+        CheckSyntheticServices();
+        var workshop = Visit(setup, Id("osada"), new[] { 1 }, gold: 3);
+        Pick(workshop, "Płatnerz");
+        Pick(workshop, "Hełm · 1 złota");
+        Check(workshop.ActivePlayer.Stats["gold"] == 2 && workshop.ChoiceOptions.Count() == 1,
+            "the workshop charges one gold for a helmet and allows further purchases");
+        if (editedPath is not null)
+        {
+            var edited = JsonSerializer.Deserialize<MatchSetup>(File.ReadAllText(editedPath), options)!;
+            var editedWorkshop = Visit(edited, Id("osada"), new[] { 1 }, gold: 5);
+            Pick(editedWorkshop, "Płatnerz");
+            Pick(editedWorkshop, "Hełm · 2 złota");
+            Check(editedWorkshop.ActivePlayer.Stats["gold"] == 3 && editedWorkshop.Phase == TurnPhase.End,
+                "the new price and repeat setting from the editor change the transaction");
+        }
+        RosterChecks.Run(setup);
+        Console.WriteLine("LOWER_RING_CHECKS_OK");
+    }
+
+    private static void CheckWitch(MatchSetup setup)
+    {
+        var osada = Id("osada");
+        foreach (var roll in new[] { 1, 2, 3, 4 })
+        {
+            foreach (var (stat, label) in new[] { ("power", "Miecz"), ("magic", "Magię") })
+            {
+                var match = Visit(setup, osada, new[] { 1, roll }, statBonus: 2);
+                Pick(match, "Czarownica");
+                Check(!match.CanSkipChoice && match.ChoiceOptions.Count() == 2, "the witch requires one of two outcomes");
+                Pick(match, $"{(roll <= 2 ? "Strać" : "Zyskaj")} 1 {label}");
+                var other = stat == "power" ? "magic" : "power";
+                Check(match.ActivePlayer.Stats[stat] == (roll <= 2 ? 4 : 6) && match.ActivePlayer.Stats[other] == 5,
+                    $"witch roll {roll} changes only the selected stat");
+            }
+        }
+        var spell = Visit(setup, osada, new[] { 1, 5 });
+        Pick(spell, "Czarownica");
+        Check(spell.VisibleHand.Count == 1, "witch roll five grants a spell");
+        var ignored = Visit(setup, osada, new[] { 1, 6 });
+        Pick(ignored, "Czarownica");
+        Check(ignored.Phase == TurnPhase.End && ignored.VisibleHand.Count == 0 &&
+              ignored.ActivePlayer.Stats["magic"] == 3 && ignored.ActivePlayer.Stats["power"] == 3,
+            "witch roll six has no effect");
+    }
+
+    private static void CheckSyntheticServices()
+    {
+        var tool = new CardSetup("tool", "Tool", Collect: true, CanSell: true);
+        var potion = new CardSetup("potion", "Potion", Collect: true, CanSell: true);
+        var buy = new ChooseEffect("Workshop", new[] {
+            new EffectOption("Tool", new MatchEffect[] { new ShopEffect("stock", tool.Id, 2) }),
+            new EffectOption("Potion", new MatchEffect[] { new ShopEffect("stock", potion.Id, 1) })
+        }, Optional: true, Repeat: true);
+        var setup = new MatchSetup(
+            new[] { new LocalPlayer("A", "start"), new LocalPlayer("B", "start") },
+            new[] {
+                new BoardSpace("start", "Start", new[] { new BoardLink("service", "forward"), new BoardLink("shop", "backward") }),
+                new BoardSpace("shop", "Workshop", new[] { new BoardLink("service", "forward") },
+                    Effects: new MatchEffect[] { buy }),
+                new BoardSpace("service", "Counter", new[] { new BoardLink("shop", "forward") },
+                    Effects: new MatchEffect[] { new SellEquipmentEffect(3, Repeat: true) })
+            }, 0, 1, Stats: new[] { new StatSetup("gold", "Coins", 3) }, Cards: new[] { tool, potion },
+            Decks: new[] { new DeckSetup("stock", new[] { tool.Id, potion.Id }, ReturnDiscarded: true) });
+        var match = NewMatch(setup, 1, 1, 1, 1, 1);
+        Go(match, "shop");
+        Pick(match, "Tool");
+        Check(match.ChoiceOptions.Select(option => option.Label).SequenceEqual(new[] { "Potion" }),
+            "purchased stock is unavailable while still in the customer's inventory");
+        Pick(match, "Potion");
+        Check(match.ActivePlayer.Inventory.Count == 2 && match.ActivePlayer.Stats["gold"] == 0,
+            "repeated choices charge the price of each purchase");
+        match.EndTurn();
+        Go(match, "shop");
+        Check(match.Phase == TurnPhase.End && match.ActivePlayer.Inventory.Count == 0,
+            "a second player cannot buy from depleted stock");
+        match.EndTurn();
+        Go(match, "service");
+        match.ChooseOption(0);
+        match.ChooseOption(0);
+        Check(match.ActivePlayer.Stats["gold"] == 6 && match.ActivePlayer.Inventory.Count == 0,
+            "the transaction uses the configured exchange rate for each item");
+        match.EndTurn();
+        Go(match, "service");
+        match.EndTurn();
+        Go(match, "shop");
+        Check(match.ChoiceOptions.Count() == 2, "discarded shop items rejoin the stock");
+    }
+
+    private static LocalMatch Visit(MatchSetup setup, string destination, int[] rolls, string alignment = "neutral",
+        int healthDelta = 0, int gold = 1, int statBonus = 0)
+    {
+        var space = setup.Spaces.Single(space => space.Id == destination);
+        var from = setup.Spaces.First(candidate => candidate.Links.Any(link => link.Destination == space.Id));
+        var stats = new Dictionary<string, int> { ["power"] = 3, ["magic"] = 3, ["gold"] = gold };
+        var players = new[] { setup.Players[0] with {
+            StartSpace = from.Id, Alignment = alignment, InitialStats = stats,
+            SetupEffects = new MatchEffect[] { new ChangeStatEffect("health", healthDelta),
+                new ChangeStatEffect("power", statBonus), new ChangeStatEffect("magic", statBonus) }
+        }, setup.Players[1] };
+        var match = NewMatch(setup with { Players = players }, rolls);
+        Go(match, destination);
+        return match;
+    }
+
+    private static LocalMatch NewMatch(MatchSetup setup, params int[] rolls)
+    {
+        var queue = new Queue<int>(rolls);
+        return new LocalMatch(setup, queue.Dequeue, new Random(7));
+    }
+
+    private static string Id(string field) => $"podstawka.{field}";
+
+    private static void Go(LocalMatch match, string to)
+    {
+        match.AcceptTurn();
+        match.RollForMovement();
+        match.MoveTo(to);
+        match.ResolveSpace();
+    }
+
+    private static void Pick(LocalMatch match, string label) =>
+        match.ChooseOption(match.ChoiceOptions.Single(option => option.Label == label).Index);
+
+    private static void Check(bool condition, string message)
+    {
+        if (!condition)
+            throw new InvalidOperationException(message);
+    }
+}

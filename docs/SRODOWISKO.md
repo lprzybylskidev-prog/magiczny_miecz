@@ -10,6 +10,10 @@ Projekt znajduje się w `game/`. Na hoście i w kontenerze używamy Godota **4.7
 
 Ścieżka terminalowa z hosta działa przez `docker compose up -d --build dev`, a następnie `docker compose exec -T dev bash scripts/check-game.sh`. Domyślne UID i GID to 1000. Jeśli konto hosta ma inne wartości, ustaw `LOCAL_UID` i `LOCAL_GID` w lokalnym pliku `.env` przed budową.
 
+## Kompilacja i platformy docelowe
+
+Rozwijamy jeden projekt Godot .NET dla Linuksa i Windowsa. Kod platformowy pozostaje za wspólnym interfejsem. Wersje dystrybucyjne będą korzystać z osobnych ustawień eksportu i szablonów Godot .NET zgodnych z wersją edytora. Weryfikacja kompilacji .NET dla `linux-x64` i `win-x64` obejmuje kod zarządzany. Eksport i zachowanie aplikacji sprawdzamy na systemie docelowym. [Instrukcje projektu](../AGENTS.md#środowisko-i-lokalne-narzędzia) · [Eksport projektów Godota](https://docs.godotengine.org/en/stable/tutorials/export/exporting_projects.html)
+
 ## Terminal devcontainera
 
 Nowe terminale VS Code w devcontainerze otwierają Zsh. Znak zachęty pokazuje katalog i bieżącą gałąź Gita. `Tab` uzupełnia polecenia i ścieżki, strzałka w prawo przyjmuje podpowiedź z historii, a `Ctrl+R` otwiera wyszukiwanie historii przez `fzf`. Powłoka koloruje wpisywane polecenia. Profil `bash` jest dostępny z menu terminala.

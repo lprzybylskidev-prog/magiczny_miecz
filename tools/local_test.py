@@ -20,12 +20,16 @@ def field(name: str) -> str:
 
 
 def export_test_scenario(versions, version: int, bank, output=None) -> dict:
-    target = (output or versions.game_assets / TEST_SCENARIO).resolve()
+    return export_scenario(versions, version, bank, LocalTestScenario, TEST_SCENARIO, output)
+
+
+def export_scenario(versions, version, bank, scenario_type, default_output, output=None) -> dict:
+    target = (output or versions.game_assets / default_output).resolve()
     if target == versions.database:
         raise ValueError("Scenariusz musi mieć własny plik wyjściowy.")
     snapshot = versions.snapshot(version)
     versions.validate_rules(snapshot, bank)
-    source = LocalTestScenario(snapshot)
+    source = scenario_type(snapshot)
     scenario = source.build()
     images = versions.publish_artwork("cards", source.cards.values())
     scenario["boardImage"] = versions.publish_artwork("boards", [source.board])[source.board["id"]]
@@ -55,10 +59,13 @@ def compile_roll_table(action, compile_branch) -> dict:
         raise ValueError("Partia testowa wymaga tabeli rzutu oraz od 1 do 100 kości o 2–1000 ścianach.")
     if any(not count <= row["min"] <= row["max"] <= count * sides for row in action["branches"]):
         raise ValueError("Przedziały tabeli muszą odpowiadać możliwym wynikom rzutu.")
-    return dict(type="rollTable", count=count, sides=sides, ranges=[
+    table = dict(type="rollTable", count=count, sides=sides, ranges=[
         dict(minimum=row["min"], maximum=row["max"], effects=compile_branch(row["actions"]))
         for row in action["branches"]
     ])
+    if params.get("context") == "prayer":
+        table["context"] = "prayer"
+    return table
 
 
 def compile_field_override(action: dict, *, before_loss: bool) -> dict:
@@ -128,14 +135,16 @@ class LocalTestScenario:
         if self.board is None:
             raise ValueError("Brak planszy podstawki w wybranej wersji.")
 
-    def player(self, card: dict, equipment: str, *, show_spells: bool) -> dict:
+    def player(self, card: dict, equipment: str | None = None, *, show_spells: bool = False) -> dict:
         if not all(key in card for key in ("mgr_field_id", "miecz", "magia")):
             raise ValueError(f"Niepełne dane postaci {card['name']}.")
         player = dict(name=card["name"], startSpace=card["mgr_field_id"],
                       initialStats={"power": card["miecz"], "magic": card["magia"]},
-                      initialCards=[equipment], alignment={
+                      alignment={
                           "dobra": "good", "zla": "evil", "chaotyczna": "neutral",
                       }[card["natura"]])
+        if equipment is not None:
+            player["initialCards"] = [equipment]
         for action in self.assignments["cards"].get(card["id"], []):
             mechanic = action["mechanic_id"]
             if mechanic == "steal_spell" and action["trigger"] == "on_encounter":
@@ -180,6 +189,13 @@ class LocalTestScenario:
             raise ValueError(f"Nieobsługiwane przypisanie zaklęcia: {card['name']}.")
         if kind == "wyposazenie":
             self.add_field_rules(result, actions)
+            bonuses = [a for a in actions if a["mechanic_id"] == "bonus_stat"
+                       and a["trigger"] == "while_active" and a["parameters"]["stat"] == "power"
+                       and a.get("condition") == {"all": [{"type": "in_combat", "parameters": {}}]}]
+            if bonuses:
+                result["weaponBonuses"] = [
+                    dict(amount=a["parameters"]["delta"], opponent=a.get("opponent")) for a in bonuses
+                ]
             protects = next((action for action in actions if action["trigger"] == "after_combat"
                              and action["mechanic_id"] == "roll_dice"), None)
             if protects:
@@ -313,6 +329,13 @@ class LocalTestScenario:
                                for row in action["branches"] for child in row["actions"])
                            or any(child["mechanic_id"] == "apply_status_card" for row in action.get("branches", [])
                                   for child in row["actions"]))]
+        if not chosen:
+            chosen = [dict(child, optional=True) for choice in actions if choice["mechanic_id"] == "choose_action"
+                      for option in choice.get("branches", []) for child in option["actions"]
+                      if child["mechanic_id"] == "roll_dice" and any(
+                          effect["mechanic_id"] == "apply_status_card"
+                          for row in child.get("branches", []) for effect in row["actions"]
+                      )]
         return self.encounter_effects(field_record, chosen)
 
     def spaces(self) -> list[dict]:
@@ -360,26 +383,31 @@ class LocalTestScenario:
         if len(characters) != 2 or len(equipment) != 2:
             raise ValueError("Scenariusz wymaga dwóch postaci i dwóch kart wyposażenia.")
         cards = [self.card_setup(card) for card in self.cards.values()]
-        marker = next((card["id"] for card in cards if "goodAlignmentSide" in card), None)
         bridge_item = next((card["id"] for card in cards if card.get("fieldBonuses")), None)
         return dict(
+            self.match_data(cards, [self.player(card, equipment[index], show_spells=index == 0)
+                                    for index, card in enumerate(characters)], self.spaces()),
             description="Cel testowy: zbadaj dwa pola z dobieraniem i zakończ turę przy Studni Wieczności. "
                         "Wyposażenie startowe i Władca Zdarzeń na ręce Awanturnika służą do testów kart.",
-            players=[self.player(card, equipment[index], show_spells=index == 0)
-                     for index, card in enumerate(characters)],
-            spaces=self.spaces(),
-            firstPlayer=0,
-            progressGoal=2,
-            playerContest=dict(stat="power", chooseSpoils=True),
-            handLimit=dict(stat="magic", bands=[
-                dict(minimum=2, capacity=1), dict(minimum=3, capacity=2), dict(minimum=6, capacity=3),
-            ]),
             testPresets=[
                 dict(name="Górny Krąg · Bagna i Urwisko", starts=list(map(field, ("dolina_czaszek", "ruchome_skaly_polnoc"))),
                      finish=field("rownina_traw"), swapEquipment=True),
                 dict(name="Kamienny Most · Czarodziejska Kość", starts=list(map(field, ("wejscie_zachod", "wejscie_wschod"))),
                      finish=field("zamek_bestii"), extraItem=bridge_item),
             ],
+        )
+
+    def match_data(self, cards: list[dict], players: list[dict], spaces: list[dict]) -> dict:
+        marker = next((card["id"] for card in cards if "goodAlignmentSide" in card), None)
+        return dict(
+            players=players,
+            spaces=spaces,
+            firstPlayer=0,
+            progressGoal=2,
+            playerContest=dict(stat="power", chooseSpoils=True),
+            handLimit=dict(stat="magic", bands=[
+                dict(minimum=2, capacity=1), dict(minimum=3, capacity=2), dict(minimum=6, capacity=3),
+            ]),
             stats=[
                 dict(id="power", name="Miecz", initial=0),
                 dict(id="magic", name="Magia", initial=0),

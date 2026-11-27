@@ -10,10 +10,19 @@
         "unresolved": "Do opracowania",
         "field_rule": "Instrukcja pola",
         "field_card": "Karta na polu",
-        "demons": "Napotkane Demony"
+        "demons": "Napotkane Demony",
+        "meetings": "Spotkania",
+        "strangers": "Nieznajomi",
+        "leave_drawn_face_down": "Pomiń badanie i zostaw nowe karty zakryte"
       },
       "default": "unresolved",
       "catalog": "cards"
+    },
+    "newly_drawn": {
+      "type": "boolean",
+      "label": "Tylko karta właśnie dobrana przez tę postać",
+      "default": false,
+      "required": false
     }
   }
 }

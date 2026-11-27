@@ -1,0 +1,2233 @@
+{
+  "players": [
+    {
+      "name": "Awanturnik",
+      "startSpace": "podstawka.karczma",
+      "initialStats": {
+        "power": 3,
+        "magic": 3
+      },
+      "alignment": "neutral",
+      "spellTheftCount": 1,
+      "combatRollRule": {
+        "stat": "power",
+        "count": 2,
+        "choice": "highest",
+        "optional": true
+      },
+      "characterCard": "podstawka.postacie_1.r01_c01"
+    },
+    {
+      "name": "Barbarzyńca",
+      "startSpace": "podstawka.kurhan",
+      "initialStats": {
+        "power": 5,
+        "magic": 1
+      },
+      "alignment": "neutral",
+      "canRepeatAttack": true,
+      "fieldEntryRules": [],
+      "cardLossRules": [],
+      "characterCard": "podstawka.postacie_1.r01_c02"
+    }
+  ],
+  "spaces": [
+    {
+      "id": "podstawka.mokradla_polnoc",
+      "name": "Mokradła",
+      "links": [
+        {
+          "destination": "podstawka.step_polnoc",
+          "direction": "backward"
+        },
+        {
+          "destination": "podstawka.czarci_mlyn",
+          "direction": "forward"
+        }
+      ],
+      "description": "Wyciągnij 1 kartę. Jeśli jakaś karta już tu jest, nie ciągnij kolejnej.",
+      "area": "dolny_krag",
+      "pawn": {
+        "x": 0.24661366313309777,
+        "y": 0.3012416039079992
+      },
+      "draw": {
+        "deck": "encounters",
+        "slots": 1
+      }
+    },
+    {
+      "id": "podstawka.czarci_mlyn",
+      "name": "Czarci Młyn",
+      "links": [
+        {
+          "destination": "podstawka.mokradla_polnoc",
+          "direction": "backward"
+        },
+        {
+          "destination": "podstawka.krag_mocy",
+          "direction": "forward"
+        }
+      ],
+      "description": "Dobra Postać traci 1 Życie. Chaotyczna rzuca kostką: 1–3 daje 1 Życie, 4–6 odbiera 1 Życie. Zła Postać może wezwać Siły Ciemności i rzucić kostką. 1: zyskujesz 1 Miecz. 2: zyskujesz 1 Magię. 3: zyskujesz 1 zaklęcie. 4: zyskujesz dodatkowy ruch. 5: tracisz turę. 6: tracisz 1 Życie.",
+      "area": "dolny_krag",
+      "pawn": {
+        "x": 0.3408421672555948,
+        "y": 0.3439853450030531
+      },
+      "effects": [
+        {
+          "type": "conditional",
+          "requirements": [],
+          "alignments": [
+            "good"
+          ],
+          "onMatch": [
+            {
+              "type": "changeStat",
+              "stat": "health",
+              "amount": -1
+            }
+          ]
+        },
+        {
+          "type": "conditional",
+          "requirements": [],
+          "alignments": [
+            "neutral"
+          ],
+          "onMatch": [
+            {
+              "type": "rollTable",
+              "count": 1,
+              "sides": 6,
+              "ranges": [
+                {
+                  "minimum": 1,
+                  "maximum": 3,
+                  "effects": [
+                    {
+                      "type": "changeStat",
+                      "stat": "health",
+                      "amount": 1
+                    }
+                  ]
+                },
+                {
+                  "minimum": 4,
+                  "maximum": 6,
+                  "effects": [
+                    {
+                      "type": "changeStat",
+                      "stat": "health",
+                      "amount": -1
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "conditional",
+          "requirements": [],
+          "alignments": [
+            "evil"
+          ],
+          "onMatch": [
+            {
+              "type": "choose",
+              "prompt": "Czarci Młyn",
+              "optional": true,
+              "options": [
+                {
+                  "label": "Wykonaj",
+                  "effects": [
+                    {
+                      "type": "rollTable",
+                      "count": 1,
+                      "sides": 6,
+                      "ranges": [
+                        {
+                          "minimum": 1,
+                          "maximum": 1,
+                          "effects": [
+                            {
+                              "type": "changeStat",
+                              "stat": "power",
+                              "amount": 1
+                            }
+                          ]
+                        },
+                        {
+                          "minimum": 2,
+                          "maximum": 2,
+                          "effects": [
+                            {
+                              "type": "changeStat",
+                              "stat": "magic",
+                              "amount": 1
+                            }
+                          ]
+                        },
+                        {
+                          "minimum": 3,
+                          "maximum": 3,
+                          "effects": [
+                            {
+                              "type": "offerSpell",
+                              "deck": "spells",
+                              "alignment": "any",
+                              "count": 1
+                            }
+                          ]
+                        },
+                        {
+                          "minimum": 4,
+                          "maximum": 4,
+                          "effects": [
+                            {
+                              "type": "extraMove",
+                              "count": 1
+                            }
+                          ]
+                        },
+                        {
+                          "minimum": 5,
+                          "maximum": 5,
+                          "effects": [
+                            {
+                              "type": "skipTurns",
+                              "turns": 1,
+                              "includesCurrent": false,
+                              "target": "self"
+                            }
+                          ]
+                        },
+                        {
+                          "minimum": 6,
+                          "maximum": 6,
+                          "effects": [
+                            {
+                              "type": "changeStat",
+                              "stat": "health",
+                              "amount": -1
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "podstawka.krag_mocy",
+      "name": "Krąg Mocy",
+      "links": [
+        {
+          "destination": "podstawka.czarci_mlyn",
+          "direction": "backward"
+        },
+        {
+          "destination": "podstawka.studnia_wiecznosci",
+          "direction": "forward"
+        }
+      ],
+      "description": "Rzuć kostką. 1: atakuje Strażnik Kręgu (Miecz 5). 2–3: tracisz turę. 4–5: nic się nie dzieje. 6: zyskujesz 1 Magię.",
+      "area": "dolny_krag",
+      "pawn": {
+        "x": 0.4387514723203769,
+        "y": 0.3439853450030531
+      },
+      "effects": [
+        {
+          "type": "rollTable",
+          "count": 1,
+          "sides": 6,
+          "ranges": [
+            {
+              "minimum": 1,
+              "maximum": 1,
+              "effects": [
+                {
+                  "type": "challenge",
+                  "stat": "power",
+                  "target": 5,
+                  "isCombat": true,
+                  "opponent": "any_enemy",
+                  "rollAgainst": true,
+                  "onFailure": [
+                    {
+                      "type": "changeStat",
+                      "stat": "health",
+                      "amount": -1
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "minimum": 2,
+              "maximum": 3,
+              "effects": [
+                {
+                  "type": "skipTurns",
+                  "turns": 1,
+                  "includesCurrent": false,
+                  "target": "self"
+                }
+              ]
+            },
+            {
+              "minimum": 4,
+              "maximum": 5,
+              "effects": []
+            },
+            {
+              "minimum": 6,
+              "maximum": 6,
+              "effects": [
+                {
+                  "type": "changeStat",
+                  "stat": "magic",
+                  "amount": 1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "podstawka.studnia_wiecznosci",
+      "name": "Studnia Wieczności",
+      "links": [
+        {
+          "destination": "podstawka.krag_mocy",
+          "direction": "backward"
+        },
+        {
+          "destination": "podstawka.bezdroza",
+          "direction": "forward"
+        }
+      ],
+      "description": "Dobra Postać może odzyskać Życie do wartości z początku gry albo rzucić kostką. 1–3: woda nie wywołuje skutku. 4: zyskujesz 1 Życie. 5: zyskujesz 1 zaklęcie. 6: zyskujesz dodatkowy ruch.",
+      "area": "dolny_krag",
+      "pawn": {
+        "x": 0.5446113074204947,
+        "y": 0.3439853450030531
+      },
+      "effects": [
+        {
+          "type": "conditional",
+          "requirements": [],
+          "alignments": [
+            "good"
+          ],
+          "onMatch": [
+            {
+              "type": "choose",
+              "prompt": "Studnia Wieczności",
+              "options": [
+                {
+                  "label": "Odzyskaj początkowe Życie",
+                  "effects": [
+                    {
+                      "type": "heal",
+                      "amount": 2147483647
+                    }
+                  ]
+                },
+                {
+                  "label": "Napij się wody i rzuć kością",
+                  "effects": [
+                    {
+                      "type": "rollTable",
+                      "count": 1,
+                      "sides": 6,
+                      "ranges": [
+                        {
+                          "minimum": 1,
+                          "maximum": 3,
+                          "effects": []
+                        },
+                        {
+                          "minimum": 4,
+                          "maximum": 4,
+                          "effects": [
+                            {
+                              "type": "changeStat",
+                              "stat": "health",
+                              "amount": 1
+                            }
+                          ]
+                        },
+                        {
+                          "minimum": 5,
+                          "maximum": 5,
+                          "effects": [
+                            {
+                              "type": "offerSpell",
+                              "deck": "spells",
+                              "alignment": "any",
+                              "count": 1
+                            }
+                          ]
+                        },
+                        {
+                          "minimum": 6,
+                          "maximum": 6,
+                          "effects": [
+                            {
+                              "type": "extraMove",
+                              "count": 1
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "optional": true,
+              "repeat": false
+            }
+          ]
+        },
+        {
+          "type": "conditional",
+          "requirements": [],
+          "alignments": [
+            "evil",
+            "neutral"
+          ],
+          "onMatch": [
+            {
+              "type": "rollTable",
+              "count": 1,
+              "sides": 6,
+              "ranges": [
+                {
+                  "minimum": 1,
+                  "maximum": 3,
+                  "effects": []
+                },
+                {
+                  "minimum": 4,
+                  "maximum": 4,
+                  "effects": [
+                    {
+                      "type": "changeStat",
+                      "stat": "health",
+                      "amount": 1
+                    }
+                  ]
+                },
+                {
+                  "minimum": 5,
+                  "maximum": 5,
+                  "effects": [
+                    {
+                      "type": "offerSpell",
+                      "deck": "spells",
+                      "alignment": "any",
+                      "count": 1
+                    }
+                  ]
+                },
+                {
+                  "minimum": 6,
+                  "maximum": 6,
+                  "effects": [
+                    {
+                      "type": "extraMove",
+                      "count": 1
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "podstawka.bezdroza",
+      "name": "Bezdroża",
+      "links": [
+        {
+          "destination": "podstawka.studnia_wiecznosci",
+          "direction": "backward"
+        },
+        {
+          "destination": "podstawka.grod",
+          "direction": "forward"
+        }
+      ],
+      "description": "Wyciągnij 2 karty. Jeśli na polu są już karty, dobierz tylko tyle, żeby ich liczba wynosiła 2.",
+      "area": "dolny_krag",
+      "pawn": {
+        "x": 0.6466431095406361,
+        "y": 0.3439853450030531
+      },
+      "draw": {
+        "deck": "encounters",
+        "slots": 2
+      }
+    },
+    {
+      "id": "podstawka.grod",
+      "name": "Gród",
+      "links": [
+        {
+          "destination": "podstawka.bezdroza",
+          "direction": "backward"
+        },
+        {
+          "destination": "podstawka.mrozne_pustkowie",
+          "direction": "forward"
+        }
+      ],
+      "description": "Możesz odwiedzić Wróżbitę lub Lichwiarza. U Wróżbity rzuć kostką. 1: zyskujesz zaklęcie. 2: zamieniasz się w kamień. 3: zmieniasz naturę ze złej na dobrą albo z chaotycznej na złą. 4–6: zostajesz zignorowany. Lichwiarz płaci 1 sztukę złota za każdy oddany przedmiot.",
+      "area": "dolny_krag",
+      "pawn": {
+        "x": 0.7545641931684335,
+        "y": 0.30938326887848566
+      },
+      "effects": [
+        {
+          "type": "choose",
+          "prompt": "Gród",
+          "options": [
+            {
+              "label": "Wróżbita",
+              "effects": [
+                {
+                  "type": "rollTable",
+                  "count": 1,
+                  "sides": 6,
+                  "ranges": [
+                    {
+                      "minimum": 1,
+                      "maximum": 1,
+                      "effects": [
+                        {
+                          "type": "offerSpell",
+                          "deck": "spells",
+                          "alignment": "any",
+                          "count": 1
+                        }
+                      ]
+                    },
+                    {
+                      "minimum": 2,
+                      "maximum": 2,
+                      "effects": [
+                        {
+                          "type": "petrify",
+                          "turns": 3,
+                          "marker": "podstawka.zdarzenia_9_dobry_zly_kamien_piony.r02_c01",
+                          "oneGold": "podstawka.zdarzenia_4.r02_c05",
+                          "deck": "encounters",
+                          "dropItems": true,
+                          "dropGold": true,
+                          "discardCompanions": true,
+                          "blockSpells": true,
+                          "preventHealthLoss": true
+                        }
+                      ]
+                    },
+                    {
+                      "minimum": 3,
+                      "maximum": 3,
+                      "effects": [
+                        {
+                          "type": "fortuneNature",
+                          "source": "evil",
+                          "destination": "good"
+                        },
+                        {
+                          "type": "fortuneNature",
+                          "source": "neutral",
+                          "destination": "evil"
+                        }
+                      ]
+                    },
+                    {
+                      "minimum": 4,
+                      "maximum": 6,
+                      "effects": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "label": "Lichwiarz",
+              "effects": [
+                {
+                  "type": "sellEquipment",
+                  "gold": 1,
+                  "repeat": true
+                }
+              ]
+            }
+          ],
+          "optional": true,
+          "repeat": false
+        }
+      ]
+    },
+    {
+      "id": "podstawka.osada",
+      "name": "Osada",
+      "links": [
+        {
+          "destination": "podstawka.kurhan",
+          "direction": "backward"
+        },
+        {
+          "destination": "podstawka.step_polnoc",
+          "direction": "forward"
+        }
+      ],
+      "description": "Możesz odwiedzić Czarownicę, Płatnerza lub Medyka. U Czarownicy rzuć kostką. 1–2 — wybierz, czy tracisz 1 punkt Miecza, czy Magii. 3–4 — wybierz, czy zyskujesz 1 punkt Miecza, czy Magii. 5 — zyskujesz 1 Zaklęcie. 6 — zostajesz zignorowany (brak efektu). U Płatnerza miecz kosztuje 2 Sztuki Złota, sztylet 3, a hełm 1. Medyk przywraca punkt Życia za każdą Sztukę Złota.",
+      "area": "dolny_krag",
+      "pawn": {
+        "x": 0.25544758539458184,
+        "y": 0.6446163240382659
+      },
+      "effects": [
+        {
+          "type": "choose",
+          "prompt": "Osada",
+          "options": [
+            {
+              "label": "Czarownica",
+              "effects": [
+                {
+                  "type": "rollTable",
+                  "count": 1,
+                  "sides": 6,
+                  "ranges": [
+                    {
+                      "minimum": 1,
+                      "maximum": 2,
+                      "effects": [
+                        {
+                          "type": "choose",
+                          "prompt": "Osada",
+                          "options": [
+                            {
+                              "label": "Strać 1 Miecz",
+                              "effects": [
+                                {
+                                  "type": "changeStat",
+                                  "stat": "power",
+                                  "amount": -1
+                                }
+                              ]
+                            },
+                            {
+                              "label": "Strać 1 Magię",
+                              "effects": [
+                                {
+                                  "type": "changeStat",
+                                  "stat": "magic",
+                                  "amount": -1
+                                }
+                              ]
+                            }
+                          ],
+                          "optional": false,
+                          "repeat": false
+                        }
+                      ]
+                    },
+                    {
+                      "minimum": 3,
+                      "maximum": 4,
+                      "effects": [
+                        {
+                          "type": "choose",
+                          "prompt": "Osada",
+                          "options": [
+                            {
+                              "label": "Zyskaj 1 Miecz",
+                              "effects": [
+                                {
+                                  "type": "changeStat",
+                                  "stat": "power",
+                                  "amount": 1
+                                }
+                              ]
+                            },
+                            {
+                              "label": "Zyskaj 1 Magię",
+                              "effects": [
+                                {
+                                  "type": "changeStat",
+                                  "stat": "magic",
+                                  "amount": 1
+                                }
+                              ]
+                            }
+                          ],
+                          "optional": false,
+                          "repeat": false
+                        }
+                      ]
+                    },
+                    {
+                      "minimum": 5,
+                      "maximum": 5,
+                      "effects": [
+                        {
+                          "type": "offerSpell",
+                          "deck": "spells",
+                          "alignment": "any",
+                          "count": 1
+                        }
+                      ]
+                    },
+                    {
+                      "minimum": 6,
+                      "maximum": 6,
+                      "effects": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "label": "Płatnerz",
+              "effects": [
+                {
+                  "type": "choose",
+                  "prompt": "Osada",
+                  "options": [
+                    {
+                      "label": "Miecz · 2 złota",
+                      "effects": [
+                        {
+                          "type": "shop",
+                          "deck": "equipment",
+                          "card": "podstawka.wyposazenie.r03_c04",
+                          "price": 2
+                        }
+                      ]
+                    },
+                    {
+                      "label": "Sztylet · 3 złota",
+                      "effects": [
+                        {
+                          "type": "shop",
+                          "deck": "equipment",
+                          "card": "podstawka.wyposazenie.r04_c05",
+                          "price": 3
+                        }
+                      ]
+                    },
+                    {
+                      "label": "Hełm · 1 złota",
+                      "effects": [
+                        {
+                          "type": "shop",
+                          "deck": "equipment",
+                          "card": "podstawka.wyposazenie.r01_c01",
+                          "price": 1
+                        }
+                      ]
+                    }
+                  ],
+                  "optional": true,
+                  "repeat": true
+                }
+              ]
+            },
+            {
+              "label": "Medyk",
+              "effects": [
+                {
+                  "type": "trade",
+                  "give": "gold",
+                  "giveAmount": 1,
+                  "receive": "health",
+                  "receiveAmount": 1,
+                  "repeat": true,
+                  "limitReceiveToInitial": true
+                }
+              ]
+            }
+          ],
+          "optional": true,
+          "repeat": false
+        }
+      ]
+    },
+    {
+      "id": "podstawka.kurhan",
+      "name": "Kurhan",
+      "links": [
+        {
+          "destination": "podstawka.mokradla_poludnie",
+          "direction": "backward"
+        },
+        {
+          "destination": "podstawka.osada",
+          "direction": "forward"
+        }
+      ],
+      "description": "Rzuć kostką. 1: zyskujesz 1 punkt Miecza. 2–3: nic się nie dzieje. 4–5: duchy cię opętują i tracisz turę. 6: atakuje cię Duch (Magia 4).",
+      "area": "dolny_krag",
+      "pawn": {
+        "x": 0.3624852767962309,
+        "y": 0.6446163240382659
+      },
+      "effects": [
+        {
+          "type": "rollTable",
+          "count": 1,
+          "sides": 6,
+          "ranges": [
+            {
+              "minimum": 1,
+              "maximum": 1,
+              "effects": [
+                {
+                  "type": "changeStat",
+                  "stat": "power",
+                  "amount": 1
+                }
+              ]
+            },
+            {
+              "minimum": 2,
+              "maximum": 3,
+              "effects": []
+            },
+            {
+              "minimum": 4,
+              "maximum": 5,
+              "effects": [
+                {
+                  "type": "skipTurns",
+                  "turns": 1,
+                  "includesCurrent": false,
+                  "target": "self"
+                }
+              ]
+            },
+            {
+              "minimum": 6,
+              "maximum": 6,
+              "effects": [
+                {
+                  "type": "challenge",
+                  "stat": "magic",
+                  "target": 4,
+                  "isCombat": true,
+                  "opponent": "any_enemy",
+                  "rollAgainst": true,
+                  "onFailure": [
+                    {
+                      "type": "changeStat",
+                      "stat": "health",
+                      "amount": -1
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "podstawka.mokradla_poludnie",
+      "name": "Mokradła",
+      "links": [
+        {
+          "destination": "podstawka.step_poludnie",
+          "direction": "backward"
+        },
+        {
+          "destination": "podstawka.kurhan",
+          "direction": "forward"
+        }
+      ],
+      "description": "Wyciągnij 1 kartę. Jeśli jakaś karta już tu jest, nie ciągnij kolejnej.",
+      "area": "dolny_krag",
+      "pawn": {
+        "x": 0.44920494699646646,
+        "y": 0.6446163240382659
+      },
+      "draw": {
+        "deck": "encounters",
+        "slots": 1
+      }
+    },
+    {
+      "id": "podstawka.step_poludnie",
+      "name": "Step",
+      "links": [
+        {
+          "destination": "podstawka.uroczysko",
+          "direction": "backward"
+        },
+        {
+          "destination": "podstawka.mokradla_poludnie",
+          "direction": "forward"
+        }
+      ],
+      "description": "Wyciągnij 1 kartę. Jeśli jakaś karta już tu jest, nie ciągnij kolejnej.",
+      "area": "dolny_krag",
+      "pawn": {
+        "x": 0.539605418138987,
+        "y": 0.6446163240382659
+      },
+      "draw": {
+        "deck": "encounters",
+        "slots": 1
+      }
+    },
+    {
+      "id": "podstawka.uroczysko",
+      "name": "Uroczysko",
+      "links": [
+        {
+          "destination": "podstawka.karczma",
+          "direction": "backward"
+        },
+        {
+          "destination": "podstawka.step_poludnie",
+          "direction": "forward"
+        }
+      ],
+      "description": "Wyciągnij 1 kartę, chyba że jakaś karta już tu jest albo przeprawiasz się do Lasu Błędnych Ogni. Aby się przeprawić, rzuć dwiema kostkami. Wynik nie większy od twojej Magii pozwala przejść. Wyższy oznacza porażkę i utratę 1 Życia. Nie kontynuujesz podróży, dopóki nie przejdziesz przez Trzęsawiska.",
+      "area": "dolny_krag",
+      "pawn": {
+        "x": 0.6482626619552415,
+        "y": 0.6446163240382659
+      },
+      "draw": {
+        "deck": "encounters",
+        "slots": 1
+      }
+    },
+    {
+      "id": "podstawka.karczma",
+      "name": "Karczma",
+      "links": [
+        {
+          "destination": "podstawka.mrozne_pustkowie",
+          "direction": "backward"
+        },
+        {
+          "destination": "podstawka.uroczysko",
+          "direction": "forward"
+        }
+      ],
+      "description": "Rzuć kostką. 1: przegrywasz 1 sztukę złota w kości. 2: wygrywasz 1 sztukę złota. 3: nocujesz i tracisz turę. 4: walczysz z osiłkiem o Mieczu 4. 5: eliksir pozwala przenieść się w dowolne miejsce tego kręgu. 6: eliksir może przenieść cię do Świątyni Nemed.",
+      "area": "dolny_krag",
+      "pawn": {
+        "x": 0.7550058892815077,
+        "y": 0.6462446570323631
+      },
+      "effects": [
+        {
+          "type": "rollTable",
+          "count": 1,
+          "sides": 6,
+          "ranges": [
+            {
+              "minimum": 1,
+              "maximum": 1,
+              "effects": [
+                {
+                  "type": "changeStat",
+                  "stat": "gold",
+                  "amount": -1
+                }
+              ]
+            },
+            {
+              "minimum": 2,
+              "maximum": 2,
+              "effects": [
+                {
+                  "type": "changeStat",
+                  "stat": "gold",
+                  "amount": 1
+                }
+              ]
+            },
+            {
+              "minimum": 3,
+              "maximum": 3,
+              "effects": [
+                {
+                  "type": "skipTurns",
+                  "turns": 1,
+                  "includesCurrent": false,
+                  "target": "self"
+                }
+              ]
+            },
+            {
+              "minimum": 4,
+              "maximum": 4,
+              "effects": [
+                {
+                  "type": "challenge",
+                  "stat": "power",
+                  "target": 4,
+                  "isCombat": true,
+                  "opponent": "any_enemy",
+                  "rollAgainst": true,
+                  "onFailure": [
+                    {
+                      "type": "changeStat",
+                      "stat": "health",
+                      "amount": -1
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "minimum": 5,
+              "maximum": 5,
+              "effects": [
+                {
+                  "type": "relocate",
+                  "destination": "same_ring",
+                  "exploreOnArrival": true,
+                  "optional": true
+                }
+              ]
+            },
+            {
+              "minimum": 6,
+              "maximum": 6,
+              "effects": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "podstawka.step_polnoc",
+      "name": "Step",
+      "links": [
+        {
+          "destination": "podstawka.mokradla_polnoc",
+          "direction": "forward"
+        },
+        {
+          "destination": "podstawka.osada",
+          "direction": "backward"
+        }
+      ],
+      "description": "Wyciągnij 1 kartę. Jeśli jakaś karta już tu jest, nie ciągnij kolejnej.",
+      "area": "dolny_krag",
+      "pawn": {
+        "x": 0.24749705535924618,
+        "y": 0.4292692855688988
+      },
+      "draw": {
+        "deck": "encounters",
+        "slots": 1
+      }
+    },
+    {
+      "id": "podstawka.mrozne_pustkowie",
+      "name": "Mroźne Pustkowie",
+      "links": [
+        {
+          "destination": "podstawka.karczma",
+          "direction": "forward"
+        },
+        {
+          "destination": "podstawka.grod",
+          "direction": "backward"
+        }
+      ],
+      "description": "Wyciągnij 1 kartę. Jeśli jakaś karta już tu jest, nie ciągnij kolejnej.",
+      "area": "dolny_krag",
+      "pawn": {
+        "x": 0.7566254416961131,
+        "y": 0.4274374109505394
+      },
+      "draw": {
+        "deck": "encounters",
+        "slots": 1
+      }
+    }
+  ],
+  "firstPlayer": 0,
+  "progressGoal": 1,
+  "playerContest": {
+    "stat": "power",
+    "chooseSpoils": true
+  },
+  "handLimit": {
+    "stat": "magic",
+    "bands": [
+      {
+        "minimum": 2,
+        "capacity": 1
+      },
+      {
+        "minimum": 3,
+        "capacity": 2
+      },
+      {
+        "minimum": 6,
+        "capacity": 3
+      }
+    ]
+  },
+  "stats": [
+    {
+      "id": "power",
+      "name": "Miecz",
+      "initial": 0,
+      "useInitialAsMinimum": true
+    },
+    {
+      "id": "magic",
+      "name": "Magia",
+      "initial": 0,
+      "useInitialAsMinimum": true
+    },
+    {
+      "id": "health",
+      "name": "Życie",
+      "initial": 4
+    },
+    {
+      "id": "gold",
+      "name": "Złoto",
+      "initial": 1
+    }
+  ],
+  "cards": [
+    {
+      "id": "podstawka.postacie_1.r01_c01",
+      "name": "Awanturnik",
+      "description": "natura: chaotyczna\nMGR: Karczma\n\n1. Zamiast atakować spotkaną Postać możesz – jeśli pozwalają ci na to posiadane punkty Magii – zabrać jej 1 Zaklęcie. Nie możesz oglądać jej Zaklęć – wybierasz 1 losowo.\n2. W czasie walki możesz rzucać kostką dwa razy i użyć wyższego wyniku do określenia twojej całkowitej liczby punktów Miecza.",
+      "image": "cards/podstawka/postacie/awanturnik.png"
+    },
+    {
+      "id": "podstawka.postacie_1.r01_c02",
+      "name": "Barbarzyńca",
+      "description": "natura: chaotyczna\nMGR: Kurhan\n\n1. Nie musisz rzucać kostką na Urwisku i w Wilczym Parowie (jesteś tam bezpieczny).\n2. Na Bagnach nie stracisz Przedmiotu ani Przyjaciela, jeśli rzucając kostką uzyskasz 1 lub 2 oczka.\n3. Jeżeli zaatakujesz inną Postać (lecz nie w sytuacji, gdy sam zostałeś zaatakowany) i zwyciężysz nie zabierając jej 1 punktu Życia, możesz natychmiast w tej samej turze zaatakować ją po raz drugi.",
+      "image": "cards/podstawka/postacie/barbarzynca.png"
+    },
+    {
+      "id": "podstawka.wyposazenie.r01_c01",
+      "name": "Hełm",
+      "description": "Posiadacz Hełmu, który utracił podczas walki 1 punkt Życia ma prawo wykonać rzut kostką: wynik równy 1 oznacza, że Hełm go ochronił. Nie traci punktu Życia, aczkolwiek przegrał walkę.",
+      "combatProtectionRolls": [
+        1
+      ],
+      "collect": true,
+      "canSell": true,
+      "image": "cards/podstawka/wyposazenie/helm.png"
+    },
+    {
+      "id": "podstawka.wyposazenie.r01_c03",
+      "name": "Kij i Sznur",
+      "description": "Mając kij i mocny sznur możesz bezpiecznie przejść przez Bagna. Nie tracisz tam Przedmiotu ani Przyjaciela.",
+      "cardLossRules": [],
+      "collect": true,
+      "canSell": true,
+      "image": "cards/podstawka/wyposazenie/kij_i_sznur.png"
+    },
+    {
+      "id": "podstawka.wyposazenie_i_zaklecia.r03_c01",
+      "name": "Władca Zaklęć",
+      "description": "Zaklęcie może być wykorzystane w dowolnej chwili. Neguje działanie każdego innego (bez wyjątku) Zaklęcia, rzuconego bezpośrednio przed nim.",
+      "handTiming": "counterSpell",
+      "image": "cards/podstawka/zaklecia/wladca_zaklec.png"
+    },
+    {
+      "id": "podstawka.wyposazenie_i_zaklecia.r03_c03",
+      "name": "Władca Zdarzeń",
+      "description": "Możesz rzucić to Zaklęcie na początku swojej tury, lub po zakończeniu ruchu. Dzięki niemu będzie ci wolno zdjąć z planszy odkrytą Kartę Zdarzeń i położyć ją na innym Obszarze w tym samym Kręgu. Nowy Obszar nie może być zajęty przez inną Postać.",
+      "handTiming": "moveEvent",
+      "spellTriggers": [
+        "turn_start",
+        "after_movement"
+      ],
+      "image": "cards/podstawka/zaklecia/wladca_zdarzen.png"
+    },
+    {
+      "id": "podstawka.zdarzenia_1.r01_c01",
+      "name": "Burza Siedmiu Słońc",
+      "description": "Nad Krąg, w którym jesteś dotarły wiry czasu spowodowane przez gwałtowną Burzę Słoneczną. Wszystkie Postacie tracą 1 turę. Potem nagły wybuch aktywności Słońc ustaje, należy odłożyć Kartę.",
+      "resolutionOrder": 1,
+      "remainOnField": false,
+      "effects": [
+        {
+          "type": "skipTurns",
+          "turns": 1,
+          "includesCurrent": true,
+          "target": "ring"
+        }
+      ],
+      "encounterKind": "meetings",
+      "image": "cards/podstawka/zdarzenia/spotkanie/burza_siedmiu_slonc.png"
+    },
+    {
+      "id": "podstawka.zdarzenia_1.r01_c02",
+      "name": "Danina",
+      "description": "Bestia postanowiła nałożyć daninę wysokości 1 Sz.Z. Rzuć kostką, by stwierdzić kto złoży opłatę:\n1. Dobrzy\n2. Chaotyczni\n3. Źli\n4. Wędrujący po Dolnym Kręgu\n5. Wędrujący po Środkowym Kręgu\n6. Wędrujący po Górnym Kręgu\n\nNie posiadający złota tracą 1 Życie. Po ściągnięciu daniny odłóż Kartę.",
+      "resolutionOrder": 1,
+      "remainOnField": false,
+      "effects": [
+        {
+          "type": "rollTable",
+          "count": 1,
+          "sides": 6,
+          "ranges": [
+            {
+              "minimum": 1,
+              "maximum": 1,
+              "effects": [
+                {
+                  "type": "tax",
+                  "gold": 1,
+                  "health": 1,
+                  "alignment": "good"
+                }
+              ]
+            },
+            {
+              "minimum": 2,
+              "maximum": 2,
+              "effects": [
+                {
+                  "type": "tax",
+                  "gold": 1,
+                  "health": 1,
+                  "alignment": "neutral"
+                }
+              ]
+            },
+            {
+              "minimum": 3,
+              "maximum": 3,
+              "effects": [
+                {
+                  "type": "tax",
+                  "gold": 1,
+                  "health": 1,
+                  "alignment": "evil"
+                }
+              ]
+            },
+            {
+              "minimum": 4,
+              "maximum": 4,
+              "effects": [
+                {
+                  "type": "tax",
+                  "gold": 1,
+                  "health": 1,
+                  "area": "dolny_krag"
+                }
+              ]
+            },
+            {
+              "minimum": 5,
+              "maximum": 5,
+              "effects": [
+                {
+                  "type": "tax",
+                  "gold": 1,
+                  "health": 1,
+                  "area": "srodkowy_krag"
+                }
+              ]
+            },
+            {
+              "minimum": 6,
+              "maximum": 6,
+              "effects": [
+                {
+                  "type": "tax",
+                  "gold": 1,
+                  "health": 1,
+                  "area": "gorny_krag"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "encounterKind": "meetings",
+      "image": "cards/podstawka/zdarzenia/spotkanie/danina.png"
+    },
+    {
+      "id": "podstawka.zdarzenia_2.r01_c01",
+      "name": "Cyklop",
+      "description": "MIECZ 6\nBezlitosny Cyklop obraca tę okolicę w ruinę. Pozostanie tu, aż ktoś go pokona.",
+      "resolutionOrder": 2,
+      "remainUnlessWon": true,
+      "effects": [
+        {
+          "type": "challenge",
+          "stat": "power",
+          "target": 6,
+          "isCombat": true,
+          "opponent": "podstawka.zdarzenia_2.r01_c01",
+          "rollAgainst": true,
+          "onFailure": [
+            {
+              "type": "changeStat",
+              "stat": "health",
+              "amount": -1
+            }
+          ]
+        }
+      ],
+      "encounterKind": "enemies",
+      "image": "cards/podstawka/zdarzenia/wrog/cyklop.png"
+    },
+    {
+      "id": "podstawka.zdarzenia_2.r03_c01",
+      "name": "Nobbin",
+      "description": "MIECZ 2\nOkrutny Nobbin zawładnął tą okolicą. Pozostanie tu, aż ktoś go pokona.",
+      "resolutionOrder": 2,
+      "remainUnlessWon": true,
+      "effects": [
+        {
+          "type": "challenge",
+          "stat": "power",
+          "target": 2,
+          "isCombat": true,
+          "opponent": "podstawka.zdarzenia_2.r03_c01",
+          "rollAgainst": true,
+          "onFailure": [
+            {
+              "type": "changeStat",
+              "stat": "health",
+              "amount": -1
+            }
+          ]
+        }
+      ],
+      "encounterKind": "enemies",
+      "image": "cards/podstawka/zdarzenia/wrog/nobbin.png"
+    },
+    {
+      "id": "podstawka.zdarzenia_2.r01_c02",
+      "name": "Czarna Hybryda",
+      "description": "MIECZ 2\nHybryda stworzona niegdyś przez magów w walce z bogiem Tolimanem stanęła na straży tego Obszaru. Pozostanie tu, aż ktoś ją pokona.",
+      "resolutionOrder": 2,
+      "remainUnlessWon": true,
+      "effects": [
+        {
+          "type": "challenge",
+          "stat": "power",
+          "target": 2,
+          "isCombat": true,
+          "opponent": "podstawka.zdarzenia_2.r01_c02",
+          "rollAgainst": true,
+          "onFailure": [
+            {
+              "type": "changeStat",
+              "stat": "health",
+              "amount": -1
+            }
+          ]
+        }
+      ],
+      "encounterKind": "beasts",
+      "image": "cards/podstawka/zdarzenia/wrog_bestia/czarna_hybryda.png"
+    },
+    {
+      "id": "podstawka.zdarzenia_2.r01_c03",
+      "name": "Czerwona Hybryda",
+      "description": "MIECZ 2\nHybryda stworzona ongiś przez czarnoksiężników walczących z boginią Nemed stoi na straży tego Obszaru. Pozostanie tu, aż ktoś ją pokona.",
+      "resolutionOrder": 2,
+      "remainUnlessWon": true,
+      "effects": [
+        {
+          "type": "challenge",
+          "stat": "power",
+          "target": 2,
+          "isCombat": true,
+          "opponent": "podstawka.zdarzenia_2.r01_c03",
+          "rollAgainst": true,
+          "onFailure": [
+            {
+              "type": "changeStat",
+              "stat": "health",
+              "amount": -1
+            }
+          ]
+        }
+      ],
+      "encounterKind": "beasts",
+      "image": "cards/podstawka/zdarzenia/wrog_bestia/czerwona_hybryda.png"
+    },
+    {
+      "id": "podstawka.zdarzenia_3.r01_c03",
+      "name": "Duch Ciemności",
+      "description": "MAGIA 3\nDuch Ciemności będzie niepodzielnie władał tym Obszarem, aż ktoś go pokona.",
+      "resolutionOrder": 3,
+      "remainUnlessWon": true,
+      "effects": [
+        {
+          "type": "challenge",
+          "stat": "magic",
+          "target": 3,
+          "isCombat": true,
+          "opponent": "podstawka.zdarzenia_3.r01_c03",
+          "rollAgainst": true,
+          "onFailure": [
+            {
+              "type": "changeStat",
+              "stat": "health",
+              "amount": -1
+            }
+          ]
+        }
+      ],
+      "encounterKind": "demons",
+      "image": "cards/podstawka/zdarzenia/wrog_demon/duch_ciemnosci.png"
+    },
+    {
+      "id": "podstawka.zdarzenia_3.r01_c04",
+      "name": "Duch Zagłady",
+      "description": "MAGIA 2\nDuch Zagłady będzie siał zniszczenie w tej okolicy, aż ktoś go pokona.",
+      "resolutionOrder": 3,
+      "remainUnlessWon": true,
+      "effects": [
+        {
+          "type": "challenge",
+          "stat": "magic",
+          "target": 2,
+          "isCombat": true,
+          "opponent": "podstawka.zdarzenia_3.r01_c04",
+          "rollAgainst": true,
+          "onFailure": [
+            {
+              "type": "changeStat",
+              "stat": "health",
+              "amount": -1
+            }
+          ]
+        }
+      ],
+      "encounterKind": "demons",
+      "image": "cards/podstawka/zdarzenia/wrog_demon/duch_zaglady.png"
+    },
+    {
+      "id": "podstawka.zdarzenia_3.r03_c03",
+      "name": "Cudotwórca",
+      "description": "Cudotwórca będzie mieszkał na tym Obszarze do końca rozgrywki. Każdej Postaci przywróci 2 punkty Życia, podczas każdych odwiedzin tylko do wysokości startowej - 4 punktów.",
+      "resolutionOrder": 4,
+      "remainOnField": true,
+      "effects": [
+        {
+          "type": "heal",
+          "amount": 2
+        }
+      ],
+      "encounterKind": "strangers",
+      "image": "cards/podstawka/zdarzenia/nieznajomy/cudotworca.png"
+    },
+    {
+      "id": "podstawka.zdarzenia_3.r03_c04",
+      "name": "Czarodziej",
+      "description": "Ten Obszar do końca rozgrywki będzie siedzibą dobrego Czarodzieja. Każda Dobra Postać, która tu zawita, otrzyma 1 Zaklęcie, jeżeli tylko pozwala na to jej Magia.",
+      "resolutionOrder": 4,
+      "remainOnField": true,
+      "effects": [
+        {
+          "type": "offerSpell",
+          "deck": "spells",
+          "alignment": "good",
+          "count": 1
+        }
+      ],
+      "encounterKind": "strangers",
+      "image": "cards/podstawka/zdarzenia/nieznajomy/czarodziej.png"
+    },
+    {
+      "id": "podstawka.zdarzenia_4.r02_c05",
+      "name": "1 Sztuka Złota",
+      "description": "Zamień tę Kartę na 1 Sztukę Złota, a następnie ją odłóż.",
+      "resolutionOrder": 5,
+      "remainOnField": false,
+      "effects": [
+        {
+          "type": "changeStat",
+          "stat": "gold",
+          "amount": 1
+        }
+      ],
+      "image": "cards/podstawka/zdarzenia/przedmiot/1_sztuka_zlota.png"
+    },
+    {
+      "id": "podstawka.zdarzenia_5.r01_c05",
+      "name": "2 Sztuki Złota",
+      "description": "Zamień tę Kartę na 2 Sztuki Złota, a następnie ją odłóż.",
+      "resolutionOrder": 5,
+      "remainOnField": false,
+      "effects": [
+        {
+          "type": "changeStat",
+          "stat": "gold",
+          "amount": 2
+        }
+      ],
+      "image": "cards/podstawka/zdarzenia/przedmiot/2_sztuki_zlota.png"
+    },
+    {
+      "id": "podstawka.zdarzenia_6.r02_c03",
+      "name": "Arondight",
+      "description": "Miecz Lancelota użyty w walce dodaje właścicielowi 1 punkt Miecza, a w walce z Wilkołakiem – 2 punkty Miecza.",
+      "resolutionOrder": 5,
+      "weaponBonuses": [
+        {
+          "amount": 1,
+          "opponent": null
+        },
+        {
+          "amount": 1,
+          "opponent": "podstawka.zdarzenia_2.r04_c05"
+        }
+      ],
+      "fieldBonuses": [],
+      "collect": true,
+      "canSell": true,
+      "image": "cards/podstawka/zdarzenia/przedmiot_magiczny/arondight.png"
+    },
+    {
+      "id": "podstawka.zdarzenia_6.r02_c04",
+      "name": "Czarodziejska Kość",
+      "description": "Właściciel Kości ma prawo dodać sobie 1 punkt Miecza lub Magii w Pułapce albo Magicznej Pułapce. Może również dodać 1 do każdego wyniku rzutu w pozostałych Obszarach na Kamiennym Moście.",
+      "resolutionOrder": 5,
+      "weaponBonuses": [],
+      "fieldBonuses": [
+        {
+          "field": "podstawka.pulapka",
+          "amount": 1,
+          "stat": "power"
+        },
+        {
+          "field": "podstawka.magiczna_pulapka",
+          "amount": 1,
+          "stat": "magic"
+        },
+        {
+          "field": "podstawka.wejscie_zachod",
+          "amount": 1,
+          "stat": null
+        },
+        {
+          "field": "podstawka.gra_ze_smiercia",
+          "amount": 1,
+          "stat": null
+        },
+        {
+          "field": "podstawka.demon_zaglady",
+          "amount": 1,
+          "stat": null
+        },
+        {
+          "field": "podstawka.zamek_bestii",
+          "amount": 1,
+          "stat": null
+        },
+        {
+          "field": "podstawka.monstrum",
+          "amount": 1,
+          "stat": null
+        },
+        {
+          "field": "podstawka.cerber",
+          "amount": 1,
+          "stat": null
+        },
+        {
+          "field": "podstawka.wejscie_wschod",
+          "amount": 1,
+          "stat": null
+        }
+      ],
+      "collect": true,
+      "canSell": true,
+      "image": "cards/podstawka/zdarzenia/przedmiot_magiczny/czarodziejska_kosc.png"
+    },
+    {
+      "id": "podstawka.zdarzenia_7.r03_c03",
+      "name": "Alchemik",
+      "description": "Alchemik, jako twój Przyjaciel, może zamienić każdy z twoich Przedmiotów w złoto (1 Przedmiot zamienia się w 1 Sztukę cennego kruszcu). Proces ten jest nieodwracalny.",
+      "resolutionOrder": 5,
+      "collect": true,
+      "isCompanion": true,
+      "goldPerItem": 1,
+      "image": "cards/podstawka/zdarzenia/przyjaciel/alchemik.png"
+    },
+    {
+      "id": "podstawka.zdarzenia_7.r03_c04",
+      "name": "Chochlik",
+      "description": "Chochlik zostanie twoim Przyjacielem, jeżeli poświęcisz mu 1 punkt twojego Życia. Gdy to uczynisz, Chochlik będzie dodawał 2 punkty do twojej Magii. Ponadto, gdy będziesz chciał wziąć Zaklęcie, Przyjaciel pozwoli ci obejrzeć pierwsze 2 Karty ze stosu i wybrać tę, która najbardziej ci odpowiada.",
+      "resolutionOrder": 5,
+      "remainOnField": true,
+      "isCompanion": true,
+      "spellChoiceCount": 2,
+      "ownedMagic": 2,
+      "effects": [
+        {
+          "type": "choose",
+          "prompt": "Chochlik · użyć efektu?",
+          "optional": true,
+          "options": [
+            {
+              "label": "Użyj",
+              "effects": [
+                {
+                  "type": "recruitSource",
+                  "healthCost": 1
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "image": "cards/podstawka/zdarzenia/przyjaciel/chochlik.png"
+    },
+    {
+      "id": "podstawka.zdarzenia_8.r03_c03",
+      "name": "Drzewo Życia",
+      "description": "Po znalezieniu Drzewa, połóż przy nim 4 punkty Życia. Każdy, kto tu trafi, będzie mógł zjeść owoc odzyskując 1 punkt Życia i zmniejszając tym samym liczbę punktów przy Drzewie. Po wykorzystaniu 4 punktów, Drzewo usycha, należy odłożyć jego Kartę.",
+      "resolutionOrder": 6,
+      "remainOnField": true,
+      "healthStock": 4,
+      "effects": [
+        {
+          "type": "choose",
+          "prompt": "Drzewo Życia · użyć efektu?",
+          "optional": true,
+          "options": [
+            {
+              "label": "Użyj",
+              "effects": [
+                {
+                  "type": "takeSourceHealth",
+                  "amount": 1
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "image": "cards/podstawka/zdarzenia/miejsce/drzewo_zycia.png"
+    },
+    {
+      "id": "podstawka.zdarzenia_8.r03_c04",
+      "name": "Grota",
+      "description": "Grota pozostanie na tym Obszarze do końca gry. Jeżeli chcesz do niej wejść, rzuć kostką:\n1. Znalazłeś 3 Sztuki Złota.\n2. Znalazłeś 2 Sztuki Złota.\n3. Znalazłeś 1 Sztukę Złota.\n4. Straciłeś 1 turę.\n5. Zaatakował cię Hadron (Miecz 3).\n6. Zaatakował cię Wilkołak (Miecz 10).",
+      "resolutionOrder": 6,
+      "remainOnField": true,
+      "effects": [
+        {
+          "type": "choose",
+          "prompt": "Grota · użyć efektu?",
+          "optional": true,
+          "options": [
+            {
+              "label": "Użyj",
+              "effects": [
+                {
+                  "type": "rollTable",
+                  "count": 1,
+                  "sides": 6,
+                  "ranges": [
+                    {
+                      "minimum": 1,
+                      "maximum": 1,
+                      "effects": [
+                        {
+                          "type": "changeStat",
+                          "stat": "gold",
+                          "amount": 3
+                        }
+                      ]
+                    },
+                    {
+                      "minimum": 2,
+                      "maximum": 2,
+                      "effects": [
+                        {
+                          "type": "changeStat",
+                          "stat": "gold",
+                          "amount": 2
+                        }
+                      ]
+                    },
+                    {
+                      "minimum": 3,
+                      "maximum": 3,
+                      "effects": [
+                        {
+                          "type": "changeStat",
+                          "stat": "gold",
+                          "amount": 1
+                        }
+                      ]
+                    },
+                    {
+                      "minimum": 4,
+                      "maximum": 4,
+                      "effects": [
+                        {
+                          "type": "skipTurns",
+                          "turns": 1,
+                          "includesCurrent": false,
+                          "target": "self"
+                        }
+                      ]
+                    },
+                    {
+                      "minimum": 5,
+                      "maximum": 5,
+                      "effects": [
+                        {
+                          "type": "challenge",
+                          "stat": "power",
+                          "target": 3,
+                          "isCombat": true,
+                          "opponent": "podstawka.zdarzenia_2.r01_c05",
+                          "rollAgainst": true,
+                          "onFailure": [
+                            {
+                              "type": "changeStat",
+                              "stat": "health",
+                              "amount": -1
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "minimum": 6,
+                      "maximum": 6,
+                      "effects": [
+                        {
+                          "type": "challenge",
+                          "stat": "power",
+                          "target": 10,
+                          "isCombat": true,
+                          "opponent": "podstawka.zdarzenia_2.r04_c05",
+                          "rollAgainst": true,
+                          "onFailure": [
+                            {
+                              "type": "changeStat",
+                              "stat": "health",
+                              "amount": -1
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "image": "cards/podstawka/zdarzenia/miejsce/grota.png"
+    },
+    {
+      "id": "podstawka.zdarzenia_9_dobry_zly_kamien_piony.r02_c01",
+      "name": "Zaklęty w Kamień",
+      "description": "Postać zostaje Zaklęta w Kamień na 3 tury. Przez ten czas nie może poruszać się, nie działają na nią Zaklęcia (nie może też używać swoich Zaklęć), nie może posiadać Przyjaciół (odłóż ich Karty na stos zużytych), Przedmiotów i Przedmiotów Magicznych oraz złota.",
+      "image": "cards/podstawka/zakleci_w_kamien/zaklety_w_kamien.png"
+    },
+    {
+      "id": "podstawka.zdarzenia_9_dobry_zly_kamien_piony.r02_c05",
+      "name": "Charakter",
+      "description": "",
+      "goodAlignmentSide": "reverse",
+      "image": "cards/podstawka/charaktery/charakter.png"
+    },
+    {
+      "id": "podstawka.postacie_1.r02_c01",
+      "name": "Czarodziej",
+      "description": "1. Rozpoczynasz grę z 2 zaklęciami.\n2. Po rzuceniu przedostatniego zaklęcia możesz natychmiast dobrać następne.\n3. Możesz ignorować dobrane karty Spotkań i Nieznajomych. Możesz także ignorować Uroczą Diablicę.",
+      "image": "cards/podstawka/postacie/czarodziej.png"
+    },
+    {
+      "id": "podstawka.postacie_1.r02_c02",
+      "name": "Demon",
+      "description": "1. Rozpoczynasz grę z 1 zaklęciem.\n2. Ignorujesz napotkane Demony.\n3. Możesz spróbować zignorować skierowane do ciebie zaklęcie. Udaje się przy wyniku 1–2.\n4. Jeśli wygrasz magiczną walkę z inną Postacią i odbierzesz jej 1 punkt Życia, możesz dodać go sobie.",
+      "image": "cards/podstawka/postacie/demon.png"
+    },
+    {
+      "id": "podstawka.postacie_2.r01_c01",
+      "name": "Kapłan",
+      "description": "1. Rozpoczynasz grę z 1 zaklęciem.\n2. Podczas modlitwy możesz powtórzyć rzut i musisz przyjąć drugi wynik.\n3. Zamiast walczyć z Demonem możesz spróbować egzorcyzmu. Przy 1–3 wygrywasz, a przy 4–6 toczysz zwykłe dla tego wroga starcie.",
+      "image": "cards/podstawka/postacie/kaplan.png"
+    },
+    {
+      "id": "podstawka.postacie_2.r02_c03",
+      "name": "Książę",
+      "description": "1. Rozpoczynasz grę z 5 sztukami złota, Hełmem i Mieczem. Utracone wyposażenie możesz odzyskać w Zamku.\n2. Możesz pominąć badanie pola. Jeżeli pole wymaga dobrania kart Zdarzeń, dociągasz je i zostawiasz zakryte.",
+      "image": "cards/podstawka/postacie/ksiaze.png"
+    },
+    {
+      "id": "podstawka.postacie_3.r03_c01",
+      "name": "Troll",
+      "description": "1. Możesz pominąć rzut w Kręgu Mocy i na Kurhanie.\n2. Po wymierzeniu kary pokonanej Postaci możesz ją przepędzić. Rzuć kością i przesuń ją o tyle pól w wybranym kierunku. Na Kamiennym Moście ta zdolność jest niedostępna.",
+      "image": "cards/podstawka/postacie/troll.png"
+    },
+    {
+      "id": "podstawka.postacie_3.r03_c03",
+      "name": "Zdobywca",
+      "description": "1. Rozpoczynasz grę z Mieczem i Tarczą.\n2. Możesz wymienić kartę Przyjaciela na 1 punkt Życia.\n3. Po wygraniu zwykłej walki możesz odebrać pokonanej Postaci 2 punkty Życia.",
+      "image": "cards/podstawka/postacie/zdobywca.png"
+    },
+    {
+      "id": "podstawka.zaklecia.r01_c01",
+      "name": "Kamień Filozoficzny",
+      "description": "Zaklęcie musi być rzucone na\npoczątku tury jego posiadacza.\nKamień Filozoficzny — zamieni\ndowolną liczbę należących do\nPostaci Przedmiotów w złoto. Należy\nodłożyć Karty Przedmiotów biorąc\nza każdą z nich 1 Sztukę Złota.",
+      "handTiming": "openingSpell",
+      "effects": [
+        {
+          "type": "sellEquipment",
+          "gold": 1,
+          "repeat": true
+        }
+      ],
+      "image": "cards/podstawka/zaklecia/kamien_filozoficzny.png"
+    },
+    {
+      "id": "podstawka.zaklecia.r01_c05",
+      "name": "Magiczna Wędrówka",
+      "description": "Zaklęcie można rzucić na siebie\nzamiast wykonywania zwykłego\nruchu. Umożliwia natychmiastowe\nprzeniesienie się do dowolnego\nObszaru w tym samym Kręgu.\nMagicznej Wędrówki nie można\nużyć na Kamiennym Moście.",
+      "handTiming": "replaceMovement",
+      "image": "cards/podstawka/zaklecia/magiczna_wedrowka.png"
+    },
+    {
+      "id": "podstawka.zaklecia.r02_c03",
+      "name": "Odrodzenie",
+      "description": "Zaklęcie może być rzucone w\ndowolnym momencie, na jego\nwłaściciela | lub — inną Postać.\nOdrodzenie przywraca punkty Życia\nz początku rozgrywki (czyli\n4 punkty).",
+      "handTiming": "restorePlayer",
+      "image": "cards/podstawka/zaklecia/odrodzenie.png"
+    },
+    {
+      "id": "podstawka.zaklecia.r04_c01",
+      "name": "Siewca Spustoszenia",
+      "description": "Możesz wypowiedzieć Zaklęcie na\npoczątku swojej tury lub po\nzakończeniu ruchu. Dzięki jego\ndziałaniu będziesz mógł zdjąć z\nplanszy jedną odkrytą Kartę Zdarzeń.",
+      "handTiming": "removeEvent",
+      "spellTriggers": [
+        "turn_start",
+        "after_movement"
+      ],
+      "image": "cards/podstawka/zaklecia/siewca_spustoszenia.png"
+    },
+    {
+      "id": "podstawka.zdarzenia_4.r01_c05",
+      "name": "Urocza Diablica",
+      "description": "Urocza Diablica będzie mieszkać na\ntym Obszarze do końca rozgrywki.\nJeżeli do niej trafisz, będziesz musiał\nrzucić kostką: 1. Zyskasz 1 Zaklęcie,\n2. Zyskasz 1 punkt Magii, 3. Zyskasz\npunkt Miecza, 4. Stracisz\n1 Przedmiot, 5. Stracisz 1 Życie,\n6. Zostaniesz zamieniony w Kamień.",
+      "resolutionOrder": 4,
+      "remainOnField": true,
+      "effects": [
+        {
+          "type": "rollTable",
+          "count": 1,
+          "sides": 6,
+          "ranges": [
+            {
+              "minimum": 1,
+              "maximum": 1,
+              "effects": [
+                {
+                  "type": "offerSpell",
+                  "deck": "spells",
+                  "alignment": "any",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "minimum": 2,
+              "maximum": 2,
+              "effects": [
+                {
+                  "type": "changeStat",
+                  "stat": "magic",
+                  "amount": 1
+                }
+              ]
+            },
+            {
+              "minimum": 3,
+              "maximum": 3,
+              "effects": [
+                {
+                  "type": "changeStat",
+                  "stat": "power",
+                  "amount": 1
+                }
+              ]
+            },
+            {
+              "minimum": 4,
+              "maximum": 4,
+              "effects": [
+                {
+                  "type": "inventoryLoss",
+                  "resource": "item"
+                }
+              ]
+            },
+            {
+              "minimum": 5,
+              "maximum": 5,
+              "effects": [
+                {
+                  "type": "changeStat",
+                  "stat": "health",
+                  "amount": -1
+                }
+              ]
+            },
+            {
+              "minimum": 6,
+              "maximum": 6,
+              "effects": [
+                {
+                  "type": "petrify",
+                  "turns": 3,
+                  "marker": "podstawka.zdarzenia_9_dobry_zly_kamien_piony.r02_c01",
+                  "oneGold": "podstawka.zdarzenia_4.r02_c05",
+                  "deck": "encounters",
+                  "dropItems": true,
+                  "dropGold": true,
+                  "discardCompanions": true,
+                  "blockSpells": true,
+                  "preventHealthLoss": true
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "encounterKind": "strangers",
+      "image": "cards/podstawka/zdarzenia/nieznajomy/urocza_diablica.png"
+    },
+    {
+      "id": "podstawka.wyposazenie.r03_c04",
+      "name": "Miecz",
+      "description": "Miecz podczas walki dodaje\nwłaścicielowi 1 punkt Miecza.",
+      "weaponBonuses": [
+        {
+          "amount": 1,
+          "opponent": null
+        }
+      ],
+      "collect": true,
+      "canSell": true,
+      "image": "cards/podstawka/wyposazenie/miecz.png"
+    },
+    {
+      "id": "podstawka.wyposazenie.r04_c05",
+      "name": "Sztylet",
+      "description": "Sztylet podczas walki dodaje\nwłaścicielowi 1 punkt Miecza.",
+      "weaponBonuses": [
+        {
+          "amount": 1,
+          "opponent": null
+        }
+      ],
+      "collect": true,
+      "canSell": true,
+      "image": "cards/podstawka/wyposazenie/sztylet.png"
+    },
+    {
+      "id": "podstawka.wyposazenie_i_zaklecia.r01_c03",
+      "name": "Tarcza",
+      "description": "Posiadacz Tarczy, który utracił\npodczas walki 1 punkt Życia ma\nprawo wykonać rzut kostką: wynik\nrówny 1 lub 2 oznacza, że zdołał\nzasłonić się Tarczą. Nie traci punktu\nŻycia, aczkolwiek przegrał walkę.",
+      "combatProtectionRolls": [
+        1,
+        2
+      ],
+      "collect": true,
+      "canSell": true,
+      "image": "cards/podstawka/wyposazenie/tarcza.png"
+    }
+  ],
+  "alignmentMarker": "podstawka.zdarzenia_9_dobry_zly_kamien_piony.r02_c05",
+  "decks": [
+    {
+      "id": "encounters",
+      "cards": [
+        "podstawka.zdarzenia_1.r01_c01",
+        "podstawka.zdarzenia_1.r01_c02",
+        "podstawka.zdarzenia_2.r01_c01",
+        "podstawka.zdarzenia_2.r03_c01",
+        "podstawka.zdarzenia_2.r01_c02",
+        "podstawka.zdarzenia_2.r01_c03",
+        "podstawka.zdarzenia_3.r01_c03",
+        "podstawka.zdarzenia_3.r01_c04",
+        "podstawka.zdarzenia_3.r03_c03",
+        "podstawka.zdarzenia_3.r03_c04",
+        "podstawka.zdarzenia_4.r02_c05",
+        "podstawka.zdarzenia_5.r01_c05",
+        "podstawka.zdarzenia_6.r02_c03",
+        "podstawka.zdarzenia_6.r02_c04",
+        "podstawka.zdarzenia_7.r03_c03",
+        "podstawka.zdarzenia_7.r03_c04",
+        "podstawka.zdarzenia_8.r03_c03",
+        "podstawka.zdarzenia_8.r03_c04",
+        "podstawka.zdarzenia_4.r01_c05"
+      ],
+      "shuffle": true
+    },
+    {
+      "id": "spells",
+      "cards": [
+        "podstawka.zaklecia.r04_c01",
+        "podstawka.zaklecia.r02_c03",
+        "podstawka.zaklecia.r01_c05",
+        "podstawka.zaklecia.r01_c01",
+        "podstawka.wyposazenie_i_zaklecia.r03_c03",
+        "podstawka.wyposazenie_i_zaklecia.r03_c01"
+      ],
+      "isPrivate": true,
+      "shuffle": true,
+      "recycleDiscarded": true
+    },
+    {
+      "id": "equipment",
+      "cards": [
+        "podstawka.wyposazenie.r03_c04",
+        "podstawka.wyposazenie.r03_c04",
+        "podstawka.wyposazenie.r04_c05",
+        "podstawka.wyposazenie.r01_c01",
+        "podstawka.wyposazenie_i_zaklecia.r01_c03"
+      ],
+      "returnDiscarded": true
+    }
+  ],
+  "cardsBeforeFieldEffects": true,
+  "characterPool": [
+    {
+      "name": "Awanturnik",
+      "startSpace": "podstawka.karczma",
+      "initialStats": {
+        "power": 3,
+        "magic": 3
+      },
+      "alignment": "neutral",
+      "spellTheftCount": 1,
+      "combatRollRule": {
+        "stat": "power",
+        "count": 2,
+        "choice": "highest",
+        "optional": true
+      },
+      "characterCard": "podstawka.postacie_1.r01_c01"
+    },
+    {
+      "name": "Barbarzyńca",
+      "startSpace": "podstawka.kurhan",
+      "initialStats": {
+        "power": 5,
+        "magic": 1
+      },
+      "alignment": "neutral",
+      "canRepeatAttack": true,
+      "fieldEntryRules": [],
+      "cardLossRules": [],
+      "characterCard": "podstawka.postacie_1.r01_c02"
+    },
+    {
+      "name": "Czarodziej",
+      "startSpace": "podstawka.studnia_wiecznosci",
+      "initialStats": {
+        "power": 2,
+        "magic": 4
+      },
+      "alignment": "good",
+      "characterCard": "podstawka.postacie_1.r02_c01",
+      "startingSpells": 2,
+      "spellReserve": 2,
+      "encounterAbilities": [
+        {
+          "subject": "meetings",
+          "optional": true,
+          "newlyDrawn": true
+        },
+        {
+          "subject": "strangers",
+          "optional": true,
+          "newlyDrawn": true
+        },
+        {
+          "subject": "podstawka.zdarzenia_4.r01_c05",
+          "optional": true,
+          "newlyDrawn": false
+        }
+      ]
+    },
+    {
+      "name": "Demon",
+      "startSpace": "podstawka.czarci_mlyn",
+      "initialStats": {
+        "power": 2,
+        "magic": 4
+      },
+      "alignment": "evil",
+      "characterCard": "podstawka.postacie_1.r02_c02",
+      "startingSpells": 1,
+      "encounterAbilities": [
+        {
+          "subject": "demons",
+          "optional": false,
+          "newlyDrawn": false
+        }
+      ],
+      "spellDefense": {
+        "count": 1,
+        "sides": 6,
+        "success": [
+          {
+            "minimum": 1,
+            "maximum": 2
+          }
+        ]
+      },
+      "combatLifeReward": {
+        "stat": "magic",
+        "amount": 1,
+        "transfer": true
+      }
+    },
+    {
+      "name": "Kapłan",
+      "startSpace": "podstawka.krag_mocy",
+      "initialStats": {
+        "power": 2,
+        "magic": 4
+      },
+      "alignment": "neutral",
+      "characterCard": "podstawka.postacie_2.r01_c01",
+      "startingSpells": 1,
+      "fieldRollRetry": {
+        "context": "prayer",
+        "attempts": 1
+      },
+      "encounterAbilities": [
+        {
+          "subject": "demons",
+          "optional": true,
+          "victoryRoll": {
+            "count": 1,
+            "sides": 6,
+            "success": [
+              {
+                "minimum": 1,
+                "maximum": 3
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Książę",
+      "startSpace": "podstawka.grod",
+      "initialStats": {
+        "power": 4,
+        "magic": 3,
+        "gold": 5
+      },
+      "alignment": "neutral",
+      "characterCard": "podstawka.postacie_2.r02_c03",
+      "initialCards": [
+        "podstawka.wyposazenie.r01_c01",
+        "podstawka.wyposazenie.r03_c04"
+      ],
+      "skipFieldFaceDown": true
+    },
+    {
+      "name": "Troll",
+      "startSpace": "podstawka.mrozne_pustkowie",
+      "initialStats": {
+        "power": 6,
+        "magic": 1
+      },
+      "alignment": "neutral",
+      "fieldEntryRules": [
+        {
+          "fields": [
+            "podstawka.krag_mocy",
+            "podstawka.kurhan"
+          ],
+          "effects": [
+            {
+              "type": "choose",
+              "prompt": "Użyć zdolności na tym polu?",
+              "optional": true,
+              "options": [
+                {
+                  "label": "Użyj zdolności",
+                  "effects": [
+                    {
+                      "type": "ignoreField"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "minimumInventory": 0,
+          "lossResource": null
+        }
+      ],
+      "characterCard": "podstawka.postacie_3.r03_c01",
+      "displaceDefeated": {
+        "count": 1,
+        "sides": 6
+      }
+    },
+    {
+      "name": "Zdobywca",
+      "startSpace": "podstawka.osada",
+      "initialStats": {
+        "power": 4,
+        "magic": 3
+      },
+      "alignment": "neutral",
+      "characterCard": "podstawka.postacie_3.r03_c03",
+      "initialCards": [
+        "podstawka.wyposazenie.r03_c04",
+        "podstawka.wyposazenie_i_zaklecia.r01_c03"
+      ],
+      "companionLife": 1,
+      "combatLifeReward": {
+        "stat": "power",
+        "amount": 2,
+        "transfer": false
+      }
+    }
+  ],
+  "spellDeck": "spells",
+  "boardImage": "boards/podstawka.jpg"
+}

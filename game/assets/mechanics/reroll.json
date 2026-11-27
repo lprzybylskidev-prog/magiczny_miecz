@@ -8,6 +8,16 @@
       "type": "integer",
       "default": 1,
       "min": 1
+    },
+    "context": {
+      "type": "enum",
+      "label": "Okoliczność rzutu",
+      "default": "any",
+      "required": false,
+      "options": {
+        "any": "Dowolna",
+        "prayer": "Modlitwa"
+      }
     }
   }
 }

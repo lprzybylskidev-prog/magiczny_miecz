@@ -17,8 +17,11 @@ public sealed record ChallengeResult(
     string Stat, int Roll, long Total, int? OpponentRoll, long Target, ChallengeOutcome Outcome);
 public sealed record ChoiceOption(int Index, string Label);
 
-public sealed class LocalMatch
+public sealed partial class LocalMatch
 {
+    public const int MinimumPlayers = 2;
+    public const int MaximumPlayers = 6;
+
     private readonly Dictionary<string, BoardSpace> _spaces;
     private readonly Dictionary<string, CardSetup> _cards;
     private readonly PlayerState[] _players;
@@ -26,13 +29,16 @@ public sealed class LocalMatch
     private readonly IReadOnlyDictionary<string, int>[] _initialStats;
     private readonly List<DrawnCard>[] _hands;
     private readonly bool[] _started;
-    private readonly int[] _skippedTurns = new int[2];
-    private readonly int[] _petrifiedTurns = new int[2];
-    private readonly PetrifyEffect?[] _status = new PetrifyEffect?[2];
+    private readonly int[] _skippedTurns;
+    private readonly int[] _petrifiedTurns;
+    private readonly PetrifyEffect?[] _status;
+    private int? _encounteredPlayer;
+    private int _reactionPlayer;
     private readonly Dictionary<string, MatchDeck> _decks;
     private readonly Dictionary<string, List<DrawnCard>> _fieldCards = new(StringComparer.Ordinal);
     private readonly Queue<DrawnCard> _encounter = new();
     private readonly MatchRules _rules;
+    private readonly bool _cardsBeforeFieldEffects;
     private readonly PlayerContestSetup? _playerContest;
     private readonly CardSetup? _alignmentMarker;
     private readonly Func<int> _rollDie;
@@ -45,19 +51,27 @@ public sealed class LocalMatch
     private bool _ignoreField;
     private bool _inventoryLossPending;
     private bool _inventoryLossCancelled;
-    private MoveEventSpellEffect? _pendingSpell;
+    private CastSpellEffect? _pendingSpell;
     private TurnPhase _spellReturnPhase;
     private HashSet<string> _destinations = new(StringComparer.Ordinal);
+    private readonly HashSet<string> _relocationTrail = new(StringComparer.Ordinal);
+    private RelocateToEffect? _arrival;
+    private Action? _afterFieldCards;
+    private int _extraMoves;
 
     public LocalMatch(MatchSetup setup, Func<int> rollDie, Random? deckRandom = null, Func<int, int>? rollCustomDie = null)
     {
         ArgumentNullException.ThrowIfNull(setup);
         ArgumentNullException.ThrowIfNull(rollDie);
-        if (setup.Players is not { Count: 2 } || setup.Spaces is not { Count: > 0 } ||
-            setup.FirstPlayer is < 0 or > 1 || setup.ProgressGoal < 1)
-            throw new ArgumentException("Expected two players, a valid first player and a positive goal.", nameof(setup));
+        if (setup.Players is not { Count: >= MinimumPlayers and <= MaximumPlayers } || setup.Spaces is not { Count: > 0 } ||
+            setup.FirstPlayer < 0 || setup.FirstPlayer >= setup.Players.Count || setup.ProgressGoal < 1)
+            throw new ArgumentException("Expected two to six players, a valid first player and a positive goal.", nameof(setup));
 
+        _skippedTurns = new int[setup.Players.Count];
+        _petrifiedTurns = new int[setup.Players.Count];
+        _status = new PetrifyEffect?[setup.Players.Count];
         _rules = new MatchRules(setup);
+        _cardsBeforeFieldEffects = setup.CardsBeforeFieldEffects;
         _playerContest = _rules.FreezePlayerContest(setup.PlayerContest);
         var cards = new Dictionary<string, CardSetup>(StringComparer.Ordinal);
         foreach (var card in setup.Cards ?? Array.Empty<CardSetup>())
@@ -155,6 +169,7 @@ public sealed class LocalMatch
                 player.Alignment)).ToArray();
         _hands = _players.Select(_ => new List<DrawnCard>()).ToArray();
         _started = new bool[_players.Length];
+        InitializeCharacterRules(setup.SpellDeck);
         Players = Array.AsReadOnly(_players);
         _rollDie = rollDie;
         ProgressGoal = setup.ProgressGoal;
@@ -169,16 +184,25 @@ public sealed class LocalMatch
     public TurnPhase Phase { get; private set; } = TurnPhase.Handoff;
     public int? LastRoll { get; private set; }
     public bool HasMoved { get; private set; }
-    public bool CanMeetOtherPlayer => Phase == TurnPhase.Resolve && _choice is null && !MustDiscard &&
-        _playerContest is not null && _petrifiedTurns[OtherPlayerIndex] == 0 &&
-        _players[OtherPlayerIndex].SpaceId == ActivePlayer.SpaceId;
-    public bool CanStealSpell => CanMeetOtherPlayer && _playerDefinitions[ActivePlayerIndex].SpellTheftCount > 0 &&
-        _hands[OtherPlayerIndex].Count > 0 && HasSpellSpace();
-    public string ReactionPlayer => _players[OtherPlayerIndex].Name;
+    public IEnumerable<int> EncounterPlayers =>
+        Phase == TurnPhase.Resolve && _choice is null && !MustDiscard && _playerContest is not null
+            ? Enumerable.Range(0, _players.Length).Where(index => index != ActivePlayerIndex &&
+                _petrifiedTurns[index] == 0 && _players[index].SpaceId == ActivePlayer.SpaceId)
+            : Enumerable.Empty<int>();
+    public bool CanMeetOtherPlayer => EncounterPlayers.Any();
+    public bool CanStealSpell => EncounterPlayers.Any(CanStealSpellFrom);
+    public bool CanStealSpellFrom(int index) => EncounterPlayers.Contains(index) &&
+        _playerDefinitions[ActivePlayerIndex].SpellTheftCount > 0 && _hands[index].Count > 0 && HasSpellSpace();
+    public string ReactionPlayer => _players[_reactionPlayer].Name;
     public bool HasAcceptedReaction { get; private set; }
     public bool MayCounter => Phase == TurnPhase.SpellReaction && HasAcceptedReaction &&
-        _status[OtherPlayerIndex]?.BlockSpells != true &&
-        _hands[OtherPlayerIndex].Any(card => card.Card.HandTiming == HandTiming.CounterSpell);
+        _status[_reactionPlayer]?.BlockSpells != true &&
+        _hands[_reactionPlayer].Any(card => card.Card.HandTiming == HandTiming.CounterSpell);
+    public bool MayResistSpell => Phase == TurnPhase.SpellReaction && HasAcceptedReaction &&
+        !_triedSpellDefense && _pendingSpell?.Target == _reactionPlayer &&
+        _playerDefinitions[_reactionPlayer].SpellDefense is not null;
+    public int? SpellDefenseRoll => _triedSpellDefense ? LastTableRoll : null;
+    private bool _triedSpellDefense;
     public PlayerState? Winner => Phase == TurnPhase.Finished ? ActivePlayer : null;
     public ChallengeResult? LastChallenge { get; private set; }
     public int? LastTableRoll { get; private set; }
@@ -186,7 +210,7 @@ public sealed class LocalMatch
     public bool CanSkipChoice => _choice is { Optional: true };
     public IEnumerable<ChoiceOption> ChoiceOptions => _choice is { } choice
         ? choice.Options.Select((option, index) => (Option: option, Index: index))
-            .Where(entry => MeetsRequirements(entry.Option.Requirements!))
+            .Where(entry => IsAvailable(entry.Option))
             .Select(entry => new ChoiceOption(entry.Index, entry.Option.Label))
         : Array.Empty<ChoiceOption>();
     public int? HandCapacity => IsTurnVisible ? _rules.HandCapacity(ActivePlayer.Stats) : null;
@@ -212,7 +236,8 @@ public sealed class LocalMatch
         : Array.Empty<CardView>();
 
     private bool IsTurnVisible => Phase is not (TurnPhase.Handoff or TurnPhase.Finished or TurnPhase.SpellReaction);
-    private int OtherPlayerIndex => 1 - ActivePlayerIndex;
+    private int OtherPlayerIndex => _encounteredPlayer ?? NextPlayer(ActivePlayerIndex);
+    private int NextPlayer(int index) => (index + 1) % _players.Length;
     private List<DrawnCard> ActiveHand => _hands[ActivePlayerIndex];
 
     public string StatName(string id) => _rules.StatName(id);
@@ -275,20 +300,25 @@ public sealed class LocalMatch
         RequirePhase(TurnPhase.Roll);
         var roll = CurrentSpace.FixedMovement ?? RollDie();
 
-        var steps = AvailableLinks(CurrentSpace).Select(link => (link.Destination, Direction: link.ContinueAs ?? link.Direction))
+        _destinations = FindDestinations(ActivePlayerIndex, roll);
+        LastRoll = roll;
+        Phase = _destinations.Count > 0 ? TurnPhase.Move : TurnPhase.End;
+    }
+
+    private HashSet<string> FindDestinations(int player, int roll)
+    {
+        var steps = AvailableLinks(_spaces[_players[player].SpaceId], player).Select(link => (link.Destination, Direction: link.ContinueAs ?? link.Direction))
             .ToHashSet();
         for (var step = 1; step < roll && steps.Count > 0; step++)
         {
             steps = steps
-                .SelectMany(previous => AvailableLinks(_spaces[previous.Destination])
+                .SelectMany(previous => AvailableLinks(_spaces[previous.Destination], player)
                     .Where(link => link.Direction == previous.Direction))
                 .Select(link => (link.Destination, Direction: link.ContinueAs ?? link.Direction))
                 .ToHashSet();
         }
 
-        _destinations = steps.Select(step => step.Destination).ToHashSet(StringComparer.Ordinal);
-        LastRoll = roll;
-        Phase = _destinations.Count > 0 ? TurnPhase.Move : TurnPhase.End;
+        return steps.Select(step => step.Destination).ToHashSet(StringComparer.Ordinal);
     }
 
     public void MoveTo(string destination)
@@ -298,6 +328,8 @@ public sealed class LocalMatch
             throw new ArgumentException("The destination is outside the available routes.", nameof(destination));
 
         _players[ActivePlayerIndex] = ActivePlayer with { SpaceId = destination };
+        _relocationTrail.Clear();
+        _relocationTrail.Add(destination);
         _destinations.Clear();
         HasMoved = true;
         Phase = TurnPhase.Resolve;
@@ -316,48 +348,71 @@ public sealed class LocalMatch
         _ignoreField = false;
         BeginEffects(entries, preempted =>
         {
-            if (!preempted && !_endCurrentTurn)
-                BeginEffects(_ignoreField ? Array.Empty<MatchEffect>() : space.Effects!, FinishField);
+            if (preempted || _endCurrentTurn)
+                return;
+            if (_cardsBeforeFieldEffects && space.Draw is null && _fieldCards[space.Id].Count > 0)
+            {
+                _afterFieldCards = ResolveInstructions;
+                OpenFieldEncounter(space);
+            }
+            else
+                ResolveInstructions();
         });
+
+        void ResolveInstructions()
+        {
+            Phase = TurnPhase.Resolve;
+            BeginEffects(_ignoreField ? Array.Empty<MatchEffect>() : space.Effects!, FinishField);
+        }
 
         void FinishField(bool won)
         {
-            if (!won && !_endCurrentTurn)
+            if (won || _endCurrentTurn || _arrival is not null)
+                return;
+            if (_cardsBeforeFieldEffects && space.Draw is null)
+                CompleteEncounter();
+            else
                 OpenFieldEncounter(space);
         }
     }
 
-    public void MeetOtherPlayer()
+    public void MeetOtherPlayer() => MeetOtherPlayer(EncounterPlayers.FirstOrDefault(-1));
+
+    public void MeetOtherPlayer(int index)
     {
         RequirePhase(TurnPhase.Resolve);
-        if (!CanMeetOtherPlayer || _playerContest is not { } contest)
+        if (!EncounterPlayers.Contains(index) || _playerContest is not { } contest)
             throw new InvalidOperationException("The other player cannot be encountered here.");
 
+        _encounteredPlayer = index;
         var challenge = CreatePlayerChallenge(contest, mayRepeat: _playerDefinitions[ActivePlayerIndex].CanRepeatAttack);
         BeginEffects(new[] { challenge }, _ => Phase = TurnPhase.End);
     }
 
     private ChallengeEffect CreatePlayerChallenge(PlayerContestSetup contest, bool mayRepeat)
     {
-        var success = contest.ChooseSpoils ? new MatchEffect[] { new PlayerSpoilsEffect(true, mayRepeat) } : contest.OnSuccess;
-        var failure = contest.ChooseSpoils ? new MatchEffect[] { new PlayerSpoilsEffect(false, false) } : contest.OnFailure;
+        var success = contest.ChooseSpoils ? new MatchEffect[] { new PlayerSpoilsEffect(true, mayRepeat, contest.Stat) } : contest.OnSuccess;
+        var failure = contest.ChooseSpoils ? new MatchEffect[] { new PlayerSpoilsEffect(false, false, contest.Stat) } : contest.OnFailure;
         return new ChallengeEffect(contest.Stat, _players[OtherPlayerIndex].Stats[contest.Stat],
             success, failure, RollAgainst: true, OnTie: contest.OnTie, IsCombat: contest.ChooseSpoils,
             PlayerOpponent: contest.ChooseSpoils);
     }
 
-    public void StealSpell()
+    public void StealSpell() => StealSpell(EncounterPlayers.FirstOrDefault(CanStealSpellFrom, -1));
+
+    public void StealSpell(int index)
     {
-        if (!CanStealSpell)
+        if (!CanStealSpellFrom(index))
             throw new InvalidOperationException("A spell cannot be stolen now.");
-        var otherHand = _hands[OtherPlayerIndex];
+        var otherHand = _hands[index];
         var amount = _playerDefinitions[ActivePlayerIndex].SpellTheftCount;
         while (amount-- > 0 && otherHand.Count > 0 && HasSpellSpace())
         {
-            var index = _random.Next(otherHand.Count);
-            ActiveHand.Add(otherHand[index]);
-            otherHand.RemoveAt(index);
+            var cardIndex = _random.Next(otherHand.Count);
+            ActiveHand.Add(otherHand[cardIndex]);
+            otherHand.RemoveAt(cardIndex);
         }
+        RefillSpellReserve(index);
         Phase = TurnPhase.End;
     }
 
@@ -365,12 +420,14 @@ public sealed class LocalMatch
     {
         _encounter.Clear();
         var fieldCards = _fieldCards[space.Id];
-        if (space.Draw is { } draw)
-            _decks[draw.Deck].DrawInto(fieldCards, draw.Slots - fieldCards.Count);
+        FillFieldSlots(space);
         if (fieldCards.Count > 0)
         {
             foreach (var drawn in fieldCards.OrderBy(drawn => drawn.Card.ResolutionOrder))
+            {
+                drawn.Revealed = true;
                 _encounter.Enqueue(drawn);
+            }
             Phase = TurnPhase.Encounter;
             return;
         }
@@ -381,6 +438,12 @@ public sealed class LocalMatch
     public void ResolveEncounter()
     {
         RequirePhase(TurnPhase.Encounter);
+        if (!OfferEncounterAbility(_encounter.Peek()))
+            ResolveOrdinaryEncounter();
+    }
+
+    private void ResolveOrdinaryEncounter()
+    {
         var drawn = _encounter.Peek();
         var effects = drawn.Card.Effects!;
         var group = new[] { drawn };
@@ -402,18 +465,18 @@ public sealed class LocalMatch
         BeginEffects(effects, won => FinishCard(group, won));
     }
 
-    private void FinishCard(IReadOnlyList<DrawnCard> group, bool won)
+    private void FinishCard(IReadOnlyList<DrawnCard> group, bool won, bool bypassCombat = false, bool ignored = false)
     {
         var drawn = group[0];
         foreach (var _ in group)
             _encounter.Dequeue();
-        if (drawn.Card.RemainUnlessWon && LastChallenge?.Outcome != ChallengeOutcome.Success)
+        if (!bypassCombat && drawn.Card.RemainUnlessWon && LastChallenge?.Outcome != ChallengeOutcome.Success)
         {
             Phase = TurnPhase.End;
             return;
         }
-        if (!drawn.Card.RemainOnField || drawn.Recruited ||
-            (drawn.Card.HealthStock > 0 && drawn.HealthStock == 0))
+        if ((!drawn.Card.RemainOnField || drawn.Recruited ||
+            (drawn.Card.HealthStock > 0 && drawn.HealthStock == 0)) && !(ignored && drawn.Card.RemainUnlessWon))
         {
             foreach (var resolved in group)
                 _fieldCards[CurrentSpace.Id].Remove(resolved);
@@ -439,7 +502,7 @@ public sealed class LocalMatch
             Phase = TurnPhase.End;
             return;
         }
-        if (!won && (drawn.Card.EndsEncounter || _encounter.Count == 0))
+        if (!won && ((!ignored && drawn.Card.EndsEncounter) || _encounter.Count == 0))
             CompleteEncounter();
     }
 
@@ -449,12 +512,10 @@ public sealed class LocalMatch
         if (MustDiscard || !CanPlay(drawn.Card))
             throw new InvalidOperationException("The card is unavailable at this time.");
 
-        if (drawn.Card.HandTiming == HandTiming.MoveEvent)
-        {
-            OfferEventMove(drawn);
+        if (OfferSpellTargets(drawn))
             return;
-        }
         DiscardHandCardAt(index, drawn);
+        RefillSpellReserve(ActivePlayerIndex);
         BeginEffects(drawn.Card.Effects!);
     }
 
@@ -464,35 +525,59 @@ public sealed class LocalMatch
         HasAcceptedReaction = true;
     }
 
-    public void ResolveSpellReaction(bool counter)
+    public void ResolveSpellReaction(bool counter) => ResolveSpellReaction(counter, resist: false);
+
+    public void TryResistSpell() => ResolveSpellReaction(counter: false, resist: true);
+
+    private void ResolveSpellReaction(bool counter, bool resist)
     {
         RequirePhase(TurnPhase.SpellReaction);
-        if (!HasAcceptedReaction || _pendingSpell is not { } spell || counter && !MayCounter)
+        if (!HasAcceptedReaction || _pendingSpell is not { } spell || counter && !MayCounter || resist && !MayResistSpell)
             throw new InvalidOperationException("The spell reaction is unavailable.");
+        var resisted = false;
+        if (resist)
+        {
+            _triedSpellDefense = true;
+            resisted = Succeeds(_playerDefinitions[_reactionPlayer].SpellDefense!);
+            if (!resisted)
+                return;
+        }
+        int? counterPlayer = null;
         if (counter)
         {
-            var hand = _hands[OtherPlayerIndex];
+            counterPlayer = _reactionPlayer;
+            var hand = _hands[_reactionPlayer];
             var reaction = hand.First(card => card.Card.HandTiming == HandTiming.CounterSpell);
             reaction.Deck!.Discard(reaction.Card);
             hand.Remove(reaction);
         }
-        else
+        else if (!resisted && NextPlayer(_reactionPlayer) != ActivePlayerIndex)
         {
-            _fieldCards[spell.Source].Remove(spell.Event);
-            _fieldCards[spell.Destination].Add(spell.Event);
+            _reactionPlayer = NextPlayer(_reactionPlayer);
+            HasAcceptedReaction = false;
+            return;
         }
+
         _pendingSpell = null;
         HasAcceptedReaction = false;
         Phase = _spellReturnPhase;
+        spell.Spell.Deck!.Discard(spell.Spell.Card);
+        RefillSpellReserve(ActivePlayerIndex);
+        if (counterPlayer is int player)
+            RefillSpellReserve(player);
+        else if (!resisted)
+            BeginEffects(new[] { spell.Outcome });
     }
 
     public void ChooseOption(int index)
     {
         if (_choice is not { } choice || MustDiscard || index < 0 || index >= choice.Options.Count ||
-            !MeetsRequirements(choice.Options[index].Requirements!))
+            !IsAvailable(choice.Options[index]))
             throw new InvalidOperationException("The option is unavailable.");
 
         _choice = null;
+        if (choice.Repeat)
+            _pendingEffects.Push(choice);
         PushEffects(choice.Options[index].Effects);
         ContinueEffects();
     }
@@ -513,6 +598,7 @@ public sealed class LocalMatch
             throw new InvalidOperationException("The hand does not exceed its capacity.");
 
         DiscardHandCardAt(index, drawn);
+        RefillSpellReserve(ActivePlayerIndex);
     }
 
     public void SellItem(int index)
@@ -520,6 +606,11 @@ public sealed class LocalMatch
         if (!SaleOptions.Any(option => option.Index == index))
             throw new InvalidOperationException("The item cannot be converted to gold.");
         var gold = ActivePlayer.Inventory.Max(card => _cards[card.Id].GoldPerItem);
+        ExchangeItemForGold(index, gold);
+    }
+
+    private void ExchangeItemForGold(int index, int gold)
+    {
         var item = RemoveInventory(ActivePlayerIndex, index);
         DiscardInventory(item);
         ChangeStat(ActivePlayerIndex, "gold", gold);
@@ -538,10 +629,14 @@ public sealed class LocalMatch
             _skippedTurns[ActivePlayerIndex]--;
             TickPetrification(ActivePlayerIndex);
         } while (true);
+        _encounteredPlayer = null;
         LastRoll = null;
         LastChallenge = null;
         LastTableRoll = null;
         HasMoved = false;
+        _extraMoves = 0;
+        _afterFieldCards = null;
+        _relocationTrail.Clear();
         Phase = TurnPhase.Handoff;
     }
 
@@ -560,17 +655,19 @@ public sealed class LocalMatch
         MeetsRequirements(card.Requirements!) && (card.HandTiming switch
         {
             HandTiming.BeforeRoll => Phase == TurnPhase.Roll,
+            HandTiming.OpeningSpell => Phase == TurnPhase.Roll && !HasMoved,
             HandTiming.AfterEncounter => Phase == TurnPhase.End,
-            HandTiming.MoveEvent => (Phase == TurnPhase.Roll && card.SpellTriggers?.Contains("turn_start") == true ||
-                Phase == TurnPhase.Resolve && card.SpellTriggers?.Contains("after_movement") == true) &&
-                _fieldCards.Any(entry => entry.Value.Any(IsEventCard) && EventDestinations(entry.Key).Any()),
+            HandTiming.MoveEvent or HandTiming.RemoveEvent => CanUseFieldSpell(card),
+            HandTiming.RestorePlayer => Phase is TurnPhase.Roll or TurnPhase.Move or TurnPhase.Resolve or TurnPhase.Encounter or TurnPhase.End,
+            HandTiming.ReplaceMovement => Phase == TurnPhase.Roll && CurrentSpace.FixedMovement is null &&
+                RelocationDestinations("same_ring").Any(),
             _ => false
         });
 
     private int SpellSpace() => Math.Max(0, (_rules.HandCapacity(ActivePlayer.Stats) ?? int.MaxValue) - ActiveHand.Count);
     private bool HasSpellSpace() => SpellSpace() > 0;
 
-    private static bool IsEventCard(DrawnCard card) => card.Card.ResolutionOrder > 0;
+    private static bool IsEventCard(DrawnCard card) => card.Revealed && card.Card.ResolutionOrder > 0;
 
     private IReadOnlyList<FieldEntryRule> FreezeFieldRules(IReadOnlyList<FieldEntryRule>? rules, bool allowAnyField = false) =>
         (rules ?? Array.Empty<FieldEntryRule>()).Select(rule =>
@@ -582,38 +679,24 @@ public sealed class LocalMatch
         }).ToArray();
 
     private IEnumerable<BoardSpace> EventDestinations(string source) => _spaces.Values.Where(space =>
-        space.Id != source && space.Id != _players[OtherPlayerIndex].SpaceId &&
+        space.Id != source && !_players.Where((_, index) => index != ActivePlayerIndex).Any(player => player.SpaceId == space.Id) &&
         space.Area == _spaces[source].Area);
-
-    private void OfferEventMove(DrawnCard spell)
-    {
-        var choices = new List<EffectOption>();
-        foreach (var (source, events) in _fieldCards)
-        {
-            var destinations = EventDestinations(source).ToArray();
-            if (destinations.Length == 0)
-                continue;
-            foreach (var card in events.Where(IsEventCard))
-            {
-                var targets = destinations.Select(destination => new EffectOption(destination.Name,
-                    new MatchEffect[] { new MoveEventSpellEffect(spell, card, source, destination.Id) },
-                    Array.Empty<StatRequirement>())).ToArray();
-                choices.Add(new EffectOption($"{SpaceName(source)} · {card.Card.Name}",
-                    new MatchEffect[] { new ChooseEffect("Na które pole przenieść kartę?", targets, Optional: true) },
-                    Array.Empty<StatRequirement>()));
-            }
-        }
-        BeginEffects(new MatchEffect[] { new ChooseEffect("Wybierz odkrytą kartę Zdarzeń", choices, Optional: true) });
-    }
 
     private bool MeetsRequirements(IReadOnlyList<StatRequirement> requirements) =>
         requirements.All(requirement => ActivePlayer.Stats[requirement.Stat] >= requirement.Minimum);
 
+    private bool CanBuy(ShopEffect shop) =>
+        ActivePlayer.Stats["gold"] >= shop.Price && _decks[shop.Deck].HasAvailable(shop.Card);
+
+    private bool IsAvailable(EffectOption option) => MeetsRequirements(option.Requirements!) &&
+        (option.Effects is not [ShopEffect shop] || CanBuy(shop));
+
     private bool HasRequiredCards(IReadOnlyList<string> required) =>
         required.All(id => ActivePlayer.Inventory.Any(card => card.Id == id));
 
-    private IEnumerable<BoardLink> AvailableLinks(BoardSpace space) =>
-        space.Links.Where(link => MeetsRequirements(link.Requirements!) && HasRequiredCards(link.RequiredCards!));
+    private IEnumerable<BoardLink> AvailableLinks(BoardSpace space, int player) =>
+        space.Links.Where(link => link.Requirements!.All(requirement => _players[player].Stats[requirement.Stat] >= requirement.Minimum) &&
+            link.RequiredCards!.All(id => _players[player].Inventory.Any(card => card.Id == id)));
 
     private DrawnCard GetHandCard(int index)
     {
@@ -631,10 +714,27 @@ public sealed class LocalMatch
         drawn.Deck!.Discard(drawn.Card);
     }
 
-    private void CompleteEncounter() =>
-        Phase = CurrentSpace.IsFinish && ActivePlayer.Progress >= ProgressGoal &&
-            MeetsRequirements(CurrentSpace.FinishRequirements!) && HasRequiredCards(CurrentSpace.FinishCards!)
-            ? TurnPhase.Finished : TurnPhase.End;
+    private void CompleteEncounter()
+    {
+        if (_arrival is not null)
+            return;
+        if (_afterFieldCards is { } instructions)
+        {
+            _afterFieldCards = null;
+            instructions();
+            return;
+        }
+        if (CurrentSpace.IsFinish && ActivePlayer.Progress >= ProgressGoal &&
+            MeetsRequirements(CurrentSpace.FinishRequirements!) && HasRequiredCards(CurrentSpace.FinishCards!))
+            Phase = TurnPhase.Finished;
+        else if (_extraMoves > 0)
+        {
+            _extraMoves--;
+            Phase = TurnPhase.Roll;
+        }
+        else
+            Phase = TurnPhase.End;
+    }
 
     private void BeginEffects(IReadOnlyList<MatchEffect> effects, Action<bool>? complete = null)
     {
@@ -676,30 +776,85 @@ public sealed class LocalMatch
                         return;
                     break;
                 case ChooseEffect choice:
-                    if (choice.Options.Any(option => MeetsRequirements(option.Requirements!)))
+                    if (choice.Options.Any(IsAvailable))
                     {
                         _choice = choice;
                         return;
                     }
                     break;
                 case TradeEffect trade:
-                    var stats = _rules.Trade(ActivePlayer.Stats, _initialStats[ActivePlayerIndex], trade);
-                    if (stats is null)
+                    if (TradeStats(trade) is not { } stats)
                         PushEffects(trade.OnUnavailable!);
+                    else if (trade.Repeat)
+                    {
+                        _choice = new ChooseEffect("Wymiana", new[] { EffectOptionFor(
+                            $"{StatName(trade.Give)} −{trade.GiveAmount} · {StatName(trade.Receive)} +{trade.ReceiveAmount}",
+                            new ExecuteTradeEffect(trade)) }, Optional: true);
+                        return;
+                    }
                     else
                         _players[ActivePlayerIndex] = ActivePlayer with { Stats = stats };
                     break;
+                case ExecuteTradeEffect purchase:
+                    _players[ActivePlayerIndex] = ActivePlayer with { Stats = TradeStats(purchase.Trade)! };
+                    _pendingEffects.Push(purchase.Trade);
+                    break;
+                case ShopEffect shop:
+                    if (CanBuy(shop) && _decks[shop.Deck].Take(shop.Card))
+                    {
+                        ChangeStat(ActivePlayerIndex, "gold", -shop.Price);
+                        CollectEquipment(_cards[shop.Card]);
+                    }
+                    break;
+                case SellEquipmentEffect sale:
+                    var saleOptions = ActivePlayer.Inventory.Select((item, index) => (item, index))
+                        .Where(entry => _cards[entry.item.Id].CanSell)
+                        .Select(entry => EffectOptionFor($"{entry.item.Name} · +{sale.Gold} złota",
+                            new SellEquipmentItemEffect(entry.index, sale))).ToArray();
+                    if (saleOptions.Length > 0)
+                    {
+                        _choice = new ChooseEffect("Wybierz przedmiot do sprzedania", saleOptions, Optional: true);
+                        return;
+                    }
+                    break;
+                case SellEquipmentItemEffect item:
+                    ExchangeItemForGold(item.Index, item.Sale.Gold);
+                    if (item.Sale.Repeat)
+                        _pendingEffects.Push(item.Sale);
+                    break;
                 case RollTableEffect table:
-                    var roll = Enumerable.Range(0, table.Count).Sum(_ => RollDie(table.Sides));
+                    var roll = SumDice(table.Count, table.Sides);
+                    if (OfferTableRetry(table, roll))
+                        return;
                     if (!_inventoryLossPending && OfferBridgeDie(result => new ApplyRollResultEffect(table, result), roll))
                         return;
                     ApplyRollResult(table, roll);
+                    break;
+                case RetryTableEffect retry:
+                    var rerolled = SumDice(retry.Table.Count, retry.Table.Sides);
+                    if (retry.Remaining > 0 && OfferTableRetry(retry.Table, rerolled, retry.Remaining))
+                        return;
+                    ApplyRollResult(retry.Table, rerolled);
                     break;
                 case ApplyRollResultEffect rolled:
                     ApplyRollResult(rolled.Table, rolled.Result);
                     break;
                 case ConditionalEffect condition:
-                    PushEffects(MeetsRequirements(condition.Requirements) ? condition.OnMatch : condition.Otherwise!);
+                    var matches = MeetsRequirements(condition.Requirements) &&
+                        (condition.Alignments is not { Count: > 0 } || condition.Alignments.Contains(ActivePlayer.Alignment));
+                    PushEffects(matches ? condition.OnMatch : condition.Otherwise!);
+                    break;
+                case ExtraMoveEffect movement:
+                    _extraMoves = checked(_extraMoves + movement.Count);
+                    break;
+                case RelocateEffect relocation:
+                    if (OfferRelocation(relocation))
+                        return;
+                    break;
+                case RelocateToEffect arrival:
+                    HasMoved = true;
+                    _arrival = arrival;
+                    _pendingEffects.Clear();
                     break;
                 case SkipTurnsEffect skip:
                     SkipTurns(skip);
@@ -807,11 +962,44 @@ public sealed class LocalMatch
                     _ignoreField = true;
                     _pendingEffects.Clear();
                     break;
-                case MoveEventSpellEffect spell:
-                    DiscardHandCardAt(ActiveHand.IndexOf(spell.Spell), spell.Spell);
+                case CastSpellEffect spell:
+                    ActiveHand.Remove(spell.Spell);
                     _pendingSpell = spell;
+                    _triedSpellDefense = false;
+                    _reactionPlayer = NextPlayer(ActivePlayerIndex);
                     _spellReturnPhase = Phase;
                     Phase = TurnPhase.SpellReaction;
+                    return;
+                case FieldCardSpellEffect fieldSpell:
+                    _fieldCards[fieldSpell.Source].Remove(fieldSpell.Event);
+                    if (fieldSpell.Destination is { } destination)
+                        _fieldCards[destination].Add(fieldSpell.Event);
+                    else
+                        fieldSpell.Event.Deck?.Discard(fieldSpell.Event.Card);
+                    break;
+                case HealPlayerEffect treatment:
+                    HealPlayer(treatment.Player, int.MaxValue);
+                    break;
+                case SpellEffects spellEffects:
+                    PushEffects(spellEffects.Effects);
+                    break;
+                case SacrificeCompanionEffect sacrifice:
+                    DiscardInventory(RemoveInventory(ActivePlayerIndex, sacrifice.Index));
+                    ChangeStat(ActivePlayerIndex, "health", sacrifice.Amount);
+                    break;
+                case ResolveEncounterAbilityEffect encounterAbility:
+                    ResolveEncounterAbility(encounterAbility.Use);
+                    return;
+                case TakePlayerHealthEffect spoilsHealth:
+                    TakePlayerHealth(spoilsHealth);
+                    break;
+                case DisplacePlayerEffect displacement:
+                    if (OfferDisplacement(displacement))
+                        return;
+                    break;
+                case RelocatePlayerEffect movement:
+                    var displaced = _players[movement.Player];
+                    _players[movement.Player] = displaced with { SpaceId = movement.Destination };
                     break;
                 case WinMatchEffect:
                     _pendingEffects.Clear();
@@ -827,7 +1015,16 @@ public sealed class LocalMatch
         var complete = _completeEffects;
         _completeEffects = null;
         complete?.Invoke(won);
-        if (won)
+        if (_arrival is { } arrival)
+        {
+            _arrival = null;
+            _encounter.Clear();
+            _afterFieldCards = null;
+            _players[ActivePlayerIndex] = ActivePlayer with { SpaceId = arrival.Destination };
+            _relocationTrail.Add(arrival.Destination);
+            Phase = arrival.ExploreOnArrival ? TurnPhase.Resolve : TurnPhase.End;
+        }
+        else if (won)
             Phase = TurnPhase.Finished;
         else if (_endCurrentTurn)
         {
@@ -835,6 +1032,26 @@ public sealed class LocalMatch
             Phase = TurnPhase.End;
         }
     }
+
+    private bool OfferRelocation(RelocateEffect relocation)
+    {
+        _relocationTrail.Add(CurrentSpace.Id);
+        var targets = RelocationDestinations(relocation.Destination)
+            .Select(space => EffectOptionFor(space.Name, new RelocateToEffect(space.Id, relocation.ExploreOnArrival)))
+            .ToArray();
+        if (targets.Length == 0)
+            return false;
+        if (relocation.Destination != "same_ring" && !relocation.Optional)
+        {
+            PushEffects(targets[0].Effects);
+            return false;
+        }
+        _choice = new ChooseEffect("Wybierz pole przeniesienia", targets, relocation.Optional);
+        return true;
+    }
+
+    private IReadOnlyDictionary<string, int>? TradeStats(TradeEffect trade) =>
+        _rules.Trade(ActivePlayer.Stats, _initialStats[ActivePlayerIndex], trade);
 
     private void ChangeStat(int player, string stat, int amount)
     {
@@ -846,11 +1063,13 @@ public sealed class LocalMatch
         };
     }
 
-    private int Heal(int amount)
+    private int Heal(int amount) => HealPlayer(ActivePlayerIndex, amount);
+
+    private int HealPlayer(int player, int amount)
     {
-        var missing = _initialStats[ActivePlayerIndex]["health"] - ActivePlayer.Stats["health"];
+        var missing = _initialStats[player]["health"] - _players[player].Stats["health"];
         var restored = Math.Max(0, Math.Min(amount, missing));
-        ChangeStat(ActivePlayerIndex, "health", restored);
+        ChangeStat(player, "health", restored);
         return restored;
     }
 
@@ -1011,8 +1230,13 @@ public sealed class LocalMatch
     private void OfferPlayerSpoils(PlayerSpoilsEffect effect)
     {
         var winner = effect.WinnerIsActive ? ActivePlayerIndex : OtherPlayerIndex;
-        var loser = 1 - winner;
-        var options = new List<EffectOption> { Option("Odbierz 1 Życie", "health") };
+        var loser = effect.WinnerIsActive ? OtherPlayerIndex : ActivePlayerIndex;
+        var options = new List<EffectOption>();
+        var reward = _playerDefinitions[winner].CombatLifeReward;
+        options.Add(Option("Odbierz 1 Życie", "health"));
+        if (reward is not null && reward.Stat == effect.Stat)
+            options.Add(Option(reward.Transfer ? "Odbierz i przejmij Życie" : $"Odbierz {reward.Amount} Życia",
+                "health", amount: reward.Amount, transfer: reward.Transfer));
         if (_players[loser].Stats["gold"] > 0)
             options.Add(Option("Zabierz 1 złoto", "gold"));
         for (var index = 0; index < _players[loser].Inventory.Count; index++)
@@ -1024,18 +1248,23 @@ public sealed class LocalMatch
         options.Add(Option("Zakończ bez zdobyczy", "none"));
         _choice = new ChooseEffect($"{_players[winner].Name} · wybierz skutek walki", options);
 
-        EffectOption Option(string label, string kind, int index = 0) =>
-            new(label, new MatchEffect[] { new TakeSpoilsEffect(winner, loser, kind, index, effect.MayRepeat) },
+        EffectOption Option(string label, string kind, int index = 0, int amount = 1, bool transfer = false) =>
+            new(label, new MatchEffect[] { new TakeSpoilsEffect(winner, loser, kind, index, effect.MayRepeat, effect.Stat,
+                    amount, transfer) },
                 Array.Empty<StatRequirement>());
     }
 
     private void ResolveSpoils(TakeSpoilsEffect effect)
     {
+        if (effect.Kind != "none" && _playerDefinitions[effect.Winner].DisplaceDefeated is { } trial &&
+            CurrentSpace.FixedMovement is null)
+            PushEffects(new[] { new ChooseEffect($"{_players[effect.Winner].Name} · przepędzić pokonaną postać?",
+                new[] { EffectOptionFor("Przepędź", new DisplacePlayerEffect(effect.Loser, trial)) }, Optional: true) });
         switch (effect.Kind)
         {
             case "health":
-                PushEffects(OfferHealthProtection(effect.Loser,
-                    new[] { new ChangeStatEffect("health", -1, effect.Loser != ActivePlayerIndex) }));
+                var loss = new[] { new TakePlayerHealthEffect(effect.Winner, effect.Loser, effect.Amount, effect.Transfer) };
+                PushEffects(effect.Stat == "power" && effect.Amount == 1 ? OfferHealthProtection(effect.Loser, loss) : loss);
                 break;
             case "gold":
                 ChangeStat(effect.Loser, "gold", -1);

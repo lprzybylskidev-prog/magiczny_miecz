@@ -12,7 +12,7 @@ namespace MagicznyMiecz;
 
 public partial class Bootstrap : Control
 {
-    private const string TestScenario = "res://assets/scenarios/stage5_base.json";
+    private const string NewGameScenario = "res://assets/scenarios/dolny_krag.json";
     [Signal] public delegate void MovementRolledEventHandler(int result);
     [Signal] public delegate void PlayerMovedEventHandler(string destination);
     [Signal] public delegate void CardsDrawnEventHandler(long count);
@@ -26,12 +26,20 @@ public partial class Bootstrap : Control
     };
 
     private VBoxContainer _panel = null!;
+    private BoxContainer _setupActions = null!;
     private MatchBoard _board = null!;
-    private FileDialog _scenarioDialog = null!;
+    private VBoxContainer _controls = null!;
+    private DisplaySettingsService _display = null!;
+    private Control _layout = null!;
+    private Control _gameScreen = null!;
+    private OptionsScreen _options = null!;
+    private Control? _focusBeforeOptions;
+    private Button _gameOptionsButton = null!;
 
     public override void _Ready()
     {
         GetNode<Label>("Title").Hide();
+        _display = GetNode<DisplaySettingsService>("/root/DisplaySettings");
         BuildScreen();
         var args = OS.GetCmdlineUserArgs();
         var optionIndex = Array.IndexOf(args, "--local-match");
@@ -48,77 +56,119 @@ public partial class Bootstrap : Control
 
     private void BuildScreen()
     {
+        _gameScreen = new Control { Name = "GameScreen" };
+        AddChild(_gameScreen);
+        _gameScreen.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        _board = new MatchBoard { Name = "MatchBoard", MouseFilter = MouseFilterEnum.Ignore };
+        _gameScreen.AddChild(_board);
+
         var margin = new MarginContainer();
-        AddChild(margin);
+        _gameScreen.AddChild(margin);
         margin.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         foreach (var side in new[] { "left", "top", "right", "bottom" })
             margin.AddThemeConstantOverride($"margin_{side}", 24);
 
-        var layout = new HBoxContainer();
-        layout.AddThemeConstantOverride("separation", 24);
-        margin.AddChild(layout);
-        _board = new MatchBoard { SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsStretchRatio = 1.8f };
-        layout.AddChild(_board);
+        _layout = new Control();
+        margin.AddChild(_layout);
 
+        _controls = new VBoxContainer();
+        _layout.AddChild(_controls);
+        _layout.Resized += LayoutScreen;
+        _board.VisibilityChanged += LayoutScreen;
+        _gameOptionsButton = AddButton("Opcje", OpenOptions, _controls);
+        _gameOptionsButton.SizeFlagsHorizontal = SizeFlags.ShrinkEnd;
         var scroll = new ScrollContainer
         {
             HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled,
             FollowFocus = true,
-            SizeFlagsHorizontal = SizeFlags.ExpandFill
+            SizeFlagsVertical = SizeFlags.ExpandFill
         };
-        layout.AddChild(scroll);
+        _controls.AddChild(scroll);
         _panel = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
         _panel.AddThemeConstantOverride("separation", 12);
         scroll.AddChild(_panel);
-        _scenarioDialog = new FileDialog
-        {
-            Title = "Wybierz scenariusz",
-            Access = FileDialog.AccessEnum.Filesystem,
-            FileMode = FileDialog.FileModeEnum.OpenFile,
-            Filters = new[] { "*.json ; Scenariusze JSON" }
-        };
-        _scenarioDialog.FileSelected += LoadScenario;
-        AddChild(_scenarioDialog);
+        _setupActions = new BoxContainer();
+        _setupActions.AddThemeConstantOverride("separation", 12);
+        _controls.AddChild(_setupActions);
+        LayoutScreen();
+
+        _options = GD.Load<PackedScene>("res://scenes/options.tscn").Instantiate<OptionsScreen>();
+        _options.Hide();
+        _options.BackRequested += CloseOptions;
+        AddChild(_options);
     }
 
-    private MatchSetup ReadScenario(string path)
+    private void OpenOptions()
     {
-        var json = path == TestScenario ? Godot.FileAccess.GetFileAsString(path) : File.ReadAllText(path);
+        _focusBeforeOptions = GetViewport().GuiGetFocusOwner();
+        _gameScreen.Hide();
+        _options.Open();
+    }
+
+    private void CloseOptions()
+    {
+        _options.Hide();
+        _gameScreen.Show();
+        if (_focusBeforeOptions is { } previousFocus && IsInstanceValid(previousFocus) && previousFocus.IsVisibleInTree())
+            previousFocus.GrabFocus();
+        _focusBeforeOptions = null;
+    }
+
+    private void LayoutScreen()
+    {
+        _controls.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        _board.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        var boardMargin = 24 / _display.EffectiveScale;
+        _board.OffsetLeft = boardMargin;
+        _board.OffsetTop = boardMargin;
+        _board.OffsetRight = -boardMargin;
+        _board.OffsetBottom = -boardMargin;
+        if (_board.Visible && _layout.Size.X > 0 && _layout.Size.Y > 0)
+        {
+            var viewport = GetViewport().GetVisibleRect().Size;
+            if (viewport.Aspect() < 1.2f)
+            {
+                _board.AnchorBottom = 0.44f;
+                _board.OffsetBottom = -12 / _display.EffectiveScale;
+                _controls.AnchorTop = 0.44f;
+                _controls.OffsetTop = 12;
+            }
+            else
+            {
+                // Use the actual window geometry so changing HUD scale leaves the board's fit intact.
+                var windowWidth = GetWindow().Size.X;
+                var boardShare = Mathf.Lerp(0.51f, 0.66f, Mathf.Clamp((windowWidth - 1024f) / 896f, 0, 1));
+                _board.AnchorRight = boardShare;
+                _controls.AnchorLeft = boardShare;
+                _controls.OffsetLeft = 16;
+            }
+        }
+        else if (_layout.Size.X > 1200)
+        {
+            _controls.AnchorLeft = 0.5f;
+            _controls.AnchorRight = 0.5f;
+            _controls.OffsetLeft = -600;
+            _controls.OffsetRight = 600;
+        }
+        _setupActions.Vertical = _layout.Size.X < 620;
+    }
+
+    private static MatchSetup ReadScenario(string path)
+    {
+        var json = path.StartsWith("res://", StringComparison.Ordinal)
+            ? Godot.FileAccess.GetFileAsString(path) : File.ReadAllText(path);
         return JsonSerializer.Deserialize<MatchSetup>(json, ScenarioJson)
             ?? throw new JsonException("Plik scenariusza jest pusty.");
     }
 
-    private void LoadScenario(string path) => LoadScenario(path, null);
+    private static LocalMatch CreateMatch(MatchSetup setup) => new(setup, () => Random.Shared.Next(1, 7));
 
-    private void LoadScenario(string path, MatchTestPreset? preset)
+    private void LoadScenario(string path)
     {
         try
         {
             var setup = ReadScenario(path);
-            if (preset is not null)
-            {
-                if (preset.Starts.Count != setup.Players.Count || !setup.Spaces.Any(space => space.Id == preset.Finish))
-                    throw new ArgumentException("Wariant testowy wymaga pól startowych i końcowego.");
-                setup = setup with
-                {
-                    Players = setup.Players.Select((player, index) =>
-                    {
-                        var inventory = preset.SwapEquipment ? setup.Players[1 - index].InitialCards : player.InitialCards;
-                        return player with
-                        {
-                            StartSpace = preset.Starts[index],
-                            InitialCards = index == setup.FirstPlayer && preset.ExtraItem is { } item
-                                ? (inventory ?? Array.Empty<string>()).Append(item).ToArray()
-                                : inventory
-                        };
-                    }).ToArray(),
-                    Spaces = setup.Spaces.Select(space => space with { IsFinish = space.Id == preset.Finish }).ToArray(),
-                    Description = $"Cel testowy: zdobądź {setup.ProgressGoal} pkt postępu i zakończ turę na polu " +
-                        $"{setup.Spaces.First(space => space.Id == preset.Finish).Name}."
-                };
-            }
-            var match = new LocalMatch(setup, () => Random.Shared.Next(1, 7));
-            Render(match, setup);
+            Render(CreateMatch(setup), setup);
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException
             or ArgumentException or JsonException)
@@ -132,37 +182,55 @@ public partial class Bootstrap : Control
     {
         ClearScreen();
         _board.Hide();
+        _gameOptionsButton.Hide();
         Heading("Magiczny Miecz");
-        Line("Gra lokalna dla dwóch osób przy jednym komputerze.");
         if (error is not null)
-        {
-            Line("Nie udało się wczytać scenariusza.");
             Line(error);
-        }
-        if (Godot.FileAccess.FileExists(TestScenario))
-        {
-            AddButton("Partia testowa · Dolny Krąg", () => LoadScenario(TestScenario));
-            try
-            {
-                foreach (var preset in ReadScenario(TestScenario).TestPresets ?? Array.Empty<MatchTestPreset>())
-                    AddButton($"Partia testowa · {preset.Name}", () => LoadScenario(TestScenario, preset));
-            }
-            catch (JsonException)
-            {
-                Line("Nie udało się odczytać wariantów testowych z katalogu.");
-            }
-        }
-        AddButton("Wybierz scenariusz", OpenScenarioDialog);
-        _panel.GetChildren().OfType<Button>().First().GrabFocus();
+        AddButton("Nowa gra", OpenNewGame).GrabFocus();
+        AddButton("Opcje", OpenOptions);
+        AddButton("Wyjdź z gry", QuitGame);
     }
 
-    private void OpenScenarioDialog() => _scenarioDialog.PopupCenteredRatio(0.8f);
+    private void QuitGame()
+    {
+        _display.StoreWindowGeometry();
+        GetTree().Quit();
+    }
+
+    private void OpenNewGame()
+    {
+        try
+        {
+            var setup = ReadScenario(NewGameScenario);
+            _ = CreateMatch(setup);
+            var draft = new NewGameDraft(setup);
+            if (draft.Characters.Count < LocalMatch.MinimumPlayers ||
+                draft.Characters.Any(character => character.CharacterCard is null) ||
+                draft.Characters.Select(character => character.CharacterCard).Distinct().Count() != draft.Characters.Count)
+                throw new ArgumentException("Katalog nowej gry wymaga unikatowych kart postaci.");
+            ShowNewGame(draft);
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException
+            or ArgumentException or JsonException)
+        {
+            ShowStart(error.Message);
+            GD.PrintErr(error.Message);
+        }
+    }
 
     private void ClearScreen()
     {
-        foreach (var child in _panel.GetChildren())
+        ClearChildren(_panel);
+        ClearChildren(_setupActions);
+        _setupActions.Hide();
+        _gameOptionsButton.Show();
+    }
+
+    private static void ClearChildren(Control parent)
+    {
+        foreach (var child in parent.GetChildren())
         {
-            _panel.RemoveChild(child);
+            parent.RemoveChild(child);
             child.QueueFree();
         }
     }
@@ -182,6 +250,10 @@ public partial class Bootstrap : Control
                 AddAction(match, setup, "Przejmij reakcję", match.AcceptSpellReaction);
             else
             {
+                if (match.MayResistSpell)
+                    AddAction(match, setup, "Spróbuj zignorować zaklęcie", match.TryResistSpell);
+                else if (match.SpellDefenseRoll is int resistanceRoll)
+                    Line($"Ostatni rzut zdolności: {resistanceRoll}");
                 if (match.MayCounter)
                     AddAction(match, setup, "Anuluj zaklęcie", () => match.ResolveSpellReaction(true));
                 AddAction(match, setup, "Przepuść zaklęcie", () => match.ResolveSpellReaction(false));
@@ -197,7 +269,9 @@ public partial class Bootstrap : Control
             for (var index = 0; index < match.Players.Count; index++)
             {
                 var player = match.Players[index];
-                Line($"{index + 1}. {player.Name} · {match.SpaceName(player.SpaceId)} · Postęp: {player.Progress}/{match.ProgressGoal}");
+                var progress = setup.Spaces.Any(space => space.IsFinish)
+                    ? $" · Postęp: {player.Progress}/{match.ProgressGoal}" : "";
+                Line($"{index + 1}. {player.Name} · {match.SpaceName(player.SpaceId)}{progress}");
                 if (player.Marker is { } marker)
                     Line(marker);
                 if (match.AlignmentMarker(index) is { } alignmentMarker)
@@ -238,16 +312,7 @@ public partial class Bootstrap : Control
             {
                 Heading($"Karta na polu ({match.EncounterCount})");
                 if (LoadAssetTexture(setup.Cards?.FirstOrDefault(card => card.Id == encounter.Id)?.Image) is { } image)
-                {
-                    _panel.AddChild(new TextureRect
-                    {
-                        Texture = image,
-                        ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
-                        StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
-                        CustomMinimumSize = new Vector2(0, 140),
-                        MouseFilter = MouseFilterEnum.Ignore
-                    });
-                }
+                    _panel.AddChild(CardImage(image, 140));
                 Line(encounter.Name);
                 if (!string.IsNullOrWhiteSpace(encounter.Description))
                     Line(encounter.Description);
@@ -262,14 +327,15 @@ public partial class Bootstrap : Control
 
         if (match.Phase == TurnPhase.Finished)
         {
-            AddButton("Zagraj ponownie", () => Render(new LocalMatch(setup, () => Random.Shared.Next(1, 7)), setup));
-            AddButton("Wybierz inny scenariusz", () => ShowStart());
+            AddButton("Zagraj ponownie", () => Render(CreateMatch(setup), setup));
+            AddButton("Menu główne", () => ShowStart());
         }
         else
         {
             if (!match.MustDiscard)
                 ShowTurnAction(match, setup);
-            ShowHand(match, setup);
+            if (match.ChoicePrompt is null || match.MustDiscard)
+                ShowHand(match, setup);
         }
         _panel.GetChildren().OfType<Button>().FirstOrDefault()?.GrabFocus();
     }
@@ -286,6 +352,8 @@ public partial class Bootstrap : Control
             return;
         }
 
+        foreach (var companion in match.CompanionLifeOptions)
+            AddAction(match, setup, $"Wymień przyjaciela na Życie: {companion.Label}", () => match.ExchangeCompanionForLife(companion.Index));
         foreach (var sale in match.SaleOptions)
             AddAction(match, setup, $"Zamień na złoto: {sale.Label}", () => match.SellItem(sale.Index));
 
@@ -312,10 +380,17 @@ public partial class Bootstrap : Control
                 break;
             case TurnPhase.Resolve:
                 AddAction(match, setup, "Rozpatrz pole", match.ResolveSpace);
-                if (match.CanMeetOtherPlayer)
-                    AddAction(match, setup, "Spotkaj drugiego gracza", match.MeetOtherPlayer);
-                if (match.CanStealSpell)
-                    AddAction(match, setup, "Zabierz losowe zaklęcie zamiast ataku", match.StealSpell);
+                if (match.CanSkipFieldFaceDown)
+                    AddAction(match, setup, "Pomiń badanie pola", match.SkipFieldFaceDown);
+                foreach (var equipment in match.EquipmentRecoveryOptions)
+                    AddAction(match, setup, $"Odzyskaj: {equipment.Label}", () => match.RecoverEquipment(equipment.Index));
+                foreach (var target in match.EncounterPlayers)
+                {
+                    var name = match.Players[target].Name;
+                    AddAction(match, setup, $"Zaatakuj: {name}", () => match.MeetOtherPlayer(target));
+                    if (match.CanStealSpellFrom(target))
+                        AddAction(match, setup, $"Zabierz losowe zaklęcie: {name}", () => match.StealSpell(target));
+                }
                 break;
             case TurnPhase.Encounter:
                 AddAction(match, setup, "Rozpatrz kartę", match.ResolveEncounter);
@@ -361,12 +436,23 @@ public partial class Bootstrap : Control
         label.AddThemeFontSizeOverride("font_size", 28);
     }
 
-    private Label Line(string text)
+    private Label Line(string text) => AddLine(_panel, text);
+
+    private static Label AddLine(Control parent, string text)
     {
         var label = new Label { Text = text, AutowrapMode = TextServer.AutowrapMode.WordSmart };
-        _panel.AddChild(label);
+        parent.AddChild(label);
         return label;
     }
+
+    private static TextureRect CardImage(Texture2D image, int height) => new()
+    {
+        Texture = image,
+        ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+        StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+        CustomMinimumSize = new Vector2(0, height),
+        MouseFilter = MouseFilterEnum.Ignore
+    };
 
     internal static Texture2D? LoadAssetTexture(string? path)
     {
@@ -379,11 +465,18 @@ public partial class Bootstrap : Control
         return ResourceLoader.Exists(resource, "Texture2D") ? GD.Load<Texture2D>(resource) : null;
     }
 
-    private Button AddButton(string text, Action pressed)
+    private Button AddButton(string text, Action pressed, Control? parent = null)
     {
-        var button = new Button { Text = text };
+        var button = new Button
+        {
+            Text = text,
+            TextOverrunBehavior = parent == _setupActions
+                ? TextServer.OverrunBehavior.NoTrimming : TextServer.OverrunBehavior.TrimEllipsis,
+            CustomMinimumSize = new Vector2(100, 0),
+            TooltipText = text
+        };
         button.Pressed += pressed;
-        _panel.AddChild(button);
+        (parent ?? _panel).AddChild(button);
         return button;
     }
 

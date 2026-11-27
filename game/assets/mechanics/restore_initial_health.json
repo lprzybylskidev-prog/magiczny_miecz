@@ -2,5 +2,16 @@
   "id": "restore_initial_health",
   "name": "Przywróć początkowe Życie",
   "description": "Przywraca wszystkie utracone punkty Życia do wartości startowej.",
-  "parameters": {}
+  "parameters": {
+    "target": {
+      "type": "enum",
+      "label": "Cel",
+      "default": "self",
+      "required": false,
+      "options": {
+        "self": "Rozpatrująca postać",
+        "one": "Wybrana postać"
+      }
+    }
+  }
 }

@@ -574,7 +574,7 @@ for (const key of filterKeys) {
   ui[key].addEventListener("input", () => renderList(true));
 }
 ui["review-actions"].addEventListener("click", async (event) => {
-  const status = event.target.dataset.review;
+  const status = event.target.closest("button")?.dataset.review;
   const card = state.selected;
   if (!status || !card || state.saving) return;
   setSaving(true);

@@ -21,7 +21,7 @@ python3 -m tools cut tools/data/sheets/podstawka_zdarzenia_1.json \
 
 Wynik trafia do nowego katalogu roboczego. `manifest.json` zawiera ścieżkę i sumę skanu, dane renderowania PDF-u, sumę reguły cięcia oraz pozycje wycinków z sumami PNG. Dla siatki podaje też wiersz i kolumnę od 1. Przy normalizacji zapisuje format, wynikowe wymiary i filtr. Współrzędne w `box` zawsze odnoszą się do skanu przed skalowaniem.
 
-`validate` przyjmuje plik JSON zawierający listę rekordów. Sprawdza wymagane pola, unikatowe identyfikatory, PNG, ścieżki skanów, format danych o położeniu i odwołania do rewersów wraz z ich wymiarami. Ścieżki grafik są względne wobec `game/assets/`. Podczas próby można wskazać roboczy katalog grafik.
+`validate` przyjmuje plik JSON zawierający listę rekordów. Sprawdza wymagane pola, unikatowe identyfikatory, PNG, ścieżki skanów, format danych o położeniu i odwołania do rewersów wraz z ich wymiarami. Domyślny katalog grafik to `asset_sources/katalog/`. Dla danych wyeksportowanych do gry użyj `--images game/assets`.
 
 ```sh
 python3 -m tools validate asset_sources/pliki_robocze/card_trial/catalog.json \
@@ -30,15 +30,15 @@ python3 -m tools validate asset_sources/pliki_robocze/card_trial/catalog.json \
 
 ## Przeglądarka i edytor katalogu
 
-Jedna lokalna aplikacja w HTML, CSS i JavaScripcie korzysta z danych JSON oraz grafik używanych przez Godota. Lokalny serwer w pakiecie `tools/` udostępnia wersje katalogu i zapisuje zweryfikowane zmiany w transakcjach SQLite.
+Jedna lokalna aplikacja w HTML, CSS i JavaScripcie korzysta z wersji katalogu i przypisanych do nich grafik. Lokalny serwer w pakiecie `tools/` udostępnia wersje katalogu i zapisuje zweryfikowane zmiany w transakcjach SQLite.
 
 - **Etap 2 — karty.** Lista kart ma wyszukiwarkę i filtry zestawu, kategorii oraz statusu. Filtr podtypu pojawia się, gdy dostępny jest co najmniej jeden oznaczony podtyp. „Grafiki” pokazują awers i rewers jednocześnie, a przy postaci dodają obie strony pionka. Pionki są dostępne w widoku postaci. „Arkusze” pokazują źródła grafik z granicami wycinków, a link „Oryginał” otwiera odpowiednią stronę skanu.
-- **Etap 3 — plansze.** W tej samej aplikacji można otworzyć pełną grafikę planszy i kliknąć obrys każdego pola. Lista „Pole” daje dostęp do tych samych pól z klawiatury. Po wyborze pole zostaje podświetlone z punktem pionka. Szczegóły pokazują obrócony wycinek w kolorze, opis, następne pola zwykłego ruchu, surowy OCR i dostępne źródła zasad. Kliknięcie następnego pola wybiera je na tej samej planszy. „Zapisz korektę” aktualizuje nazwę i opis w katalogu Godota. Przyciski oceny pola zapisują status osobno, więc można nadal pracować nad otwartym szkicem opisu.
+- **Etap 3 — plansze.** W tej samej aplikacji można otworzyć pełną grafikę planszy i kliknąć obrys każdego pola. Lista „Pole” daje dostęp do tych samych pól z klawiatury. Po wyborze pole zostaje podświetlone z punktem pionka. Szczegóły pokazują obrócony wycinek w kolorze, opis, następne pola zwykłego ruchu, surowy OCR i dostępne źródła zasad. Kliknięcie następnego pola wybiera je na tej samej planszy. „Zapisz korektę” aktualizuje nazwę i opis w wybranej wersji katalogu. Przyciski oceny pola zapisują status osobno, więc można nadal pracować nad otwartym szkicem opisu.
 - **Etap 4 — mechaniki.** Osobny panel pokazuje i edytuje mechaniki przypisane do otwartej karty lub pola.
 
 Każda karta ma status „Do weryfikacji”, „Zatwierdzona” albo „Błędna”. Po sprawdzeniu karty użyj „Zatwierdź” lub „Oznacz jako błędną”. „Wróć do weryfikacji” przywraca status oczekujący. Po zapisie otwarta karta pozostaje widoczna, a lista od razu uwzględnia aktywny filtr. Nazwę i opis można poprawić niezależnie od oceny, porównując je z kartą i surowym OCR.
 
-Podgląd pokazuje dwie akcje dostępne dla bieżącego statusu. Statusy i przyciski używają wspólnych kolorów dla weryfikacji, zatwierdzenia i błędu.
+Podgląd pokazuje dwie akcje dostępne dla bieżącego statusu. Aby zatwierdzić kartę, postać lub pole, najpierw zatwierdź wszystkie przypisane mechaniki i zapisz je, również akcje w tabelach i wariantach. Komunikat przy zapisie wskazuje mechaniki wymagające zmiany oceny.
 
 Zapis z przeglądarki aktualizuje otwartą wersję katalogu. Podgląd surowego OCR korzysta z wyników dołączonych do tej wersji. [Katalog i pochodzenie rekordów](ZASOBY.md#katalog-json-i-pochodzenie-rekordów)
 
@@ -48,15 +48,13 @@ W terminalu devcontainera uruchom `python3 -m tools browse` i otwórz lokalny ad
 
 ### Wersje katalogu i eksport do Godota
 
-Przy pierwszym otwarciu edytora lub imporcie narzędzia tworzą wersję „Katalog początkowy” z istniejących plików gry i oznaczają ją jako główną. Edytor zapisuje dane w `asset_sources/pliki_robocze/catalog/versions.sqlite3`. Katalog `versions.sqlite3.assets/` obok bazy zawiera grafiki i kopie surowych wyników OCR według sum SHA-256. Do przeniesienia całego katalogu potrzebna jest baza wraz z tym katalogiem.
+Przy pierwszym otwarciu edytora lub imporcie narzędzia tworzą wersję „Katalog początkowy” z pełnych danych w `asset_sources/katalog/` i oznaczają ją jako główną. Edytor zapisuje dane w `asset_sources/pliki_robocze/catalog/versions.sqlite3`. Katalog `versions.sqlite3.assets/` obok bazy zawiera grafiki i kopie surowych wyników OCR według sum SHA-256. Do przeniesienia całego katalogu potrzebna jest baza wraz z tym katalogiem.
 
 W górnym pasku wybierz wersję. Każdą można edytować. Przycisk odświeżania listy pokazuje nowo zakończone importy. Ikona gwiazdki ustawia oznaczenie „Wersja główna” i chroni wersję przed usunięciem. Możesz oznaczyć kilka wersji. Po usunięciu wersji pozostałe zachowują współdzielone grafiki i odczyty OCR.
 
-„Eksportuj do Godota” zapisuje `cards.json`, `boards.json` i `mechanic_assignments.json` z wybranej wersji w `game/assets/` oraz kopiuje brakujące grafiki. Dane i grafiki już wyeksportowane są dostępne dla gry po usunięciu wersji z edytora. Reguły gotowe strukturalnie do wykonania można wyeksportować osobno poleceniem `mechanics --runtime`.
+„Eksportuj do Godota” zapisuje w `game/assets/` wszystkie zatwierdzone karty, postacie i pola z wybranej wersji. Eksport obejmuje ich przypisania, rewersy, pionki i grafiki. Plansza trafia do `boards.json`, gdy ma zatwierdzone pole. Trasy są zapisywane między zatwierdzonymi polami. Jeżeli przypisana mechanika straciła zatwierdzenie, cały eksport zatrzymuje się z informacją o elemencie i mechanice. Kolejny udany eksport usuwa wycofane rekordy oraz zbędne grafiki z katalogu `catalog_export/`. Dane już wyeksportowane są dostępne dla gry po usunięciu wersji z edytora. Reguły gotowe strukturalnie do wykonania można wyeksportować osobno poleceniem `mechanics --runtime`.
 
-„Partia testowa” zapisuje scenariusz etapu 5 z mechanik, pól i grafik wybranej wersji SQLite. Używa istniejących grafik Godota po porównaniu sum kontrolnych. Zmienione pliki kopiuje z archiwum wersji. Dostępne warianty są widoczne przy następnym otwarciu rozgrywki lokalnej w Godocie. [Lista kart i warianty](ROZGRYWKA.md#karty-testowe-podstawki)
-
-Do prób używaj osobnej bazy z opcją `--database`. W `browse` opcja `--game-assets` wskazuje osobny katalog wejściowy pierwszej wersji i cel eksportu.
+Do prób używaj osobnej bazy z opcją `--database`. W `browse` opcja `--game-assets` wskazuje osobny katalog docelowy eksportu.
 
 ### Układ edytora na komputerze
 

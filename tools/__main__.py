@@ -8,6 +8,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from .catalog import CATALOG_SOURCE
 from .catalog_versions import DATABASE, GAME_ASSETS, CatalogVersions
 from .mechanic_catalog import BANK
 from .ocr import run_ocr_job
@@ -131,9 +132,11 @@ def add_database_path(parser: argparse.ArgumentParser) -> None:
 
 
 def run_local_test(args: argparse.Namespace) -> None:
+    from .local_game import export_new_game
     from .local_test import export_test_scenario
 
-    result = export_test_scenario(CatalogVersions(args.database), args.version, BANK, args.output)
+    export = export_new_game if args.new_game else export_test_scenario
+    result = export(CatalogVersions(args.database), args.version, BANK, args.output)
     print(f"Zapisano scenariusz z {result['cards']} kartami: {result['path']}")
 
 
@@ -161,7 +164,7 @@ def main() -> None:
     validate = commands.add_parser("validate", help="Validate catalog entries, artwork and source references.")
     validate.set_defaults(run=run_validate)
     validate.add_argument("catalog", type=Path, help="Catalog JSON file.")
-    validate.add_argument("--images", type=Path, default=PROJECT / "game/assets", help="Root of catalog artwork.")
+    validate.add_argument("--images", type=Path, default=CATALOG_SOURCE, help="Root of catalog artwork.")
     cards = commands.add_parser("cards", help="Import the configured card sheets.")
     cards.set_defaults(run=run_cards)
     add_database_path(cards)
@@ -186,12 +189,13 @@ def main() -> None:
     add_database_path(local_test)
     local_test.add_argument("--version", type=int, default=1, help="Catalog version to read.")
     local_test.add_argument("--output", type=Path, help="Write the scenario to a different path.")
+    local_test.add_argument("--new-game", action="store_true", help="Export the Lower Ring for the New Game menu.")
     browse = commands.add_parser("browse", help="Open the local card and board catalog editor.")
     browse.set_defaults(run=run_browse)
     browse.add_argument("--port", type=int, default=8765)
     add_database_path(browse)
     browse.add_argument("--mechanics", type=Path, default=BANK)
-    browse.add_argument("--game-assets", type=Path, default=GAME_ASSETS, help="Godot asset directory for seeding and exports.")
+    browse.add_argument("--game-assets", type=Path, default=GAME_ASSETS, help="Destination for Godot exports.")
     args = parser.parse_args()
     try:
         args.run(args)

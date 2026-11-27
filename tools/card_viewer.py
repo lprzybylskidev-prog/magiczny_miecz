@@ -22,7 +22,8 @@ from .card_import import IMPORT
 from .catalog import CatalogEntry, REVIEW_STATUSES, review_status
 from .catalog_versions import CatalogVersions
 from .mechanic_catalog import (
-    BANK, TRIGGERS, AssignmentConflict, MechanicBank, catalog_entries, rule_issues, usable_card,
+    BANK, TRIGGERS, AssignmentConflict, MechanicBank, catalog_entries, require_approved_actions, rule_issues,
+    usable_card,
 )
 from .ocr_service import PROJECT, SCANS, WORK, shared_path
 
@@ -37,6 +38,7 @@ OCR_PATHS = ("title", "body", "order", "character_info", "sword", "magic")
 
 class Library:
     kind = "cards"
+    mechanic_scope = "cards"
 
     def __init__(self, versions: CatalogVersions, identifier: int):
         self.versions = versions
@@ -143,9 +145,15 @@ class Library:
             current = review_status(entry)
             if current != data["previous_status"] and current != status:
                 raise EditConflict("Status został zmieniony. Odśwież widok przed zapisem.")
+            self.check_approval(entry, status)
             entry["review_status"] = status
 
         return self.change_entry(data["id"], edit)
+
+    def check_approval(self, entry: dict, status: str) -> None:
+        if status == "approved":
+            assignments = self.versions.read(self.identifier, "assignments")[self.mechanic_scope]
+            require_approved_actions(entry, assignments.get(entry["id"], []))
 
     def change_entry(self, identifier: str, edit) -> dict:
         with self.versions.edit(self.identifier, self.kind) as entries:
@@ -160,6 +168,7 @@ class Library:
 
 class BoardLibrary(Library):
     kind = "boards"
+    mechanic_scope = "fields"
 
     def lookup_field(self, identifier: str) -> dict:
         for board in self.load():
@@ -192,6 +201,7 @@ class BoardLibrary(Library):
             current = field.get("review_status", "pending")
             if current != data["previous_status"] and current != status:
                 raise EditConflict("Status został zmieniony. Odśwież widok przed zapisem.")
+            self.check_approval(field, status)
             return dict(field, review_status=status)
 
         return self.change_entry(data["id"], edit)
@@ -277,11 +287,6 @@ class ViewerHandler(BaseHTTPRequestHandler):
 
     def export_version(self, _data: dict) -> dict:
         return self.versions.export(self.version, self.mechanic_directory)
-
-    def export_test_scenario(self, _data: dict) -> dict:
-        from .local_test import export_test_scenario
-
-        return export_test_scenario(self.versions, self.version, self.mechanic_directory)
 
     def mechanic_entry(self, scope: str, identifier: str) -> dict:
         if scope == "fields":
@@ -430,7 +435,6 @@ class ViewerHandler(BaseHTTPRequestHandler):
             updates = {
                 "/api/catalog-main": self.set_main, "/api/catalog-delete": self.delete_version,
                 "/api/catalog-export": self.export_version,
-                "/api/catalog-test": self.export_test_scenario,
                 "/api/cards": lambda data: self.library.update_details(data, self.boards), "/api/review": self.library.update_review,
                 "/api/fields": self.boards.update, "/api/field-review": self.boards.update_review,
                 "/api/field-geometry": self.boards.update_geometry, "/api/field-links": self.boards.update_links,

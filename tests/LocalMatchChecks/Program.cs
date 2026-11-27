@@ -276,7 +276,11 @@ Throws<ArgumentException>(() => new LocalMatch(venue with
 }, () => 1));
 
 CheckInventoryLossRules();
-if (args.Length > 0)
+if (args is ["--lower-ring", var lowerRing, ..])
+    LowerRingChecks.Run(lowerRing, args.Length > 2 ? args[2] : null);
+else if (args is ["--edited-displacement", var editedDisplacement])
+    RosterChecks.CheckEditedDisplacement(editedDisplacement);
+else if (args.Length > 0)
     Stage5Checks.Run(args[0], args.Length > 1 ? args[1] : null);
 Console.WriteLine("LOCAL_MATCH_CHECKS_OK");
 

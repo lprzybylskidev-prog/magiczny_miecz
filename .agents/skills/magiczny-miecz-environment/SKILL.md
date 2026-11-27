@@ -18,13 +18,13 @@ description: Uruchamiaj i diagnozuj devcontainer Magicznego Miecza, Docker Compo
 
 Uruchom `dotnet run --project tests/LocalMatchChecks` i sprawdź `LOCAL_MATCH_CHECKS_OK`. Scenariusz używa syntetycznych danych i ustalonej kolejności rzutów. Obejmuje przekazanie tury, ukrywanie rąk, dopełnianie pól, efekty, decyzję o odrzuceniu karty oraz wynik. Następnie wykonaj `bash scripts/check-game.sh`, żeby sprawdzić integrację kodu z Godotem. [Format scenariusza](../../../docs/ROZGRYWKA.md#uruchomienie-scenariusza-technicznego)
 
-Sprawdź także ścieżkę z okna gry. Otwórz „Wybierz scenariusz”, wskaż błędny plik i potwierdź, że można ponowić wybór. Wczytaj poprawny scenariusz, przejdź do wyniku i wybierz „Zagraj ponownie”. Sprawdzenie uruchomienia z wiersza poleceń używa tego samego pliku i argumentu `--local-match`.
+Scenariusz techniczny uruchom poleceniem `godot --path game -- --local-match ŚCIEŻKA.json`. Sprawdź wynik oraz powrót do menu. Uruchomienie z błędną ścieżką powinno wyświetlić komunikat w menu.
 
 ## Bank mechanik
 
 1. Uruchom `python3 -m tools mechanics --version 1 --output asset_sources/pliki_robocze/mechanics/review.json`. Sprawdź podsumowanie, odwołania i parametry oraz porównaj przykładowe przypisanie ze źródłem.
 2. Do prób zapisu użyj `python3 -m tools browse --database KOPIA.sqlite3 --game-assets KOPIA_ZASOBOW`. Sprawdź dodanie akcji w zakresie rzutu, zmianę typu i oceny, parametrów i kolejności, odpięcie, odświeżenie oraz konflikt zapisu w drugim oknie.
-3. Wykonaj dwa razy `python3 -m tools cards all --database KOPIA.sqlite3`. Przełącz wersje, zweryfikuj korekty i grafiki oraz usuń zwykłą wersję po sprawdzeniu ochrony oznaczenia „Główna”. Eksportuj wybraną wersję i porównaj JSON-y z bazą. Sprawdź grę poleceniem `bash scripts/check-game.sh`. [Obsługa wersji](../../../docs/NARZEDZIA.md#wersje-katalogu-i-eksport-do-godota)
+3. Wykonaj dwa razy `python3 -m tools cards all --database KOPIA.sqlite3`. Przełącz wersje, zweryfikuj korekty i grafiki oraz usuń zwykłą wersję po sprawdzeniu ochrony oznaczenia „Główna”. Eksportuj wybraną wersję i porównaj JSON-y z zatwierdzonymi rekordami w bazie. Na kopii zmień ocenę zagnieżdżonej akcji, sprawdź blokadę eksportu i zatwierdzania elementu, a po cofnięciu zatwierdzenia elementu sprawdź usunięcie jego grafiki z `catalog_export/`. Sprawdź grę poleceniem `bash scripts/check-game.sh`. [Obsługa wersji](../../../docs/NARZEDZIA.md#wersje-katalogu-i-eksport-do-godota)
 4. Sprawdź złoto i odłożenie karty w podstawce, dodatkową premię Arondighta przeciw Wilkołakowi, wybór nagrody w Magicznych Wrotach i drugi rzut w Komnacie Jaskini. Na kopii zmień akcję w zagnieżdżonej tabeli i sprawdź po odświeżeniu również sąsiednie zakresy. Dodaj dwa warunki, przestaw akcję strzałką i odrzuć szkic. Porównaj przywrócone przypisanie z zapisanym i sprawdź podpowiedzi ikon myszą oraz klawiszem Tab.
 
 ## Sprawdzenie układu edytora na komputerze
@@ -42,4 +42,12 @@ Sprawdź także ścieżkę z okna gry. Otwórz „Wybierz scenariusz”, wskaż 
 
 ## Partia testowa z katalogu
 
-Po zapisaniu przypisań użyj „Partia testowa” w edytorze albo wykonaj `python3 -m tools local-test --version 1`. Polecenie składa warianty partii z tej wersji SQLite. Sprawdź `dotnet run --project tests/LocalMatchChecks -- game/assets/scenarios/stage5_base.json` i komunikat `STAGE5_CATALOG_CHECKS_OK`. Otwórz trzy warianty z menu Godota. Przy zmianie reguły na kopii bazy sprawdź, czy po ponownym eksporcie ten sam rzut daje wynik zgodny z nowym przypisaniem. [Partia testowa](../../../docs/ROZGRYWKA.md#karty-testowe-podstawki)
+Po zapisaniu przypisań wykonaj `python3 -m tools local-test --version 1`. Sprawdź `dotnet run --project tests/LocalMatchChecks -- game/assets/scenarios/stage5_base.json` i komunikat `STAGE5_CATALOG_CHECKS_OK`. Przy zmianie reguły na kopii bazy sprawdź, czy po ponownym eksporcie ten sam rzut daje wynik zgodny z nowym przypisaniem. [Partia testowa](../../../docs/ROZGRYWKA.md#karty-testowe-podstawki)
+
+## Nowa gra w Dolnym Kręgu
+
+1. Dane Dolnego Kręgu odtwórz poleceniem `python3 -m tools local-test --new-game --version 1`.
+2. Uruchom `dotnet run --project tests/LocalMatchChecks -- --lower-ring game/assets/scenarios/dolny_krag.json`. Oczekuj `LOWER_RING_CHECKS_OK`. Test obejmuje wszystkie pola i rzuty Czarownicy. Po zmianie ceny Hełmu na 2 i wyłączeniu powtórzeń wyboru Płatnerza na kopii wersji dopisz ścieżkę do zmienionego eksportu. Test sprawdzi koszt i zakończenie wyboru w silniku.
+3. W oknie Godota otwórz „Nowa gra”. Sprawdź dwa puste miejsca, blokadę startu, osobny podgląd, anulowanie i zajętą kartę. Dodaj do sześciu graczy, usuń miejsce i uzupełnij skład. Rozpocznij partię, przejmij turę i wykonaj rzut. Sprawdź pola MGR i kolejkę. Test silnika wypisuje dodatkowo `ROSTER_CHECKS_OK`. [Zasady nowej gry](../../../docs/ROZGRYWKA.md#nowa-gra-w-dolnym-kręgu)
+
+Na kopii katalogu ustaw osiem ścian kości w akcji „Przepędź pokonaną postać”. Wykonaj `python3 -m tools local-test --new-game --version 1 --database KOPIA.sqlite3 --output ZMIENIONY.json`. Uruchom `dotnet run --project tests/LocalMatchChecks -- --edited-displacement ZMIENIONY.json` i sprawdź `EDITED_DISPLACEMENT_OK`.

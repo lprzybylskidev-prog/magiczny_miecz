@@ -4,13 +4,40 @@ Obowiązujące ustalenia o trybach gry, zasadach silnika i funkcjach dostępnych
 
 ## Zakres pierwszej wersji i kolejność trybów
 
-Pierwsza grywalna wersja to partia dla dwóch osób przy jednym komputerze (hot-seat), na planszy bazowej, z dwiema klasami postaci i kilkoma działającymi kartami. Zakres prototypu obejmuje przebieg od rozpoczęcia partii do wyniku. Po rozbudowie gry lokalnej i oprawy dojdą kolejno boty, tryb przez internet i integracja ze Steamem. [Plan prac](PLAN.md)
+Obecna gra lokalna obsługuje od dwóch do sześciu osób przy jednym komputerze. Uczestnicy wybierają spośród ośmiu postaci podstawki i grają w Dolnym Kręgu z pierwszą pulą kart. Po rozbudowie gry lokalnej i oprawy dojdą kolejno boty, tryb przez internet i integracja ze Steamem. [Plan prac](PLAN.md)
 
 Do przeglądu wskazujemy pierwsze wpisy podstawki w każdej uzgodnionej kategorii. Przegląd obejmuje dwie postacie, Charakter, Kamień, dwa wyposażenia, dwa zaklęcia i po dwie karty z każdego podtypu Zdarzeń. W opracowaniu instrukcji sprawdzamy kolejność czynności i źródła reguł. Wątpliwość dotyczącą konkretnej reguły zgłaszamy właścicielowi przed jej implementacją. [Ustalenie o doborze zawartości](DECYZJE.md#27-listopada-2026--wstępny-dobór-wpisów-do-przeglądu) · [Ruch i badanie pola](ZASADY_ZRODLOWE.md#tura-ruch-i-badanie-pola)
 
+### Nowa gra w Dolnym Kręgu
+
+Otwórz `game/project.godot` w Godot .NET, naciśnij **F5** i wybierz **Nowa gra**. Konfiguracja zaczyna się od dwóch pustych miejsc. Dodawanie i usuwanie pozwala ustalić od dwóch do sześciu graczy. Do wyboru jest typ „Człowiek”, a opcja komputera jest wyszarzona. Przycisk **Wybierz postać** otwiera listę kart z osobnym podglądem. Po kliknięciu nazwy widać awers, zdolności, statystyki, naturę i pole MGR. Kartę przypisaną innemu graczowi można obejrzeć. Zatwierdzenie jest dostępne, gdy karta jest wolna albo już należy do tego miejsca.
+
+**Rozpocznij grę** jest dostępne po obsadzeniu wszystkich miejsc. Postacie zaczynają na swoich polach MGR. Kolejność odpowiada miejscom w konfiguracji. Na wspólnym polu gracz wskazuje, kogo spotyka. Reakcje na zaklęcia przechodzą po kolei do następnych graczy, z ukrytą ręką rzucającego.
+
+Gra wykonuje reguły czternastu pól Dolnego Kręgu. Uroczysko dobiera kartę, a wyprawa do Lasu Błędnych Ogni i przeniesienie do Świątyni Nemed są zablokowane. Studnia Wieczności wykonuje własną instrukcję pola. Pełny finał z Bestią i zasady śmierci postaci są w zakresie rozbudowy.
+
+Przy wyniku 5 w Karczmie cel wskazuje gracz. Po przeniesieniu można rozpatrzyć pole lub spotkać obecną tam postać jeszcze w tej samej turze. W trakcie jednej sekwencji przeniesień gra pomija wcześniej odwiedzone pola. Zapas Płatnerza zawiera co najmniej jeden egzemplarz każdej przypisanej karty i uwzględnia liczbę kopii potrzebnych jako wyposażenie startowe w całej puli postaci. Wydane egzemplarze schodzą z zapasu przed pierwszą turą. Odłożony przedmiot wraca do zapasu. [Przeniesienia i powrót na pole](ZASADY_ZRODLOWE.md#przeniesienia-i-powrót-na-pole) · [Instrukcja podstawki, s. 9, §21](../asset_sources/skany/podstawka/instrukcja.pdf#page=9)
+
+Obecna „Nowa gra” odczytuje `game/assets/scenarios/dolny_krag.json`. Do prób technicznych plik można odtworzyć poleceniem `python3 -m tools local-test --new-game --version 1`. Przejście „Nowej gry” na zatwierdzony katalog jest zapisane w planie. [Plan etapu 5](PLAN.md#5-pierwsza-grywalna-partia-lokalna) · [Sprawdzenie w devcontainerze](../.agents/skills/magiczny-miecz-environment/SKILL.md#nowa-gra-w-dolnym-kręgu)
+
+### Postacie dostępne w nowej grze
+
+| Postać | Pole MGR | Zdolności i wyposażenie |
+| --- | --- | --- |
+| Awanturnik | Karczma | Kradzież losowego zaklęcia od spotkanej postaci oraz wybór wyższego wyniku z dwóch rzutów w walce na Miecz. |
+| Barbarzyńca | Kurhan | Możliwość ponowienia wygranego ataku po skutku innym niż utrata Życia. Ochrona na Bagnach, Urwisku i w Wilczym Parowie czeka na udostępnienie tych pól. |
+| Czarodziej | Studnia Wieczności | Dwa zaklęcia na start i uzupełnianie zapasu. Może zignorować dobrane Spotkania i Nieznajomych oraz Uroczą Diablicę. |
+| Demon | Czarci Młyn | Jedno zaklęcie na start, ignorowanie kart Demonów i opcjonalna próba zignorowania zaklęcia skierowanego do postaci. Przejęcie Życia w magicznym pojedynku jest obsłużone przez silnik. Dostępna pula postaci spotyka się na razie w zwykłej walce. |
+| Kapłan | Krąg Mocy | Jedno zaklęcie na start i egzorcyzmy. Powtórzenie rzutu działa przy tabeli oznaczonej jako modlitwa. Pola modlitwy są poza Dolnym Kręgiem. |
+| Książę | Gród | Pięć sztuk złota, Hełm i Miecz. Może pominąć badanie pola i zostawić dobrane karty zakryte do następnej wizyty. Odzyskanie wyposażenia jest przypisane do Zamku, poza Dolnym Kręgiem. |
+| Troll | Mroźne Pustkowie | Może pominąć rzut w Kręgu Mocy i na Kurhanie. Po rozliczeniu skutku zwycięstwa może przepędzić pokonaną postać. |
+| Zdobywca | Osada | Miecz i Tarcza na start, wymiana Przyjaciela na Życie i wybór utraty dwóch punktów Życia przez pokonaną postać w zwykłej walce. |
+
+Talie nowej gry obejmują sześć zaklęć. Pięć kart uzupełniających pulę zapisano w danych nowej gry razem z sześcioma dodatkowymi postaciami. Wykonywanie zaklęć korzysta z dostępnych akcji bieżącej tury i reakcji innych graczy. Przypisania edytuje się w katalogu wersji SQLite. [Dane puli](../tools/data/local_game_cards.json) · [Instrukcja podstawki, §13 i §17–19](../asset_sources/skany/podstawka/instrukcja.pdf#page=7) · [Dyskusja o badaniu pól przez Księcia](https://forum.magiaimiecz.eu/viewtopic.php?t=1406)
+
 ### Karty testowe podstawki
 
-Poniższe 26 kart ma w katalogu status „Zatwierdzona” zgodnie z decyzją właściciela. Oceny poszczególnych przypisań nadal są osobne. [Lista identyfikatorów używana przez generator](../tools/data/local_test_cards.json)
+Poniższe 26 kart ma w katalogu status „Zatwierdzona” zgodnie z decyzją właściciela. Zatwierdzono także przypisania tych kart, w tym akcje wewnątrz tabel i wyborów. [Lista identyfikatorów używana przez generator](../tools/data/local_test_cards.json)
 
 | Karta | Typ |
 | --- | --- |
@@ -41,11 +68,7 @@ Poniższe 26 kart ma w katalogu status „Zatwierdzona” zgodnie z decyzją wł
 | [Zaklęty w Kamień](http://127.0.0.1:8765/?catalog=1#podstawka.zdarzenia_9_dobry_zly_kamien_piony.r02_c01) | Znacznik stanu |
 | [Charakter](http://127.0.0.1:8765/?catalog=1#podstawka.zdarzenia_9_dobry_zly_kamien_piony.r02_c05) | Znacznik natury |
 
-Otwórz `game/project.godot` w Godot .NET, naciśnij **F5** i wybierz **Partia testowa · Dolny Krąg**. Awanturnik i Barbarzyńca grają na zmianę. Zbadaj dwa pola z dobieraniem kart i zakończ turę przy Studni Wieczności, żeby wygrać. Numery na planszy odpowiadają graczom, złoty obrys wskazuje cel, a turkusowe obrysy pojawiają się przy dostępnych polach po rzucie. Po dobraniu karty jej awers jest widoczny obok planszy.
-
-Dolny Krąg wykorzystuje pola startowe postaci, dobieranie, walkę i efekty wybranych kart. Górny Krąg daje dostęp do Bagien, obu Urwisk i Wilczego Parowu. Wariant Kamiennego Mostu daje pierwszemu graczowi Czarodziejską Kość i zaczyna od wejść na Most. Warianty korzystają z celów i wyposażenia testowego. Niektóre instrukcje pól są dostępne do podglądu. Bank będzie włączany stopniowo, razem z dalszą obsługą pól, przejściami między kręgami i finałem z Bestią. [Plan rozbudowy](PLAN.md#8-rozbudowa-zawartości-i-mechanik)
-
-Po zapisaniu zmian w edytorze użyj przycisku „Partia testowa” w górnym pasku. Odtwarza plik scenariusza na podstawie otwartej wersji SQLite. Następna partia wczyta nowe dane. Polecenie równoważne to `python3 -m tools local-test --version 1`. [Konfiguracja edytora](NARZEDZIA.md#bank-i-przypisania-mechanik)
+Dane techniczne zachowują trzy historyczne konfiguracje i cel testowy przy Studni Wieczności. Służą do regresji silnika i można je odtworzyć poleceniem `python3 -m tools local-test --version 1`. Uruchomienie przyjmuje ścieżkę zgodnie z opisem poniżej. [Konfiguracja edytora](NARZEDZIA.md#bank-i-przypisania-mechanik)
 
 Zachowania kart i pól składa się z wielokrotnego użytku akcji, parametrów, momentów uruchomienia i warunków z banku. Kod realizuje wspólne operacje. Każde rozszerzenie banku trzeba sprawdzić od zapisu przypisania do wyniku w grze. [Instrukcje projektu](../AGENTS.md#reguły-gry-i-edytor)
 
@@ -53,12 +76,14 @@ Ochrona ekwipunku składa się z momentu „Przed utratą karty”, warunków po
 
 ### Uruchomienie scenariusza technicznego
 
-Po uruchomieniu gry przycisk „Wybierz scenariusz” otwiera plik JSON. Po błędzie można wskazać kolejny plik. Na ekranie wyniku można zacząć nową partię z tego samego scenariusza lub wrócić do wyboru pliku. Scenariusz da się również uruchomić poleceniem `godot --path game -- --local-match /ścieżka/do/scenariusza.json`.
+Scenariusz techniczny uruchamia polecenie `godot --path game -- --local-match /ścieżka/do/scenariusza.json`. Przekazanie błędnej ścieżki lub uszkodzonych danych wyświetla komunikat w menu. Na ekranie wyniku można zacząć kolejną partię z tymi samymi danymi albo wrócić do menu.
 
 | Klucz | Wartość |
 | --- | --- |
 | `boardImage` | Opcjonalna ścieżka grafiki względem `game/assets/`. Punkty `spaces[].pawn` mają współrzędne `x` i `y` od 0 do 1, liczone od lewego górnego rogu grafiki. |
-| `players` | Dwa wpisy z nazwą gracza `name` i polem startowym `startSpace`. Opcjonalne `initialStats` nadpisują wartości startowe. `setupEffects` wykonują się raz, `turnStartEffects` przy przejęciu każdej tury. |
+| `players` | Od dwóch do sześciu wpisów z nazwą gracza `name` i polem startowym `startSpace`. Opcjonalne `initialStats` nadpisują wartości startowe. `setupEffects` wykonują się raz, `turnStartEffects` przy przejęciu każdej tury. |
+| `characterPool` | Opcjonalna lista dostępnych w konfiguracji kart postaci. Przy zatwierdzeniu wybrane karty zasilają `players` według kolejności miejsc. |
+| `spellDeck` | Opcjonalny identyfikator prywatnej talii używanej do startowego rozdania i uzupełniania zapasu postaci. |
 | `firstPlayer` | Indeks gracza otwierającego partię. Pierwszy wpis ma indeks 0. |
 | `spaces` | Pola z unikatowym `id`, nazwą `name` i listą `links`. Opcjonalne `description`, `effects`, `progressReward` i `isFinish`. Warunki finału przyjmują progi statystyk w `finishRequirements` oraz identyfikatory kart z ekwipunku w `finishCards`. Obiekt `draw` wskazuje jawną talię `deck` i docelową liczbę kart `slots`. |
 | `spaces[].links` | Połączenie ma `destination` i etykietę `direction`. Opcjonalne `continueAs` zmienia etykietę od następnego kroku. `requirements` i `requiredCards` ograniczają dostęp na podstawie statystyk lub kart z ekwipunku. |
@@ -94,7 +119,7 @@ Analiza kart, zdolności postaci i pól plansz korzysta z opracowania instrukcji
 
 Bank w `game/assets/mechanics/` definiuje operacje według stałych identyfikatorów. Parametry przyjmują liczby całkowite, wartości logiczne i wartości z zamkniętych list. Parametr z `catalog` dopuszcza również identyfikator istniejącej karty lub pola. `when` określa, przy których wartościach innego parametru pole jest aktywne. API odrzuca parametry spoza aktywnego wariantu.
 
-Uporządkowane akcje kart i pól edytujemy w wybranej wersji SQLite. Przycisk „Eksportuj do Godota” zapisuje przypisania tej wersji w `game/assets/mechanic_assignments.json` razem z danymi kart i plansz. Osobny eksport `mechanics --runtime` tworzy JSON w wersji 1 z mapami `cards` i `fields` zawierającymi pełne strukturalnie reguły. Zgodność reguł z tekstem źródłowym podlega ręcznej ocenie. [Eksport i raport](NARZEDZIA.md#bank-i-przypisania-mechanik)
+Uporządkowane akcje kart i pól edytujemy w wybranej wersji SQLite. Przycisk „Eksportuj do Godota” zapisuje przypisania zatwierdzonych kart, postaci i pól w `game/assets/mechanic_assignments.json` razem z ich danymi. Osobny eksport `mechanics --runtime` tworzy JSON w wersji 1 z mapami `cards` i `fields` zawierającymi pełne strukturalnie reguły. Zgodność reguł z tekstem źródłowym podlega ręcznej ocenie. [Eksport i raport](NARZEDZIA.md#bank-i-przypisania-mechanik)
 
 Docelowo silnik wybiera akcje według `trigger` i zachowuje kolejność na liście. Partia testowa tłumaczy obsługiwane przypisania na operacje silnika. Na przykład tabela rzutu z dodawaniem Miecza jest dostępna w banku, a generator reakcji na utratę karty wykonuje obecnie tabele bez korekty sumy. Akcja zagnieżdżona z `in_branch` wykonuje się w wybranym wariancie lub zakresie rzutu. Inny moment w wariancie oznacza efekt aktywowany przez ten wariant na wskazany moment. Warunek jest opcjonalny. `condition.all` wymaga spełnienia wszystkich testów, a `condition.any` przynajmniej jednego. Każdy test zawiera typ i parametry z `game/assets/mechanic_conditions.json`. Przykładowo `resource_min` z `resource=gold` i `amount=3` sprawdza posiadanie trzech sztuk złota przez rozpatrującą postać. `optional=true` daje jej możliwość pominięcia akcji wraz z jej wariantami i przejścia do kolejnej akcji nadrzędnej.
 
@@ -104,7 +129,9 @@ Przypisania powstały z przeglądu 648 kart i 166 pól. Na przykład „1 Sztuka
 
 Rzut przechowuje w `branches` przedziały domknięte `min`–`max`. Każdy przedział zawiera własną uporządkowaną listę `actions`. Wynik może prowadzić do kolejnego rzutu, jak w Komnatach Jaskini. Parametr `adjustment` pozwala przed odczytem tabeli dodać albo odjąć wskazany parametr postaci. Przy `choose_action` każdy wariant zawiera `label` oraz `actions`. Możliwe są również częściowe tabele. W rzucie z korektą parametr `unmatched` określa skutek wyniku poza tabelą. Wybranie `clamp` wymaga ciągłej tabeli i sprowadza skrajny wynik do najbliższej granicy. Każda akcja ma własny `review_status` z wartością `pending`, `approved` lub `invalid`. Eksport reguł do wykonania pomija całe karty i pola, gdy dowolna akcja, również wewnątrz wariantu, ma status `invalid` lub niekompletną strukturę. Akcje z kompletnymi parametrami mogą trafić do tego eksportu podczas weryfikacji.
 
-Trzy odczyty pola Osada przypisują wynikowi 2 u Czarownicy zarówno stratę Miecza, jak i wybór premii. Ten wynik pozostaje otwarty. W Świątyni Tolimana przy wyniku 2 przyjęto odczyt 1 punktu Życia. Przy 12 postać traci po punkcie Życia, Magii i Miecza. Twierdza wymaga 3 sztuk złota przy wyniku 4–5 i 2 przy wyniku 6. Sąd w Wieży przy 6 skazuje na utratę punktu Życia i więzienie do wykupu lub ucieczki. Ofiarny Ołtarz przy wyniku 6 korzysta z utraty Życia według tabeli 2 Jaskini. Rozbieżność z opisem pola odnotowano w opracowaniu źródeł. Karta Charakter służy do oznaczania natury. Zasady karty Wejście do Labiryntu Magów pochodzą z §4–5 instrukcji dodatku. [Zasady źródłowe](ZASADY_ZRODLOWE.md) · [Obsługa banku w edytorze](NARZEDZIA.md#bank-i-przypisania-mechanik)
+Tabela Czarownicy w Osadzie korzysta z korekty społeczności z 2007 r. Przy 1–2 gracz wybiera stratę punktu Miecza lub Magii, przy 3–4 wybiera premię jednego punktu w jednym z tych parametrów, przy 5 dobiera zaklęcie, a przy 6 wizyta kończy się bez skutku. [Ustalenie źródłowe](ZASADY_ZRODLOWE.md#czarownica-w-osadzie)
+
+W Świątyni Tolimana przy wyniku 2 przyjęto odczyt 1 punktu Życia. Przy 12 postać traci po punkcie Życia, Magii i Miecza. Twierdza wymaga 3 sztuk złota przy wyniku 4–5 i 2 przy wyniku 6. Sąd w Wieży przy 6 skazuje na utratę punktu Życia i więzienie do wykupu lub ucieczki. Ofiarny Ołtarz przy wyniku 6 korzysta z utraty Życia według tabeli 2 Jaskini. Rozbieżność z opisem pola odnotowano w opracowaniu źródeł. Karta Charakter służy do oznaczania natury. Zasady karty Wejście do Labiryntu Magów pochodzą z §4–5 instrukcji dodatku. [Zasady źródłowe](ZASADY_ZRODLOWE.md) · [Obsługa banku w edytorze](NARZEDZIA.md#bank-i-przypisania-mechanik)
 
 ### Przejścia i kolejność efektów
 

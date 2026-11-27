@@ -22,6 +22,17 @@ Lokalny katalog roboczy `asset_sources/pliki_robocze/instruction_ocr/` zawiera p
 - Punkty własne Miecza i Magii obejmują wartość początkową i zmiany trwałe. Własny parametr nie spada poniżej wartości początkowej. Całkowity parametr dolicza premie stosowane w danej sytuacji. Trofea można wymieniać za punkt Miecza za każde 7 punktów Miecza pokonanych wrogów z oddawanych kart. Reszta z danej wymiany przepada. [Instrukcja, s. 4–5, §1–2](../asset_sources/skany/podstawka/instrukcja.pdf#page=5)
 - Zysk Życia może wynieść postać ponad stan początkowy. Uzdrowienie przywraca utracone punkty do stanu początkowego. Przy zerze postać umiera, przedmioty i przyjaciele pozostają na polu, zaklęcia trafiają na stos zużytych, a gracz może wystartować nową postacią z jej pola MGR. [Instrukcja, s. 5, §4](../asset_sources/skany/podstawka/instrukcja.pdf#page=5)
 
+### Czarownica w Osadzie
+
+W katalogu gry obowiązuje tabela opracowana w 2007 r. przez społeczność Magicznego Miecza. W projekcie przyjęto ją jako świadomą korektę błędu druku. Ma status zasady społeczności, bez statusu oficjalnej erraty wydawcy. Oryginalny zapis pozostaje widoczny na skanie planszy i w surowym OCR. [Dyskusja społeczności, pkt 13](https://forum.magiaimiecz.eu/viewtopic.php?start=250&t=1192) · [Rejestr decyzji](DECYZJE.md#27-listopada-2026--tabela-czarownicy-w-osadzie)
+
+| Rzut | Skutek wizyty u Czarownicy |
+| --- | --- |
+| 1–2 | Gracz wybiera utratę 1 punktu Miecza albo Magii. |
+| 3–4 | Gracz wybiera zysk 1 punktu Miecza albo Magii. |
+| 5 | Gracz zyskuje 1 zaklęcie. |
+| 6 | Czarownica ignoruje gracza. |
+
 ### Tura, ruch i badanie pola
 
 - Tura obejmuje ruch, po którym następuje spotkanie albo badanie pola końcowego. W trzech kręgach liczba oczek wyznacza odległość, a gracz wybiera kierunek. Zmiana kierunku w trakcie ruchu jest możliwa przy przejściu między kręgami. Zdolności, zaklęcia oraz reguły szczególne mogą modyfikować ruch. [Instrukcja, s. 6, §10](../asset_sources/skany/podstawka/instrukcja.pdf#page=6)
@@ -112,12 +123,12 @@ Odczyt 12 pojedynczych komórek potwierdził przypisanie cyfr, w tym `5 → 3`. 
 
 Instrukcja daje pierwszeństwo kartom odkładanym na wskazane pola, a na aktualnym polu określa kolejność według numerów. Wspólny atak kilku wrogów rozlicza się jako jedno starcie z sumą ich parametrów i jednym rzutem po stronie wrogów. Gdy wrogowie używają różnych parametrów, zachowuje się odrębne starcia. Instrukcje podstawki, Jaskini i Krypty nie podają reguły wyboru kolejności niezależnych efektów o tym samym numerze. [Instrukcja podstawki, s. 8, §15–18](../asset_sources/skany/podstawka/instrukcja.pdf#page=8) · [Instrukcja Jaskini, s. 7, §14.4](../asset_sources/skany/jaskinia/instrukcja.pdf#page=7) · [Instrukcja Krypty, s. 8, §XIX.2](../asset_sources/skany/krypta_upiorow/instrukcja.pdf#page=8)
 
-Magiczna Tablica i Przesilenie mają numer I. Tablica daje zaklęcia, a Przesilenie odbiera posiadane zaklęcia. Jeśli na polu są obie karty, ich kolejność decyduje, czy nowo dobrane zaklęcia przepadną. **Propozycja do uzgodnienia.** Gdy kolejność ma znaczenie i źródło jej nie podaje, aktywny gracz wybiera spośród dostępnych efektów o tym samym numerze. Przed każdym następnym efektem trzeba ponownie sprawdzić, czy tura trwa i czy karta nadal jest na rozpatrywanym polu. [Katalog kart, Magiczna Tablica i Przesilenie](../game/assets/cards.json) · [Instrukcja podstawki, s. 8, §15–16](../asset_sources/skany/podstawka/instrukcja.pdf#page=8)
+Magiczna Tablica i Przesilenie mają numer I. Tablica daje zaklęcia, a Przesilenie odbiera posiadane zaklęcia. Jeśli na polu są obie karty, ich kolejność decyduje, czy nowo dobrane zaklęcia przepadną. **Propozycja do uzgodnienia.** Gdy kolejność ma znaczenie i źródło jej nie podaje, aktywny gracz wybiera spośród dostępnych efektów o tym samym numerze. Przed każdym następnym efektem trzeba ponownie sprawdzić, czy tura trwa i czy karta nadal jest na rozpatrywanym polu. [Katalog kart, Magiczna Tablica i Przesilenie](../asset_sources/katalog/cards.json) · [Instrukcja podstawki, s. 8, §15–16](../asset_sources/skany/podstawka/instrukcja.pdf#page=8)
 
 ### Przeniesienia i powrót na pole
 
 - Zaklęta Ścieżka w przykładzie instrukcji przenosi postać z Płaskowyżu Mgieł na Równinę Traw. Nierozpatrzone karty zostają odkryte na Płaskowyżu, a postać kontynuuje turę tak, jak po zakończeniu ruchu na Równinie. Na forum potwierdzono tę interpretację także dla przeniesienia oferowanego przez Nieznajomego. [Instrukcja podstawki, s. 7–8, §13.1 i przykład po §16.8](../asset_sources/skany/podstawka/instrukcja.pdf#page=8) · [Odpowiedź Wiktora](https://forum.magiaimiecz.eu/viewtopic.php?p=146707#p146707)
-- Rodzaj przeniesienia rozstrzyga, co dzieje się po dotarciu. Straż z podstawki odsyła na pole rozpoczęcia ruchu, którego badanie ogranicza §13.1. Strażnik Grobowca przenosi do Bram Otchłani, a pierwszy ruch w Krypcie następuje w kolejnej turze. Turniej Rycerski sprowadza przeciwnika na pole i wskazuje dalszą czynność, czyli walkę. [Instrukcja podstawki, s. 7, §13.1](../asset_sources/skany/podstawka/instrukcja.pdf#page=7) · [Instrukcja Krypty, s. 2, rozdz. III](../asset_sources/skany/krypta_upiorow/instrukcja.pdf#page=2) · [Katalog kart, Straż i Turniej Rycerski](../game/assets/cards.json)
+- Rodzaj przeniesienia rozstrzyga, co dzieje się po dotarciu. Straż z podstawki odsyła na pole rozpoczęcia ruchu, którego badanie ogranicza §13.1. Strażnik Grobowca przenosi do Bram Otchłani, a pierwszy ruch w Krypcie następuje w kolejnej turze. Turniej Rycerski sprowadza przeciwnika na pole i wskazuje dalszą czynność, czyli walkę. [Instrukcja podstawki, s. 7, §13.1](../asset_sources/skany/podstawka/instrukcja.pdf#page=7) · [Instrukcja Krypty, s. 2, rozdz. III](../asset_sources/skany/krypta_upiorow/instrukcja.pdf#page=2) · [Katalog kart, Straż i Turniej Rycerski](../asset_sources/katalog/cards.json)
 - **Propozycja do uzgodnienia.** W analizie oznaczać badanie celu w tej samej turze, czynność wskazaną przez kartę, zakończenie tury i kontynuację w kolejnej turze zgodnie z odpowiednim źródłem. Żadna sprawdzona instrukcja ani odpowiedź społeczności nie rozstrzyga cyklu A → B → A z powtarzalnych efektów. W takim przypadku proponowane jest pominięcie ponownego uruchomienia tego samego efektu przy tym samym stanie istotnym dla efektu w ramach jednej sekwencji przeniesień.
 
 ## Otwarte reguły po przeglądzie 26 kart podstawki
