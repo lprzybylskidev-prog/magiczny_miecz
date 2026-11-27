@@ -130,6 +130,13 @@ def add_database_path(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--database", type=Path, default=DATABASE)
 
 
+def run_local_test(args: argparse.Namespace) -> None:
+    from .local_test import export_test_scenario
+
+    result = export_test_scenario(CatalogVersions(args.database), args.version, BANK, args.output)
+    print(f"Zapisano scenariusz z {result['cards']} kartami: {result['path']}")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(prog="python3 -m tools", description="Game asset tools.")
     commands = parser.add_subparsers(required=True)
@@ -174,6 +181,11 @@ def main() -> None:
     mechanics.add_argument("--version", type=int, help="Catalog version to audit.")
     mechanics.add_argument("--runtime", type=Path, help="Export complete typed records for the game.")
     mechanics.add_argument("--output", type=Path, help="Write the review report with matching excerpts.")
+    local_test = commands.add_parser("local-test", help="Build the stage 5 hot-seat test scenario from the catalog.")
+    local_test.set_defaults(run=run_local_test)
+    add_database_path(local_test)
+    local_test.add_argument("--version", type=int, default=1, help="Catalog version to read.")
+    local_test.add_argument("--output", type=Path, help="Write the scenario to a different path.")
     browse = commands.add_parser("browse", help="Open the local card and board catalog editor.")
     browse.set_defaults(run=run_browse)
     browse.add_argument("--port", type=int, default=8765)

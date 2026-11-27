@@ -3,6 +3,7 @@ const picker = $("catalog-version");
 const main = $("catalog-main");
 const remove = $("catalog-delete");
 const publish = $("catalog-export");
+const testMatch = $("catalog-test");
 const message = $("catalog-message");
 const locationParams = new URLSearchParams(location.search);
 const date = new Intl.DateTimeFormat("pl", {dateStyle: "short", timeStyle: "medium"});
@@ -39,6 +40,7 @@ function refreshControls() {
   main.disabled = busy || !current;
   remove.disabled = busy || !current || Boolean(current.is_main);
   publish.disabled = busy || !current;
+  testMatch.disabled = busy || !current;
   remove.dataset.tooltip = main.checked ? "Zdejmij oznaczenie głównej wersji przed usunięciem" : "Usuń wersję";
 }
 
@@ -101,6 +103,11 @@ remove.addEventListener("click", () => {
 publish.addEventListener("click", () => {
   void update("/api/catalog-export", {}, (result) => {
     message.textContent = `Wyeksportowano dane wersji #${result.id} do Godota.`;
+  });
+});
+testMatch.addEventListener("click", () => {
+  void update("/api/catalog-test", {}, (result) => {
+    message.textContent = `Zapisano partię testową z wersji #${result.id} · ${result.cards} kart.`;
   });
 });
 

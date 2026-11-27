@@ -327,7 +327,6 @@ body:has(#boards-view:not([hidden]) #board-map[data-edit]) .catalog-nav { displa
 #editor input, #editor select, #editor textarea { width: 100%; min-width: 0; font-weight: 400; }
 #enemy-fields, #mgr-link, #mgr-ocr { margin-top: .55rem; }
 #mgr-link, #mgr-ocr, #order-note { display: block; }
-.card-rules { margin: 0; padding-left: 1.25rem; font-size: .86rem; }
 .backs-workspace {
   display: flex; flex-direction: column; gap: .85rem; height: 100%; min-height: 0;
   padding: 1rem clamp(1rem, 2vw, 2.25rem); background: var(--paper);

@@ -4,7 +4,7 @@
 - [x] 2. [Grafiki kart, OCR i katalog JSON](#2-grafiki-kart-ocr-i-katalog-json)
 - [x] 3. [Plansze i definicje pól](#3-plansze-i-definicje-pól)
 - [x] 4. [Katalog mechanik i zasad](#4-katalog-mechanik-i-zasad)
-- [ ] 5. [Pierwsza grywalna partia lokalna](#5-pierwsza-grywalna-partia-lokalna)
+- [x] 5. [Pierwsza grywalna partia lokalna](#5-pierwsza-grywalna-partia-lokalna)
 - [ ] 6. [Tryb deweloperski](#6-tryb-deweloperski)
 - [ ] 7. [Zapis i wznawianie partii](#7-zapis-i-wznawianie-partii)
 - [ ] 8. [Rozbudowa zawartości i mechanik](#8-rozbudowa-zawartości-i-mechanik)
@@ -14,7 +14,7 @@
 - [ ] 12. [Gra przez internet](#12-gra-przez-internet)
 - [ ] 13. [Integracja ze Steamem](#13-integracja-ze-steamem)
 
-Sprawdzono środowisko pracy, katalogi kart i plansz oraz pierwszą wersję banku mechanik. Kolejny etap obejmuje pierwszą grywalną partię lokalną. Odhaczamy zadania po sprawdzeniu wyniku. [Spis dokumentacji](README.md) prowadzi do obowiązujących ustaleń, rejestru decyzji i dziennika prac.
+Sprawdzono środowisko pracy, katalogi kart i plansz, bank mechanik oraz pierwszą grywalną partię lokalną. Kolejny etap obejmuje tryb deweloperski. Odhaczamy zadania po sprawdzeniu wyniku. [Spis dokumentacji](README.md) prowadzi do obowiązujących ustaleń, rejestru decyzji i dziennika prac.
 
 ## 1. Środowisko pracy
 
@@ -71,6 +71,7 @@ Zakres obejmuje karty i dostępne rewersy. Pomoc Jaskini oraz instrukcje odkład
 ### Uzupełnienia edytora kart
 
 - [x] Dodać edycję zestawu, kategorii, podtypu i pól zależnych od rodzaju karty. Sprawdzić zapis, filtry, formularze kart dodatków i przejście z MGR do pola planszy.
+- [x] Usunąć odsyłacze do instrukcji z kart w edytorze, SQLite oraz katalogu JSON. Sprawdzić migrację istniejących wersji i ponowny import z opisami kart specjalnych.
 - [x] Dodać wybór pliku dla każdej strony karty i pionka. Sprawdzić brakujący rewers, niezależność kart ze wspólnym rewersem oraz zachowanie zmian przy odbudowie.
 - [x] Uzupełnić dane z OCR i opisy z instrukcji. Sprawdzić przykłady, pochodzenie danych, audyt katalogu oraz start Godota.
 - [x] Przenieść masową podmianę do widoku „Rewersy” w górnym menu. Sprawdzić samodzielny wybór kart, podgląd zakresu, zapis grupowy i nawigację w wąskim oknie.
@@ -154,16 +155,34 @@ Bank obejmuje 71 definicji, 1661 przypisań na 647 kartach oraz 744 na 166 polac
 
 ## 5. Pierwsza grywalna partia lokalna
 
-- [ ] Wybrać dwie klasy postaci, kilka kart i zestaw pól potrzebny do pierwszej partii na planszy bazowej.
-- [ ] Wczytać dane prototypu i zbudować stan partii, kolejność graczy, pozycje, podstawowe statystyki i talię.
-- [ ] Zaimplementować przebieg tury dla dwóch osób przy jednym komputerze. Obsłużyć przekazanie tury oraz prywatny widok, jeśli uczestnicy otrzymują ukryte informacje.
-- [ ] Zaimplementować rzut, wybór legalnego ruchu, wejście na pole oraz rozpatrzenie jego efektu.
-- [ ] Wprowadzić dobieranie kart i niezbędne efekty. Sprawdzić przykład zachowania współdzielonego przez kartę i pole.
-- [ ] Obsłużyć zakończenie partii i wyświetlenie wyniku.
-- [ ] Przygotować prosty interfejs ze wspólnym motywem. Pokazać aktywnego gracza, dostępne akcje i opisy pola lub karty. Udostępnić zdarzenia, do których później podepniemy audio i animacje.
-- [ ] Sprawdzić podstawowe reguły w trybie headless i rozegrać pełną partię lokalnie od startu do wyniku.
+- [x] Wskazać pierwsze wpisy z podstawki do przeglądu. Sprawdzić w katalogu dwie postacie, Charakter, Kamień, dwa wyposażenia, dwa zaklęcia i po dwie karty z dziewięciu podtypów Zdarzeń.
+- [x] Porównać 26 wybranych awersów i źródła zasad z odczytami OCR oraz przypisaniami mechanik. Zapisać korekty i [wskazać braki banku](ZASADY_ZRODLOWE.md#otwarte-reguły-po-przeglądzie-26-kart-podstawki).
+- [x] Odczytać korekty bezpośrednio z aktywnej wersji SQLite. Sprawdzić komplet kart, statusy także wewnątrz wariantów i linki edytora.
+- [x] Porównać reguły użyte w prototypie z [opracowaniem instrukcji](ZASADY_ZRODLOWE.md). Zapisać stosowane uproszczenia i [otwarte rozstrzygnięcia](ZASADY_ZRODLOWE.md#otwarte-reguły-po-przeglądzie-26-kart-podstawki).
+- [x] Sprawdzić rdzeń lokalnych tur na abstrakcyjnym grafie bez kart i postaci. Zweryfikować przekazanie kolejki, odrzucenie ruchu poza dostępną trasą, wykonanie efektu pola oraz wynik końcowy.
+- [x] Przygotować miejsce na jawnie przekazany scenariusz. Sprawdzić, czy pusta konfiguracja otwiera ekran oczekiwania na dane.
+- [x] Wczytać dane prototypu i zbudować stan partii, kolejność graczy, pozycje, podstawowe statystyki i talię.
+  - [x] Sprawdzić w technicznym scenariuszu odrębne talie, odrzucenie uszkodzonych odwołań, początkowe statystyki i efekty gracza oraz widoczność ręki po zmianie tury.
+- [x] Zaimplementować przebieg tury dla dwóch osób przy jednym komputerze. Obsłużyć przekazanie tury oraz prywatny widok, jeśli uczestnicy otrzymują ukryte informacje.
+- [x] Zaimplementować rzut, wybór legalnego ruchu, wejście na pole oraz rozpatrzenie jego efektu w scenariuszu technicznym.
+- [x] Wprowadzić dobieranie kart i podstawowe efekty scenariusza technicznego. Sprawdzić zachowanie współdzielone przez kartę i pole.
+  - [x] Sprawdzić dopełnianie pola z niezerową liczbą kart, wyczerpanie talii, zmianę statystyki ze wspólnej akcji oraz sukces, porażkę i remis w próbach z rzutem.
+  - [x] Sprawdzić limit ręki określony danymi, w tym utratę miejsca i wybór karty do odrzucenia bez przyjmowania spornego progu z instrukcji.
+  - [x] Sprawdzić wybór, odmowę i kontynuację efektów, warunkowe dojście do pola, spotkanie drugiego gracza, płatność oraz alternatywne zakończenie partii w danych technicznych.
+- [x] Obsłużyć zakończenie partii i wyświetlenie wyniku.
+- [x] Przygotować prosty interfejs ze wspólnym motywem. Pokazać aktywnego gracza, dostępne akcje i opisy pola lub karty. Udostępnić zdarzenia do podpięcia audio i animacji.
+  - [x] Sprawdzić otwarcie scenariusza z okna gry, komunikat walidacji, ponowną próbę i rozpoczęcie kolejnej partii po wyniku.
+- [x] Sprawdzić podstawowe reguły w trybie headless i rozegrać scenariusz techniczny od startu do wyniku.
+- [x] Zapisać [listę 26 kart testowych](ROZGRYWKA.md#karty-testowe-podstawki) i zatwierdzić rekordy w aktywnej wersji SQLite zgodnie z decyzją właściciela. Sprawdzić identyfikatory i statusy.
+- [x] Przygotować uruchamialne warianty partii testowej z wybranych kart, statystyk postaci i pól podstawki. Sprawdzić start trzech wariantów w Godocie i przejście Dolnego Kręgu do testowego wyniku.
+- [x] Uzupełnić bank o operacje, parametry, warunki i momenty potrzebne do tej partii. Sprawdzić ścieżkę od zmiany przedziału rzutu Barbarzyńcy w edytorze po wynik gry przy tym samym rzucie.
+- [x] Skontrolować podział na rdzeń, bank i zawartość w zakresie ochrony ekwipunku. Rozliczać ochronę przed utratą jako reakcję na konkretną stratę. Sprawdzić konfigurowalny typ straty, kości, pole, wyniki i niezależne skutki w syntetycznym scenariuszu i w edytorze.
+- [x] Uzgodnić rzut obronny na Bagnach, zakres Burzy i limit zaklęć przy Magii 5. Sprawdzić te przypadki w testach z danymi katalogu.
+- [x] Przygotować dane pierwszej partii z zatwierdzonej listy kart i sprawdzić obsługiwane przypisania w testach katalogu.
+- [x] Udostępnić pierwszą partię bezpośrednio w menu gry. Sprawdzić planszę, pozycje graczy, pole celu, wskazania legalnego ruchu i awers odkrytej karty.
+- [x] Przejść pełną partię w oknie Godota przez zwykłe akcje z menu do wyniku. Sprawdzić także rozpoczęcie rewanżu.
 
-Etap jest gotowy, gdy dwie osoby mogą rozpocząć i skończyć uproszczoną partię na jednym komputerze. [Ustalenia o rozgrywce](ROZGRYWKA.md)
+Dwie osoby mogą rozpocząć i skończyć uproszczoną partię na jednym komputerze. Dolny Krąg przeszedł od menu do wygranej przy Studni Wieczności. [Uruchomienie i zakres partii](ROZGRYWKA.md#karty-testowe-podstawki)
 
 ## 6. Tryb deweloperski
 
@@ -183,6 +202,7 @@ Etap jest gotowy, gdy dwie osoby mogą rozpocząć i skończyć uproszczoną par
 
 ## 8. Rozbudowa zawartości i mechanik
 
+- [ ] Uzgodnić otwarte interpretacje przed wdrożeniem reguł źródłowych. Rozbudować obsługę pól, przejścia między kręgami i finał z Bestią. [Opracowanie instrukcji](ZASADY_ZRODLOWE.md)
 - [ ] Dodawać kolejne karty, postacie i plansze w partiach, zaczynając od przypadków obsługiwanych przez gotowe mechaniki.
 - [ ] Uzupełniać wspólne mechaniki wymagane przez kolejną porcję danych i sprawdzać ich interakcje w trybie deweloperskim.
 - [ ] Zweryfikować odwołania między zestawami, przejścia między planszami i współdziałanie rozszerzeń.

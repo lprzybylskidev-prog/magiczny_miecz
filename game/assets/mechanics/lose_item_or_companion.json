@@ -1,0 +1,18 @@
+{
+  "id": "lose_item_or_companion",
+  "name": "Strać kartę z ekwipunku",
+  "description": "Rozpatruje ochronę. Przy braku ochrony gracz wybiera jedną kartę do odłożenia z określonej grupy.",
+  "parameters": {
+    "resource": {
+      "type": "enum",
+      "label": "Którą kartę można stracić",
+      "default": "item_or_companion",
+      "options": {
+        "item_or_companion": "Przedmiot lub przyjaciel",
+        "item": "Przedmiot",
+        "companion": "Przyjaciel"
+      },
+      "required": false
+    }
+  }
+}

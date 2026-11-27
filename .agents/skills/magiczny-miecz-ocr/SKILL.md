@@ -29,7 +29,7 @@ description: Odczytuj polski tekst ze skanów Magicznego Miecza w lokalnym konte
 
 1. W `dev` uruchom `python3 -m tools cards ocr --jobs 8` oraz `python3 -m tools cards build`. Dodatkowe kadry kart postaci zapisują się jako `character_info.json`, `sword.json` i `magic.json`. Boczne napisy są obrócone o 90 stopni do czytania w poziomie. Kadr numeru karty zapisuje się jako `order.json`. Profile w `tools/card_import.py` określają położenie i obróbkę każdego wycinka.
 2. W podglądzie porównaj wartości Awanturnika, MGR i numer V Chochlika z surowym OCR. Kiedy cyfra rzymska jest nieczytelna, sprawdź kolejność przypisaną według rozdziałów 15–16 instrukcji podstawki. Gdy nazwa MGR ma kilka pasujących pól, wybór pozostaje do ręcznej weryfikacji.
-3. Opisy kart specjalnych opierają się na OCR strony 5 instrukcji Labiryntu Magów i strony 3 instrukcji Krypty Upiorów. Sprawdź odnośniki w edytorze i uruchom `python3 -m tools cards audit`, aby powiązać zapisany OCR ze stroną i sumą instrukcji. [Źródła instrukcji](../../../tools/data/card_instruction_text.json)
+3. Opisy kart specjalnych opierają się na OCR strony 5 instrukcji Labiryntu Magów i strony 3 instrukcji Krypty Upiorów. Uruchom `python3 -m tools cards audit`, aby sprawdzić stronę i sumę PDF-u wskazanego w konfiguracji. W edytorze sprawdź treść opisu i surowy OCR skanu karty. [Źródła instrukcji](../../../tools/data/card_instruction_text.json)
 
 ## Plansze
 

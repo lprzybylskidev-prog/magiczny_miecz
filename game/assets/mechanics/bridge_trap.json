@@ -1,0 +1,70 @@
+{
+  "id": "bridge_trap",
+  "name": "Sprawdź pułapkę z odjęciem statystyki",
+  "description": "Odejmuje parametr od sumy kości, przenosi zgodnie z tabelą i rozlicza karty przy strąceniu.",
+  "parameters": {
+    "stat": {
+      "type": "enum",
+      "label": "Parametr",
+      "options": {
+        "power": "Miecz",
+        "magic": "Magia"
+      },
+      "default": "power"
+    },
+    "destination_1": {
+      "type": "enum",
+      "label": "Pole dla wyniku 1",
+      "options": {
+        "unresolved": "Do opracowania"
+      },
+      "default": "unresolved",
+      "catalog": "fields"
+    },
+    "destination_2": {
+      "type": "enum",
+      "label": "Pole dla wyniku 2",
+      "options": {
+        "unresolved": "Do opracowania"
+      },
+      "default": "unresolved",
+      "catalog": "fields"
+    },
+    "destination_3": {
+      "type": "enum",
+      "label": "Pole dla wyniku 3",
+      "options": {
+        "unresolved": "Do opracowania"
+      },
+      "default": "unresolved",
+      "catalog": "fields"
+    },
+    "destination_4": {
+      "type": "enum",
+      "label": "Pole dla wyniku 4",
+      "options": {
+        "unresolved": "Do opracowania"
+      },
+      "default": "unresolved",
+      "catalog": "fields"
+    },
+    "destination_5": {
+      "type": "enum",
+      "label": "Pole dla wyniku 5",
+      "options": {
+        "unresolved": "Do opracowania"
+      },
+      "default": "unresolved",
+      "catalog": "fields"
+    },
+    "destination_6": {
+      "type": "enum",
+      "label": "Pole dla wyniku 6 i więcej",
+      "options": {
+        "unresolved": "Do opracowania"
+      },
+      "default": "unresolved",
+      "catalog": "fields"
+    }
+  }
+}

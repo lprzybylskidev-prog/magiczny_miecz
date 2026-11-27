@@ -132,18 +132,6 @@ function showEditor(card) {
       }
     });
   }
-  const rules = $("card-rules");
-  rules.hidden = !card.rules?.length;
-  rules.replaceChildren(...(card.rules ?? []).map((rule, index) => {
-    const item = document.createElement("li");
-    const link = document.createElement("a");
-    link.href = endpoint("/card-rule", card) + `&index=${index}#page=${rule.page}`;
-    link.target = "_blank";
-    link.rel = "noopener";
-    link.textContent = `${rule.label} · str. ${rule.page} ↗`;
-    item.append(link);
-    return item;
-  }));
 }
 
 control("type").addEventListener("change", () => {

@@ -16,6 +16,9 @@ TRIGGERS = {
     "unspecified": "Do ustalenia", "setup": "Przy przygotowaniu gry",
     "on_encounter": "Przy rozpatrywaniu karty", "on_draw": "Po dobraniu karty", "on_use": "Przy użyciu",
     "on_enter": "Po wejściu na pole", "turn_start": "Na początku tury", "turn_end": "Na końcu tury",
+    "after_movement": "Po zakończeniu ruchu", "on_spell": "Po rzuceniu zaklęcia",
+    "before_spell_draw": "Przed dobraniem zaklęcia",
+    "before_card_loss": "Przed utratą karty",
     "before_roll": "Przed rzutem", "after_roll": "Po rzucie", "before_combat": "Przed walką",
     "on_loss": "Przy utracie karty", "after_combat": "Po walce", "while_active": "Gdy obowiązuje",
 }
@@ -140,7 +143,8 @@ class MechanicBank:
         for key, value in values.items():
             check_parameter(key, specs[key], value)
 
-    def check_assignments(self, assignments: list, opponents: set[str], depth: int = 0) -> None:
+    def check_assignments(self, assignments: list, opponents: set[str], depth: int = 0,
+                          parent_trigger: str | None = None) -> None:
         if depth > 4 or not isinstance(assignments, list) or len(assignments) > 100:
             raise ValueError("Podaj listę do 100 przypisań.")
         for entry in assignments:
@@ -149,6 +153,9 @@ class MechanicBank:
             self.check_values(entry["mechanic_id"], entry["parameters"], complete=True)
             if not isinstance(entry["trigger"], str) or entry["trigger"] not in TRIGGERS:
                 raise ValueError("Nieznany moment uruchomienia.")
+            trigger = parent_trigger if entry["trigger"] == "in_branch" else entry["trigger"]
+            if entry["mechanic_id"] == "cancel_card_loss" and trigger != "before_card_loss":
+                raise ValueError("Anulowanie utraty wymaga momentu „Przed utratą karty”.")
             if "optional" in entry and type(entry["optional"]) is not bool:
                 raise ValueError("Nieprawidłowa opcjonalność.")
             if not isinstance(entry["review_status"], str) or entry["review_status"] not in REVIEW_STATUSES:
@@ -162,6 +169,8 @@ class MechanicBank:
                     raise ValueError("Podaj od 1 do 30 warunków.")
                 for predicate in predicates:
                     self.check_predicate(predicate)
+                    if predicate["type"] == "card_loss_resource" and trigger != "before_card_loss":
+                        raise ValueError("Rodzaj nadchodzącej utraty można sprawdzić przed utratą karty.")
             if depth == 0 and entry["trigger"] == "in_branch":
                 raise ValueError("Moment wykonania wariantu wymaga akcji zagnieżdżonej.")
             if entry["mechanic_id"] == "trade" and entry["parameters"]["offer"] == entry["parameters"]["receive"] != "unresolved":
@@ -180,7 +189,7 @@ class MechanicBank:
                         if (not isinstance(branch, dict) or branch.keys() != {"label", "actions"}
                                 or not isinstance(branch["label"], str) or not 0 < len(branch["label"].strip()) <= 120):
                             raise ValueError("Podaj nazwę wariantu wyboru (do 120 znaków).")
-                        self.check_assignments(branch["actions"], opponents, depth + 1)
+                        self.check_assignments(branch["actions"], opponents, depth + 1, trigger)
                         continue
                     if not isinstance(branch, dict) or branch.keys() != {"min", "max", "actions"}:
                         raise ValueError("Nieprawidłowy wiersz tabeli.")
@@ -190,7 +199,7 @@ class MechanicBank:
                     if any(low <= b and high >= a for a, b in ranges):
                         raise ValueError("Zakresy tego rzutu nakładają się.")
                     ranges.append((low, high))
-                    self.check_assignments(branch["actions"], opponents, depth + 1)
+                    self.check_assignments(branch["actions"], opponents, depth + 1, trigger)
 
 
 def action_issues(entry: dict) -> list[str]:
@@ -288,12 +297,14 @@ def review_catalog(bank: MechanicBank, stored: dict, catalogs: dict) -> dict:
             text = entry.get("text") or ""
             scope_entries[entry["id"]] = {
                 "name": entry["name"], "role": entry.get("type", "field"),
-                "source": entry.get("source"), "rules": entry.get("rules", []),
+                "source": entry.get("source"),
                 "review_status": entry.get("review_status", "pending"),
                 "text_present": bool(text.strip()),
                 "assignments": stored[scope].get(entry["id"], []),
                 "issues": rule_issues(stored[scope].get(entry["id"], [])) if stored[scope].get(entry["id"]) else ["Brak przypisań"],
             }
+            if scope == "fields":
+                scope_entries[entry["id"]]["rules"] = entry.get("rules", [])
         entries[scope] = scope_entries
         summary[scope] = {
             "records": len(records),

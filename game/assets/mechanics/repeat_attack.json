@@ -1,0 +1,6 @@
+{
+  "id": "repeat_attack",
+  "name": "Ponów własny atak",
+  "description": "Po wygranej z postacią, gdy nie odebrano jej Życia, pozwala natychmiast powtórzyć własny atak.",
+  "parameters": {}
+}

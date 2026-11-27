@@ -2,6 +2,14 @@
 
 Każdy nowy wpis zawiera datę, zakres, uzgodnioną decyzję, powód lub skutek oraz link do bieżącego ustalenia. Przy zmianie koncepcji dopisujemy nowy wpis i wskazujemy decyzję, którą zastępuje. Poniższe wpisy porządkują ustalenia podjęte do 26 listopada 2026.
 
+## 27 listopada 2026 — zawartość pierwszej partii
+
+**Zmiana.** Plan zakładał dobór postaci i kart na początku etapu 5. Właściciel przygotuje i przekaże dwie postacie oraz co najmniej dwie karty każdego typu z podstawki po przygotowaniu kodu. Podczas pracy odniesieniem dla przebiegu zasad jest opracowanie instrukcji. Właściciel rozstrzyga wątpliwości przed wdrożeniem danej reguły. [Bieżące ustalenia](ROZGRYWKA.md#zakres-pierwszej-wersji-i-kolejność-trybów)
+
+## 27 listopada 2026 — wstępny dobór wpisów do przeglądu
+
+**Zmiana.** Właściciel przekazał wstępny dobór Codexowi i wskazał kolejność katalogu jako kryterium. Zakres obejmuje po dwie pozycje, z wyjątkiem pojedynczych wpisów Charakteru i Kamienia. Zmiana zastępuje wcześniejsze ustalenie o wyborze przez właściciela. Sam dobór ma status listy do przeglądu. [Bieżące ustalenia](ROZGRYWKA.md#zakres-pierwszej-wersji-i-kolejność-trybów)
+
 ## Środowisko uruchamiane etapami
 
 **Zmiana.** Pierwsza wersja środowiska obejmuje devcontainer, Godota i połączenie z edytorem hosta. OCR uruchomimy przy obróbce kart, a ComfyUI przy oprawie. Rozszerzenie Codexa właściciel instaluje ręcznie ze względu na problemy z automatyczną instalacją w devcontainerze. [Środowisko](SRODOWISKO.md)
@@ -110,3 +118,17 @@ Przypisania wcześniej miały opcjonalne pole `review` z nieprzetworzonym fragme
 ## 27 listopada 2026 — grupowanie kart według rewersu
 
 W widoku masowej podmiany można było zaznaczać karty z różnymi rewersami. Właściciel ustalił, że pierwsze zaznaczenie zawęża wyniki do wspólnej grafiki, żeby szybciej znaleźć karty przeznaczone do tej samej podmiany. Karty bez rewersu tworzą wspólną grupę. [Obsługa rewersów](NARZEDZIA.md#masowa-podmiana-rewersów)
+
+## 27 listopada 2026 — instrukcje kart w dokumentacji
+
+Edytor wcześniej wyświetlał odsyłacze do stron instrukcji zapisane w rekordach kart. Użytkownik zdecydował o ich usunięciu z kart, ponieważ dokumentacja jest miejscem korzystania z instrukcji, a odsyłacze nie były edytowalne. Strony i OCR użyte do przygotowania streszczeń pozostają w konfiguracji importu na potrzeby audytu. [Instrukcje i opracowanie zasad](ZASADY_ZRODLOWE.md)
+
+## 27 listopada 2026 — zachowania kart konfigurowane w edytorze
+
+Właściciel uzgodnił, że zachowania kart, postaci i pól wynikają z przypisań banku. Braki uzupełnia się wspólnymi mechanikami, parametrami, warunkami lub momentami uruchomienia. Przebieg tury i limit ręki mogą być częścią rdzenia. Lista testowa obejmuje 26 kart zatwierdzonych na polecenie właściciela. [Instrukcje projektu](../AGENTS.md#reguły-gry-i-edytor) · [Lista kart](ROZGRYWKA.md#karty-testowe-podstawki)
+
+Uzgodniono rzut obronny Barbarzyńcy przed stratą na Bagnach, utratę tury tylko dla postaci z kręgu rozpatrującego Burzę oraz limit dwóch zaklęć przy Magii 5. Pierwszy zapis Burzy obejmował wszystkie postacie zgodnie z dosłownym zdaniem karty. Właściciel wybrał zakres wskazany w zdaniu o kręgu. Wybrał też przykład z instrukcji zamiast sprzecznej liczby wydrukowanej w tabeli. [Ustalenia o regułach](ZASADY_ZRODLOWE.md#otwarte-reguły-po-przeglądzie-26-kart-podstawki)
+
+## 27 listopada 2026 — zdarzenie utraty karty
+
+Ochronę Barbarzyńcy oraz Kija i Sznura pierwotnie uruchamiano przy wejściu na pole. Sukces pomijał instrukcję pola, ponieważ pola przewidywały samą stratę karty. Ochrona reaguje teraz na wspólne zdarzenie przed utratą karty. Dzięki temu działa również w instrukcji zawierającej dalsze skutki. [Opis partii testowej](ROZGRYWKA.md#karty-testowe-podstawki) · [Zasady architektury](../AGENTS.md#reguły-gry-i-edytor)

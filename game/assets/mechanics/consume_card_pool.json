@@ -1,0 +1,13 @@
+{
+  "id": "consume_card_pool",
+  "name": "Pobierz żetony z karty",
+  "description": "Leczy postać i zużywa żetony z bieżącej karty.",
+  "parameters": {
+    "amount": {
+      "type": "integer",
+      "label": "Maksymalna liczba żetonów",
+      "min": 1,
+      "default": 1
+    }
+  }
+}

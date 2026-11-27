@@ -3,7 +3,6 @@
     "file": "asset_sources/skany/labirynt_magow/instrukcja.pdf",
     "page": 5,
     "ocr": "asset_sources/pliki_robocze/board_import/rules/labirynt_magow/page-5.json",
-    "label": "Instrukcja Labiryntu Magów · Alternatywne zakończenia",
     "cards": {
       "labirynt_magow.piony_postaci.r04_c04": "Czary usypiają Postać. Przechodzi ona przez Zamek Bestii i budzi się na polu Wejście na Most. Kartę może usunąć Postać w Komnacie Magów albo Postać, która dotarła do Zamku Bestii, jeśli wyrzuci 1. Wtedy Postać, która wykonała rzut, może walczyć z Bestią.",
       "labirynt_magow.piony_postaci.r04_c05": "Rzuć kostką. 1: przenieś Postać do Kamiennych Wrót. 2: traci wszystkich Przyjaciół i Przedmioty, także magiczne. 3: traci wszystkich Przyjaciół, Przedmioty i Złoto. 4: wraca na pole rozpoczęcia gry. 5: wraca na pole rozpoczęcia gry i traci Przyjaciół, Przedmioty, Złoto i Zaklęcia. 6: wraca na pole rozpoczęcia gry, a jej stan posiadania i parametry wracają do poziomu początkowego. Kartę może usunąć tylko Postać w Komnacie Magów.",
@@ -17,7 +16,6 @@
     "file": "asset_sources/skany/krypta_upiorow/instrukcja.pdf",
     "page": 3,
     "ocr": "asset_sources/pliki_robocze/board_import/rules/krypta_upiorow/instrukcja_3.json",
-    "label": "Instrukcja Krypty Upiorów · Smok i Księżniczka",
     "cards_by_name": {
       "Rycerz": "W grze w Smoka i Księżniczkę Rycerz wygrywa z Księżniczką, Smokiem i Miłością. Przegrywa ze Śmiercią.",
       "Księżniczka": "W grze w Smoka i Księżniczkę Księżniczka wygrywa z Miłością. Przegrywa ze Smokiem, Rycerzem i Śmiercią.",

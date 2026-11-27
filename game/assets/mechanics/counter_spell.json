@@ -1,0 +1,6 @@
+{
+  "id": "counter_spell",
+  "name": "Anuluj ostatnie zaklęcie",
+  "description": "Zatrzymuje rozpatrywanie zaklęcia rzuconego bezpośrednio przed tą reakcją.",
+  "parameters": {}
+}

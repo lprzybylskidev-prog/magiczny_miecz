@@ -1,0 +1,16 @@
+{
+  "id": "show_alignment",
+  "name": "Pokaż aktualną naturę",
+  "description": "Oznacza zmianę natury odpowiednią stroną znacznika.",
+  "parameters": {
+    "good": {
+      "type": "enum",
+      "label": "Strona dla dobrej natury",
+      "options": {
+        "reverse": "Pokaż rewers",
+        "front": "Pokaż awers"
+      },
+      "default": "reverse"
+    }
+  }
+}

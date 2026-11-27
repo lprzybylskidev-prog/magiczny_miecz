@@ -1,0 +1,13 @@
+{
+  "id": "recruit_companion",
+  "name": "Przyjmij przyjaciela",
+  "description": "Pobiera koszt w Życiu i przekazuje rozpatrywaną kartę graczowi.",
+  "parameters": {
+    "health_cost": {
+      "type": "integer",
+      "label": "Koszt w Życiu",
+      "min": 1,
+      "default": 1
+    }
+  }
+}

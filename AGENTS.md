@@ -7,6 +7,13 @@
 - Zaakceptowane ustalenia dopisuj do właściwego dokumentu tematycznego. Po zmianie koncepcji zaktualizuj obowiązujący opis, a poprzednią decyzję i powód zmiany zachowaj w [rejestrze decyzji](docs/DECYZJE.md). Propozycje oczekujące na akceptację opisuj jako otwarte.
 - Po istotnym kroku dopisz do dziennika, co zrobiono, jak to sprawdzono i co zostało do wykonania. Utrzymuj rozdział między checklistą, bieżącymi ustaleniami, historią decyzji i historią prac. Odsyłaj linkami do istniejących opisów.
 
+## Reguły gry i edytor
+
+- Zachowania kart, postaci i pól konfiguruj w edytorze przez przypisania z banku mechanik. Silnik wykonuje wspólne operacje, a konkretne efekty, parametry, warunki, kolejność i momenty uruchomienia wynikają z danych. Rdzeń zasad, np. limit zaklęć i przebieg tury, może być częścią kodu.
+- Najpierw sprawdź, czy regułę da się złożyć z istniejących elementów. Brak uzupełniaj wielokrotnego użytku akcją, parametrem, warunkiem, wyzwalaczem, modyfikatorem lub wyborem celu. Rozszerzaj bank na podstawie rzeczywistych reguł.
+- Każdy nowy element banku używany przez grę musi działać w edytorze i silniku. Sprawdź zapis oraz wykonanie reguły i dodaj automatyczny test na danych niezależnych od oryginalnej karty. Zgłaszaj konfiguracje, których silnik jeszcze nie wykonuje.
+- Autor moda ma móc zmienić i przypisać dostępną regułę oraz składać własne karty i dodatki bez pisania kodu. Zakaz wiązania zachowania z nazwą lub identyfikatorem konkretnej karty, postaci i pola obowiązuje też w generatorach i prototypach. Odstępstwa od zasad podstawowych konfiguruj w danych.
+
 ## Środowisko i lokalne narzędzia
 
 - Pracuj w uzgodnionym środowisku Godota. Konfiguracja VS Code w devcontainerze pomija automatyczną instalację rozszerzenia Codexa. Rozszerzenie instaluje ręcznie właściciel.

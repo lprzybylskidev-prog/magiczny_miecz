@@ -10594,14 +10594,6 @@
       "title": "asset_sources/pliki_robocze/card_import/ocr/krypta_upiorow/piony_postaci_smok_i_ksiezniczka/r03_c01/title_clean.json",
       "body": "asset_sources/pliki_robocze/card_import/ocr/krypta_upiorow/piony_postaci_smok_i_ksiezniczka/r03_c01/body.json"
     },
-    "rules": [
-      {
-        "file": "asset_sources/skany/krypta_upiorow/instrukcja.pdf",
-        "page": 3,
-        "ocr": "asset_sources/pliki_robocze/board_import/rules/krypta_upiorow/instrukcja_3.json",
-        "label": "Instrukcja Krypty Upiorów · Smok i Księżniczka"
-      }
-    ],
     "review_status": "pending",
     "variant": "piony postaci smok i ksiezniczka · 3/1",
     "image": "cards/krypta_upiorow/karty_specjalne/rycerz_wariant_1.png"
@@ -10637,14 +10629,6 @@
       "title": "asset_sources/pliki_robocze/card_import/ocr/krypta_upiorow/piony_postaci_smok_i_ksiezniczka/r03_c02/title_clean.json",
       "body": "asset_sources/pliki_robocze/card_import/ocr/krypta_upiorow/piony_postaci_smok_i_ksiezniczka/r03_c02/body.json"
     },
-    "rules": [
-      {
-        "file": "asset_sources/skany/krypta_upiorow/instrukcja.pdf",
-        "page": 3,
-        "ocr": "asset_sources/pliki_robocze/board_import/rules/krypta_upiorow/instrukcja_3.json",
-        "label": "Instrukcja Krypty Upiorów · Smok i Księżniczka"
-      }
-    ],
     "review_status": "pending",
     "variant": "piony postaci smok i ksiezniczka · 3/2",
     "image": "cards/krypta_upiorow/karty_specjalne/ksiezniczka_wariant_1.png"
@@ -10680,14 +10664,6 @@
       "title": "asset_sources/pliki_robocze/card_import/ocr/krypta_upiorow/piony_postaci_smok_i_ksiezniczka/r03_c03/title_clean.json",
       "body": "asset_sources/pliki_robocze/card_import/ocr/krypta_upiorow/piony_postaci_smok_i_ksiezniczka/r03_c03/body.json"
     },
-    "rules": [
-      {
-        "file": "asset_sources/skany/krypta_upiorow/instrukcja.pdf",
-        "page": 3,
-        "ocr": "asset_sources/pliki_robocze/board_import/rules/krypta_upiorow/instrukcja_3.json",
-        "label": "Instrukcja Krypty Upiorów · Smok i Księżniczka"
-      }
-    ],
     "review_status": "pending",
     "variant": "piony postaci smok i ksiezniczka · 3/3",
     "image": "cards/krypta_upiorow/karty_specjalne/smok_wariant_1.png"
@@ -10723,14 +10699,6 @@
       "title": "asset_sources/pliki_robocze/card_import/ocr/krypta_upiorow/piony_postaci_smok_i_ksiezniczka/r03_c04/title_clean.json",
       "body": "asset_sources/pliki_robocze/card_import/ocr/krypta_upiorow/piony_postaci_smok_i_ksiezniczka/r03_c04/body.json"
     },
-    "rules": [
-      {
-        "file": "asset_sources/skany/krypta_upiorow/instrukcja.pdf",
-        "page": 3,
-        "ocr": "asset_sources/pliki_robocze/board_import/rules/krypta_upiorow/instrukcja_3.json",
-        "label": "Instrukcja Krypty Upiorów · Smok i Księżniczka"
-      }
-    ],
     "review_status": "pending",
     "variant": "piony postaci smok i ksiezniczka · 3/4",
     "image": "cards/krypta_upiorow/karty_specjalne/smierc_wariant_1.png"
@@ -10766,14 +10734,6 @@
       "title": "asset_sources/pliki_robocze/card_import/ocr/krypta_upiorow/piony_postaci_smok_i_ksiezniczka/r03_c05/title_clean.json",
       "body": "asset_sources/pliki_robocze/card_import/ocr/krypta_upiorow/piony_postaci_smok_i_ksiezniczka/r03_c05/body.json"
     },
-    "rules": [
-      {
-        "file": "asset_sources/skany/krypta_upiorow/instrukcja.pdf",
-        "page": 3,
-        "ocr": "asset_sources/pliki_robocze/board_import/rules/krypta_upiorow/instrukcja_3.json",
-        "label": "Instrukcja Krypty Upiorów · Smok i Księżniczka"
-      }
-    ],
     "review_status": "pending",
     "variant": "piony postaci smok i ksiezniczka · 3/5",
     "image": "cards/krypta_upiorow/karty_specjalne/milosc_wariant_1.png"
@@ -10809,14 +10769,6 @@
       "title": "asset_sources/pliki_robocze/card_import/ocr/krypta_upiorow/piony_postaci_smok_i_ksiezniczka/r04_c01/title_clean.json",
       "body": "asset_sources/pliki_robocze/card_import/ocr/krypta_upiorow/piony_postaci_smok_i_ksiezniczka/r04_c01/body.json"
     },
-    "rules": [
-      {
-        "file": "asset_sources/skany/krypta_upiorow/instrukcja.pdf",
-        "page": 3,
-        "ocr": "asset_sources/pliki_robocze/board_import/rules/krypta_upiorow/instrukcja_3.json",
-        "label": "Instrukcja Krypty Upiorów · Smok i Księżniczka"
-      }
-    ],
     "review_status": "pending",
     "variant": "piony postaci smok i ksiezniczka · 4/1",
     "image": "cards/krypta_upiorow/karty_specjalne/rycerz_wariant_2.png"
@@ -10852,14 +10804,6 @@
       "title": "asset_sources/pliki_robocze/card_import/ocr/krypta_upiorow/piony_postaci_smok_i_ksiezniczka/r04_c02/title_clean.json",
       "body": "asset_sources/pliki_robocze/card_import/ocr/krypta_upiorow/piony_postaci_smok_i_ksiezniczka/r04_c02/body.json"
     },
-    "rules": [
-      {
-        "file": "asset_sources/skany/krypta_upiorow/instrukcja.pdf",
-        "page": 3,
-        "ocr": "asset_sources/pliki_robocze/board_import/rules/krypta_upiorow/instrukcja_3.json",
-        "label": "Instrukcja Krypty Upiorów · Smok i Księżniczka"
-      }
-    ],
     "review_status": "pending",
     "variant": "piony postaci smok i ksiezniczka · 4/2",
     "image": "cards/krypta_upiorow/karty_specjalne/ksiezniczka_wariant_2.png"
@@ -10895,14 +10839,6 @@
       "title": "asset_sources/pliki_robocze/card_import/ocr/krypta_upiorow/piony_postaci_smok_i_ksiezniczka/r04_c03/title_clean.json",
       "body": "asset_sources/pliki_robocze/card_import/ocr/krypta_upiorow/piony_postaci_smok_i_ksiezniczka/r04_c03/body.json"
     },
-    "rules": [
-      {
-        "file": "asset_sources/skany/krypta_upiorow/instrukcja.pdf",
-        "page": 3,
-        "ocr": "asset_sources/pliki_robocze/board_import/rules/krypta_upiorow/instrukcja_3.json",
-        "label": "Instrukcja Krypty Upiorów · Smok i Księżniczka"
-      }
-    ],
     "review_status": "pending",
     "variant": "piony postaci smok i ksiezniczka · 4/3",
     "image": "cards/krypta_upiorow/karty_specjalne/smok_wariant_2.png"
@@ -10938,14 +10874,6 @@
       "title": "asset_sources/pliki_robocze/card_import/ocr/krypta_upiorow/piony_postaci_smok_i_ksiezniczka/r04_c04/title_clean.json",
       "body": "asset_sources/pliki_robocze/card_import/ocr/krypta_upiorow/piony_postaci_smok_i_ksiezniczka/r04_c04/body.json"
     },
-    "rules": [
-      {
-        "file": "asset_sources/skany/krypta_upiorow/instrukcja.pdf",
-        "page": 3,
-        "ocr": "asset_sources/pliki_robocze/board_import/rules/krypta_upiorow/instrukcja_3.json",
-        "label": "Instrukcja Krypty Upiorów · Smok i Księżniczka"
-      }
-    ],
     "review_status": "pending",
     "variant": "piony postaci smok i ksiezniczka · 4/4",
     "image": "cards/krypta_upiorow/karty_specjalne/smierc_wariant_2.png"
@@ -10981,14 +10909,6 @@
       "title": "asset_sources/pliki_robocze/card_import/ocr/krypta_upiorow/piony_postaci_smok_i_ksiezniczka/r04_c05/title_clean.json",
       "body": "asset_sources/pliki_robocze/card_import/ocr/krypta_upiorow/piony_postaci_smok_i_ksiezniczka/r04_c05/body.json"
     },
-    "rules": [
-      {
-        "file": "asset_sources/skany/krypta_upiorow/instrukcja.pdf",
-        "page": 3,
-        "ocr": "asset_sources/pliki_robocze/board_import/rules/krypta_upiorow/instrukcja_3.json",
-        "label": "Instrukcja Krypty Upiorów · Smok i Księżniczka"
-      }
-    ],
     "review_status": "pending",
     "variant": "piony postaci smok i ksiezniczka · 4/5",
     "image": "cards/krypta_upiorow/karty_specjalne/milosc_wariant_2.png"
@@ -14869,14 +14789,6 @@
       "title": "asset_sources/pliki_robocze/card_import/ocr/labirynt_magow/piony_postaci/r04_c04/title_clean.json",
       "body": "asset_sources/pliki_robocze/card_import/ocr/labirynt_magow/piony_postaci/r04_c04/body.json"
     },
-    "rules": [
-      {
-        "file": "asset_sources/skany/labirynt_magow/instrukcja.pdf",
-        "page": 5,
-        "ocr": "asset_sources/pliki_robocze/board_import/rules/labirynt_magow/page-5.json",
-        "label": "Instrukcja Labiryntu Magów · Alternatywne zakończenia"
-      }
-    ],
     "review_status": "pending",
     "image": "cards/labirynt_magow/alternatywne_zakonczenia/wedrowka_we_snie.png"
   },
@@ -14911,14 +14823,6 @@
       "title": "asset_sources/pliki_robocze/card_import/ocr/labirynt_magow/piony_postaci/r04_c05/title_clean.json",
       "body": "asset_sources/pliki_robocze/card_import/ocr/labirynt_magow/piony_postaci/r04_c05/body.json"
     },
-    "rules": [
-      {
-        "file": "asset_sources/skany/labirynt_magow/instrukcja.pdf",
-        "page": 5,
-        "ocr": "asset_sources/pliki_robocze/board_import/rules/labirynt_magow/page-5.json",
-        "label": "Instrukcja Labiryntu Magów · Alternatywne zakończenia"
-      }
-    ],
     "review_status": "pending",
     "image": "cards/labirynt_magow/alternatywne_zakonczenia/wladza_czaru.png"
   },
@@ -16252,14 +16156,6 @@
       "title": "asset_sources/pliki_robocze/card_import/ocr/labirynt_magow/zaklecia/r04_c02/title_clean.json",
       "body": "asset_sources/pliki_robocze/card_import/ocr/labirynt_magow/zaklecia/r04_c02/body.json"
     },
-    "rules": [
-      {
-        "file": "asset_sources/skany/labirynt_magow/instrukcja.pdf",
-        "page": 5,
-        "ocr": "asset_sources/pliki_robocze/board_import/rules/labirynt_magow/page-5.json",
-        "label": "Instrukcja Labiryntu Magów · Alternatywne zakończenia"
-      }
-    ],
     "review_status": "pending",
     "image": "cards/labirynt_magow/alternatywne_zakonczenia/bestia.png"
   },
@@ -16294,14 +16190,6 @@
       "title": "asset_sources/pliki_robocze/card_import/ocr/labirynt_magow/zaklecia/r04_c03/title_clean.json",
       "body": "asset_sources/pliki_robocze/card_import/ocr/labirynt_magow/zaklecia/r04_c03/body.json"
     },
-    "rules": [
-      {
-        "file": "asset_sources/skany/labirynt_magow/instrukcja.pdf",
-        "page": 5,
-        "ocr": "asset_sources/pliki_robocze/board_import/rules/labirynt_magow/page-5.json",
-        "label": "Instrukcja Labiryntu Magów · Alternatywne zakończenia"
-      }
-    ],
     "review_status": "pending",
     "image": "cards/labirynt_magow/alternatywne_zakonczenia/moc_bogow.png"
   },
@@ -16336,14 +16224,6 @@
       "title": "asset_sources/pliki_robocze/card_import/ocr/labirynt_magow/zaklecia/r04_c04/title_clean.json",
       "body": "asset_sources/pliki_robocze/card_import/ocr/labirynt_magow/zaklecia/r04_c04/body.json"
     },
-    "rules": [
-      {
-        "file": "asset_sources/skany/labirynt_magow/instrukcja.pdf",
-        "page": 5,
-        "ocr": "asset_sources/pliki_robocze/board_import/rules/labirynt_magow/page-5.json",
-        "label": "Instrukcja Labiryntu Magów · Alternatywne zakończenia"
-      }
-    ],
     "review_status": "pending",
     "image": "cards/labirynt_magow/alternatywne_zakonczenia/opuszczony_zamek.png"
   },
@@ -16378,14 +16258,6 @@
       "title": "asset_sources/pliki_robocze/card_import/ocr/labirynt_magow/zaklecia/r04_c05/title_clean.json",
       "body": "asset_sources/pliki_robocze/card_import/ocr/labirynt_magow/zaklecia/r04_c05/body.json"
     },
-    "rules": [
-      {
-        "file": "asset_sources/skany/labirynt_magow/instrukcja.pdf",
-        "page": 5,
-        "ocr": "asset_sources/pliki_robocze/board_import/rules/labirynt_magow/page-5.json",
-        "label": "Instrukcja Labiryntu Magów · Alternatywne zakończenia"
-      }
-    ],
     "review_status": "pending",
     "image": "cards/labirynt_magow/alternatywne_zakonczenia/otchlan.png"
   },
@@ -19773,7 +19645,7 @@
     "type": "postac",
     "face": "awers",
     "name": "Awanturnik",
-    "text": "natura: chaotyczna\n\nMGR: Karczma\n\nA\n\n©)\n\nZamiast\n\natakować\n\nspotkaną\n\nPostać możesz - jeśli pozwalają ci na to\n\nposiadane\n\npunkty Magii\n\n-\n\nzabrać\n\njej\n\nl Zaklęcie. Nie możesz oglądać jej Zaklęć -\n\nwybierasz 1 losowo.\n\nW czasie walki\n\nmożesz rzucać kostką dwa razy i użyć\n\nwyższego wyniku do określenia\n\ntwojej\n\ncałkowitej liczby punktów Miecza.",
+    "text": "natura: chaotyczna\nMGR: Karczma\n\n1. Zamiast atakować spotkaną Postać możesz – jeśli pozwalają ci na to posiadane punkty Magii – zabrać jej 1 Zaklęcie. Nie możesz oglądać jej Zaklęć – wybierasz 1 losowo.\n2. W czasie walki możesz rzucać kostką dwa razy i użyć wyższego wyniku do określenia twojej całkowitej liczby punktów Miecza.",
     "source": {
       "file": "asset_sources/skany/podstawka/postacie_1.pdf",
       "sha256": "97d897b555a914001fcf13f1cde8d9b3544bf35491b305ed36d6c863a9c5b3af",
@@ -19793,7 +19665,7 @@
       "dpi": 300
     },
     "back_id": "wspolne.postac.rewers",
-    "text_status": "review",
+    "text_status": "edited",
     "ocr": {
       "title": "asset_sources/pliki_robocze/card_import/ocr/podstawka/postacie_1/r01_c01/title_clean.json",
       "body": "asset_sources/pliki_robocze/card_import/ocr/podstawka/postacie_1/r01_c01/body_clean.json",
@@ -19805,7 +19677,7 @@
     "mgr_field_id": "podstawka.karczma",
     "miecz": 3,
     "magia": 3,
-    "review_status": "pending",
+    "review_status": "approved",
     "pawn_id": "podstawka.piony_postaci.r01_c01",
     "image": "cards/podstawka/postacie/awanturnik.png"
   },
@@ -19815,7 +19687,7 @@
     "type": "postac",
     "face": "awers",
     "name": "Barbarzyńca",
-    "text": "natura: chaotyczna\n\nMGR: Kurhan\n\nNN\n\n>\n\nbo\n\nz\n\n©)\n\nNie\n\nmusisz\n\nZ/\n\nrzucać\n\nkostką\n\nna\n\nUrwisku i w Wilczym\n\n2 Parowie (jesteś tam\n\nb.\n\nbezpieczny).\n\nGQ Na Bagnach nie nie stracisz Przedmiotu\n\nani Przyjaciela, jeśli rzucając kostką uzyskasz 1\n\nlub 2 oczka.\n\nJeżeli zaatakujesz inną\n\nPostać (lecz nie w sytuacji, gdy sam zostałeś\n\nzaatakowany) i zwyciężysz nie zabierając jej |\n\npunktu Życia, możesz natychmiast w tej samej\n\nturze zaatakować ją po raz drugi.",
+    "text": "natura: chaotyczna\nMGR: Kurhan\n\n1. Nie musisz rzucać kostką na Urwisku i w Wilczym Parowie (jesteś tam bezpieczny).\n2. Na Bagnach nie stracisz Przedmiotu ani Przyjaciela, jeśli rzucając kostką uzyskasz 1 lub 2 oczka.\n3. Jeżeli zaatakujesz inną Postać (lecz nie w sytuacji, gdy sam zostałeś zaatakowany) i zwyciężysz nie zabierając jej 1 punktu Życia, możesz natychmiast w tej samej turze zaatakować ją po raz drugi.",
     "source": {
       "file": "asset_sources/skany/podstawka/postacie_1.pdf",
       "sha256": "97d897b555a914001fcf13f1cde8d9b3544bf35491b305ed36d6c863a9c5b3af",
@@ -19835,7 +19707,7 @@
       "dpi": 300
     },
     "back_id": "wspolne.postac.rewers",
-    "text_status": "review",
+    "text_status": "edited",
     "ocr": {
       "title": "asset_sources/pliki_robocze/card_import/ocr/podstawka/postacie_1/r01_c02/title_clean.json",
       "body": "asset_sources/pliki_robocze/card_import/ocr/podstawka/postacie_1/r01_c02/body_clean.json",
@@ -19846,9 +19718,10 @@
     "natura": "chaotyczna",
     "mgr_field_id": "podstawka.kurhan",
     "magia": 1,
-    "review_status": "pending",
+    "review_status": "approved",
     "pawn_id": "podstawka.piony_postaci.r01_c02",
-    "image": "cards/podstawka/postacie/barbarzynca.png"
+    "image": "cards/podstawka/postacie/barbarzynca.png",
+    "miecz": 5
   },
   {
     "id": "podstawka.postacie_1.r01_c03",
@@ -20906,7 +20779,7 @@
     "type": "wyposazenie",
     "face": "awers",
     "name": "Hełm",
-    "text": "Posiadacz Hełmu, który utracił\npodczas walki 1 punkt Życia\nma prawo wykonać rzut kostką:\nwynik równy 1 oznacza, że Hełm\ngo ochronił. Nie traci punktu Życia,\naczkolwiek przegrał walkę.",
+    "text": "Posiadacz Hełmu, który utracił podczas walki 1 punkt Życia ma prawo wykonać rzut kostką: wynik równy 1 oznacza, że Hełm go ochronił. Nie traci punktu Życia, aczkolwiek przegrał walkę.",
     "source": {
       "file": "asset_sources/skany/podstawka/wyposazenie.pdf",
       "sha256": "4460f41b753538b813355218e58afea783b25d5fb01cc0e7ff0e4efe8018b594",
@@ -20926,7 +20799,7 @@
       "dpi": 300
     },
     "back_id": "wspolne.wyposazenie.rewers",
-    "text_status": "review",
+    "text_status": "edited",
     "ocr": {
       "title": "asset_sources/pliki_robocze/card_import/ocr/podstawka/wyposazenie/r01_c01/title.json",
       "body": "asset_sources/pliki_robocze/card_import/ocr/podstawka/wyposazenie/r01_c01/body.json"
@@ -20951,7 +20824,7 @@
         "dpi": 300
       }
     ],
-    "review_status": "pending",
+    "review_status": "approved",
     "image": "cards/podstawka/wyposazenie/helm.png"
   },
   {
@@ -20960,7 +20833,7 @@
     "type": "wyposazenie",
     "face": "awers",
     "name": "Kij i Sznur",
-    "text": "Mając kij i mocny sznur możesz bezpiecznie przejść przez Bagna.\nNie tracisz tam Przedmiotu ani\nPrzyjaciela.",
+    "text": "Mając kij i mocny sznur możesz bezpiecznie przejść przez Bagna. Nie tracisz tam Przedmiotu ani Przyjaciela.",
     "source": {
       "file": "asset_sources/skany/podstawka/wyposazenie.pdf",
       "sha256": "4460f41b753538b813355218e58afea783b25d5fb01cc0e7ff0e4efe8018b594",
@@ -20980,7 +20853,7 @@
       "dpi": 300
     },
     "back_id": "wspolne.wyposazenie.rewers",
-    "text_status": "review",
+    "text_status": "edited",
     "ocr": {
       "title": "asset_sources/pliki_robocze/card_import/ocr/podstawka/wyposazenie/r01_c03/title.json",
       "body": "asset_sources/pliki_robocze/card_import/ocr/podstawka/wyposazenie/r01_c03/body.json"
@@ -21023,7 +20896,7 @@
         "dpi": 300
       }
     ],
-    "review_status": "pending",
+    "review_status": "approved",
     "image": "cards/podstawka/wyposazenie/kij_i_sznur.png"
   },
   {
@@ -21658,7 +21531,7 @@
     "type": "zaklecie",
     "face": "awers",
     "name": "Władca Zaklęć",
-    "text": "Zaklęcie może być wykorzystane w\ndowolnej chwili. Neguje działanie\nkażdego innego (bez wyjątku)\nZaklęcia, rzuconego bezpośrednio\nprzed nim.",
+    "text": "Zaklęcie może być wykorzystane w dowolnej chwili. Neguje działanie każdego innego (bez wyjątku) Zaklęcia, rzuconego bezpośrednio przed nim.",
     "source": {
       "file": "asset_sources/skany/podstawka/wyposazenie_i_zaklecia.pdf",
       "sha256": "ab72a4556e98da78df269c1ddc7db226ef3f2b4ed5f2a145b90cd7ead08f88ee",
@@ -21678,7 +21551,7 @@
       "dpi": 300
     },
     "back_id": "wspolne.zaklecie.rewers",
-    "text_status": "review",
+    "text_status": "edited",
     "ocr": {
       "title": "asset_sources/pliki_robocze/card_import/ocr/podstawka/wyposazenie_i_zaklecia/r03_c01/title.json",
       "body": "asset_sources/pliki_robocze/card_import/ocr/podstawka/wyposazenie_i_zaklecia/r03_c01/body.json"
@@ -21703,7 +21576,7 @@
         "dpi": 300
       }
     ],
-    "review_status": "pending",
+    "review_status": "approved",
     "image": "cards/podstawka/zaklecia/wladca_zaklec.png"
   },
   {
@@ -21712,7 +21585,7 @@
     "type": "zaklecie",
     "face": "awers",
     "name": "Władca Zdarzeń",
-    "text": "Możesz rzucić to Zaklęcie na\npoczątku swojej tury, lub po\nzakończeniu ruchu. Dzięki niemu\nbędzie ci wolno zdjąć z planszy\nodkrytą Kartę Zdarzeń i położyć ją\nna innym Obszarze w tym samym\nKręgu. Nowy Obszar nie może być\nzajęty przez inną Postać.",
+    "text": "Możesz rzucić to Zaklęcie na początku swojej tury, lub po zakończeniu ruchu. Dzięki niemu będzie ci wolno zdjąć z planszy odkrytą Kartę Zdarzeń i położyć ją na innym Obszarze w tym samym Kręgu. Nowy Obszar nie może być zajęty przez inną Postać.",
     "source": {
       "file": "asset_sources/skany/podstawka/wyposazenie_i_zaklecia.pdf",
       "sha256": "ab72a4556e98da78df269c1ddc7db226ef3f2b4ed5f2a145b90cd7ead08f88ee",
@@ -21732,12 +21605,12 @@
       "dpi": 300
     },
     "back_id": "wspolne.zaklecie.rewers",
-    "text_status": "review",
+    "text_status": "edited",
     "ocr": {
       "title": "asset_sources/pliki_robocze/card_import/ocr/podstawka/wyposazenie_i_zaklecia/r03_c03/title.json",
       "body": "asset_sources/pliki_robocze/card_import/ocr/podstawka/wyposazenie_i_zaklecia/r03_c03/body.json"
     },
-    "review_status": "pending",
+    "review_status": "approved",
     "image": "cards/podstawka/zaklecia/wladca_zdarzen.png"
   },
   {
@@ -22636,7 +22509,7 @@
     "type": "zdarzenie",
     "face": "awers",
     "name": "Burza Siedmiu Słońc",
-    "text": "Nad Krąg, w którym jesteś dotarły\nwiry czasu spowodowane przez\ngwałtowną — Burzę Słoneczną.\nWszystkie Postacie tracą | turę.\nPotem nagły wybuch aktywności\nSłońc ustaje, należy odłożyć Kartę.",
+    "text": "Nad Krąg, w którym jesteś dotarły wiry czasu spowodowane przez gwałtowną Burzę Słoneczną. Wszystkie Postacie tracą 1 turę. Potem nagły wybuch aktywności Słońc ustaje, należy odłożyć Kartę.",
     "source": {
       "file": "asset_sources/skany/podstawka/zdarzenia_1.pdf",
       "sha256": "ace467f38445c8dcd063b3bff99c25897f458601f72802c7a6a01766040696c9",
@@ -22657,7 +22530,7 @@
     },
     "subtype": "spotkanie",
     "back_id": "wspolne.zdarzenie.rewers",
-    "text_status": "review",
+    "text_status": "edited",
     "ocr": {
       "title": "asset_sources/pliki_robocze/card_import/ocr/podstawka/zdarzenia_1/r01_c01/title.json",
       "body": "asset_sources/pliki_robocze/card_import/ocr/podstawka/zdarzenia_1/r01_c01/body.json",
@@ -22665,7 +22538,7 @@
     },
     "resolution_order": 1,
     "resolution_order_source": "ocr",
-    "review_status": "pending",
+    "review_status": "approved",
     "image": "cards/podstawka/zdarzenia/spotkanie/burza_siedmiu_slonc.png"
   },
   {
@@ -22674,7 +22547,7 @@
     "type": "zdarzenie",
     "face": "awers",
     "name": "Danina",
-    "text": "Bestia postanowiła nałożyć daninę\nwysokości 1 Sz.Z. Rzuć kostką, by\nstwierdzić kto — złoży — opłatę:\n1. Dobrzy, 2. Chaotyczni, 3. Źli,\n4. Wędrujący po Dolnym Kręgu,\n5. Wędrujący po Środkowym Kręgu,\n6. Wędrujący po Górnym Kręgu.\nNie posiadający złota tracą 1 Życie.\nPo ściągnięciu daniny odłóż Kartę.",
+    "text": "Bestia postanowiła nałożyć daninę wysokości 1 Sz.Z. Rzuć kostką, by stwierdzić kto złoży opłatę:\n1. Dobrzy\n2. Chaotyczni\n3. Źli\n4. Wędrujący po Dolnym Kręgu\n5. Wędrujący po Środkowym Kręgu\n6. Wędrujący po Górnym Kręgu\n\nNie posiadający złota tracą 1 Życie. Po ściągnięciu daniny odłóż Kartę.",
     "source": {
       "file": "asset_sources/skany/podstawka/zdarzenia_1.pdf",
       "sha256": "ace467f38445c8dcd063b3bff99c25897f458601f72802c7a6a01766040696c9",
@@ -22695,7 +22568,7 @@
     },
     "subtype": "spotkanie",
     "back_id": "wspolne.zdarzenie.rewers",
-    "text_status": "review",
+    "text_status": "edited",
     "ocr": {
       "title": "asset_sources/pliki_robocze/card_import/ocr/podstawka/zdarzenia_1/r01_c02/title.json",
       "body": "asset_sources/pliki_robocze/card_import/ocr/podstawka/zdarzenia_1/r01_c02/body.json",
@@ -22703,7 +22576,7 @@
     },
     "resolution_order": 1,
     "resolution_order_source": "ocr",
-    "review_status": "pending",
+    "review_status": "approved",
     "image": "cards/podstawka/zdarzenia/spotkanie/danina.png"
   },
   {
@@ -23396,7 +23269,7 @@
     "type": "zdarzenie",
     "face": "awers",
     "name": "Cyklop",
-    "text": "MIECZ 6\nBezlitosny Cyklop obraca tę okolicę\nw ruinę. Pozostanie tu, aż ktoś go\npokona.",
+    "text": "MIECZ 6\nBezlitosny Cyklop obraca tę okolicę w ruinę. Pozostanie tu, aż ktoś go pokona.",
     "source": {
       "file": "asset_sources/skany/podstawka/zdarzenia_2.pdf",
       "sha256": "e842cbef7c737b3b09c434cce2bc3cc30cb0f85d9ce6e890f83ce73ea5b648c2",
@@ -23417,7 +23290,7 @@
     },
     "subtype": "wrog",
     "back_id": "wspolne.zdarzenie.rewers",
-    "text_status": "review",
+    "text_status": "edited",
     "ocr": {
       "title": "asset_sources/pliki_robocze/card_import/ocr/podstawka/zdarzenia_2/r01_c01/title.json",
       "body": "asset_sources/pliki_robocze/card_import/ocr/podstawka/zdarzenia_2/r01_c01/body.json",
@@ -23427,7 +23300,7 @@
     "resolution_order_source": "subtype",
     "combat_stat": "miecz",
     "combat_strength": 6,
-    "review_status": "pending",
+    "review_status": "approved",
     "image": "cards/podstawka/zdarzenia/wrog/cyklop.png"
   },
   {
@@ -23436,7 +23309,7 @@
     "type": "zdarzenie",
     "face": "awers",
     "name": "Czarna Hybryda",
-    "text": "MIECZ 2\nHybryda stworzona niegdyś przez\nmagów w walce z bogiem Tolimanem\nstanęła na straży tego Obszaru.\nPozostanie tu, aż ktoś ją pokona.",
+    "text": "MIECZ 2\nHybryda stworzona niegdyś przez magów w walce z bogiem Tolimanem stanęła na straży tego Obszaru. Pozostanie tu, aż ktoś ją pokona.",
     "source": {
       "file": "asset_sources/skany/podstawka/zdarzenia_2.pdf",
       "sha256": "e842cbef7c737b3b09c434cce2bc3cc30cb0f85d9ce6e890f83ce73ea5b648c2",
@@ -23457,7 +23330,7 @@
     },
     "subtype": "wrog_bestia",
     "back_id": "wspolne.zdarzenie.rewers",
-    "text_status": "review",
+    "text_status": "edited",
     "ocr": {
       "title": "asset_sources/pliki_robocze/card_import/ocr/podstawka/zdarzenia_2/r01_c02/title.json",
       "body": "asset_sources/pliki_robocze/card_import/ocr/podstawka/zdarzenia_2/r01_c02/body.json",
@@ -23467,7 +23340,7 @@
     "resolution_order_source": "subtype",
     "combat_stat": "miecz",
     "combat_strength": 2,
-    "review_status": "pending",
+    "review_status": "approved",
     "image": "cards/podstawka/zdarzenia/wrog_bestia/czarna_hybryda.png"
   },
   {
@@ -23476,7 +23349,7 @@
     "type": "zdarzenie",
     "face": "awers",
     "name": "Czerwona Hybryda",
-    "text": "MIECZ 2\nHybryda stworzona ongiś przez\nczarnoksiężników walczących z\nboginią Nemed stoi na straży tego\nObszaru. Pozostanie tu, aż ktoś ją\npokona.",
+    "text": "MIECZ 2\nHybryda stworzona ongiś przez czarnoksiężników walczących z boginią Nemed stoi na straży tego Obszaru. Pozostanie tu, aż ktoś ją pokona.",
     "source": {
       "file": "asset_sources/skany/podstawka/zdarzenia_2.pdf",
       "sha256": "e842cbef7c737b3b09c434cce2bc3cc30cb0f85d9ce6e890f83ce73ea5b648c2",
@@ -23497,7 +23370,7 @@
     },
     "subtype": "wrog_bestia",
     "back_id": "wspolne.zdarzenie.rewers",
-    "text_status": "review",
+    "text_status": "edited",
     "ocr": {
       "title": "asset_sources/pliki_robocze/card_import/ocr/podstawka/zdarzenia_2/r01_c03/title.json",
       "body": "asset_sources/pliki_robocze/card_import/ocr/podstawka/zdarzenia_2/r01_c03/body.json",
@@ -23507,7 +23380,7 @@
     "resolution_order_source": "subtype",
     "combat_stat": "miecz",
     "combat_strength": 2,
-    "review_status": "pending",
+    "review_status": "approved",
     "image": "cards/podstawka/zdarzenia/wrog_bestia/czerwona_hybryda.png"
   },
   {
@@ -23756,7 +23629,7 @@
     "type": "zdarzenie",
     "face": "awers",
     "name": "Nobbin",
-    "text": "MIECZ 2\nOkrutny Nobbin zawładnął tą\nokolicą. Pozostanie tu, aż ktoś go\npokona.",
+    "text": "MIECZ 2\nOkrutny Nobbin zawładnął tą okolicą. Pozostanie tu, aż ktoś go pokona.",
     "source": {
       "file": "asset_sources/skany/podstawka/zdarzenia_2.pdf",
       "sha256": "e842cbef7c737b3b09c434cce2bc3cc30cb0f85d9ce6e890f83ce73ea5b648c2",
@@ -23777,7 +23650,7 @@
     },
     "subtype": "wrog",
     "back_id": "wspolne.zdarzenie.rewers",
-    "text_status": "review",
+    "text_status": "edited",
     "ocr": {
       "title": "asset_sources/pliki_robocze/card_import/ocr/podstawka/zdarzenia_2/r03_c01/title.json",
       "body": "asset_sources/pliki_robocze/card_import/ocr/podstawka/zdarzenia_2/r03_c01/body.json",
@@ -23807,7 +23680,7 @@
     "resolution_order_source": "subtype",
     "combat_stat": "miecz",
     "combat_strength": 2,
-    "review_status": "pending",
+    "review_status": "approved",
     "image": "cards/podstawka/zdarzenia/wrog/nobbin.png"
   },
   {
@@ -24195,7 +24068,7 @@
     "type": "zdarzenie",
     "face": "awers",
     "name": "Duch Ciemności",
-    "text": "MAGIA 3\nDuch Ciemności będzie niepodzielnie władałtym Obszarem, aż ktoś\ngo pokona.",
+    "text": "MAGIA 3\nDuch Ciemności będzie niepodzielnie władał tym Obszarem, aż ktoś go pokona.",
     "source": {
       "file": "asset_sources/skany/podstawka/zdarzenia_3.pdf",
       "sha256": "b4b150be3dd2318e06eed8f9134a5e65d8f272764c9a7f3964e106a8b22512d4",
@@ -24216,7 +24089,7 @@
     },
     "subtype": "wrog_demon",
     "back_id": "wspolne.zdarzenie.rewers",
-    "text_status": "review",
+    "text_status": "edited",
     "ocr": {
       "title": "asset_sources/pliki_robocze/card_import/ocr/podstawka/zdarzenia_3/r01_c03/title.json",
       "body": "asset_sources/pliki_robocze/card_import/ocr/podstawka/zdarzenia_3/r01_c03/body.json",
@@ -24226,7 +24099,7 @@
     "resolution_order_source": "subtype",
     "combat_stat": "magia",
     "combat_strength": 3,
-    "review_status": "pending",
+    "review_status": "approved",
     "image": "cards/podstawka/zdarzenia/wrog_demon/duch_ciemnosci.png"
   },
   {
@@ -24235,7 +24108,7 @@
     "type": "zdarzenie",
     "face": "awers",
     "name": "Duch Zagłady",
-    "text": "MAGIA 2\nDuch Zagłady będzie siał zniszczenie\nw tej okolicy, aż ktoś go pokona.",
+    "text": "MAGIA 2\nDuch Zagłady będzie siał zniszczenie w tej okolicy, aż ktoś go pokona.",
     "source": {
       "file": "asset_sources/skany/podstawka/zdarzenia_3.pdf",
       "sha256": "b4b150be3dd2318e06eed8f9134a5e65d8f272764c9a7f3964e106a8b22512d4",
@@ -24256,7 +24129,7 @@
     },
     "subtype": "wrog_demon",
     "back_id": "wspolne.zdarzenie.rewers",
-    "text_status": "review",
+    "text_status": "edited",
     "ocr": {
       "title": "asset_sources/pliki_robocze/card_import/ocr/podstawka/zdarzenia_3/r01_c04/title.json",
       "body": "asset_sources/pliki_robocze/card_import/ocr/podstawka/zdarzenia_3/r01_c04/body.json",
@@ -24266,7 +24139,7 @@
     "resolution_order_source": "subtype",
     "combat_stat": "magia",
     "combat_strength": 2,
-    "review_status": "pending",
+    "review_status": "approved",
     "image": "cards/podstawka/zdarzenia/wrog_demon/duch_zaglady.png"
   },
   {
@@ -24555,7 +24428,7 @@
     "type": "zdarzenie",
     "face": "awers",
     "name": "Cudotwórca",
-    "text": "Cudotwórca będzie mieszkał na tym\nObszarze do końca rozgrywki.\nKażdej Postaci przywróci 2 punkty\nŻycia, podczas każdych odwiedzin\ntylko do wysokości startowej\n- 4 punktów.",
+    "text": "Cudotwórca będzie mieszkał na tym Obszarze do końca rozgrywki. Każdej Postaci przywróci 2 punkty Życia, podczas każdych odwiedzin tylko do wysokości startowej - 4 punktów.",
     "source": {
       "file": "asset_sources/skany/podstawka/zdarzenia_3.pdf",
       "sha256": "b4b150be3dd2318e06eed8f9134a5e65d8f272764c9a7f3964e106a8b22512d4",
@@ -24576,7 +24449,7 @@
     },
     "subtype": "nieznajomy",
     "back_id": "wspolne.zdarzenie.rewers",
-    "text_status": "review",
+    "text_status": "edited",
     "ocr": {
       "title": "asset_sources/pliki_robocze/card_import/ocr/podstawka/zdarzenia_3/r03_c03/title.json",
       "body": "asset_sources/pliki_robocze/card_import/ocr/podstawka/zdarzenia_3/r03_c03/body.json",
@@ -24584,7 +24457,7 @@
     },
     "resolution_order": 4,
     "resolution_order_source": "ocr",
-    "review_status": "pending",
+    "review_status": "approved",
     "image": "cards/podstawka/zdarzenia/nieznajomy/cudotworca.png"
   },
   {
@@ -24593,7 +24466,7 @@
     "type": "zdarzenie",
     "face": "awers",
     "name": "Czarodziej",
-    "text": "Ten Obszar do końca rozgrywki\nbędzie siedzibą dobrego Czarodzieja.\nKażda Dobra Postać, która tu zawita,\notrzyma 1 Zaklęcie, jeżeli tylko\npozwala na to jej Magia.",
+    "text": "Ten Obszar do końca rozgrywki będzie siedzibą dobrego Czarodzieja. Każda Dobra Postać, która tu zawita, otrzyma 1 Zaklęcie, jeżeli tylko pozwala na to jej Magia.",
     "source": {
       "file": "asset_sources/skany/podstawka/zdarzenia_3.pdf",
       "sha256": "b4b150be3dd2318e06eed8f9134a5e65d8f272764c9a7f3964e106a8b22512d4",
@@ -24614,7 +24487,7 @@
     },
     "subtype": "nieznajomy",
     "back_id": "wspolne.zdarzenie.rewers",
-    "text_status": "review",
+    "text_status": "edited",
     "ocr": {
       "title": "asset_sources/pliki_robocze/card_import/ocr/podstawka/zdarzenia_3/r03_c04/title.json",
       "body": "asset_sources/pliki_robocze/card_import/ocr/podstawka/zdarzenia_3/r03_c04/body.json",
@@ -24622,7 +24495,7 @@
     },
     "resolution_order": 4,
     "resolution_order_source": "ocr",
-    "review_status": "pending",
+    "review_status": "approved",
     "image": "cards/podstawka/zdarzenia/nieznajomy/czarodziej.png"
   },
   {
@@ -25201,7 +25074,7 @@
     "type": "zdarzenie",
     "face": "awers",
     "name": "1 Sztuka Złota",
-    "text": "Zamień tę Kartę na 1 Sztukę Złota,\na następnie ją odłóż.",
+    "text": "Zamień tę Kartę na 1 Sztukę Złota, a następnie ją odłóż.",
     "source": {
       "file": "asset_sources/skany/podstawka/zdarzenia_4.pdf",
       "sha256": "44541e4e7315c6423d014f559d78970b0d731f1820382e09fd513de604d79d8a",
@@ -25222,7 +25095,7 @@
     },
     "subtype": "przedmiot",
     "back_id": "wspolne.zdarzenie.rewers",
-    "text_status": "review",
+    "text_status": "edited",
     "ocr": {
       "title": "asset_sources/pliki_robocze/card_import/ocr/podstawka/zdarzenia_4/r02_c05/title.json",
       "body": "asset_sources/pliki_robocze/card_import/ocr/podstawka/zdarzenia_4/r02_c05/body.json",
@@ -25484,7 +25357,7 @@
     ],
     "resolution_order": 5,
     "resolution_order_source": "ocr",
-    "review_status": "pending",
+    "review_status": "approved",
     "image": "cards/podstawka/zdarzenia/przedmiot/1_sztuka_zlota.png"
   },
   {
@@ -25493,7 +25366,7 @@
     "type": "zdarzenie",
     "face": "awers",
     "name": "2 Sztuki Złota",
-    "text": "Zamień tę Kartę na 2 Sztuki Złota,\na następnie ją odłóż.",
+    "text": "Zamień tę Kartę na 2 Sztuki Złota, a następnie ją odłóż.",
     "source": {
       "file": "asset_sources/skany/podstawka/zdarzenia_5.pdf",
       "sha256": "c94d83c10ff1061e7e669765d93c5a9ddd08d76254ada6239eb704557e0ebf25",
@@ -25514,7 +25387,7 @@
     },
     "subtype": "przedmiot",
     "back_id": "wspolne.zdarzenie.rewers",
-    "text_status": "review",
+    "text_status": "edited",
     "ocr": {
       "title": "asset_sources/pliki_robocze/card_import/ocr/podstawka/zdarzenia_5/r01_c05/title.json",
       "body": "asset_sources/pliki_robocze/card_import/ocr/podstawka/zdarzenia_5/r01_c05/body.json",
@@ -25560,7 +25433,7 @@
     ],
     "resolution_order": 5,
     "resolution_order_source": "subtype",
-    "review_status": "pending",
+    "review_status": "approved",
     "image": "cards/podstawka/zdarzenia/przedmiot/2_sztuki_zlota.png"
   },
   {
@@ -26311,7 +26184,7 @@
     "type": "zdarzenie",
     "face": "awers",
     "name": "Arondight",
-    "text": "Miecz Lancelota użyty w walce dodaje\nwłaścicielowi 1 punkt Miecza, a w\nwalce z Wilkłakiem - 2 punkty\nMiecza.",
+    "text": "Miecz Lancelota użyty w walce dodaje właścicielowi 1 punkt Miecza, a w walce z Wilkołakiem – 2 punkty Miecza.",
     "source": {
       "file": "asset_sources/skany/podstawka/zdarzenia_6.pdf",
       "sha256": "ad21d7472d1401e0c32024858c53e0e9cd84e4179186e70a881584206b586bd2",
@@ -26332,7 +26205,7 @@
     },
     "subtype": "przedmiot_magiczny",
     "back_id": "wspolne.zdarzenie.rewers",
-    "text_status": "review",
+    "text_status": "edited",
     "ocr": {
       "title": "asset_sources/pliki_robocze/card_import/ocr/podstawka/zdarzenia_6/r02_c03/title.json",
       "body": "asset_sources/pliki_robocze/card_import/ocr/podstawka/zdarzenia_6/r02_c03/body.json",
@@ -26340,7 +26213,7 @@
     },
     "resolution_order": 5,
     "resolution_order_source": "ocr",
-    "review_status": "pending",
+    "review_status": "approved",
     "image": "cards/podstawka/zdarzenia/przedmiot_magiczny/arondight.png"
   },
   {
@@ -26349,7 +26222,7 @@
     "type": "zdarzenie",
     "face": "awers",
     "name": "Czarodziejska Kość",
-    "text": "Właściciel Kości ma prawo dodać\nsobie 1 punkt Miecza lub Magii w\nPułapce albo Magicznej Pułapce.\nMoże również dodać 1 do każdego\nwyniku rzutu w pozostałych\nObszarach na Kamiennym Moście.",
+    "text": "Właściciel Kości ma prawo dodać sobie 1 punkt Miecza lub Magii w Pułapce albo Magicznej Pułapce. Może również dodać 1 do każdego wyniku rzutu w pozostałych Obszarach na Kamiennym Moście.",
     "source": {
       "file": "asset_sources/skany/podstawka/zdarzenia_6.pdf",
       "sha256": "ad21d7472d1401e0c32024858c53e0e9cd84e4179186e70a881584206b586bd2",
@@ -26370,7 +26243,7 @@
     },
     "subtype": "przedmiot_magiczny",
     "back_id": "wspolne.zdarzenie.rewers",
-    "text_status": "review",
+    "text_status": "edited",
     "ocr": {
       "title": "asset_sources/pliki_robocze/card_import/ocr/podstawka/zdarzenia_6/r02_c04/title.json",
       "body": "asset_sources/pliki_robocze/card_import/ocr/podstawka/zdarzenia_6/r02_c04/body.json",
@@ -26378,7 +26251,7 @@
     },
     "resolution_order": 5,
     "resolution_order_source": "ocr",
-    "review_status": "pending",
+    "review_status": "approved",
     "image": "cards/podstawka/zdarzenia/przedmiot_magiczny/czarodziejska_kosc.png"
   },
   {
@@ -27225,7 +27098,7 @@
     "type": "zdarzenie",
     "face": "awers",
     "name": "Alchemik",
-    "text": "Alchemik, jako twój Przyjaciel,\nmoże zamienić każdy z twoich\nPrzedmiotów w złoto (1 Przedmiot\nzamienia się w 1 Sztukę cennego\nkruszcu). Proces ten jest nieodwracalny.",
+    "text": "Alchemik, jako twój Przyjaciel, może zamienić każdy z twoich Przedmiotów w złoto (1 Przedmiot zamienia się w 1 Sztukę cennego kruszcu). Proces ten jest nieodwracalny.",
     "source": {
       "file": "asset_sources/skany/podstawka/zdarzenia_7.pdf",
       "sha256": "8742d7d8d87e0385282556148887c1c02c939b74d74f4ce7321a5966c250d0b5",
@@ -27246,15 +27119,15 @@
     },
     "subtype": "przyjaciel",
     "back_id": "wspolne.zdarzenie.rewers",
-    "text_status": "review",
+    "text_status": "edited",
     "ocr": {
       "title": "asset_sources/pliki_robocze/card_import/ocr/podstawka/zdarzenia_7/r03_c03/title.json",
       "body": "asset_sources/pliki_robocze/card_import/ocr/podstawka/zdarzenia_7/r03_c03/body.json",
       "order": "asset_sources/pliki_robocze/card_import/ocr/podstawka/zdarzenia_7/r03_c03/order.json"
     },
     "resolution_order": 5,
-    "resolution_order_source": "ocr",
-    "review_status": "pending",
+    "resolution_order_source": "subtype",
+    "review_status": "approved",
     "image": "cards/podstawka/zdarzenia/przyjaciel/alchemik.png"
   },
   {
@@ -27263,7 +27136,7 @@
     "type": "zdarzenie",
     "face": "awers",
     "name": "Chochlik",
-    "text": "Chochlik zostanie twoim Przyjacielem, jeżeli poświęcisz mu 1 punkt\ntwojego Życia. Gdy to uczynisz,\nChochlik będzie dodawał 2 punkty\ndo twojej Magii. Ponadto, gdy\nbędziesz chciał wziąć Zaklęcie,\nPrzyjaciel pozwoli ci obejrzeć\npierwsze 2 Karty ze stosu i wybrać\ntę, która najbardziej ci odpowiada.",
+    "text": "Chochlik zostanie twoim Przyjacielem, jeżeli poświęcisz mu 1 punkt twojego Życia. Gdy to uczynisz, Chochlik będzie dodawał 2 punkty do twojej Magii. Ponadto, gdy będziesz chciał wziąć Zaklęcie, Przyjaciel pozwoli ci obejrzeć pierwsze 2 Karty ze stosu i wybrać tę, która najbardziej ci odpowiada.",
     "source": {
       "file": "asset_sources/skany/podstawka/zdarzenia_7.pdf",
       "sha256": "8742d7d8d87e0385282556148887c1c02c939b74d74f4ce7321a5966c250d0b5",
@@ -27284,7 +27157,7 @@
     },
     "subtype": "przyjaciel",
     "back_id": "wspolne.zdarzenie.rewers",
-    "text_status": "review",
+    "text_status": "edited",
     "ocr": {
       "title": "asset_sources/pliki_robocze/card_import/ocr/podstawka/zdarzenia_7/r03_c04/title.json",
       "body": "asset_sources/pliki_robocze/card_import/ocr/podstawka/zdarzenia_7/r03_c04/body.json",
@@ -27292,7 +27165,7 @@
     },
     "resolution_order": 5,
     "resolution_order_source": "ocr",
-    "review_status": "pending",
+    "review_status": "approved",
     "image": "cards/podstawka/zdarzenia/przyjaciel/chochlik.png"
   },
   {
@@ -27949,7 +27822,7 @@
     "type": "zdarzenie",
     "face": "awers",
     "name": "Drzewo Życia",
-    "text": "Po znalezieniu Drzewa, połóż\nprzy nim 4 punkty Życia. Każdy,\nkto tu trafi, będzie mógł zjeść\nowoc odzyskując 1 punkt Życia i\nzmniejszając tym samym liczbę\npunktów przy Drzewie. Po\nwykorzystaniu 4 punktów,\nDrzewo usycha, należy odłożyć\njego Kartę.",
+    "text": "Po znalezieniu Drzewa, połóż przy nim 4 punkty Życia. Każdy, kto tu trafi, będzie mógł zjeść owoc odzyskując 1 punkt Życia i zmniejszając tym samym liczbę punktów przy Drzewie. Po wykorzystaniu 4 punktów, Drzewo usycha, należy odłożyć jego Kartę.",
     "source": {
       "file": "asset_sources/skany/podstawka/zdarzenia_8.pdf",
       "sha256": "f9a4bf5bea34e0a4f96a45b0df069f9d98a3dc39d3e43631e5c400ee3b872cd9",
@@ -27970,7 +27843,7 @@
     },
     "subtype": "miejsce",
     "back_id": "wspolne.zdarzenie.rewers",
-    "text_status": "review",
+    "text_status": "edited",
     "ocr": {
       "title": "asset_sources/pliki_robocze/card_import/ocr/podstawka/zdarzenia_8/r03_c03/title.json",
       "body": "asset_sources/pliki_robocze/card_import/ocr/podstawka/zdarzenia_8/r03_c03/body.json",
@@ -27978,7 +27851,7 @@
     },
     "resolution_order": 6,
     "resolution_order_source": "ocr",
-    "review_status": "pending",
+    "review_status": "approved",
     "image": "cards/podstawka/zdarzenia/miejsce/drzewo_zycia.png"
   },
   {
@@ -27987,7 +27860,7 @@
     "type": "zdarzenie",
     "face": "awers",
     "name": "Grota",
-    "text": "Grota pozostanie na tym Obszarze do\nkońca gry. Jeżeli chcesz do niej\nwejść, rzuć kostką: 1. Znalazłeś 3\nSztuki Złota, 2. Znalazłeś 2 Sztuki\nZłota, 3. Znalazłeś 1 Sztukę Złota, 4.\nStraciłeś 1 turę, 5. Zaatakował cię\nHadron (Miecz 3), 6. Zaatakował\ncięWilkołak (Miecz 10).",
+    "text": "Grota pozostanie na tym Obszarze do końca gry. Jeżeli chcesz do niej wejść, rzuć kostką:\n1. Znalazłeś 3 Sztuki Złota.\n2. Znalazłeś 2 Sztuki Złota.\n3. Znalazłeś 1 Sztukę Złota.\n4. Straciłeś 1 turę.\n5. Zaatakował cię Hadron (Miecz 3).\n6. Zaatakował cię Wilkołak (Miecz 10).",
     "source": {
       "file": "asset_sources/skany/podstawka/zdarzenia_8.pdf",
       "sha256": "f9a4bf5bea34e0a4f96a45b0df069f9d98a3dc39d3e43631e5c400ee3b872cd9",
@@ -28008,7 +27881,7 @@
     },
     "subtype": "miejsce",
     "back_id": "wspolne.zdarzenie.rewers",
-    "text_status": "review",
+    "text_status": "edited",
     "ocr": {
       "title": "asset_sources/pliki_robocze/card_import/ocr/podstawka/zdarzenia_8/r03_c04/title.json",
       "body": "asset_sources/pliki_robocze/card_import/ocr/podstawka/zdarzenia_8/r03_c04/body.json",
@@ -28016,7 +27889,7 @@
     },
     "resolution_order": 6,
     "resolution_order_source": "ocr",
-    "review_status": "pending",
+    "review_status": "approved",
     "image": "cards/podstawka/zdarzenia/miejsce/grota.png"
   },
   {
@@ -28443,7 +28316,7 @@
     "type": "kamien",
     "face": "awers",
     "name": "Zaklęty w Kamień",
-    "text": "Postać zostaje Zaklęta w Kamień na\n3 tury. Przez ten czas nie może\nporuszać się, nie działają na nią\nZaklęcia (nie może też używać\nswoich Zaklęć), nie może posiadać\nPrzyjaciół (odłóż ich Karty na stos\nzużytych), Przedmiotów i Przedmiotów Magicznych oraz złota.",
+    "text": "Postać zostaje Zaklęta w Kamień na 3 tury. Przez ten czas nie może poruszać się, nie działają na nią Zaklęcia (nie może też używać swoich Zaklęć), nie może posiadać Przyjaciół (odłóż ich Karty na stos zużytych), Przedmiotów i Przedmiotów Magicznych oraz złota.",
     "source": {
       "file": "asset_sources/skany/podstawka/zdarzenia_9_dobry_zly_kamien_piony.pdf",
       "sha256": "2de4946227b0a8878685db1a7959ecc5ae97ec3706a5bf073bdb59e0f9c27b38",
@@ -28463,7 +28336,7 @@
       "dpi": 300
     },
     "back_id": "wspolne.kamien.rewers",
-    "text_status": "review",
+    "text_status": "edited",
     "ocr": {
       "title": "asset_sources/pliki_robocze/card_import/ocr/podstawka/zdarzenia_9_dobry_zly_kamien_piony/r02_c01/title.json",
       "body": "asset_sources/pliki_robocze/card_import/ocr/podstawka/zdarzenia_9_dobry_zly_kamien_piony/r02_c01/body.json"
@@ -28524,7 +28397,7 @@
         "dpi": 300
       }
     ],
-    "review_status": "pending",
+    "review_status": "approved",
     "image": "cards/podstawka/zakleci_w_kamien/zaklety_w_kamien.png"
   },
   {
@@ -28613,7 +28486,7 @@
         "dpi": 300
       }
     ],
-    "review_status": "pending",
+    "review_status": "approved",
     "image": "cards/podstawka/charaktery/charakter.png"
   },
   {

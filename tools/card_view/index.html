@@ -34,6 +34,7 @@
         <button type="button" id="catalog-delete" data-icon="trash" aria-label="Usuń wersję" disabled>Usuń</button>
       </div>
       <button type="button" id="catalog-export" data-symbol="export" title="Eksportuj zapisane dane wybranej wersji" disabled>Eksportuj do Godota</button>
+      <button type="button" id="catalog-test" title="Zapisz scenariusz gry z wybranej wersji katalogu" disabled>Partia testowa</button>
       <span id="catalog-message" role="status"></span>
     </section>
   </header>
@@ -126,7 +127,6 @@
                 </div>
               </fieldset>
               <label id="description-row">Opis <textarea id="text" rows="9" spellcheck="false"></textarea></label>
-              <ul id="card-rules" class="card-rules" hidden></ul>
               <div class="save-row">
                 <button type="submit" id="save">Zapisz korektę</button>
                 <span id="save-status" role="status"></span>

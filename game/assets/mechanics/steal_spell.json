@@ -1,0 +1,13 @@
+{
+  "id": "steal_spell",
+  "name": "Zabierz zakryte zaklęcie",
+  "description": "Zamiast własnego ataku zabiera losowe zaklęcia spotkanej postaci do limitu ręki.",
+  "parameters": {
+    "amount": {
+      "type": "integer",
+      "label": "Liczba zaklęć",
+      "min": 1,
+      "default": 1
+    }
+  }
+}

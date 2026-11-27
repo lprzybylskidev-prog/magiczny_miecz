@@ -42,6 +42,8 @@ Podgląd pokazuje dwie akcje dostępne dla bieżącego statusu. Statusy i przyci
 
 Zapis z przeglądarki aktualizuje otwartą wersję katalogu. Podgląd surowego OCR korzysta z wyników dołączonych do tej wersji. [Katalog i pochodzenie rekordów](ZASOBY.md#katalog-json-i-pochodzenie-rekordów)
 
+Instrukcje gry są dostępne przez dokumentację projektu. Przy pierwszym otwarciu starszej bazy narzędzia usuwają odsyłacze do instrukcji zapisane przy kartach we wszystkich wersjach katalogu. [Instrukcje i opracowanie zasad](ZASADY_ZRODLOWE.md)
+
 W terminalu devcontainera uruchom `python3 -m tools browse` i otwórz lokalny adres `http://127.0.0.1:8765`. Po zmianie tras serwera uruchom proces ponownie i odśwież otwartą stronę.
 
 ### Wersje katalogu i eksport do Godota
@@ -51,6 +53,8 @@ Przy pierwszym otwarciu edytora lub imporcie narzędzia tworzą wersję „Katal
 W górnym pasku wybierz wersję. Każdą można edytować. Przycisk odświeżania listy pokazuje nowo zakończone importy. Ikona gwiazdki ustawia oznaczenie „Wersja główna” i chroni wersję przed usunięciem. Możesz oznaczyć kilka wersji. Po usunięciu wersji pozostałe zachowują współdzielone grafiki i odczyty OCR.
 
 „Eksportuj do Godota” zapisuje `cards.json`, `boards.json` i `mechanic_assignments.json` z wybranej wersji w `game/assets/` oraz kopiuje brakujące grafiki. Dane i grafiki już wyeksportowane są dostępne dla gry po usunięciu wersji z edytora. Reguły gotowe strukturalnie do wykonania można wyeksportować osobno poleceniem `mechanics --runtime`.
+
+„Partia testowa” zapisuje scenariusz etapu 5 z mechanik, pól i grafik wybranej wersji SQLite. Używa istniejących grafik Godota po porównaniu sum kontrolnych. Zmienione pliki kopiuje z archiwum wersji. Dostępne warianty są widoczne przy następnym otwarciu rozgrywki lokalnej w Godocie. [Lista kart i warianty](ROZGRYWKA.md#karty-testowe-podstawki)
 
 Do prób używaj osobnej bazy z opcją `--database`. W `browse` opcja `--game-assets` wskazuje osobny katalog wejściowy pierwszej wersji i cel eksportu.
 

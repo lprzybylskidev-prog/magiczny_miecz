@@ -278,6 +278,11 @@ class ViewerHandler(BaseHTTPRequestHandler):
     def export_version(self, _data: dict) -> dict:
         return self.versions.export(self.version, self.mechanic_directory)
 
+    def export_test_scenario(self, _data: dict) -> dict:
+        from .local_test import export_test_scenario
+
+        return export_test_scenario(self.versions, self.version, self.mechanic_directory)
+
     def mechanic_entry(self, scope: str, identifier: str) -> dict:
         if scope == "fields":
             return self.boards.lookup_field(identifier)
@@ -386,17 +391,10 @@ class ViewerHandler(BaseHTTPRequestHandler):
                     self.send_file(resolve(board))
             elif route == "/api/cards":
                 self.send_json(self.library.load())
-            elif route in ("/art", "/thumb", "/source", "/sheet", "/api/ocr", "/card-rule"):
+            elif route in ("/art", "/thumb", "/source", "/sheet", "/api/ocr"):
                 identifier = parse_qs(request.query)["id"][0]
                 entry = self.library.lookup(identifier)
-                if route == "/card-rule":
-                    index = int(parse_qs(request.query)["index"][0])
-                    rules = entry.get("rules", [])
-                    if not 0 <= index < len(rules):
-                        raise FileNotFoundError(identifier)
-                    self.send_file(PROJECT / shared_path(rules[index]["file"], SCANS))
-                else:
-                    self.serve_entry(route, entry)
+                self.serve_entry(route, entry)
             else:
                 self.send_error(HTTPStatus.NOT_FOUND)
         except PermissionError as error:
@@ -432,6 +430,7 @@ class ViewerHandler(BaseHTTPRequestHandler):
             updates = {
                 "/api/catalog-main": self.set_main, "/api/catalog-delete": self.delete_version,
                 "/api/catalog-export": self.export_version,
+                "/api/catalog-test": self.export_test_scenario,
                 "/api/cards": lambda data: self.library.update_details(data, self.boards), "/api/review": self.library.update_review,
                 "/api/fields": self.boards.update, "/api/field-review": self.boards.update_review,
                 "/api/field-geometry": self.boards.update_geometry, "/api/field-links": self.boards.update_links,

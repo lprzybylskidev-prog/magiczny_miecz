@@ -1,0 +1,6 @@
+{
+  "id": "cancel_card_loss",
+  "name": "Anuluj bieżącą utratę karty",
+  "description": "Zapobiega utracie karty, do której odnosi się wyzwalacz. Pozostałe skutki trwają dalej.",
+  "parameters": {}
+}

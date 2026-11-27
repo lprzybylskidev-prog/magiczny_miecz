@@ -6,6 +6,88 @@ Obowiązujące ustalenia o trybach gry, zasadach silnika i funkcjach dostępnych
 
 Pierwsza grywalna wersja to partia dla dwóch osób przy jednym komputerze (hot-seat), na planszy bazowej, z dwiema klasami postaci i kilkoma działającymi kartami. Zakres prototypu obejmuje przebieg od rozpoczęcia partii do wyniku. Po rozbudowie gry lokalnej i oprawy dojdą kolejno boty, tryb przez internet i integracja ze Steamem. [Plan prac](PLAN.md)
 
+Do przeglądu wskazujemy pierwsze wpisy podstawki w każdej uzgodnionej kategorii. Przegląd obejmuje dwie postacie, Charakter, Kamień, dwa wyposażenia, dwa zaklęcia i po dwie karty z każdego podtypu Zdarzeń. W opracowaniu instrukcji sprawdzamy kolejność czynności i źródła reguł. Wątpliwość dotyczącą konkretnej reguły zgłaszamy właścicielowi przed jej implementacją. [Ustalenie o doborze zawartości](DECYZJE.md#27-listopada-2026--wstępny-dobór-wpisów-do-przeglądu) · [Ruch i badanie pola](ZASADY_ZRODLOWE.md#tura-ruch-i-badanie-pola)
+
+### Karty testowe podstawki
+
+Poniższe 26 kart ma w katalogu status „Zatwierdzona” zgodnie z decyzją właściciela. Oceny poszczególnych przypisań nadal są osobne. [Lista identyfikatorów używana przez generator](../tools/data/local_test_cards.json)
+
+| Karta | Typ |
+| --- | --- |
+| [Awanturnik](http://127.0.0.1:8765/?catalog=1#podstawka.postacie_1.r01_c01) | Postać |
+| [Barbarzyńca](http://127.0.0.1:8765/?catalog=1#podstawka.postacie_1.r01_c02) | Postać |
+| [Hełm](http://127.0.0.1:8765/?catalog=1#podstawka.wyposazenie.r01_c01) | Wyposażenie |
+| [Kij i Sznur](http://127.0.0.1:8765/?catalog=1#podstawka.wyposazenie.r01_c03) | Wyposażenie |
+| [Władca Zaklęć](http://127.0.0.1:8765/?catalog=1#podstawka.wyposazenie_i_zaklecia.r03_c01) | Zaklęcie |
+| [Władca Zdarzeń](http://127.0.0.1:8765/?catalog=1#podstawka.wyposazenie_i_zaklecia.r03_c03) | Zaklęcie |
+| [Burza Siedmiu Słońc](http://127.0.0.1:8765/?catalog=1#podstawka.zdarzenia_1.r01_c01) | Spotkanie |
+| [Danina](http://127.0.0.1:8765/?catalog=1#podstawka.zdarzenia_1.r01_c02) | Spotkanie |
+| [Cyklop](http://127.0.0.1:8765/?catalog=1#podstawka.zdarzenia_2.r01_c01) | Wróg |
+| [Nobbin](http://127.0.0.1:8765/?catalog=1#podstawka.zdarzenia_2.r03_c01) | Wróg |
+| [Czarna Hybryda](http://127.0.0.1:8765/?catalog=1#podstawka.zdarzenia_2.r01_c02) | Wróg — Bestia |
+| [Czerwona Hybryda](http://127.0.0.1:8765/?catalog=1#podstawka.zdarzenia_2.r01_c03) | Wróg — Bestia |
+| [Duch Ciemności](http://127.0.0.1:8765/?catalog=1#podstawka.zdarzenia_3.r01_c03) | Wróg — Demon |
+| [Duch Zagłady](http://127.0.0.1:8765/?catalog=1#podstawka.zdarzenia_3.r01_c04) | Wróg — Demon |
+| [Cudotwórca](http://127.0.0.1:8765/?catalog=1#podstawka.zdarzenia_3.r03_c03) | Nieznajomy |
+| [Czarodziej](http://127.0.0.1:8765/?catalog=1#podstawka.zdarzenia_3.r03_c04) | Nieznajomy |
+| [1 Sztuka Złota](http://127.0.0.1:8765/?catalog=1#podstawka.zdarzenia_4.r02_c05) | Przedmiot |
+| [2 Sztuki Złota](http://127.0.0.1:8765/?catalog=1#podstawka.zdarzenia_5.r01_c05) | Przedmiot |
+| [Arondight](http://127.0.0.1:8765/?catalog=1#podstawka.zdarzenia_6.r02_c03) | Przedmiot magiczny |
+| [Czarodziejska Kość](http://127.0.0.1:8765/?catalog=1#podstawka.zdarzenia_6.r02_c04) | Przedmiot magiczny |
+| [Alchemik](http://127.0.0.1:8765/?catalog=1#podstawka.zdarzenia_7.r03_c03) | Przyjaciel |
+| [Chochlik](http://127.0.0.1:8765/?catalog=1#podstawka.zdarzenia_7.r03_c04) | Przyjaciel |
+| [Drzewo Życia](http://127.0.0.1:8765/?catalog=1#podstawka.zdarzenia_8.r03_c03) | Miejsce |
+| [Grota](http://127.0.0.1:8765/?catalog=1#podstawka.zdarzenia_8.r03_c04) | Miejsce |
+| [Zaklęty w Kamień](http://127.0.0.1:8765/?catalog=1#podstawka.zdarzenia_9_dobry_zly_kamien_piony.r02_c01) | Znacznik stanu |
+| [Charakter](http://127.0.0.1:8765/?catalog=1#podstawka.zdarzenia_9_dobry_zly_kamien_piony.r02_c05) | Znacznik natury |
+
+Otwórz `game/project.godot` w Godot .NET, naciśnij **F5** i wybierz **Partia testowa · Dolny Krąg**. Awanturnik i Barbarzyńca grają na zmianę. Zbadaj dwa pola z dobieraniem kart i zakończ turę przy Studni Wieczności, żeby wygrać. Numery na planszy odpowiadają graczom, złoty obrys wskazuje cel, a turkusowe obrysy pojawiają się przy dostępnych polach po rzucie. Po dobraniu karty jej awers jest widoczny obok planszy.
+
+Dolny Krąg wykorzystuje pola startowe postaci, dobieranie, walkę i efekty wybranych kart. Górny Krąg daje dostęp do Bagien, obu Urwisk i Wilczego Parowu. Wariant Kamiennego Mostu daje pierwszemu graczowi Czarodziejską Kość i zaczyna od wejść na Most. Warianty korzystają z celów i wyposażenia testowego. Niektóre instrukcje pól są dostępne do podglądu. Bank będzie włączany stopniowo, razem z dalszą obsługą pól, przejściami między kręgami i finałem z Bestią. [Plan rozbudowy](PLAN.md#8-rozbudowa-zawartości-i-mechanik)
+
+Po zapisaniu zmian w edytorze użyj przycisku „Partia testowa” w górnym pasku. Odtwarza plik scenariusza na podstawie otwartej wersji SQLite. Następna partia wczyta nowe dane. Polecenie równoważne to `python3 -m tools local-test --version 1`. [Konfiguracja edytora](NARZEDZIA.md#bank-i-przypisania-mechanik)
+
+Zachowania kart i pól składa się z wielokrotnego użytku akcji, parametrów, momentów uruchomienia i warunków z banku. Kod realizuje wspólne operacje. Każde rozszerzenie banku trzeba sprawdzić od zapisu przypisania do wyniku w grze. [Instrukcje projektu](../AGENTS.md#reguły-gry-i-edytor)
+
+Ochrona ekwipunku składa się z momentu „Przed utratą karty”, warunków pola lub zasobu, opcjonalnej tabeli rzutu i akcji „Anuluj bieżącą utratę karty”. Rzut może mieć zmienną liczbę kości, ścian i przedziały wyników. Anulowanie zatrzymuje konkretną stratę, a kolejne skutki pola wykonują się dalej. Rzut Barbarzyńcy i stała ochrona Kija i Sznura korzystają z tego samego zdarzenia. Reakcję można przypisać postaci lub posiadanej karcie.
+
+### Uruchomienie scenariusza technicznego
+
+Po uruchomieniu gry przycisk „Wybierz scenariusz” otwiera plik JSON. Po błędzie można wskazać kolejny plik. Na ekranie wyniku można zacząć nową partię z tego samego scenariusza lub wrócić do wyboru pliku. Scenariusz da się również uruchomić poleceniem `godot --path game -- --local-match /ścieżka/do/scenariusza.json`.
+
+| Klucz | Wartość |
+| --- | --- |
+| `boardImage` | Opcjonalna ścieżka grafiki względem `game/assets/`. Punkty `spaces[].pawn` mają współrzędne `x` i `y` od 0 do 1, liczone od lewego górnego rogu grafiki. |
+| `players` | Dwa wpisy z nazwą gracza `name` i polem startowym `startSpace`. Opcjonalne `initialStats` nadpisują wartości startowe. `setupEffects` wykonują się raz, `turnStartEffects` przy przejęciu każdej tury. |
+| `firstPlayer` | Indeks gracza otwierającego partię. Pierwszy wpis ma indeks 0. |
+| `spaces` | Pola z unikatowym `id`, nazwą `name` i listą `links`. Opcjonalne `description`, `effects`, `progressReward` i `isFinish`. Warunki finału przyjmują progi statystyk w `finishRequirements` oraz identyfikatory kart z ekwipunku w `finishCards`. Obiekt `draw` wskazuje jawną talię `deck` i docelową liczbę kart `slots`. |
+| `spaces[].links` | Połączenie ma `destination` i etykietę `direction`. Opcjonalne `continueAs` zmienia etykietę od następnego kroku. `requirements` i `requiredCards` ograniczają dostęp na podstawie statystyk lub kart z ekwipunku. |
+| `progressGoal` | Dodatni próg punktów postępu potrzebny do wygrania na polu końcowym. |
+| `stats` | Opcjonalna lista statystyk z `id`, `name`, wartością `initial` i granicami `minimum` oraz `maximum`. `useInitialAsMinimum` ustawia dolną granicę według wartości startowej danego gracza. |
+| `cards` | Opcjonalna lista definicji z `id`, `name`, `description` i `effects`. Pole `image` wskazuje awers względem `game/assets/`. `collect` przekazuje rozpatrzoną kartę pola do jawnego ekwipunku. `endsEncounter` kończy bieżące badanie i zostawia pozostałe karty na polu. |
+| `decks` | Opcjonalna lista talii. Każda ma `id` i kolejność identyfikatorów w `cards`. Powtórzony identyfikator oznacza kolejny egzemplarz. Flagi `shuffle` i `isPrivate` określają tasowanie oraz dostęp z ręki. Wyczerpanie talii ogranicza liczbę dobranych kart do dostępnych. |
+| `handLimit` | Opcjonalny obiekt z identyfikatorem statystyki `stat` i listą progów `bands` po `minimum` i `capacity`. Obowiązuje najwyższy osiągnięty próg. Przy nadmiarze gracz odrzuca kartę swojej ręki przed dalszymi akcjami. |
+| `playerContest` | Opcjonalna reguła spotkania dwóch graczy na tym samym polu. Zamiast badania pola gracze porównują `stat` z osobnym rzutem każdego z nich. Reguła przyjmuje efekty `onSuccess`, `onFailure` i `onTie`. |
+
+Prototyp daje wybór spośród pól osiągalnych w tylu krokach, ile wypadło oczek. Przy braku trasy udostępnia oddanie tury. Po rozpatrzeniu efektów pola dobiera brakujące karty i rozpatruje je w kolejności dołożenia do pola. Warunek zwycięstwa sprawdza postęp i wszystkie `finishRequirements` po zamknięciu spotkania. Punkty postępu i kolejność dołożenia określają zachowanie scenariusza technicznego. W partii testowej przy Magii 5 obowiązuje limit dwóch zaklęć. Niezależne karty o tym samym numerze zachowują kolejność dołożenia do pola do czasu rozstrzygnięcia reguły ogólnej. [Rozbieżności w instrukcji](ZASADY_ZRODLOWE.md#weryfikacja-rozbieżności)
+
+Karta prywatna ma `handTiming` ustawione na `beforeRoll` lub `afterEncounter`. Opcjonalne `requirements` określa listę progów z polami `stat` i `minimum`. Po zagraniu karta trafia na stos zużytych. Ekran przekazania tury ukrywa rękę, a po przejęciu pokazuje rękę bieżącego gracza.
+
+Efekty pola, karty i gracza mają wspólną strukturę. Każdy efekt wskazuje rodzaj w polu `type`.
+
+| Rodzaj | Parametry i działanie |
+| --- | --- |
+| `changeStat` | Zmienia `stat` o `amount`. Flaga `otherPlayer` wskazuje statystykę drugiego gracza. |
+| `drawHand` | Dobiera do aktywnej ręki do `count` kart z prywatnej talii `deck`. |
+| `challenge` | Porównuje `stat` powiększoną o rzut z `target`. Flaga `rollAgainst` dodaje rzut drugiej strony i umożliwia remis. Listy `onSuccess`, `onFailure` i `onTie` zawierają efekty wyniku. |
+| `rollTable` | Wykonuje rzut i uruchamia `effects` z pasującego przedziału w `ranges`. Przedziały `minimum`–`maximum` mogą obejmować część wyników od 1 do 6. |
+| `conditional` | Sprawdza wszystkie progi `requirements` i wykonuje `onMatch` albo `otherwise`. |
+| `choose` | Wyświetla `prompt` i opcje z `options`. Każda ma `label`, `effects` i opcjonalne `requirements`. Flaga `optional` pozwala odmówić. Po wyborze lub odmowie wraca do pozostałych efektów źródła. Jeśli żadna opcja nie spełnia warunków, silnik przechodzi do dalszych efektów. |
+| `trade` | Przenosi `giveAmount` z zasobu `give` w zamian za `receiveAmount` zasobu `receive`. Gdy któraś granica uniemożliwia wymianę, oba zasoby zachowują wartość i wykonuje się opcjonalne `onUnavailable`. |
+| `winMatch` | Przyznaje zwycięstwo bieżącemu graczowi, domyka źródło efektu i kończy rozpatrywanie. |
+
+`dotnet run --project tests/LocalMatchChecks` sprawdza przejście scenariusza z syntetycznymi danymi oraz obsługę starszego scenariusza z samymi polami.
+
 ## Wspólne mechaniki i interakcje
 
 Analiza kart, zdolności postaci i pól plansz korzysta z opracowania instrukcji oraz z tekstów źródłowych. Dla każdego przypadku zapisujemy moment uruchomienia efektu, jego warunek, cel, skutek i odsyłacz do źródła. Niejednoznaczne odczyty i rozbieżności pozostają otwarte do wyjaśnienia. [Zasady ze skanów instrukcji](ZASADY_ZRODLOWE.md)
@@ -14,7 +96,7 @@ Bank w `game/assets/mechanics/` definiuje operacje według stałych identyfikato
 
 Uporządkowane akcje kart i pól edytujemy w wybranej wersji SQLite. Przycisk „Eksportuj do Godota” zapisuje przypisania tej wersji w `game/assets/mechanic_assignments.json` razem z danymi kart i plansz. Osobny eksport `mechanics --runtime` tworzy JSON w wersji 1 z mapami `cards` i `fields` zawierającymi pełne strukturalnie reguły. Zgodność reguł z tekstem źródłowym podlega ręcznej ocenie. [Eksport i raport](NARZEDZIA.md#bank-i-przypisania-mechanik)
 
-Silnik wybiera akcje według `trigger` i zachowuje kolejność na liście. Akcja zagnieżdżona z `in_branch` wykonuje się w wybranym wariancie lub zakresie rzutu. Inny moment w wariancie oznacza efekt aktywowany przez ten wariant na wskazany moment. Warunek jest opcjonalny. `condition.all` wymaga spełnienia wszystkich testów, a `condition.any` przynajmniej jednego. Każdy test zawiera typ i parametry z `game/assets/mechanic_conditions.json`. Przykładowo `resource_min` z `resource=gold` i `amount=3` sprawdza posiadanie trzech sztuk złota przez rozpatrującą postać. `optional=true` daje jej możliwość pominięcia akcji wraz z jej wariantami i przejścia do kolejnej akcji nadrzędnej.
+Docelowo silnik wybiera akcje według `trigger` i zachowuje kolejność na liście. Partia testowa tłumaczy obsługiwane przypisania na operacje silnika. Na przykład tabela rzutu z dodawaniem Miecza jest dostępna w banku, a generator reakcji na utratę karty wykonuje obecnie tabele bez korekty sumy. Akcja zagnieżdżona z `in_branch` wykonuje się w wybranym wariancie lub zakresie rzutu. Inny moment w wariancie oznacza efekt aktywowany przez ten wariant na wskazany moment. Warunek jest opcjonalny. `condition.all` wymaga spełnienia wszystkich testów, a `condition.any` przynajmniej jednego. Każdy test zawiera typ i parametry z `game/assets/mechanic_conditions.json`. Przykładowo `resource_min` z `resource=gold` i `amount=3` sprawdza posiadanie trzech sztuk złota przez rozpatrującą postać. `optional=true` daje jej możliwość pominięcia akcji wraz z jej wariantami i przejścia do kolejnej akcji nadrzędnej.
 
 Kuglarz ma opcjonalne `choose_action` z dwoma kierunkami wymiany oraz osobne `discard_source` po wyborze. W każdym kierunku `trade` pobiera `offer_amount` jednostek `offer` i przyznaje `receive_amount` jednostek `receive`. Przyjęto kurs 1 za 1. Przy `quantity=player` gracz wybiera dodatnią liczbę wymian. Koszt i nagrodę mnoży się przez tę samą liczbę. Silnik oferuje wyłącznie wymiany dopuszczalne przez stan posiadania, ograniczenia zasobów i dostępność nagrody. Pobranie kosztu i przyznanie nagrody tworzą jedną operację. Po odmowie karta również trafia na stos użytych.
 
@@ -28,7 +110,7 @@ Trzy odczyty pola Osada przypisują wynikowi 2 u Czarownicy zarówno stratę Mie
 
 W materiałach wejściowych przejście bywa częścią ruchu, wynikiem rzutu, skrótem po sprawdzeniu warunku lub efektem z karty. Analiza 117 odwołań między określonymi polami i 10 przypadków z dynamicznym źródłem lub celem potwierdziła odwołania do pól, kart, kręgów i stron instrukcji. Parametry `move`, `relocate`, `pay_cost` i `roll_dice` umożliwiają opis takich sytuacji razem z warunkiem. W przeniesieniu trzeba wskazać, czy po dotarciu następuje badanie pola, osobna czynność, koniec tury czy kontynuacja w kolejnej turze. [Zebrane źródła przejść](../tools/data/board_mechanic_sources.json) · [Przeniesienia i powrót na pole](ZASADY_ZRODLOWE.md#przeniesienia-i-powrót-na-pole)
 
-Przebieg tury, kolejność kart i walki oraz granice czasu działania wynikają z instrukcji i opisu konkretnego efektu. Przy analizie zapisujemy moment rozpoczęcia, jednostkę czasu i warunek wygaśnięcia. Efekt trwający jedną turę i utrata jednej następnej tury mają różny moment rozliczenia. Przeprawa, limit zaklęć przy Magii 5, kolejność kart o równym numerze i cykle przeniesień mają propozycje oczekujące na uzgodnienie. [Źródłowy przebieg tury](ZASADY_ZRODLOWE.md#tura-ruch-i-badanie-pola) · [Weryfikacja rozbieżności](ZASADY_ZRODLOWE.md#weryfikacja-rozbieżności)
+Przebieg tury, kolejność kart i walki oraz granice czasu działania wynikają z instrukcji i opisu konkretnego efektu. Przy analizie zapisujemy moment rozpoczęcia, jednostkę czasu i warunek wygaśnięcia. Efekt trwający jedną turę i utrata jednej następnej tury mają różny moment rozliczenia. Przeprawa, kolejność kart o równym numerze i cykle przeniesień mają propozycje oczekujące na uzgodnienie. [Źródłowy przebieg tury](ZASADY_ZRODLOWE.md#tura-ruch-i-badanie-pola) · [Weryfikacja rozbieżności](ZASADY_ZRODLOWE.md#weryfikacja-rozbieżności)
 
 ### Minimum do pierwszej grywalnej partii
 

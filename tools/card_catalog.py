@@ -16,6 +16,7 @@ from .files import write_json
 from .ocr_service import PROJECT
 
 
+INSTRUCTION_TEXT = DATA / "card_instruction_text.json"
 BACK_NAMES = {
     "postac": "Postacie", "zdarzenie": "Zdarzenie", "wyposazenie": "Wyposażenie",
     "zaklecie": "Zaklęcie", "grod": "Gród", "jaskinia": "Jaskinia", "krypta": "Krypta Upiorów",
@@ -217,7 +218,7 @@ class CardEnrichment:
     ROMAN = ("I", "II", "III", "IV", "V", "VI")
 
     def __init__(self, boards: list):
-        self.instructions = json.loads((DATA / "card_instruction_text.json").read_text(encoding="utf-8"))
+        self.instructions = json.loads(INSTRUCTION_TEXT.read_text(encoding="utf-8"))
         self.fields = defaultdict(set)
         for board in boards:
             for field in board["fields"]:
@@ -311,7 +312,6 @@ class CardEnrichment:
             text = rules["cards_by_name"].get(entry["name"])
         if text:
             entry["text"] = text
-            entry["rules"] = [{key: rules[key] for key in ("file", "page", "ocr", "label")}]
 
 
 def link_pawns(entries: list[dict]) -> None:

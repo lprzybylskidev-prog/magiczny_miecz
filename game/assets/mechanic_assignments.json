@@ -2550,39 +2550,51 @@
     ],
     "podstawka.zdarzenia_6.r02_c03": [
       {
-        "trigger": "while_active",
-        "mechanic_id": "bonus_stat",
-        "parameters": {
-          "stat": "power",
-          "delta": 1
-        },
+        "mechanic_id": "choose_action",
+        "trigger": "before_combat",
+        "parameters": {},
+        "review_status": "pending",
         "condition": {
           "all": [
             {
-              "type": "in_combat",
+              "type": "owns_source",
               "parameters": {}
-            }
-          ]
-        },
-        "review_status": "pending"
-      },
-      {
-        "trigger": "while_active",
-        "opponent": "podstawka.zdarzenia_2.r04_c05",
-        "mechanic_id": "bonus_stat",
-        "parameters": {
-          "stat": "power",
-          "delta": 1
-        },
-        "condition": {
-          "all": [
+            },
             {
-              "type": "in_combat",
-              "parameters": {}
+              "type": "enemy_stat",
+              "parameters": {
+                "stat": "power"
+              }
             }
           ]
         },
-        "review_status": "pending"
+        "optional": true,
+        "branches": [
+          {
+            "label": "Użyj Arondight",
+            "actions": [
+              {
+                "mechanic_id": "bonus_stat",
+                "trigger": "in_branch",
+                "parameters": {
+                  "stat": "power",
+                  "delta": 1
+                },
+                "review_status": "pending"
+              },
+              {
+                "mechanic_id": "bonus_stat",
+                "trigger": "in_branch",
+                "parameters": {
+                  "stat": "power",
+                  "delta": 1
+                },
+                "review_status": "pending",
+                "opponent": "podstawka.zdarzenia_2.r04_c05"
+              }
+            ]
+          }
+        ]
       }
     ],
     "podstawka.zdarzenia_6.r03_c01": [
@@ -3279,21 +3291,43 @@
     ],
     "podstawka.wyposazenie.r01_c01": [
       {
-        "trigger": "after_combat",
         "mechanic_id": "roll_dice",
+        "trigger": "after_combat",
         "parameters": {
+          "adjustment": "none",
           "count": 1,
-          "sides": 6,
-          "adjustment": "none"
+          "sides": 6
         },
+        "review_status": "pending",
+        "condition": {
+          "all": [
+            {
+              "type": "owns_source",
+              "parameters": {}
+            },
+            {
+              "type": "combat_result",
+              "parameters": {
+                "result": "loss"
+              }
+            },
+            {
+              "type": "enemy_stat",
+              "parameters": {
+                "stat": "power"
+              }
+            }
+          ]
+        },
+        "optional": true,
         "branches": [
           {
             "min": 1,
             "max": 1,
             "actions": [
               {
-                "trigger": "in_branch",
                 "mechanic_id": "prevent_effect",
+                "trigger": "in_branch",
                 "parameters": {
                   "effect": "combat_health_loss",
                   "target": "self"
@@ -3301,9 +3335,20 @@
                 "review_status": "pending"
               }
             ]
+          },
+          {
+            "min": 2,
+            "max": 6,
+            "actions": [
+              {
+                "mechanic_id": "no_effect",
+                "trigger": "in_branch",
+                "parameters": {},
+                "review_status": "pending"
+              }
+            ]
           }
-        ],
-        "review_status": "invalid"
+        ]
       }
     ],
     "podstawka.wyposazenie_i_zaklecia.r01_c03": [
@@ -4120,13 +4165,44 @@
     ],
     "podstawka.wyposazenie.r01_c03": [
       {
-        "trigger": "while_active",
-        "mechanic_id": "prevent_effect",
-        "parameters": {
-          "effect": "unresolved",
-          "target": "self"
-        },
-        "review_status": "invalid"
+        "mechanic_id": "cancel_card_loss",
+        "trigger": "before_card_loss",
+        "parameters": {},
+        "review_status": "pending",
+        "condition": {
+          "all": [
+            {
+              "type": "owns_source",
+              "parameters": {}
+            },
+            {
+              "type": "at_field",
+              "parameters": {
+                "field": "podstawka.bagna_polnoc"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "mechanic_id": "cancel_card_loss",
+        "trigger": "before_card_loss",
+        "parameters": {},
+        "review_status": "pending",
+        "condition": {
+          "all": [
+            {
+              "type": "owns_source",
+              "parameters": {}
+            },
+            {
+              "type": "at_field",
+              "parameters": {
+                "field": "podstawka.bagna_poludnie"
+              }
+            }
+          ]
+        }
       }
     ],
     "podstawka.zdarzenia_5.r03_c02": [
@@ -4241,13 +4317,11 @@
     ],
     "podstawka.wyposazenie_i_zaklecia.r03_c01": [
       {
-        "trigger": "on_use",
-        "mechanic_id": "prevent_effect",
-        "parameters": {
-          "effect": "unresolved",
-          "target": "self"
-        },
-        "review_status": "invalid"
+        "mechanic_id": "counter_spell",
+        "trigger": "on_spell",
+        "parameters": {},
+        "review_status": "pending",
+        "optional": true
       }
     ],
     "podstawka.wyposazenie.r02_c05": [
@@ -7300,18 +7374,18 @@
     ],
     "podstawka.zdarzenia_1.r01_c01": [
       {
-        "trigger": "on_encounter",
         "mechanic_id": "skip_turns",
+        "trigger": "on_encounter",
         "parameters": {
           "turns": 1,
-          "includes_current": false,
-          "target": "all"
+          "includes_current": true,
+          "target": "ring"
         },
         "review_status": "pending"
       },
       {
-        "trigger": "on_encounter",
         "mechanic_id": "discard_source",
+        "trigger": "on_encounter",
         "parameters": {},
         "review_status": "pending"
       }
@@ -7669,14 +7743,23 @@
     ],
     "podstawka.zdarzenia_3.r03_c04": [
       {
+        "mechanic_id": "draw_cards",
         "trigger": "on_encounter",
-        "mechanic_id": "grant_resource",
         "parameters": {
-          "resource": "spell",
-          "amount": 1,
-          "target": "self"
+          "deck": "spell",
+          "amount": 1
         },
-        "review_status": "pending"
+        "review_status": "pending",
+        "condition": {
+          "all": [
+            {
+              "type": "alignment",
+              "parameters": {
+                "alignment": "good"
+              }
+            }
+          ]
+        }
       }
     ],
     "podstawka.zdarzenia_3.r03_c05": [
@@ -8521,8 +8604,8 @@
     ],
     "podstawka.zdarzenia_7.r03_c03": [
       {
-        "trigger": "on_use",
         "mechanic_id": "trade",
+        "trigger": "on_use",
         "parameters": {
           "quantity": "player",
           "offer": "item",
@@ -8530,40 +8613,64 @@
           "receive": "gold",
           "receive_amount": 1
         },
-        "optional": true,
-        "review_status": "pending"
+        "review_status": "pending",
+        "condition": {
+          "all": [
+            {
+              "type": "owns_source",
+              "parameters": {}
+            }
+          ]
+        },
+        "optional": true
       }
     ],
     "podstawka.zdarzenia_7.r03_c04": [
       {
-        "trigger": "on_use",
-        "mechanic_id": "lose_stat",
+        "mechanic_id": "recruit_companion",
+        "trigger": "on_encounter",
         "parameters": {
-          "stat": "health",
-          "amount": 1,
-          "target": "self"
+          "health_cost": 1
         },
-        "review_status": "pending"
+        "review_status": "pending",
+        "optional": true
       },
       {
-        "trigger": "while_active",
         "mechanic_id": "bonus_stat",
+        "trigger": "while_active",
         "parameters": {
           "stat": "magic",
           "delta": 2
         },
-        "review_status": "pending"
+        "review_status": "pending",
+        "condition": {
+          "all": [
+            {
+              "type": "owns_source",
+              "parameters": {}
+            }
+          ]
+        }
       },
       {
-        "trigger": "on_use",
         "mechanic_id": "draw_select",
+        "trigger": "before_spell_draw",
         "parameters": {
           "deck": "spell",
           "quantity": "fixed",
           "count": 2,
           "keep": "keep_one"
         },
-        "review_status": "pending"
+        "review_status": "pending",
+        "condition": {
+          "all": [
+            {
+              "type": "owns_source",
+              "parameters": {}
+            }
+          ]
+        },
+        "optional": true
       }
     ],
     "podstawka.zdarzenia_7.r04_c04": [
@@ -8653,8 +8760,8 @@
     ],
     "podstawka.zdarzenia_8.r03_c03": [
       {
-        "trigger": "on_encounter",
         "mechanic_id": "card_pool",
+        "trigger": "on_draw",
         "parameters": {
           "resource": "health",
           "amount": 4
@@ -8662,19 +8769,13 @@
         "review_status": "pending"
       },
       {
+        "mechanic_id": "consume_card_pool",
         "trigger": "on_encounter",
-        "mechanic_id": "heal",
         "parameters": {
-          "amount": 1,
-          "target": "self"
+          "amount": 1
         },
-        "review_status": "pending"
-      },
-      {
-        "trigger": "on_encounter",
-        "mechanic_id": "discard_source",
-        "parameters": {},
-        "review_status": "pending"
+        "review_status": "pending",
+        "optional": true
       }
     ],
     "podstawka.zdarzenia_8.r03_c05": [
@@ -8870,7 +8971,8 @@
             ]
           }
         ],
-        "review_status": "pending"
+        "review_status": "pending",
+        "optional": true
       }
     ],
     "podstawka.zdarzenia_8.r04_c05": [
@@ -17034,42 +17136,95 @@
     ],
     "podstawka.postacie_1.r01_c01": [
       {
-        "trigger": "on_use",
-        "mechanic_id": "transfer",
+        "mechanic_id": "steal_spell",
+        "trigger": "on_encounter",
         "parameters": {
-          "resource": "unresolved",
-          "amount": 1,
-          "source": "encountered",
-          "recipient": "owner"
+          "amount": 1
         },
-        "review_status": "invalid"
+        "review_status": "pending",
+        "optional": true
       },
       {
-        "trigger": "on_use",
         "mechanic_id": "choose_roll",
+        "trigger": "before_roll",
         "parameters": {
           "count": 2,
-          "choice": "unresolved"
+          "choice": "highest"
         },
-        "review_status": "invalid"
+        "review_status": "pending",
+        "condition": {
+          "all": [
+            {
+              "type": "in_combat",
+              "parameters": {}
+            },
+            {
+              "type": "enemy_stat",
+              "parameters": {
+                "stat": "power"
+              }
+            }
+          ]
+        },
+        "optional": true
       }
     ],
     "podstawka.postacie_1.r01_c02": [
       {
-        "trigger": "on_use",
         "mechanic_id": "ignore_encounter",
+        "trigger": "on_enter",
         "parameters": {
-          "subject": "unresolved"
+          "subject": "field_rule"
         },
-        "review_status": "invalid"
+        "review_status": "pending",
+        "condition": {
+          "any": [
+            {
+              "type": "at_field",
+              "parameters": {
+                "field": "podstawka.urwisko"
+              }
+            },
+            {
+              "type": "at_field",
+              "parameters": {
+                "field": "podstawka.urwisko_poludnie"
+              }
+            },
+            {
+              "type": "at_field",
+              "parameters": {
+                "field": "podstawka.wilczy_parow"
+              }
+            }
+          ]
+        },
+        "optional": true
       },
       {
-        "trigger": "on_use",
         "mechanic_id": "roll_dice",
+        "trigger": "before_card_loss",
         "parameters": {
+          "adjustment": "none",
           "count": 1,
-          "sides": 6,
-          "adjustment": "none"
+          "sides": 6
+        },
+        "review_status": "pending",
+        "condition": {
+          "all": [
+            {
+              "type": "at_field",
+              "parameters": {
+                "field": "podstawka.bagna_polnoc"
+              }
+            },
+            {
+              "type": "inventory_min",
+              "parameters": {
+                "amount": 1
+              }
+            }
+          ]
         },
         "branches": [
           {
@@ -17077,18 +17232,85 @@
             "max": 2,
             "actions": [
               {
+                "mechanic_id": "cancel_card_loss",
                 "trigger": "in_branch",
-                "mechanic_id": "prevent_effect",
-                "parameters": {
-                  "effect": "unresolved",
-                  "target": "self"
-                },
-                "review_status": "invalid"
+                "parameters": {},
+                "review_status": "pending"
+              }
+            ]
+          },
+          {
+            "min": 3,
+            "max": 6,
+            "actions": [
+              {
+                "mechanic_id": "no_effect",
+                "trigger": "in_branch",
+                "parameters": {},
+                "review_status": "pending"
               }
             ]
           }
-        ],
-        "review_status": "invalid"
+        ]
+      },
+      {
+        "mechanic_id": "roll_dice",
+        "trigger": "before_card_loss",
+        "parameters": {
+          "adjustment": "none",
+          "count": 1,
+          "sides": 6
+        },
+        "review_status": "pending",
+        "condition": {
+          "all": [
+            {
+              "type": "at_field",
+              "parameters": {
+                "field": "podstawka.bagna_poludnie"
+              }
+            },
+            {
+              "type": "inventory_min",
+              "parameters": {
+                "amount": 1
+              }
+            }
+          ]
+        },
+        "branches": [
+          {
+            "min": 1,
+            "max": 2,
+            "actions": [
+              {
+                "mechanic_id": "cancel_card_loss",
+                "trigger": "in_branch",
+                "parameters": {},
+                "review_status": "pending"
+              }
+            ]
+          },
+          {
+            "min": 3,
+            "max": 6,
+            "actions": [
+              {
+                "mechanic_id": "no_effect",
+                "trigger": "in_branch",
+                "parameters": {},
+                "review_status": "pending"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "mechanic_id": "repeat_attack",
+        "trigger": "after_combat",
+        "parameters": {},
+        "review_status": "pending",
+        "optional": true
       }
     ],
     "podstawka.postacie_1.r02_c03": [
@@ -17494,13 +17716,24 @@
     ],
     "podstawka.wyposazenie_i_zaklecia.r03_c03": [
       {
-        "trigger": "on_use",
         "mechanic_id": "move_card",
+        "trigger": "turn_start",
         "parameters": {
-          "card": "unresolved",
-          "destination": "unresolved"
+          "card": "face_up_event",
+          "destination": "same_ring_unoccupied"
         },
-        "review_status": "invalid"
+        "review_status": "pending",
+        "optional": true
+      },
+      {
+        "mechanic_id": "move_card",
+        "trigger": "after_movement",
+        "parameters": {
+          "card": "face_up_event",
+          "destination": "same_ring_unoccupied"
+        },
+        "review_status": "pending",
+        "optional": true
       }
     ],
     "podstawka.wyposazenie_i_zaklecia.r03_c04": [
@@ -17783,34 +18016,27 @@
     ],
     "podstawka.zdarzenia_1.r01_c02": [
       {
-        "trigger": "on_encounter",
         "mechanic_id": "roll_dice",
+        "trigger": "on_encounter",
         "parameters": {
+          "adjustment": "none",
           "count": 1,
-          "sides": 6,
-          "adjustment": "none"
+          "sides": 6
         },
+        "review_status": "pending",
         "branches": [
           {
             "min": 1,
             "max": 1,
             "actions": [
               {
+                "mechanic_id": "collect_tax",
                 "trigger": "in_branch",
-                "mechanic_id": "pay_cost",
                 "parameters": {
-                  "resource": "gold",
-                  "amount": 1
-                },
-                "review_status": "pending"
-              },
-              {
-                "trigger": "in_branch",
-                "mechanic_id": "lose_stat",
-                "parameters": {
-                  "stat": "health",
-                  "amount": 1,
-                  "target": "self"
+                  "group": "alignment",
+                  "alignment": "good",
+                  "gold": 1,
+                  "health": 1
                 },
                 "review_status": "pending"
               }
@@ -17821,21 +18047,13 @@
             "max": 2,
             "actions": [
               {
+                "mechanic_id": "collect_tax",
                 "trigger": "in_branch",
-                "mechanic_id": "pay_cost",
                 "parameters": {
-                  "resource": "gold",
-                  "amount": 1
-                },
-                "review_status": "pending"
-              },
-              {
-                "trigger": "in_branch",
-                "mechanic_id": "lose_stat",
-                "parameters": {
-                  "stat": "health",
-                  "amount": 1,
-                  "target": "self"
+                  "group": "alignment",
+                  "alignment": "neutral",
+                  "gold": 1,
+                  "health": 1
                 },
                 "review_status": "pending"
               }
@@ -17846,21 +18064,13 @@
             "max": 3,
             "actions": [
               {
+                "mechanic_id": "collect_tax",
                 "trigger": "in_branch",
-                "mechanic_id": "pay_cost",
                 "parameters": {
-                  "resource": "gold",
-                  "amount": 1
-                },
-                "review_status": "pending"
-              },
-              {
-                "trigger": "in_branch",
-                "mechanic_id": "lose_stat",
-                "parameters": {
-                  "stat": "health",
-                  "amount": 1,
-                  "target": "self"
+                  "group": "alignment",
+                  "alignment": "evil",
+                  "gold": 1,
+                  "health": 1
                 },
                 "review_status": "pending"
               }
@@ -17871,21 +18081,13 @@
             "max": 4,
             "actions": [
               {
+                "mechanic_id": "collect_tax",
                 "trigger": "in_branch",
-                "mechanic_id": "pay_cost",
                 "parameters": {
-                  "resource": "gold",
-                  "amount": 1
-                },
-                "review_status": "pending"
-              },
-              {
-                "trigger": "in_branch",
-                "mechanic_id": "lose_stat",
-                "parameters": {
-                  "stat": "health",
-                  "amount": 1,
-                  "target": "self"
+                  "group": "ring",
+                  "ring": "dolny_krag",
+                  "gold": 1,
+                  "health": 1
                 },
                 "review_status": "pending"
               }
@@ -17896,21 +18098,13 @@
             "max": 5,
             "actions": [
               {
+                "mechanic_id": "collect_tax",
                 "trigger": "in_branch",
-                "mechanic_id": "pay_cost",
                 "parameters": {
-                  "resource": "gold",
-                  "amount": 1
-                },
-                "review_status": "pending"
-              },
-              {
-                "trigger": "in_branch",
-                "mechanic_id": "lose_stat",
-                "parameters": {
-                  "stat": "health",
-                  "amount": 1,
-                  "target": "self"
+                  "group": "ring",
+                  "ring": "srodkowy_krag",
+                  "gold": 1,
+                  "health": 1
                 },
                 "review_status": "pending"
               }
@@ -17921,27 +18115,24 @@
             "max": 6,
             "actions": [
               {
+                "mechanic_id": "collect_tax",
                 "trigger": "in_branch",
-                "mechanic_id": "pay_cost",
                 "parameters": {
-                  "resource": "gold",
-                  "amount": 1
-                },
-                "review_status": "pending"
-              },
-              {
-                "trigger": "in_branch",
-                "mechanic_id": "lose_stat",
-                "parameters": {
-                  "stat": "health",
-                  "amount": 1,
-                  "target": "self"
+                  "group": "ring",
+                  "ring": "gorny_krag",
+                  "gold": 1,
+                  "health": 1
                 },
                 "review_status": "pending"
               }
             ]
           }
-        ],
+        ]
+      },
+      {
+        "mechanic_id": "discard_source",
+        "trigger": "on_encounter",
+        "parameters": {},
         "review_status": "pending"
       }
     ],
@@ -18519,18 +18710,213 @@
     ],
     "podstawka.zdarzenia_6.r02_c04": [
       {
-        "trigger": "on_use",
+        "mechanic_id": "bonus_stat",
+        "trigger": "before_roll",
+        "parameters": {
+          "stat": "power",
+          "delta": 1
+        },
+        "review_status": "pending",
+        "condition": {
+          "all": [
+            {
+              "type": "owns_source",
+              "parameters": {}
+            },
+            {
+              "type": "at_field",
+              "parameters": {
+                "field": "podstawka.pulapka"
+              }
+            }
+          ]
+        },
+        "optional": true
+      },
+      {
+        "mechanic_id": "bonus_stat",
+        "trigger": "before_roll",
+        "parameters": {
+          "stat": "magic",
+          "delta": 1
+        },
+        "review_status": "pending",
+        "condition": {
+          "all": [
+            {
+              "type": "owns_source",
+              "parameters": {}
+            },
+            {
+              "type": "at_field",
+              "parameters": {
+                "field": "podstawka.magiczna_pulapka"
+              }
+            }
+          ]
+        },
+        "optional": true
+      },
+      {
         "mechanic_id": "change_roll",
+        "trigger": "after_roll",
         "parameters": {
           "delta": 1
         },
-        "review_status": "pending"
+        "review_status": "pending",
+        "condition": {
+          "all": [
+            {
+              "type": "owns_source",
+              "parameters": {}
+            },
+            {
+              "type": "at_field",
+              "parameters": {
+                "field": "podstawka.wejscie_zachod"
+              }
+            }
+          ]
+        },
+        "optional": true
       },
       {
-        "trigger": "on_use",
-        "mechanic_id": "choose_reward",
-        "parameters": {},
-        "review_status": "invalid"
+        "mechanic_id": "change_roll",
+        "trigger": "after_roll",
+        "parameters": {
+          "delta": 1
+        },
+        "review_status": "pending",
+        "condition": {
+          "all": [
+            {
+              "type": "owns_source",
+              "parameters": {}
+            },
+            {
+              "type": "at_field",
+              "parameters": {
+                "field": "podstawka.gra_ze_smiercia"
+              }
+            }
+          ]
+        },
+        "optional": true
+      },
+      {
+        "mechanic_id": "change_roll",
+        "trigger": "after_roll",
+        "parameters": {
+          "delta": 1
+        },
+        "review_status": "pending",
+        "condition": {
+          "all": [
+            {
+              "type": "owns_source",
+              "parameters": {}
+            },
+            {
+              "type": "at_field",
+              "parameters": {
+                "field": "podstawka.demon_zaglady"
+              }
+            }
+          ]
+        },
+        "optional": true
+      },
+      {
+        "mechanic_id": "change_roll",
+        "trigger": "after_roll",
+        "parameters": {
+          "delta": 1
+        },
+        "review_status": "pending",
+        "condition": {
+          "all": [
+            {
+              "type": "owns_source",
+              "parameters": {}
+            },
+            {
+              "type": "at_field",
+              "parameters": {
+                "field": "podstawka.zamek_bestii"
+              }
+            }
+          ]
+        },
+        "optional": true
+      },
+      {
+        "mechanic_id": "change_roll",
+        "trigger": "after_roll",
+        "parameters": {
+          "delta": 1
+        },
+        "review_status": "pending",
+        "condition": {
+          "all": [
+            {
+              "type": "owns_source",
+              "parameters": {}
+            },
+            {
+              "type": "at_field",
+              "parameters": {
+                "field": "podstawka.monstrum"
+              }
+            }
+          ]
+        },
+        "optional": true
+      },
+      {
+        "mechanic_id": "change_roll",
+        "trigger": "after_roll",
+        "parameters": {
+          "delta": 1
+        },
+        "review_status": "pending",
+        "condition": {
+          "all": [
+            {
+              "type": "owns_source",
+              "parameters": {}
+            },
+            {
+              "type": "at_field",
+              "parameters": {
+                "field": "podstawka.cerber"
+              }
+            }
+          ]
+        },
+        "optional": true
+      },
+      {
+        "mechanic_id": "change_roll",
+        "trigger": "after_roll",
+        "parameters": {
+          "delta": 1
+        },
+        "review_status": "pending",
+        "condition": {
+          "all": [
+            {
+              "type": "owns_source",
+              "parameters": {}
+            },
+            {
+              "type": "at_field",
+              "parameters": {
+                "field": "podstawka.wejscie_wschod"
+              }
+            }
+          ]
+        },
+        "optional": true
       }
     ],
     "podstawka.zdarzenia_6.r03_c02": [
@@ -18932,35 +19318,37 @@
     ],
     "podstawka.zdarzenia_9_dobry_zly_kamien_piony.r02_c01": [
       {
-        "trigger": "on_use",
         "mechanic_id": "set_status",
+        "trigger": "on_use",
         "parameters": {
           "status": "petrified",
-          "duration": "unresolved",
+          "duration": "turns",
+          "turns": 3,
           "target": "self"
         },
-        "review_status": "invalid"
+        "review_status": "pending"
       },
       {
+        "mechanic_id": "drop_cards",
         "trigger": "on_use",
-        "mechanic_id": "restrict_action",
         "parameters": {
-          "action": "unresolved"
+          "resource": "item",
+          "all_cards": true
         },
-        "review_status": "invalid"
+        "review_status": "pending"
       },
       {
+        "mechanic_id": "drop_cards",
         "trigger": "on_use",
-        "mechanic_id": "prevent_effect",
         "parameters": {
-          "effect": "unresolved",
-          "target": "self"
+          "resource": "gold",
+          "all_cards": true
         },
-        "review_status": "invalid"
+        "review_status": "pending"
       },
       {
-        "trigger": "on_use",
         "mechanic_id": "discard_cards",
+        "trigger": "on_use",
         "parameters": {
           "resource": "companion",
           "all_cards": true
@@ -18968,12 +19356,38 @@
         "review_status": "pending"
       },
       {
-        "trigger": "while_active",
         "mechanic_id": "restrict_action",
+        "trigger": "while_active",
         "parameters": {
-          "action": "unresolved"
+          "action": "own_companions"
         },
-        "review_status": "invalid"
+        "review_status": "pending"
+      },
+      {
+        "mechanic_id": "restrict_action",
+        "trigger": "while_active",
+        "parameters": {
+          "action": "use_spells"
+        },
+        "review_status": "pending"
+      },
+      {
+        "mechanic_id": "prevent_effect",
+        "trigger": "while_active",
+        "parameters": {
+          "effect": "targeted_spell",
+          "target": "self"
+        },
+        "review_status": "pending"
+      },
+      {
+        "mechanic_id": "prevent_effect",
+        "trigger": "while_active",
+        "parameters": {
+          "effect": "owner_health_loss",
+          "target": "self"
+        },
+        "review_status": "pending"
       }
     ],
     "jaskinia.karty_zdarzen_2.r02_c04": [
@@ -19849,6 +20263,16 @@
           "target": "self"
         },
         "review_status": "invalid"
+      }
+    ],
+    "podstawka.zdarzenia_9_dobry_zly_kamien_piony.r02_c05": [
+      {
+        "mechanic_id": "show_alignment",
+        "trigger": "while_active",
+        "parameters": {
+          "good": "reverse"
+        },
+        "review_status": "pending"
       }
     ]
   },
@@ -21210,81 +21634,17 @@
     ],
     "podstawka.bagna_polnoc": [
       {
+        "mechanic_id": "lose_item_or_companion",
         "trigger": "on_enter",
-        "mechanic_id": "choose_action",
         "parameters": {},
-        "branches": [
-          {
-            "label": "Przedmiot",
-            "actions": [
-              {
-                "trigger": "in_branch",
-                "mechanic_id": "discard_cards",
-                "parameters": {
-                  "resource": "item",
-                  "amount": 1,
-                  "all_cards": false
-                },
-                "review_status": "pending"
-              }
-            ]
-          },
-          {
-            "label": "Przyjaciel",
-            "actions": [
-              {
-                "trigger": "in_branch",
-                "mechanic_id": "discard_cards",
-                "parameters": {
-                  "resource": "companion",
-                  "amount": 1,
-                  "all_cards": false
-                },
-                "review_status": "pending"
-              }
-            ]
-          }
-        ],
         "review_status": "pending"
       }
     ],
     "podstawka.bagna_poludnie": [
       {
+        "mechanic_id": "lose_item_or_companion",
         "trigger": "on_enter",
-        "mechanic_id": "choose_action",
         "parameters": {},
-        "branches": [
-          {
-            "label": "Przedmiot",
-            "actions": [
-              {
-                "trigger": "in_branch",
-                "mechanic_id": "discard_cards",
-                "parameters": {
-                  "resource": "item",
-                  "amount": 1,
-                  "all_cards": false
-                },
-                "review_status": "pending"
-              }
-            ]
-          },
-          {
-            "label": "Przyjaciel",
-            "actions": [
-              {
-                "trigger": "in_branch",
-                "mechanic_id": "discard_cards",
-                "parameters": {
-                  "resource": "companion",
-                  "amount": 1,
-                  "all_cards": false
-                },
-                "review_status": "pending"
-              }
-            ]
-          }
-        ],
         "review_status": "pending"
       }
     ],
@@ -21314,148 +21674,32 @@
     ],
     "podstawka.urwisko": [
       {
+        "mechanic_id": "roll_cliff",
         "trigger": "on_enter",
-        "mechanic_id": "roll_dice",
         "parameters": {
-          "count": 1,
-          "sides": 6,
-          "adjustment": "none"
+          "maximum": 2
         },
-        "branches": [
-          {
-            "min": 1,
-            "max": 2,
-            "actions": [
-              {
-                "trigger": "in_branch",
-                "mechanic_id": "lose_stat",
-                "parameters": {
-                  "stat": "health",
-                  "amount": 1,
-                  "target": "self"
-                },
-                "review_status": "pending"
-              },
-              {
-                "trigger": "in_branch",
-                "mechanic_id": "discard_cards",
-                "parameters": {
-                  "resource": "companion",
-                  "amount": 1,
-                  "all_cards": false
-                },
-                "review_status": "pending"
-              }
-            ]
-          }
-        ],
-        "review_status": "invalid"
+        "review_status": "pending"
       }
     ],
     "podstawka.urwisko_poludnie": [
       {
+        "mechanic_id": "roll_cliff",
         "trigger": "on_enter",
-        "mechanic_id": "roll_dice",
         "parameters": {
-          "count": 1,
-          "sides": 6,
-          "adjustment": "none"
+          "maximum": 2
         },
-        "branches": [
-          {
-            "min": 1,
-            "max": 2,
-            "actions": [
-              {
-                "trigger": "in_branch",
-                "mechanic_id": "lose_stat",
-                "parameters": {
-                  "stat": "health",
-                  "amount": 1,
-                  "target": "self"
-                },
-                "review_status": "pending"
-              },
-              {
-                "trigger": "in_branch",
-                "mechanic_id": "discard_cards",
-                "parameters": {
-                  "resource": "companion",
-                  "amount": 1,
-                  "all_cards": false
-                },
-                "review_status": "pending"
-              }
-            ]
-          }
-        ],
-        "review_status": "invalid"
+        "review_status": "pending"
       }
     ],
     "podstawka.wilczy_parow": [
       {
+        "mechanic_id": "roll_ravine",
         "trigger": "on_enter",
-        "mechanic_id": "roll_dice",
         "parameters": {
-          "count": 1,
-          "sides": 6,
-          "adjustment": "none"
+          "minimum": 4,
+          "opponent": "podstawka.zdarzenia_2.r04_c05"
         },
-        "branches": [
-          {
-            "min": 1,
-            "max": 3,
-            "actions": []
-          },
-          {
-            "min": 4,
-            "max": 4,
-            "actions": [
-              {
-                "trigger": "in_branch",
-                "mechanic_id": "combat",
-                "parameters": {
-                  "stat": "power",
-                  "opponent": "podstawka.zdarzenia_2.r04_c05",
-                  "strength": 4
-                },
-                "review_status": "pending"
-              }
-            ]
-          },
-          {
-            "min": 5,
-            "max": 5,
-            "actions": [
-              {
-                "trigger": "in_branch",
-                "mechanic_id": "combat",
-                "parameters": {
-                  "stat": "power",
-                  "opponent": "podstawka.zdarzenia_2.r04_c05",
-                  "strength": 5
-                },
-                "review_status": "pending"
-              }
-            ]
-          },
-          {
-            "min": 6,
-            "max": 6,
-            "actions": [
-              {
-                "trigger": "in_branch",
-                "mechanic_id": "combat",
-                "parameters": {
-                  "stat": "power",
-                  "opponent": "podstawka.zdarzenia_2.r04_c05",
-                  "strength": 6
-                },
-                "review_status": "pending"
-              }
-            ]
-          }
-        ],
         "review_status": "pending"
       }
     ],
@@ -22797,14 +23041,12 @@
             "max": 2,
             "actions": [
               {
+                "mechanic_id": "apply_status_card",
                 "trigger": "in_branch",
-                "mechanic_id": "set_status",
                 "parameters": {
-                  "status": "petrified",
-                  "duration": "unresolved",
-                  "target": "self"
+                  "card": "podstawka.zdarzenia_9_dobry_zly_kamien_piony.r02_c01"
                 },
-                "review_status": "invalid"
+                "review_status": "pending"
               }
             ]
           },
@@ -22813,18 +23055,20 @@
             "max": 3,
             "actions": [
               {
+                "mechanic_id": "change_alignment_from",
                 "trigger": "in_branch",
-                "mechanic_id": "set_alignment",
                 "parameters": {
-                  "alignment": "good"
+                  "source": "evil",
+                  "destination": "good"
                 },
                 "review_status": "pending"
               },
               {
+                "mechanic_id": "change_alignment_from",
                 "trigger": "in_branch",
-                "mechanic_id": "set_alignment",
                 "parameters": {
-                  "alignment": "evil"
+                  "source": "neutral",
+                  "destination": "evil"
                 },
                 "review_status": "pending"
               }
@@ -22836,7 +23080,8 @@
             "actions": []
           }
         ],
-        "review_status": "pending"
+        "review_status": "pending",
+        "optional": true
       },
       {
         "trigger": "on_enter",
@@ -23174,224 +23419,34 @@
     ],
     "podstawka.pulapka": [
       {
+        "mechanic_id": "bridge_trap",
         "trigger": "on_enter",
-        "mechanic_id": "roll_dice",
         "parameters": {
-          "count": 3,
-          "sides": 6,
-          "adjustment": "subtract_power",
-          "unmatched": "unresolved"
+          "stat": "power",
+          "destination_1": "podstawka.wejscie_zachod",
+          "destination_2": "podstawka.ruiny_twierdzy",
+          "destination_3": "podstawka.ruiny_twierdzy",
+          "destination_4": "podstawka.twierdza_strzegaca_drog",
+          "destination_5": "podstawka.twierdza_strzegaca_drog",
+          "destination_6": "podstawka.osada"
         },
-        "branches": [
-          {
-            "min": 0,
-            "max": 0,
-            "actions": []
-          },
-          {
-            "min": 1,
-            "max": 1,
-            "actions": [
-              {
-                "trigger": "in_branch",
-                "mechanic_id": "relocate",
-                "parameters": {
-                  "destination": "unresolved",
-                  "arrival": "unspecified",
-                  "target": "self"
-                },
-                "review_status": "invalid"
-              }
-            ]
-          },
-          {
-            "min": 2,
-            "max": 3,
-            "actions": [
-              {
-                "trigger": "in_branch",
-                "mechanic_id": "relocate",
-                "parameters": {
-                  "destination": "podstawka.ruiny_twierdzy",
-                  "arrival": "unspecified",
-                  "target": "self"
-                },
-                "review_status": "invalid"
-              }
-            ]
-          },
-          {
-            "min": 4,
-            "max": 5,
-            "actions": [
-              {
-                "trigger": "in_branch",
-                "mechanic_id": "relocate",
-                "parameters": {
-                  "destination": "podstawka.twierdza_strzegaca_drog",
-                  "arrival": "unspecified",
-                  "target": "self"
-                },
-                "review_status": "invalid"
-              }
-            ]
-          },
-          {
-            "min": 6,
-            "max": 18,
-            "actions": [
-              {
-                "trigger": "in_branch",
-                "mechanic_id": "relocate",
-                "parameters": {
-                  "destination": "podstawka.osada",
-                  "arrival": "unspecified",
-                  "target": "self"
-                },
-                "review_status": "invalid"
-              }
-            ]
-          }
-        ],
-        "review_status": "invalid"
-      },
-      {
-        "trigger": "on_enter",
-        "mechanic_id": "roll_dice",
-        "parameters": {
-          "count": 1,
-          "sides": 6,
-          "adjustment": "none"
-        },
-        "branches": [
-          {
-            "min": 3,
-            "max": 6,
-            "actions": [
-              {
-                "trigger": "in_branch",
-                "mechanic_id": "move_card",
-                "parameters": {
-                  "card": "unresolved",
-                  "destination": "discard_pile"
-                },
-                "review_status": "invalid"
-              }
-            ]
-          }
-        ],
-        "review_status": "invalid"
+        "review_status": "pending"
       }
     ],
     "podstawka.magiczna_pulapka": [
       {
+        "mechanic_id": "bridge_trap",
         "trigger": "on_enter",
-        "mechanic_id": "roll_dice",
         "parameters": {
-          "count": 3,
-          "sides": 6,
-          "adjustment": "subtract_magic",
-          "unmatched": "unresolved"
+          "stat": "magic",
+          "destination_1": "podstawka.wejscie_wschod",
+          "destination_2": "podstawka.wymarle_miasto",
+          "destination_3": "podstawka.wymarle_miasto",
+          "destination_4": "podstawka.swiatynia_bogini_nemed",
+          "destination_5": "podstawka.swiatynia_bogini_nemed",
+          "destination_6": "podstawka.karczma"
         },
-        "branches": [
-          {
-            "min": 0,
-            "max": 0,
-            "actions": []
-          },
-          {
-            "min": 1,
-            "max": 1,
-            "actions": [
-              {
-                "trigger": "in_branch",
-                "mechanic_id": "relocate",
-                "parameters": {
-                  "destination": "unresolved",
-                  "arrival": "unspecified",
-                  "target": "self"
-                },
-                "review_status": "invalid"
-              }
-            ]
-          },
-          {
-            "min": 2,
-            "max": 3,
-            "actions": [
-              {
-                "trigger": "in_branch",
-                "mechanic_id": "relocate",
-                "parameters": {
-                  "destination": "podstawka.wymarle_miasto",
-                  "arrival": "unspecified",
-                  "target": "self"
-                },
-                "review_status": "invalid"
-              }
-            ]
-          },
-          {
-            "min": 4,
-            "max": 5,
-            "actions": [
-              {
-                "trigger": "in_branch",
-                "mechanic_id": "relocate",
-                "parameters": {
-                  "destination": "podstawka.swiatynia_bogini_nemed",
-                  "arrival": "unspecified",
-                  "target": "self"
-                },
-                "review_status": "invalid"
-              }
-            ]
-          },
-          {
-            "min": 6,
-            "max": 18,
-            "actions": [
-              {
-                "trigger": "in_branch",
-                "mechanic_id": "relocate",
-                "parameters": {
-                  "destination": "podstawka.karczma",
-                  "arrival": "unspecified",
-                  "target": "self"
-                },
-                "review_status": "invalid"
-              }
-            ]
-          }
-        ],
-        "review_status": "invalid"
-      },
-      {
-        "trigger": "on_enter",
-        "mechanic_id": "roll_dice",
-        "parameters": {
-          "count": 1,
-          "sides": 6,
-          "adjustment": "none"
-        },
-        "branches": [
-          {
-            "min": 3,
-            "max": 6,
-            "actions": [
-              {
-                "trigger": "in_branch",
-                "mechanic_id": "move_card",
-                "parameters": {
-                  "card": "unresolved",
-                  "destination": "discard_pile"
-                },
-                "review_status": "invalid"
-              }
-            ]
-          }
-        ],
-        "review_status": "invalid"
+        "review_status": "pending"
       }
     ],
     "podstawka.gra_ze_smiercia": [

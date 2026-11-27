@@ -2,6 +2,7 @@ import json
 from collections import Counter
 from pathlib import Path
 
+from .card_catalog import INSTRUCTION_TEXT
 from .card_import import DATA, IMPORT, Card
 from .catalog import validate_entries, validate_source
 from .files import file_sha256, write_json
@@ -20,7 +21,6 @@ def audit_cards(cards: list[Card], entries: list, assets: Path) -> None:
     counts = Counter()
     missing_backs = []
     sources = {}
-    instructions = {}
     for entry in entries:
         image = assets / entry["image"]
         source = entry["source"]
@@ -54,16 +54,15 @@ def audit_cards(cards: list[Card], entries: list, assets: Path) -> None:
                 raise ValueError(f"{entry['id']}: OCR source does not match the scan.")
             if file_sha256(PROJECT / shared_path(raw["input"]["file"], WORK)) != raw["input"]["sha256"]:
                 raise ValueError(f"{entry['id']}: OCR input does not match the recorded image.")
-        for rule in entry.get("rules", ()):
-            validate_source(rule)
-            raw = json.loads((PROJECT / shared_path(rule["ocr"], WORK)).read_text(encoding="utf-8"))
-            provenance = raw["source"]
-            if provenance["file"] != rule["file"] or provenance["page"] != rule["page"]:
-                raise ValueError(f"{entry['id']}: instruction OCR refers to a different page.")
-            if rule["file"] not in instructions:
-                instructions[rule["file"]] = file_sha256(PROJECT / rule["file"])
-            if provenance["sha256"] != instructions[rule["file"]]:
-                raise ValueError(f"{entry['id']}: instruction file changed after the OCR.")
+    for instruction in json.loads(INSTRUCTION_TEXT.read_text(encoding="utf-8")).values():
+        validate_source(instruction)
+        source_file = instruction["file"]
+        raw = json.loads((PROJECT / shared_path(instruction["ocr"], WORK)).read_text(encoding="utf-8"))
+        provenance = raw["source"]
+        if provenance["file"] != source_file or provenance["page"] != instruction["page"]:
+            raise ValueError(f"{source_file}: instruction OCR refers to a different page.")
+        if provenance["sha256"] != file_sha256(PROJECT / source_file):
+            raise ValueError(f"{source_file}: instruction file changed after the OCR.")
     expected = json.loads((DATA / "card_audit.json").read_text(encoding="utf-8"))
     expected = Counter({f"{group}.{kind}": count for group, types in expected.items() for kind, count in types.items()})
     if scanned_fronts != included_fronts:

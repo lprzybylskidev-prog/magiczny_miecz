@@ -64,6 +64,31 @@ class CatalogVersions:
             """)
             if not connection.execute("SELECT 1 FROM sqlite_sequence WHERE name = 'versions'").fetchone():
                 self.seed(connection)
+            else:
+                self.remove_card_rule_links(connection)
+
+    @staticmethod
+    def remove_card_rule_links(connection) -> None:
+        rows = connection.execute("""
+            SELECT id, cards, ocr FROM versions
+            WHERE EXISTS (
+                SELECT 1 FROM json_each(versions.cards) AS card
+                WHERE json_type(card.value, '$.rules') IS NOT NULL
+            )
+        """).fetchall()
+        for row in rows:
+            cards = json.loads(row["cards"])
+            archive = json.loads(row["ocr"])
+            rule_ocr = set()
+            card_ocr = set()
+            for card in cards:
+                rule_ocr.update(rule.get("ocr") for rule in card.pop("rules", []) or [])
+                card_ocr.update(card.get("ocr", {}).values())
+            for reference in rule_ocr - card_ocr:
+                archive["cards"].pop(reference, None)
+            connection.execute("""
+                UPDATE versions SET cards = ?, ocr = ?, revision = revision + 1 WHERE id = ?
+            """, (encode(cards), encode(archive), row["id"]))
 
     @contextmanager
     def connect(self):
@@ -93,10 +118,10 @@ class CatalogVersions:
         self.validate_rules(snapshot, BANK)
         archive = {}
         for kind in ("cards", "boards"):
-            snapshot[kind], archive[kind] = self.archive(snapshot[kind], self.game_assets)
+            snapshot[kind], archive[kind] = self.archive(kind, snapshot[kind], self.game_assets)
         self.insert(connection, "Katalog początkowy", "initial", snapshot, archive, main=True)
 
-    def archive(self, entries: list, source_assets: Path) -> tuple[list, dict]:
+    def archive(self, kind: str, entries: list, source_assets: Path) -> tuple[list, dict]:
         archive = {}
         records = []
         for entry in entries:
@@ -104,8 +129,11 @@ class CatalogVersions:
             if not source.is_relative_to(source_assets.resolve()):
                 raise ValueError("Nieprawidłowa ścieżka grafiki katalogu.")
             path = self.store_file(source, "catalog_art")
-            records.append(dict(entry, image=path))
-            for record in (entry, *entry.get("fields", [])):
+            archived = dict(entry, image=path)
+            if kind == "cards":
+                archived.pop("rules", None)
+            records.append(archived)
+            for record in (archived, *archived.get("fields", [])):
                 references = [*record.get("ocr", {}).values(), *(rule.get("ocr") for rule in record.get("rules", []))]
                 for reference in references:
                     if not reference or reference in archive:
@@ -145,7 +173,7 @@ class CatalogVersions:
             companion_ocr = json.loads(self.row(connection, companion_id)["ocr"])[other] if companion_id else {}
             if any(not (self.assets / record["image"]).is_file() for record in companion_records):
                 raise ValueError("Grafiki katalogu powiązanego zmieniły się podczas importu. Ponów import.")
-            records, ocr = self.archive(entries, source_assets)
+            records, ocr = self.archive(kind, entries, source_assets)
             snapshot = {kind: records, other: companion_records, "assignments": empty_assignments()}
             return self.insert(connection, name, kind, snapshot, {kind: ocr, other: companion_ocr})
 
@@ -233,17 +261,9 @@ class CatalogVersions:
             self.validate_rules(snapshot, mechanics)
             self.game_assets.mkdir(parents=True, exist_ok=True)
             for kind in ("cards", "boards"):
-                current = self.game_assets / CATALOG_FILES[kind]
-                previous = self.exported_artwork(current)
+                images = self.publish_artwork(kind, snapshot[kind])
                 for entry in snapshot[kind]:
-                    name = entry["image"]
-                    digest = Path(name).stem
-                    if former := previous.get(entry["id"]):
-                        path = (self.game_assets / former).resolve()
-                        if path.is_relative_to(self.game_assets) and path.is_file() and file_sha256(path) == digest:
-                            entry["image"] = former
-                            continue
-                    copy_asset(self.assets / name, self.game_assets / name)
+                    entry["image"] = images[entry["id"]]
             with TemporaryDirectory(dir=self.game_assets) as directory:
                 staged = Path(directory)
                 backups = staged / "previous"
@@ -267,6 +287,20 @@ class CatalogVersions:
                             (self.game_assets / filename).unlink()
                     raise
         return {"id": identifier, "cards": len(snapshot["cards"]), "boards": len(snapshot["boards"])}
+
+    def publish_artwork(self, kind: str, entries) -> dict[str, str]:
+        previous = self.exported_artwork(self.game_assets / CATALOG_FILES[kind])
+        published = {}
+        for entry in entries:
+            name = entry["image"]
+            if former := previous.get(entry["id"]):
+                path = (self.game_assets / former).resolve()
+                if path.is_relative_to(self.game_assets) and path.is_file() and file_sha256(path) == Path(name).stem:
+                    published[entry["id"]] = former
+                    continue
+            copy_asset(self.assets / name, self.game_assets / name)
+            published[entry["id"]] = name
+        return published
 
     @staticmethod
     def exported_artwork(path: Path) -> dict:

@@ -1,0 +1,16 @@
+{
+  "id": "apply_status_card",
+  "name": "Zastosuj kartę stanu",
+  "description": "Używa wskazanej karty stanu wobec rozpatrującego.",
+  "parameters": {
+    "card": {
+      "type": "enum",
+      "label": "Karta stanu",
+      "options": {
+        "unresolved": "Do opracowania"
+      },
+      "default": "unresolved",
+      "catalog": "cards"
+    }
+  }
+}

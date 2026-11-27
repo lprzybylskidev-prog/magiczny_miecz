@@ -11,7 +11,8 @@
         "source_card": "Ta karta",
         "drawn_card": "Dobrana karta",
         "field_card": "Karta na polu",
-        "chosen_card": "Wybrana karta"
+        "chosen_card": "Wybrana karta",
+        "face_up_event": "Odkryte Zdarzenie na planszy"
       },
       "default": "unresolved",
       "catalog": "cards"
@@ -24,7 +25,8 @@
         "current_field": "Pole rozpatrującego",
         "chosen_field": "Wybrane legalne pole",
         "same_ring": "Dowolne pole tego kręgu",
-        "discard_pile": "Stos kart użytych"
+        "discard_pile": "Stos kart użytych",
+        "same_ring_unoccupied": "Inne pole tego kręgu bez innej Postaci"
       },
       "default": "unresolved",
       "catalog": "fields"

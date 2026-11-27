@@ -220,3 +220,53 @@ Dopisujemy wpis po istotnej zmianie lub zakończeniu części etapu. Wpis obejmu
 
 - Pierwsze zaznaczenie w zakładce „Rewersy” zawęża bieżące wyniki do wspólnej grafiki albo kart bez rewersu. Odznaczenie wszystkich kart zwalnia to zawężenie. [Obsługa rewersów](NARZEDZIA.md#masowa-podmiana-rewersów)
 - W Chromium sprawdzono wybór klawiaturą, powrót do wyników po zmianie filtra i wyczyszczeniu wyboru, obie grupy oraz zapis dwóch zaznaczonych kart na kopii. Godot zwrócił `BOOTSTRAP_READY`.
+
+## 27 listopada 2026 — rdzeń lokalnej rozgrywki bez kart
+
+- Dodano stan dwóch graczy i wspólne etapy od przejęcia tury przez rzut, wybór pola i jego rozpatrzenie po przekazanie kolejki. Ekran Godota przyjmuje jawnie wskazany scenariusz JSON i wysyła sygnały rzutu i ruchu. Próbny cel korzysta z punktów postępu. Dobór kart i postaci pozostaje po stronie właściciela. [Scenariusz techniczny](ROZGRYWKA.md#uruchomienie-scenariusza-technicznego)
+- W Godocie uruchomionym headless sprawdzono widok oczekiwania, komunikat po wskazaniu brakującego pliku i scenariusz zakończony po trzech turach. Sprawdzono również odrzucenie niedozwolonego kierunku, rozpatrzenie pola i sygnały. Po poprawce fokusu przycisków test scenariusza przeszedł bez błędów Godota. `bash scripts/check-game.sh` potwierdził kompilację, import i start. Integracja zawartości oraz reguł spotkań pozostaje otwarta. [Plan etapu 5](PLAN.md#5-pierwsza-grywalna-partia-lokalna)
+
+## 27 listopada 2026 — talie, statystyki i efekty scenariusza
+
+- Scenariusz przyjmuje jawne i prywatne talie, statystyki, efekty startowe i efekty początku tury. Pola, gracze i karty używają tych samych operacji zmiany statystyki, dobrania na rękę i próby z rzutem. Pola uzupełniają brakujące karty, a po rozpatrzeniu karta może trafić do jawnego ekwipunku. Ręka jest widoczna dla aktywnego gracza po przejęciu tury. Jej limit pochodzi z danych scenariusza. [Format scenariusza](ROZGRYWKA.md#uruchomienie-scenariusza-technicznego)
+- `dotnet run --project tests/LocalMatchChecks` potwierdził między innymi dopełnienie pola, wyczerpanie talii, sukces, porażkę i remis, zachowanie starszego formatu oraz wybór karty do odrzucenia po zmniejszeniu limitu. W Godocie headless przeprowadzono trzy tury do wygranej, sprawdzono ukrycie kart przy przekazywaniu kolejki i odrzucenie pliku z niepełnym efektem. `bash scripts/check-game.sh` potwierdził kompilację, import i start. Próg limitu przy Magii 5, kolejność niezależnych kart o tym samym numerze i integracja zawartości pozostają otwarte. [Rozbieżności](ZASADY_ZRODLOWE.md#weryfikacja-rozbieżności) · [Plan etapu 5](PLAN.md#5-pierwsza-grywalna-partia-lokalna)
+
+## 27 listopada 2026 — gotowość kodu prototypu lokalnego
+
+- Dodano rozpatrywanie zagnieżdżonych wyborów z odmową, wymiany zasobów, przedziały rzutu, warunki wejścia na pole, spotkanie drugiego gracza i zwycięstwo uruchamiane efektem. Scenariusz można otworzyć w oknie gry albo z wiersza poleceń. Ekran wyniku pozwala zagrać ponownie. [Format scenariusza](ROZGRYWKA.md#uruchomienie-scenariusza-technicznego)
+- Testy .NET sprawdziły między innymi, że odmowa wznawia pozostałe efekty, niespełniony warunek wymiany nie pobiera kosztu, karta z ekwipunku otwiera trasę, a spotkanie dwóch graczy zastępuje badanie pola. W Godocie headless sprawdzono wybór pliku, odzyskanie po błędzie, ukończenie partii, rewanż i start z wiersza poleceń. `bash scripts/check-game.sh` zakończył się komunikatem `BOOTSTRAP_READY`. Odbiór postaci i kart, rozstrzygnięcia źródłowe oraz partia na docelowych danych pozostają w etapie 5. [Plan etapu 5](PLAN.md#5-pierwsza-grywalna-partia-lokalna)
+
+## 27 listopada 2026 — wybór wpisów podstawki do przeglądu
+
+- Wskazano 26 pierwszych wpisów według kolejności katalogu i zakresu właściciela, w tym po dwa z dziewięciu podtypów Zdarzeń. Sprawdzono identyfikatory, nazwy i obecność grafik względem katalogu JSON i wersji 1 w edytorze. Praca objęła dobór i linki do istniejących rekordów. [Plan etapu 5](PLAN.md#5-pierwsza-grywalna-partia-lokalna)
+
+## 27 listopada 2026 — korekta 26 kart podstawki w SQLite
+
+- Porównano awersy 26 kart i obie strony Charakteru z archiwalnymi wynikami lokalnego Tesseracta 5.3.4 z polskim modelem `pol.traineddata` oraz z instrukcją podstawki. Sprawdzono sumy PDF-ów, grafik i dołączonych JSON-ów OCR. Przywrócono między innymi Miecz 5 Barbarzyńcy i cyfrę 1 w Burzy Siedmiu Słońc. Uporządkowano skład tekstu oraz poprawiono widoczne na wydruku powtórzenie „nie nie” u Barbarzyńcy i zapis „Wilkłakiem” na Arondight. Charakter otrzymał odsyłacz do §7.2 instrukcji.
+- W jednej transakcji wersji 1 zapisano zmiany 26 rekordów, w tym przypisania 16 kart. Po zatwierdzeniu transakcji odczytano zapis bezpośrednio z bazy. Sprawdzono 26 statusów kart i 79 statusów akcji, także w tabelach i wyborach. Wszystkie mają ocenę „Do weryfikacji”. `PRAGMA integrity_check` zwróciła `ok`, audyt `python3 -m tools mechanics --version 1` przyjął zapis, a Chromium otworzyło 26 linków we właściwej wersji. API zwróciło odpowiadające im dane, grafiki, OCR i odnośniki do instrukcji. Kopia bazy sprzed korekty jest w `.cache/checks/card-source-review/versions-before.sqlite3`.
+- Do rozstrzygnięcia pozostają między innymi rozliczenie wszystkich adresatów Daniny, zużywanie zapasu Drzewa Życia, dokładne momenty reakcji i rozbieżność dotycząca rzutu na Bagnach. [Braki przypisań i źródła](ZASADY_ZRODLOWE.md#otwarte-reguły-po-przeglądzie-26-kart-podstawki)
+
+## 27 listopada 2026 — usunięcie odsyłaczy do instrukcji z kart
+
+- Usunięto sekcję odsyłaczy przy kartach i jej trasę HTTP. Migracja oczyściła 41 rekordów w aktywnym SQLite. Porównano opisy, statusy, mechaniki, dane plansz i OCR kart przed zmianą i po niej. Na kopii dwóch wersji sprawdzono ponowne otwarcie bazy bez kolejnej zmiany rewizji.
+- `python3 -m tools cards build` na osobnej bazie potwierdziło, że nowy import zachowuje opisy kart specjalnych. W Chromium otwarto Awanturnika i Rycerza, sprawdzono skan, OCR i odpowiedź 404 dawnego adresu instrukcji karty. Po restarcie edytor działa na porcie 8765, a `bash scripts/check-game.sh` zakończył się wynikiem `BOOTSTRAP_READY`. Instrukcje PDF są dostępne w dokumentacji. [Decyzja](DECYZJE.md#27-listopada-2026--instrukcje-kart-w-dokumentacji)
+
+## 27 listopada 2026 — partia na 26 kartach testowych
+
+- Zatwierdzono 26 kart w wersji 1 SQLite zgodnie z decyzją właściciela. Zapisano listę identyfikatorów oraz odsyłacze do kart. Oceny przypisań pozostają osobne. Dodano 13 wielokrotnego użytku definicji, warunek liczby kart w ekwipunku i trzy momenty reakcji. Zapisy Barbarzyńcy określają pola, warunek posiadania karty i przedziały rzutu. Burza dotyczy kręgu rozpatrującego, a limit przy Magii 5 wynosi dwa zaklęcia. [Lista kart](ROZGRYWKA.md#karty-testowe-podstawki) · [Instrukcje projektu](../AGENTS.md#reguły-gry-i-edytor)
+- Edytor zapisuje scenariusz dla Dolnego Kręgu, Górnego Kręgu i Kamiennego Mostu. Z katalogu początkowego i aktywnego SQLite odtworzono identyczny plik scenariusza. Odczyt SQLite potwierdził oceny i integralność, a audyt zaakceptował 84 definicje.
+- W Chromium zapisano na kopii bazy zmianę ochrony na Bagnach z 1–2 na 1. Po eksporcie z edytora test z tym samym rzutem 2 zachował przedmiot w wersji właściwej i pozwolił go stracić w wersji zmienionej. Testy sprawdziły również przejście partii do wyniku, walczącego i broniącego się Awanturnika, powtórny atak Barbarzyńcy, Hełm, Arondight, zamianę u Alchemika, Burzę, Daninę, Drzewo, Chochlika, Kamień, zmianę natury, próbę na Moście i anulowanie zaklęcia. Godot uruchomił trzy warianty, a test instalacji gry zakończył się komunikatem `BOOTSTRAP_READY`.
+- Zwykłe przejścia między kręgami, pozostałe instrukcje pól i finał z Bestią pozostają w planie. Warianty korzystają z celu testowego. Niewybrane zaklęcie u Chochlika wraca na wierzch stosu zgodnie z przyjętym zachowaniem prototypu. [Plan etapu 5](PLAN.md#5-pierwsza-grywalna-partia-lokalna)
+
+## 27 listopada 2026 — weryfikacja architektury mechanik i reakcji na utratę kart
+
+- Uzupełniono `AGENTS.md` o pierwszeństwo składania reguł z dostępnych elementów, testowanie nowych elementów na danych niezależnych od kart oraz stosowanie zasad w prototypach. Sprawdzono różnicę między deklaratywnym bankiem a zakresem generatora partii.
+- Dodano moment „Przed utratą karty”, warunek rodzaju straty i wspólną akcję anulowania. W wersji 1 SQLite przeniesiono na ten moment ochronę Barbarzyńcy i Kija i Sznura. Tabela reakcji obsługuje parametry liczby i ścian kości. Wspólne zdarzenie uruchamia się przy wyborze karty do odłożenia oraz przy wskazanej stracie w próbach upadku i strącenia.
+- W syntetycznych testach sprawdzono 2k8, sukces, porażkę, zachowanie dalszych skutków pola, odróżnienie utraty przedmiotu od utraty przyjaciela i wejście bez żadnej straty. W Chromium zapisano zmieniony przedział Barbarzyńcy na kopii bazy i wyeksportowano scenariusz. Test gry z tym samym wynikiem 2 potwierdził inną decyzję. Porównano scenariusz z aktywnej bazy i z nowo utworzonej wersji początkowej. Godot zwrócił `BOOTSTRAP_READY`.
+- Zakres partii pozostaje ograniczony do wykonywalnych przypisań testowych. Obsługa kolejnych kombinacji banku i pełny obieg tworzenia dodatku pozostają w planie. [Format banku i zakres partii](ROZGRYWKA.md#wspólne-mechaniki-i-interakcje)
+
+## 27 listopada 2026 — pierwsza grywalna partia lokalna
+
+- Menu otwiera trzy gotowe warianty. W partii obok akcji widać planszę, położenie obu graczy, pole celu i dostępne pola po rzucie. Odkryta karta ma podgląd awersu. Eksport scenariusza pobiera grafikę i współrzędne z wybranej wersji katalogu. Na kopii SQLite podmieniono awers i sprawdzono, że scenariusz wskazuje plik o nowej sumie kontrolnej.
+- Testy .NET sprawdziły przypisania i dojście do Studni Wieczności zwykłym ruchem. Test uruchamiany w Godocie przeszedł akcjami interfejsu od menu do zwycięstwa w Dolnym Kręgu. Wykonano go headless oraz w oknach 960 × 540 i 1152 × 720. Sprawdzono obie tury, grafikę karty, rewanż i otwarcie pozostałych wariantów. Zrzuty planszy, karty i wyniku zapisano w `.cache/checks/stage5-final/`.
+- Domknięto zakres uproszczonej partii dla dwóch osób. Zwykłe przejścia między kręgami, pełny finał z Bestią, pozostałe reguły pól i otwarte interpretacje są zapisane w etapie rozbudowy. [Uruchomienie partii](ROZGRYWKA.md#karty-testowe-podstawki) · [Plan rozbudowy](PLAN.md#8-rozbudowa-zawartości-i-mechanik)

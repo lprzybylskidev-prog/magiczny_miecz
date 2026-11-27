@@ -14,6 +14,12 @@ description: Uruchamiaj i diagnozuj devcontainer Magicznego Miecza, Docker Compo
 7. Po zmianie terminala sprawdź domyślny profil przez Dev Containers CLI (`read-configuration --workspace-folder "$PWD"`). W interaktywnym `docker compose exec dev zsh` sprawdź gałąź Gita, uzupełnianie przez `Tab`, przyjęcie podpowiedzi strzałką w prawo oraz wyszukiwanie polecenia przez `Ctrl+R`. Po odtworzeniu `dev` z zachowaniem wolumenu sprawdź, czy polecenie nadal jest w historii. [Terminal devcontainera](../../../docs/SRODOWISKO.md#terminal-devcontainera)
 8. Zmiany w `CODEX_HOME` sprawdzaj w osobnym projekcie Compose. Użyj `docker compose exec -T dev codex --version` i sprawdź, czy `/home/app/.codex` jest zapisywalnym wolumenem użytkownika `app` w trybie `0700`. Wyślij `initialize` do `codex app-server` i sprawdź pole `codexHome`. Odtwórz testowy `dev` z zachowaniem wolumenu i potwierdź odczyt danych testowych. Używaj fikcyjnych danych logowania. [Dane Codexa](../../../docs/SRODOWISKO.md#dane-codexa-w-devcontainerze)
 
+## Sprawdzenie lokalnej rozgrywki
+
+Uruchom `dotnet run --project tests/LocalMatchChecks` i sprawdź `LOCAL_MATCH_CHECKS_OK`. Scenariusz używa syntetycznych danych i ustalonej kolejności rzutów. Obejmuje przekazanie tury, ukrywanie rąk, dopełnianie pól, efekty, decyzję o odrzuceniu karty oraz wynik. Następnie wykonaj `bash scripts/check-game.sh`, żeby sprawdzić integrację kodu z Godotem. [Format scenariusza](../../../docs/ROZGRYWKA.md#uruchomienie-scenariusza-technicznego)
+
+Sprawdź także ścieżkę z okna gry. Otwórz „Wybierz scenariusz”, wskaż błędny plik i potwierdź, że można ponowić wybór. Wczytaj poprawny scenariusz, przejdź do wyniku i wybierz „Zagraj ponownie”. Sprawdzenie uruchomienia z wiersza poleceń używa tego samego pliku i argumentu `--local-match`.
+
 ## Bank mechanik
 
 1. Uruchom `python3 -m tools mechanics --version 1 --output asset_sources/pliki_robocze/mechanics/review.json`. Sprawdź podsumowanie, odwołania i parametry oraz porównaj przykładowe przypisanie ze źródłem.
@@ -33,3 +39,7 @@ description: Uruchamiaj i diagnozuj devcontainer Magicznego Miecza, Docker Compo
 1. Wykonaj `python3 -m tools mechanics --output /tmp/mm-review.json --runtime /tmp/mm-runtime.json`. Porównaj liczby `exportable` z długościami map w eksporcie. Rekord z akcją „Błędna” wewnątrz wariantu powinien wystąpić tylko w raporcie. Eksport reguł pomija pola z brakami struktury i usuwa `review_status` z gotowych akcji.
 2. Na kopii przypisań otwórz kartę `podstawka.zdarzenia_4.r01_c01`. Sprawdź możliwość odmowy, obie pary zasobów i niezależną akcję odłożenia karty. Zmień koszt jednego kierunku, zapisz i odśwież. Porównaj cały drugi wariant z kopią początkową.
 3. Dodaj ruch na określoną liczbę tur. Zmień czas działania na okres posiadania karty i sprawdź w zapisanym JSON brak parametrów liczby oraz początku tur. Dodaj dwa warunki, wybierz dowolny z nich i po odświeżeniu sprawdź tryb łączenia, identyfikatory i liczby. Osobno sprawdź odrzucenie starego tekstowego warunku przez API.
+
+## Partia testowa z katalogu
+
+Po zapisaniu przypisań użyj „Partia testowa” w edytorze albo wykonaj `python3 -m tools local-test --version 1`. Polecenie składa warianty partii z tej wersji SQLite. Sprawdź `dotnet run --project tests/LocalMatchChecks -- game/assets/scenarios/stage5_base.json` i komunikat `STAGE5_CATALOG_CHECKS_OK`. Otwórz trzy warianty z menu Godota. Przy zmianie reguły na kopii bazy sprawdź, czy po ponownym eksporcie ten sam rzut daje wynik zgodny z nowym przypisaniem. [Partia testowa](../../../docs/ROZGRYWKA.md#karty-testowe-podstawki)
