@@ -1,0 +1,23 @@
+{
+  "id": "draw_cards",
+  "name": "Dobierz karty",
+  "description": "Dobiera określoną liczbę kart ze wskazanej talii.",
+  "parameters": {
+    "deck": {
+      "label": "Talia",
+      "type": "enum",
+      "default": "encounter",
+      "options": {
+        "encounter": "Zdarzenia",
+        "spell": "Zaklęcia",
+        "local": "Talia obszaru"
+      }
+    },
+    "amount": {
+      "label": "Liczba kart",
+      "type": "integer",
+      "default": 1,
+      "min": 1
+    }
+  }
+}

@@ -580,7 +580,7 @@
         "id": "podstawka.swiatynia_tolimana",
         "area": "gorny_krag",
         "name": "Świątynia Tolimana",
-        "text": "MOŻESZ MODLIĆ SIĘ DO GROŹNEGO BÓSTWA. Rzuć dwoma kostkami: 2 - tracisz I punkty RE!\n\nŻycia; 3 - tracisz po I punkcie Magii i Miecza; 4 - tracisz 1 Zaklęcie; 5 - tracisz jednego z Przyjaciół; 49\n\n6 - zyskujesz jedno Zaklęcie; 7 - zyskujesz 1 punkt Magii lub I punkt Miecza; 8 - zyskujesz dodatkowy . //_ |\n\nruch; 9 - zostałeś opętany, pozostaniesz tu dopóki nie wyrzucisz 1, 2 lub 3 oczka na jednej kostce; 10 54 =\n\n„5 - otrzymujesz Tarczę Tolimana (jeśli jeszcze jakaś jest); 11 - zyskujesz 1 punkt Życia; 12 - tracisz 1 punkt p\nja a. Życia NIA se. 6 U X",
+        "text": "Możesz się modlić. Rzuć dwiema kostkami. 2 — tracisz 1 punkt Życia. 3 — tracisz po 1 punkcie Magii i Miecza. 4 — tracisz Zaklęcie. 5 — tracisz jednego Przyjaciela. 6 — zyskujesz Zaklęcie. 7 — zyskujesz 1 punkt Magii lub Miecza. 8 — zyskujesz dodatkowy ruch. 9 — opętanie. Pozostajesz tu, aż wyrzucisz 1, 2 lub 3 na jednej kostce. 10 — otrzymujesz Tarczę Tolimana, jeśli jest dostępna. 11 — zyskujesz 1 punkt Życia. 12 — tracisz po 1 punkcie Życia, Magii i Miecza.",
         "text_status": "ocr",
         "polygon": [
           [
@@ -1490,7 +1490,7 @@
         "id": "podstawka.twierdza_strzegaca_drog",
         "area": "srodkowy_krag",
         "name": "Twierdza Strzegąca Dróg",
-        "text": "| Władca Twierdzy może wyznaczyć ci misję. Jeżeli się zdecydowałeś rzuć ;\n\nkostką: 1 - pokonasz Wroga; 2-3 pokonasz inną Postać (po wypełnieniu\nisji zostaniesz natychmiast przeniesiony do Twierdzy); 4-5 przyniesiesz\n23 Sz. Z. (odłóż je); 6 - przyniesiesz 2 Sz. Z. (odłóż je). Po wypełnieniu misji, 4\nsa A A | o Władca ofiaruje gi Tarczę Tolimana /\n- b: > E sA :h.. z cy, cy! i.\n: k . - -",
+        "text": "Władca Twierdzy może wyznaczyć ci misję. Jeśli ją przyjmujesz, rzuć kostką. 1 — pokonaj Wroga. 2–3 — pokonaj inną Postać. Po zwycięstwie natychmiast wracasz do Twierdzy. 4–5 — przynieś i odłóż 3 Sztuki Złota. 6 — przynieś i odłóż 2 Sztuki Złota. Po wypełnieniu misji Władca ofiaruje ci Tarczę Tolimana.",
         "text_status": "ocr",
         "polygon": [
           [
@@ -1912,7 +1912,7 @@
         "id": "podstawka.osada",
         "area": "dolny_krag",
         "name": "Osada",
-        "text": "| Czarownicę: rzuć kostką 1-2 - tracisz 1 punkt Miecza;\nSU 2 - zyskujesz 1 punkt Miecza lub 1 punkt Magii, 3,4 - zyskujesz\n: 1 punkt Magii lub 1 punkt Miecza; 5 - zyskujesz 1 Zaklęcie;\n\n6 - zostajesz zignorowany.\nPłatnerza: możesz u niego kupić: za 2 Sz. Z. miecz; sztylet za,\n3 Sz. Z.; hełm - 1 Sz. Z.\n\nF\"Medyka: za każdą Sztukę Złota przywróci chi puj t Życia,",
+        "text": "Możesz odwiedzić Czarownicę, Płatnerza lub Medyka. U Czarownicy rzuć kostką. 1–2 — tracisz 1 punkt Miecza. 2 — zyskujesz 1 punkt Miecza lub Magii. 3–4 — zyskujesz 1 punkt Magii lub Miecza. 5 — zyskujesz Zaklęcie. 6 — zostajesz zignorowany. [W odczycie planszy wynik 2 występuje dwukrotnie.] U Płatnerza miecz kosztuje 2 Sztuki Złota, sztylet 3, a hełm 1. Medyk przywraca punkt Życia za każdą Sztukę Złota.",
         "text_status": "ocr",
         "polygon": [
           [
@@ -7724,7 +7724,7 @@
         "id": "grod.wieza",
         "area": "grod",
         "name": "Wieża",
-        "text": "Zostaniesz tu osadzony po aresztowaniu. Możesz próbo-\nwać wykupić się - płacąc 2 Sz.Z. za siebie i po 1 Sz.Z. za\nkażdego z Przyjaciół. Możesz także podjąć próbę ucieczki\n- rzuć kostką: wynik 1 oznacza, że próba powiodła się.\nJeżeli nie wykupujesz się, a próba ucieczki się nie powiod-\nła, zostaniesz osądzony. Rzuć kostką: 1 - Trybunał\norzekł, że zostałeś niesłusznie aresztowany, otrzymujesz\n1 Sz.Z. odszkodowania i zostajesz uwolniony; 2 - zostałeś\nuniewinniony, jesteś wolny; 3 - płacisz grżywnę w wyso-\nkości 2 Sz.Z.., jeśli nie możesz zapłacić, Straż odstawia cię\ndo Wrót Grodu; 4 - musisz zapłacić 4 Sz.Z, grzywny lub\nzostanies uwięziony (jedynym wyjściem będzie ucieczka);\n5 - zostałeś uznany winnym i uwięziony, jedynym wyj-",
+        "text": "Po aresztowaniu możesz zapłacić okup za siebie (2 Sztuki Złota) i za każdego Przyjaciela (po 1). Możesz próbować ucieczki. Uda się przy wyniku 1 na kostce. Jeśli nie płacisz i ucieczka się nie uda, stajesz przed sądem. Rzuć kostką. 1 — wychodzisz na wolność i otrzymujesz 1 Sztukę Złota odszkodowania. 2 — wychodzisz na wolność. 3 — płacisz 2 Sztuki Złota. Jeśli nie możesz zapłacić, trafiasz do Wrót Grodu. 4 — zapłać 4 Sztuki Złota albo pozostaniesz w więzieniu, z którego możesz tylko uciec. 5 — więzienie do wykupu lub ucieczki. 6 — tracisz 1 punkt Życia i trafiasz do więzienia do wykupu lub ucieczki.",
         "text_status": "ocr",
         "polygon": [
           [
@@ -9640,7 +9640,7 @@
         "id": "labirynt_magow.skarbiec",
         "area": "labirynt_magow",
         "name": "Skarbiec",
-        "text": "\" RZUC KOSTKĄ: I. Znalazłeś\n25z.Z.;2. Znalazłeś I S7.Z.: 3-4.\nSkarbiec jest pusty; 5. Skarbnik | >\npobiera od ciebie daninę\nI Sz.Z.; 6. Skarbnik pobiera od\nciebie daninę 2? Sz.Z.",
+        "text": "Rzuć kostką. 1 — znajdujesz 2 Sztuki Złota. 2 — znajdujesz 1 Sztukę Złota. 3–4 — Skarbiec jest pusty. 5 — oddajesz Skarbnikowi 1 Sztukę Złota. 6 — oddajesz 2 Sztuki Złota.",
         "text_status": "ocr",
         "polygon": [
           [
@@ -9916,7 +9916,7 @@
         "id": "labirynt_magow.komnata_strazy",
         "area": "labirynt_magow",
         "name": "Komnata Straży",
-        "text": "Straż pozwoli ci przejść przez Komnatę. jeśli przekupisz ją\n\n42 Sz.Z. W przeciwnym razie będziesz musiał walczyć ze Straż- *\nnikiem (Miecz 6). Nie będziesz mógł ruszyć w drogę dopóki go ł\nnie pokonasz. Strażnik pozostanie tu nawet pokonany.\n\nTI 7 EE POETY\" HTTP EYZYJ ANI gl",
+        "text": "Możesz przekupić Straż za 2 Sztuki Złota. W przeciwnym razie walczysz ze Strażnikiem (Miecz 6). Aby ruszyć dalej, musisz go pokonać. Pokonany Strażnik pozostaje w Komnacie.",
         "text_status": "ocr",
         "polygon": [
           [

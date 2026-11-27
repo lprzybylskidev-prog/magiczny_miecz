@@ -1,8 +1,9 @@
 import json
 from collections import Counter
+from pathlib import Path
 
-from .card_import import ASSETS, CATALOG, DATA, IMPORT, Card
-from .catalog import validate_catalog, validate_source
+from .card_import import DATA, IMPORT, Card
+from .catalog import validate_entries, validate_source
 from .files import file_sha256, write_json
 from .ocr_service import PROJECT, WORK, shared_path
 
@@ -11,9 +12,8 @@ def source_key(source: dict) -> tuple:
     return source["file"], source.get("page"), source["row"], source["column"]
 
 
-def audit_cards(cards: list[Card]) -> None:
-    entries = json.loads(CATALOG.read_text(encoding="utf-8"))
-    validate_catalog(CATALOG, ASSETS)
+def audit_cards(cards: list[Card], entries: list, assets: Path) -> None:
+    validate_entries(entries, assets)
     known = {source_key(card.source): card for card in cards}
     scanned_fronts = {key for key, card in known.items() if not card.rear}
     included_fronts = set()
@@ -22,15 +22,10 @@ def audit_cards(cards: list[Card]) -> None:
     sources = {}
     instructions = {}
     for entry in entries:
-        image = ASSETS / entry["image"]
-        if upload := entry.get("uploaded_art"):
-            if file_sha256(image) != upload["sha256"]:
-                raise ValueError(f"{entry['id']}: uploaded artwork differs from the recorded file.")
-        if entry.get("added_in_editor"):
-            continue
+        image = assets / entry["image"]
         source = entry["source"]
         card = known[source_key(source)]
-        if source != card.source or (not upload and file_sha256(image) != file_sha256(card.image)):
+        if source != card.source or file_sha256(image) != file_sha256(card.image):
             raise ValueError(f"{entry['id']}: artwork or scan metadata disagrees with the cut.")
         if source["file"] not in sources:
             sources[source["file"]] = file_sha256(PROJECT / source["file"])
@@ -38,8 +33,7 @@ def audit_cards(cards: list[Card]) -> None:
             raise ValueError(f"{entry['id']}: the source file changed after the cut.")
         if entry["face"] != "awers":
             continue
-        classification = entry.get("classification_origin", entry)
-        kind = f'{classification["set"]}.{classification["type"]}'
+        kind = f'{entry["set"]}.{entry["type"]}'
         for copy in [source, *entry.get("copies", [])]:
             validate_source(copy)
             key = source_key(copy)
@@ -49,7 +43,7 @@ def audit_cards(cards: list[Card]) -> None:
             counts[kind] += 1
         if not entry["back_id"]:
             missing_backs.append(entry["id"])
-            if classification["type"] != "upior":
+            if entry["type"] != "upior":
                 raise ValueError(f"{entry['id']}: missing a back outside the known Upiór gap.")
         title_file = entry["ocr"].get("title")
         if not title_file:

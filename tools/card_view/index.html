@@ -6,16 +6,36 @@
   <title>Katalog · Magiczny Miecz</title>
   <link rel="stylesheet" href="/style.css">
   <script type="module" src="/app.js"></script>
+  <script type="module" src="/desktop.js"></script>
 </head>
 <body>
   <header class="topbar">
-    <div class="brand-mark" aria-hidden="true">✦</div>
-    <div><p class="brand">Magiczny Miecz</p><h1>Katalog</h1></div>
+    <div class="catalog-brand">
+      <span class="brand-mark" aria-hidden="true">✦</span>
+      <div><p class="brand">Magiczny Miecz</p><h1>Katalog</h1></div>
+    </div>
     <nav class="catalog-nav" aria-label="Katalog zasobów">
-      <button type="button" id="show-cards" aria-controls="cards-view" aria-pressed="true">Karty</button>
-      <button type="button" id="show-boards" aria-controls="boards-view" aria-pressed="false">Plansze</button>
-      <a id="show-backs" href="/?view=rewersy" aria-controls="backs-view">Rewersy</a>
+      <button type="button" id="show-cards" data-symbol="cards" aria-controls="cards-view" aria-pressed="true">Karty</button>
+      <button type="button" id="show-boards" data-symbol="boards" aria-controls="boards-view" aria-pressed="false">Plansze</button>
+      <a id="show-backs" data-symbol="backs" href="/?view=rewersy" aria-controls="backs-view">Rewersy</a>
     </nav>
+    <section class="catalog-versions" aria-label="Wersje katalogu">
+      <div class="version-picker">
+        <label for="catalog-version">Wersja</label>
+        <select id="catalog-version" disabled></select>
+      </div>
+      <div class="version-tools" role="group" aria-label="Zarządzanie wersją">
+        <button type="button" id="catalog-refresh" data-icon="refresh" aria-label="Odśwież listę wersji">Odśwież listę wersji</button>
+        <label class="catalog-main" data-tooltip="Wersja główna · chroniona przed usunięciem">
+          <input type="checkbox" id="catalog-main" disabled>
+          <span data-symbol="star" aria-hidden="true"></span>
+          <span class="visually-hidden">Wersja główna</span>
+        </label>
+        <button type="button" id="catalog-delete" data-icon="trash" aria-label="Usuń wersję" disabled>Usuń</button>
+      </div>
+      <button type="button" id="catalog-export" data-symbol="export" title="Eksportuj zapisane dane wybranej wersji" disabled>Eksportuj do Godota</button>
+      <span id="catalog-message" role="status"></span>
+    </section>
   </header>
   <main>
   <section id="cards-view" class="layout" aria-label="Karty">
@@ -51,20 +71,20 @@
           <div>
             <div id="metadata" class="metadata"></div>
             <h2 id="card-title"></h2>
-            <button type="button" id="jump-to-card-data">Przejdź do danych karty ↓</button>
+            <button type="button" id="jump-to-card-data" data-icon="down" aria-label="Przejdź do danych karty">Przejdź do danych karty ↓</button>
           </div>
           <div class="review-control">
             <span id="status" class="status"></span>
             <div id="review-actions" class="review-actions" aria-label="Zmień status karty">
-              <button type="button" data-review="approved">Zatwierdź</button>
-              <button type="button" data-review="invalid">Oznacz jako błędną</button>
-              <button type="button" data-review="pending">Wróć do weryfikacji</button>
+              <button type="button" data-icon="check" data-review="approved">Zatwierdź</button>
+              <button type="button" data-icon="warning" data-review="invalid">Oznacz jako błędną</button>
+              <button type="button" data-icon="undo" data-review="pending">Wróć do weryfikacji</button>
             </div>
             <span id="review-message" role="status"></span>
           </div>
         </div>
         <div class="detail-grid">
-          <section aria-label="Grafika karty">
+          <section class="art-panel" aria-label="Grafika karty">
             <nav class="faces" aria-label="Widok grafiki">
               <button type="button" id="art-view" aria-pressed="true">Grafiki</button>
               <button type="button" id="sheet-view" aria-pressed="false">Arkusze</button>
@@ -118,6 +138,7 @@
             </details>
             <p id="record-id"></p>
           </section>
+          <section id="card-mechanics" class="mechanic-panel" aria-label="Mechaniki karty"></section>
         </div>
       </article>
     </section>
@@ -134,9 +155,9 @@
         <div id="board-map-controls" class="board-map-controls" hidden>
           <span id="board-edit-context"></span>
           <div class="map-zoom" role="group" aria-label="Powiększenie planszy">
-            <button class="icon-button" type="button" id="board-zoom-out" aria-label="Oddal planszę" title="Oddal planszę">−</button>
+            <button class="icon-button" type="button" id="board-zoom-out" data-icon="zoomOut" aria-label="Oddal planszę" title="Oddal planszę">−</button>
             <button type="button" id="board-zoom-reset" aria-label="Przywróć powiększenie planszy do 100%" title="Przywróć 100%">100%</button>
-            <button class="icon-button" type="button" id="board-zoom-in" aria-label="Przybliż planszę" title="Przybliż planszę">+</button>
+            <button class="icon-button" type="button" id="board-zoom-in" data-icon="zoomIn" aria-label="Przybliż planszę" title="Przybliż planszę">+</button>
           </div>
         </div>
         <div id="board-scroll" class="board-scroll">
@@ -158,13 +179,13 @@
             <div class="tool-instructions">
               <strong id="shape-tool-name"></strong>
               <p id="shape-help"></p>
-              <button type="button" id="close-polygon" hidden>Zamknij wielokąt</button>
+              <button type="button" id="close-polygon" data-icon="polygon" hidden>Zamknij wielokąt</button>
             </div>
             <div class="shape-size">
               <div><strong>Rozmiar obrysu</strong><small>Kółko myszy nad obrysem</small></div>
               <div class="map-zoom" role="group" aria-label="Rozmiar obrysu">
-                <button class="icon-button" type="button" id="shape-smaller" aria-label="Zmniejsz obrys" title="Zmniejsz obrys">−</button>
-                <button class="icon-button" type="button" id="shape-larger" aria-label="Powiększ obrys" title="Powiększ obrys">+</button>
+                <button class="icon-button" type="button" id="shape-smaller" data-icon="minus" aria-label="Zmniejsz obrys" title="Zmniejsz obrys">−</button>
+                <button class="icon-button" type="button" id="shape-larger" data-icon="add" aria-label="Powiększ obrys" title="Powiększ obrys">+</button>
               </div>
             </div>
           </div>
@@ -195,13 +216,13 @@
               </div>
               <div class="board-edit-buttons">
                 <button id="route-apply" type="submit">Dodaj trasę</button>
-                <button id="route-new" type="button" hidden>Nowa trasa</button>
+                <button id="route-new" data-icon="add" type="button" hidden>Nowa trasa</button>
               </div>
             </form>
           </div>
           <p id="board-editor-status" class="editor-feedback" role="status"></p>
           <div class="board-edit-buttons edit-footer">
-            <button type="button" id="board-undo">Cofnij</button>
+            <button type="button" id="board-undo" data-icon="undo">Cofnij</button>
             <button type="button" id="board-cancel">Anuluj</button>
             <button type="button" id="board-save" class="primary-edit">Zapisz</button>
           </div>
@@ -211,16 +232,16 @@
         <div class="field-review">
           <span id="field-status" class="status"></span>
           <div id="field-review-actions" class="review-actions" aria-label="Zmień status pola">
-            <button type="button" data-review="approved">Zatwierdź</button>
-            <button type="button" data-review="invalid">Oznacz jako błędne</button>
-            <button type="button" data-review="pending">Wróć do weryfikacji</button>
+            <button type="button" data-icon="check" data-review="approved">Zatwierdź</button>
+            <button type="button" data-icon="warning" data-review="invalid">Oznacz jako błędne</button>
+            <button type="button" data-icon="undo" data-review="pending">Wróć do weryfikacji</button>
           </div>
           <span id="field-review-message" role="status"></span>
         </div>
         <section aria-labelledby="field-preview-title">
           <div class="field-section-heading">
             <h3 id="field-preview-title">Wycinek pola</h3>
-            <button type="button" id="edit-shape">Edytuj obrys</button>
+            <button type="button" id="edit-shape" data-icon="shape">Edytuj obrys</button>
           </div>
           <a id="field-preview" class="field-preview art-link" target="_blank" rel="noopener"
              aria-label="Otwórz wycinek pola w pełnym rozmiarze">
@@ -244,7 +265,7 @@
         <section class="field-links">
           <div class="field-section-heading">
             <h3>Następne pola ruchu</h3>
-            <button type="button" id="edit-routes">Edytuj trasy</button>
+            <button type="button" id="edit-routes" data-icon="routes">Edytuj trasy</button>
           </div>
           <ul id="field-links"></ul>
           <p id="field-no-moves" hidden>Tu kończy się trasa zwykłego ruchu.</p>
@@ -256,13 +277,13 @@
         <p id="field-id" class="metadata"></p>
         </div>
       </article>
+      <section id="field-mechanics" class="mechanic-panel" aria-label="Mechaniki pola"></section>
     </div>
   </section>
-  <section id="backs-view" class="workspace backs-workspace" aria-labelledby="bulk-title" hidden>
+  <section id="backs-view" class="backs-workspace" aria-labelledby="bulk-title" hidden>
     <h2 id="bulk-title">Masowa podmiana rewersów</h2>
     <form id="bulk-form">
-      <fieldset id="bulk-filters" class="bulk-filters">
-        <legend>Filtruj karty</legend>
+      <fieldset id="bulk-filters" class="bulk-filters" aria-label="Filtry kart">
         <label>Szukaj karty <input id="bulk-query" type="search" placeholder="Nazwa lub treść"></label>
         <label>Zestaw <select id="bulk-set"><option value="">Wszystkie zestawy</option></select></label>
         <label class="conditional-filter">Kategoria <select id="bulk-category"><option value="">Wszystkie kategorie</option></select></label>
@@ -277,24 +298,57 @@
         </label>
       </fieldset>
       <div class="bulk-grid">
-        <section class="editor bulk-targets" aria-labelledby="bulk-targets-title">
-          <h3 id="bulk-targets-title">Karty do podmiany</h3>
-          <div class="bulk-selection-actions">
-            <button type="button" id="bulk-select-results" disabled>Zaznacz wyniki</button>
-            <button type="button" id="bulk-clear-selection" disabled>Odznacz wszystkie</button>
+        <section class="bulk-targets bulk-panel" aria-labelledby="bulk-targets-title">
+          <header class="bulk-panel-header">
+            <div>
+              <h3 id="bulk-targets-title">Karty do podmiany</h3>
+              <p id="bulk-results">Wczytywanie katalogu…</p>
+            </div>
+            <div class="bulk-selection-actions" aria-label="Zaznaczenie kart" role="group">
+              <button type="button" id="bulk-select-results" data-icon="selectAll" disabled>Zaznacz wyniki</button>
+              <button type="button" id="bulk-clear-selection" data-icon="clearSelection" disabled>Odznacz wszystkie</button>
+            </div>
+          </header>
+          <div class="bulk-gallery">
+            <p id="bulk-empty" hidden>Brak kart pasujących do filtrów.</p>
+            <ul id="bulk-cards" aria-label="Wyniki filtrowania kart"></ul>
           </div>
-          <output id="bulk-count" aria-live="polite">Wczytywanie katalogu…</output>
-          <ul id="bulk-cards" aria-label="Wyniki filtrowania kart"></ul>
         </section>
-        <section class="editor bulk-upload" aria-labelledby="bulk-upload-title">
-          <h3 id="bulk-upload-title">Grafika rewersu</h3>
-          <div class="bulk-previews">
-            <figure id="bulk-current" hidden><figcaption>Obecny rewers</figcaption><img alt="Obecny rewers wybranych kart"></figure>
-            <figure id="bulk-preview" hidden><figcaption>Nowy rewers</figcaption><img alt="Podgląd wybranego pliku"></figure>
+        <section class="bulk-upload bulk-panel" aria-labelledby="bulk-upload-title">
+          <header class="bulk-panel-header">
+            <h3 id="bulk-upload-title">Grafika rewersu</h3>
+            <output id="bulk-count" aria-live="polite">Wybrano 0</output>
+          </header>
+          <div class="bulk-upload-body">
+            <div class="bulk-previews">
+              <figure id="bulk-current">
+                <figcaption>Obecny rewers</figcaption>
+                <div class="bulk-preview-stage">
+                  <img alt="Obecny rewers wybranych kart" hidden>
+                  <p class="bulk-placeholder"><span data-symbol="backs"></span><span id="bulk-current-state">Zaznacz karty</span></p>
+                </div>
+              </figure>
+              <figure id="bulk-preview">
+                <figcaption>Nowy rewers</figcaption>
+                <div class="bulk-preview-stage">
+                  <img alt="Podgląd nowego rewersu" hidden>
+                  <p class="bulk-placeholder"><span data-symbol="image"></span><span id="bulk-preview-state" role="status">Wybierz plik</span></p>
+                </div>
+              </figure>
+            </div>
+            <div class="bulk-file-row">
+              <label class="bulk-file-picker">
+                <span data-symbol="upload"></span>
+                <span><strong id="bulk-file-label">Wybierz grafikę</strong><small id="bulk-filename">PNG, JPEG lub WebP</small></span>
+                <input id="bulk-file" type="file" accept="image/png,image/jpeg,image/webp" aria-label="Wybierz grafikę" aria-describedby="bulk-filename" required>
+              </label>
+              <button id="bulk-remove-file" type="button" data-icon="cancel" hidden>Usuń wybrany plik</button>
+            </div>
           </div>
-          <label>Nowy plik <input id="bulk-file" type="file" accept="image/png,image/jpeg,image/webp" required></label>
-          <button type="submit" id="bulk-save" disabled>Podmień rewersy</button>
-          <span id="bulk-message" role="status"></span>
+          <footer class="bulk-footer">
+            <span id="bulk-message" role="status"></span>
+            <button type="submit" id="bulk-save" disabled>Podmień rewersy</button>
+          </footer>
         </section>
       </div>
     </form>

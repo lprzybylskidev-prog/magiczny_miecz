@@ -3,7 +3,7 @@
 - [x] 1. [Środowisko pracy](#1-środowisko-pracy)
 - [x] 2. [Grafiki kart, OCR i katalog JSON](#2-grafiki-kart-ocr-i-katalog-json)
 - [x] 3. [Plansze i definicje pól](#3-plansze-i-definicje-pól)
-- [ ] 4. [Katalog mechanik i zasad](#4-katalog-mechanik-i-zasad)
+- [x] 4. [Katalog mechanik i zasad](#4-katalog-mechanik-i-zasad)
 - [ ] 5. [Pierwsza grywalna partia lokalna](#5-pierwsza-grywalna-partia-lokalna)
 - [ ] 6. [Tryb deweloperski](#6-tryb-deweloperski)
 - [ ] 7. [Zapis i wznawianie partii](#7-zapis-i-wznawianie-partii)
@@ -14,7 +14,7 @@
 - [ ] 12. [Gra przez internet](#12-gra-przez-internet)
 - [ ] 13. [Integracja ze Steamem](#13-integracja-ze-steamem)
 
-Środowisko pracy, katalog kart i plansze zostały sprawdzone. Kolejny etap obejmuje katalog mechanik i zasad. Odhaczamy zadania po sprawdzeniu wyniku. Przy rozpoczynaniu etapu rozwijamy jego podpunkty w miarę poznawania zależności i zakresu. [Spis dokumentacji](README.md) prowadzi do obowiązujących ustaleń, rejestru decyzji i dziennika prac.
+Sprawdzono środowisko pracy, katalogi kart i plansz oraz pierwszą wersję banku mechanik. Kolejny etap obejmuje pierwszą grywalną partię lokalną. Odhaczamy zadania po sprawdzeniu wyniku. [Spis dokumentacji](README.md) prowadzi do obowiązujących ustaleń, rejestru decyzji i dziennika prac.
 
 ## 1. Środowisko pracy
 
@@ -105,15 +105,52 @@ Sprawdzono pięć plansz i wszystkie 166 pól. Każde pole można kliknąć, prz
 
 ## 4. Katalog mechanik i zasad
 
-- [ ] Zestawić instrukcje oraz opisy kart, pól i zdolności postaci ze wskazaniem źródła każdego przypadku.
-  - [ ] Przeanalizować przeprawy, warunkowe skróty, wyniki akcji na polach i przejścia między planszami, w tym przejścia za pomocą kart. Skorzystać z [zebranych źródeł](../tools/data/board_mechanic_sources.json).
-- [ ] Spisać momenty uruchomienia, warunki, cele, wybory, skutki i parametry. Połączyć powtarzające się zachowania w mechaniki wielokrotnego użytku.
-- [ ] Opisać przebieg tury, kolejność efektów, czas ich trwania i rozstrzyganie konfliktów. Sprawdzić przypadki, w których efekty uruchamiają kolejne efekty.
-- [ ] Zebrać niejednoznaczne przypadki i uzgodnić decyzje, zanim trafią do obowiązujących zasad.
-- [ ] Wskazać minimalny zestaw mechanik potrzebny do etapu 5 i przygotować przykłady do późniejszej weryfikacji.
-- [ ] Pokazać w przeglądarce mechaniki przypisane do kart i pól. Sprawdzić odczyt powiązań ze wspólnego katalogu.
+- [x] Przebudować parametry i warunki pod silnik. Sprawdzić migrację wszystkich przypisań, eksport całych rekordów oraz zależne kontrolki i zapis Kuglarza w przeglądarce.
 
-Wynikiem etapu jest opis mechanik i interakcji. Implementacja zaczyna się w etapie 5. [Ustalenia o rozgrywce](ROZGRYWKA.md)
+- [x] Opracować przypisania z przeglądu pełnej bazy i sprawdzić edycję tabel rzutu, premii warunkowych oraz przypadki wymagające korekty.
+
+- [x] Zestawić instrukcje z opisami kart i pól oraz zachować powiązania z materiałem źródłowym.
+  - [x] Odczytać lokalnym OCR-em wszystkie strony instrukcji podstawki i dodatków oraz tabele Jaskini. Sprawdzić komplet stron, sumy źródeł, parametry OCR i miejsca wymagające korekty.
+  - [x] Zapisać w [opracowaniu zasad](ZASADY_ZRODLOWE.md) odsyłacze do stron PDF i oznaczyć rozbieżności przed wykorzystaniem ich w banku mechanik.
+  - [x] Zweryfikować cztery rozbieżności dotyczące Przeprawy, limitu zaklęć, kart o równym numerze i kolejnych przeniesień. Porównać skany, przykładowe dane i odpowiedzi społeczności oraz [opisać propozycje wymagające decyzji](ZASADY_ZRODLOWE.md#weryfikacja-rozbieżności).
+  - [x] Przeanalizować przeprawy, warunkowe skróty, wyniki akcji na polach i przejścia między planszami, w tym przejścia za pomocą kart. Skorzystać z [zebranych źródeł](../tools/data/board_mechanic_sources.json).
+- [x] Przygotować wielokrotnego użytku definicje mechanik, parametry i format przypisań z momentem uruchomienia i warunkiem.
+  - [x] Zapisać każdą mechanikę w osobnym JSON-ie z nazwą kodową, polskim opisem oraz typami i ograniczeniami parametrów. Sprawdzić zgodność nazw, wartości i odwołań.
+  - [x] Zapisać odczytane akcje pod identyfikatorami kart i pól. Sprawdzić obie wartości złota, przedmioty obronne, premie zależne od przeciwnika, wybór nagrody i rzuty z kolejnymi tabelami.
+  - [x] Sprawdzić odwołania, edycję zakresów i wariantów, odczyt po odświeżeniu oraz konflikt zapisu.
+- [x] Opisać przebieg tury, kolejność i czas efektów. Przeanalizować kolejne przeniesienia oraz zebrać otwarte przypadki wymagające uzgodnienia przed implementacją.
+- [x] Wskazać minimalny zestaw mechanik potrzebny do etapu 5 i przygotować przykłady do późniejszej weryfikacji.
+- [x] Pokazać w przeglądarce mechaniki przypisane do kart i pól. Sprawdzić odczyt powiązań ze wspólnego katalogu.
+  - [x] Pokazać opisy i parametry mechanik w edytorze kart i pól. Sprawdzić dodawanie, podmianę, odpinanie i zapis parametrów wybranego przypisania.
+
+- [x] Porównać trzy odczyty OCR sześciu niejasnych pól, sprawdzić tabele po odbudowie plansz i uzupełnić warunkowe skutki ekwipunku oraz kart Grodu.
+
+Bank obejmuje 71 definicji, 1661 przypisań na 647 kartach oraz 744 na 166 polach, razem z akcjami wewnątrz tabel i wyborów. Przejrzano także kartę Charakter, która służy do oznaczenia natury. Po migracji ocen eksport strukturalny obejmuje 277 kart i 104 pola. Raport wskazuje braki przy pozostałych wpisach. [Format i przypadki do korekty](ROZGRYWKA.md#wspólne-mechaniki-i-interakcje) · [Obsługa banku](NARZEDZIA.md#bank-i-przypisania-mechanik)
+
+### Uzupełnienie — wygodny edytor na komputer
+
+- [x] Rozdzielić podgląd, dane i mechaniki na panele wykorzystujące całe okno, z niezależnym przewijaniem i regulacją szerokości.
+- [x] Uporządkować listę mechanik, udostępnić zwijanie przypisań i stale widoczne akcje zapisu.
+- [x] Sprawdzić w Chromium karty, postacie, plansze, rewersy, edytory obrysów i tras oraz zapis zagnieżdżonych mechanik na kopii danych przy rozdzielczościach komputerowych.
+
+### Uzupełnienie — wersje katalogu i ocena mechanik
+
+- [x] Przenieść obecne dane do chronionej wersji SQLite. Porównać identyfikatory, treści, powiązania i sumy grafik z katalogiem wyjściowym.
+- [x] Zapisywać kolejne importy jako osobne wersje. Sprawdzić dwa importy, izolację zapisanych korekt i eksport JSON wybranej wersji do Godota.
+- [x] Dodać w edytorze przełączanie, oznaczanie i usuwanie wersji. Sprawdzić ochronę kilku wersji i zapis z dwóch otwartych widoków.
+- [x] Zastąpić notatki trzema ocenami akcji, także w wariantach. Sprawdzić migrację, zapis, filtrowanie eksportu reguł i czytelność formularza w Chromium.
+
+### Uzupełnienie — czytelność formularzy i nawigacji
+
+- [x] Uporządkować odstępy i separatory mechanik. Sprawdzić kilka warunków, parametry i zagnieżdżone akcje w szerokim i wąskim panelu.
+- [x] Przejrzeć przyciski w całym edytorze, ujednolicić ikony i podpowiedzi oraz poprawić górny pasek. Sprawdzić karty, plansze, rewersy i wersje w Chromium, także za pomocą klawiatury.
+- [x] Dodać odrzucanie szkicu mechanik. Sprawdzić przywrócenie kolejności, statusu zagnieżdżonej akcji i warunków oraz kolejny zapis.
+
+### Uzupełnienie — widok masowej podmiany rewersów
+
+- [x] Przebudować wybór kart i podgląd rewersów. Sprawdzić układ przy szerokościach 1180, 1440 i 2560 px oraz pusty widok i różne rewersy.
+- [x] Sprawdzić filtrowanie, wybór klawiaturą, podgląd pliku, zapis na kopii katalogu i zachowanie pozostałych kart.
+- [x] Po pierwszym zaznaczeniu zawęzić wyniki do wspólnego rewersu. Sprawdzić odblokowanie listy, karty bez rewersu i zaznaczanie grupowe.
 
 ## 5. Pierwsza grywalna partia lokalna
 

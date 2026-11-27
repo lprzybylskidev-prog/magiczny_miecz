@@ -152,3 +152,71 @@ Dopisujemy wpis po istotnej zmianie lub zakończeniu części etapu. Wpis obejmu
 
 - Zakładka „Rewersy” używa miniatur, opisów i oznaczeń statusu z listy kart. Można zaznaczać pojedyncze wiersze, zaznaczyć wyniki albo wyczyścić zaznaczenie. Licznik pokazuje liczbę wybranych kart na tle wyników. [Obsługa zakładki](NARZEDZIA.md#masowa-podmiana-rewersów)
 - W Chromium na kopii katalogu sprawdzono wybór myszą i klawiaturą, zaznaczenie wyników, odznaczanie, zmianę filtrów i ekran o szerokości 390 px. Porównanie katalogu przed i po zapisie potwierdziło zmianę rewersów dokładnie dwóch zaznaczonych Upiorów spośród pięciu widocznych kart.
+
+## 26 listopada 2026 — instrukcje źródłowe do katalogu mechanik
+
+- Odczytano pięć instrukcji i dwie tabele Jaskini lokalną usługą OCR. Sprawdzono 40 pełnych stron i 11 dodatkowych kadrów względem numeracji PDF, SHA-256 wejść i konfiguracji polskiego modelu Tesseracta. Pierwsze strony instrukcji dały pusty lub śmieciowy odczyt. Dodatkowe kadry uzupełniły opis remisu na Moście, parametry Bestii i ostatni wynik rzutu na Ołtarzu Ofiarnym. Surowe dane, logi i `audit.json` zapisano w `asset_sources/pliki_robocze/instruction_ocr/`. [Procedura OCR](../.agents/skills/magiczny-miecz-ocr/SKILL.md#instrukcje-i-tabele-zasad)
+- Zapisano opracowanie zasad podstawki i dodatków oraz sprawdzono 60 odsyłaczy, w tym zakresy wskazanych stron PDF. Otwarte pozostają między innymi rozbieżne zasady Przeprawy i progi w tabeli limitu zaklęć. Plan etapu 4 obejmuje teraz osobne JSON-y mechanik, automatyczne propozycje przypisań i edycję ich parametrów. [Zasady źródłowe](ZASADY_ZRODLOWE.md) · [Plan etapu 4](PLAN.md#4-katalog-mechanik-i-zasad)
+
+## 26 listopada 2026 — sprawdzenie rozbieżności w zasadach
+
+- Lokalny OCR 12 komórek z tabeli §2.6 potwierdził drukowany limit 3 przy Magii 5. Przykład w tej samej instrukcji podaje 2. Sprawdzono sumy źródła i kadrów oraz 71 odsyłaczy lokalnych. Odczyty i raport `spell_limit_review.json` zapisano przy OCR strony 5 podstawki. [Limit posiadanych zaklęć](ZASADY_ZRODLOWE.md#limit-posiadanych-zaklęć)
+- Zestawiono planszę i instrukcję Grodu z interpretacjami społeczności. Porównano kolejność kart na przykładzie Magicznej Tablicy i Przesilenia oraz sprawdzono różne skutki przeniesień. Propozycje zasad dla przypadków bez potwierdzonego rozstrzygnięcia pozostają otwarte. [Weryfikacja rozbieżności](ZASADY_ZRODLOWE.md#weryfikacja-rozbieżności)
+
+## 26 listopada 2026 — przerwa po przeglądzie zasad
+
+- Na prośbę właściciela wstrzymano etap 4 po sprawdzeniu instrukcji i rozbieżności. Analiza przypisań, bank mechanik i edytor pozostają na liście do wznowienia. [Plan etapu 4](PLAN.md#4-katalog-mechanik-i-zasad)
+
+## 26 listopada 2026 — bank mechanik i przypisań
+
+- Zamknięto etap 4 w zakresie pierwszej wersji banku. Dodano 32 osobne definicje i wygenerowano 687 roboczych propozycji dla 331 kart i 145 pól. Raport obejmuje wszystkie 648 kart i 166 pól, wskazuje dwa puste opisy oraz zachowuje fragmenty do sprawdzenia. Sprawdzono także 117 połączeń i 10 przejść o dynamicznym źródle lub celu z materiałów etapu 3. [Plan etapu 4](PLAN.md#4-katalog-mechanik-i-zasad) · [Format i minimum prototypu](ROZGRYWKA.md#wspólne-mechaniki-i-interakcje)
+- W Chromium na kopii sprawdzono wiele przypisań, propozycje, podmianę mechaniki, edycję i kolejność parametrów, usuwanie, konflikty, odświeżenie po korekcie opisu i widok pola przy 390 px. Odbudowa kopii obu katalogów zachowała plik przypisań bajt w bajt. Audyty uzgodniły 797 wpisów kart z 819 wycinkami oraz 166 pól z 288 połączeniami zwykłego ruchu. Sprawdzenie Godota zwróciło `BOOTSTRAP_READY`. Na porcie 8765 działa zaktualizowany edytor. [Obsługa banku](NARZEDZIA.md#bank-i-przypisania-mechanik)
+
+## 26 listopada 2026 — automatyczny zapis przypisań
+
+- Zapisano 199 przypisań dla 113 kart, w tym siedmiu postaci, oraz 84 pól. Uzupełniono między innymi parametry starć z metadanych, podstawowe dobieranie z właściwej talii, rzuty i wybrane skutki. W przypadku Ołtarza Ofiarnego zapisano rzut, a skutek wyniku 6 pozostawiono do sprawdzenia z powodu różnicy między katalogiem pola a opracowaniem tabeli. Pełny raport ma 687 propozycji. [Obsługa banku](NARZEDZIA.md#bank-i-przypisania-mechanik)
+- Na kopii sprawdzono zachowanie zmienionego przypisania oraz pustej listy po usunięciu. Powtórny zapis pozostawił sumy plików kopii i głównego katalogu bez zmian. W Chromium sprawdzono obecność zapisanego mechanizmu na karcie i polu, w tym talię dodatku. Test Godota zwrócił `BOOTSTRAP_READY`.
+
+## 26 listopada 2026 — przegląd kart i pól oraz edycja wariantów
+
+- Opracowano przypisania do 647 kart i 166 pól. Charakter jest kartą pomocniczą. Regułę Wejścia do Labiryntu odtworzono z instrukcji. Bank ma 68 definicji. Usunięto generator przypisań, jego wzorce i warstwę propozycji. Audyt obejmuje 1605 akcji kart i 730 akcji pól wraz z wariantami. [Dane i otwarte przypadki](ROZGRYWKA.md#wspólne-mechaniki-i-interakcje)
+- W Chromium sprawdzono oba kroki wymiany karty na złoto, selektor przeciwnika Arondighta i podtyp Wilkołaka. Na kopii zapisano i ponownie otwarto zmianę ilości w Grocie, dodatkowy zakres oraz akcję w drugim rzucie Komnaty Jaskini. Zmiana głęboko zagnieżdżonej wartości zachowała sąsiednie wyniki. Sprawdzono też dodawanie i zmianę nazwy wariantu w Magicznych Wrotach przy 390 px, odrzucenie nakładających się zakresów oraz konflikt równoczesnej edycji. Test Godota zakończył się komunikatem `BOOTSTRAP_READY`. [Obsługa banku](NARZEDZIA.md#bank-i-przypisania-mechanik)
+
+## 26 listopada 2026 — odczyt niejasnych pól i dodatkowe efekty kart
+
+- Lokalny Tesseract 5.3.4 z modelem pol.traineddata odczytał sześć pól po trzy razy. Użyto progów 150, 200 i 110 oraz odpowiednio PSM 6, 11 i 4. Dla Wieży rozszerzono wycinek o 220 pikseli w dół. Wyniki z sumami skanów i wejść zapisano w katalogu roboczym `mechanics/field_ocr/`. Uzupełniono opisy i przypisania pól. W Osadzie wynik 2 pozostaje do rozstrzygnięcia. [Rozgrywka](ROZGRYWKA.md#wspólne-mechaniki-i-interakcje)
+- Dodano przyjmowanie misji, rozliczanie przewożonych przedmiotów przy utracie karty oraz tasowanie stosu. Uzupełniono m.in. skutki przegranych ataków dystansowych, koszt premii Najemnika, dodatkowe zdolności urzędów Grodu i konsekwencje niespłacenia kredytu. Audyt banku wykazał 71 definicji, 1659 akcji kart i 744 akcje pól, wliczając efekty wewnątrz wyborów i rzutów.
+
+## 26 listopada 2026 — przebudowa edytora na komputer
+
+- Usunięto ograniczenie szerokości i układ mobilny. Karty oraz plansze mają trzy panele: podgląd, dane i mechaniki, przewijane oddzielnie. Szerokości reguluje się przeciągnięciem separatorów lub klawiaturą; proporcje są zapamiętywane osobno dla kart i plansz. W edycji obrysu i tras mapa dostaje większą przestrzeń. [Obsługa paneli](NARZEDZIA.md#układ-edytora-na-komputerze)
+- Mechaniki mają zwijane, numerowane wpisy ze skrótem parametrów i warunków. Dodano rozwijanie i zwijanie wszystkich poziomów oraz stale widoczny pasek dodawania i zapisu z informacją o niezapisanych zmianach. Formularze tekstu i przypisań pozostają niezależne.
+- W lokalnym Chromium przez Playwright sprawdzono okna 1440×900, 1920×1080 i 2560×1440, zapis i ponowny odczyt parametru wewnątrz tabeli rzutu, zachowanie pozostałych wyników, dodawanie, podmianę typu, kolejność i odpinanie, zwijanie wszystkich poziomów oraz zmianę szerokości myszą, klawiaturą i po odświeżeniu. Sprawdzono zwykłą kartę, postać, arkusze, plansze, oba tryby edycji mapy i rewersy. Zmiany danych wykonywano wyłącznie na kopiach w `.cache/checks/desktop-editor/`.
+- Brakujące biblioteki systemowe lokalnego Chromium rozpakowano tymczasowo w `/tmp/mm-browser-deps/`; nie zmieniano obrazu środowiska. Audyt potwierdził 71 definicji i dotychczasową liczbę przypisań, a `bash scripts/check-game.sh` zakończył kompilację, import i start komunikatem `BOOTSTRAP_READY`. Zaktualizowano procedurę sprawdzenia w skillu środowiska. Serwer na porcie 8765 uruchomiono ponownie z nowym modułem paneli. Dalsza ocena ergonomii pozostaje do pracy właściciela na jego monitorze.
+
+## 26 listopada 2026 — edytor reguł i eksport danych dla gry
+
+- Przebudowano bank 71 mechanik i zmigrowano przypisania, łącznie z akcjami wewnątrz rzutów i wyborów. Zapis zawiera identyfikatory, liczby, flagi, warunki oraz zależności parametrów. Niejednoznaczne fragmenty zachowano przy akcjach jako materiał do opracowania. Na Kuglarzu rozpisano możliwość odmowy, wybór kierunku i liczby wymian oraz bezwarunkowe odłożenie karty. [Format danych](ROZGRYWKA.md#wspólne-mechaniki-i-interakcje)
+- Audyt objął 648 kart i 166 pól. W eksporcie wersji 1 znalazło się 145 kart i 83 pola. Porównano obecność każdego identyfikatora z listą braków w raporcie i sprawdzono identyczność danych po powtórnej migracji. Przy kolejnych pracach nad zawartością trzeba opracować pozostałe reguły i porównać ich działanie ze źródłami. [Polecenia](NARZEDZIA.md#bank-i-przypisania-mechanik)
+- W Chromium na kopii zapisano nowy koszt jednego kierunku u Kuglarza, porównano drugi wariant i odłożenie karty, połączono dwa warunki i odczytano je po odświeżeniu. Sprawdzono ukrywanie liczby kart i czasu działania. Na wschodnim wejściu na Most zmieniono okres obowiązywania ruchu z obszaru na trzy tury i oznaczono szkic. API odrzuciło nieaktywny parametr, tekst zamiast warunku oraz konflikt zapisu. Kompilacja, import i uruchomienie Godota zakończyły się komunikatem `BOOTSTRAP_READY`. Na porcie 8765 sprawdzono odczyt nowej reguły Kuglarza.
+
+## 27 listopada 2026 — wersje katalogu i ocena mechanik
+
+- Przeniesiono 797 wpisów kart, pięć plansz i 2405 akcji do chronionej wersji początkowej SQLite. Porównano wszystkie rekordy i sumy grafik z katalogiem wyjściowym. Usunięto tekstowe notatki akcji i kod przenoszący korekty przy imporcie. Zapisano 1668 akcji do weryfikacji i 737 błędnych z powodu wykrytych braków w regułach. Zgodność mechanik z treścią kart i instrukcji wymaga dalszego przeglądu. [Format i obsługa](NARZEDZIA.md#wersje-katalogu-i-eksport-do-godota)
+- Na kopii wykonano pełne importy kart i plansz. Audyt potwierdził 819 wycinków kart, 166 pól i 288 tras. Symulowana awaria audytu zachowała poprzednie wersje. Symulowana awaria zapisu drugiego pliku eksportu przywróciła dotychczasowe JSON-y. Sprawdzono też odfiltrowanie niekompletnych reguł i poprawny start edytora po usunięciu ostatniej wersji.
+- W Chromium przy 1440×900 i 2560×1440 sprawdzono zmianę nazwy i obrazu karty, zapis zagnieżdżonego statusu, konflikt drugiego okna, przełączanie, kilka wersji głównych, blokadę usunięcia, usunięcie zwykłej wersji i eksport dwóch wersji na kopii zasobów Godota. Kompilacja, import i start Godota zakończyły się komunikatem `BOOTSTRAP_READY`. Edytor na porcie 8765 otwiera chronioną wersję początkową.
+
+## 27 listopada 2026 — czytelność nawigacji i formularza mechanik
+
+- Uporządkowano górny pasek oraz sekcje uruchomienia, warunków, parametrów i wariantów. Akcje pomocnicze w kartach, planszach, rewersach i wersjach korzystają ze wspólnych ikon z podpowiedziami. Przycisk odrzucania szkicu przywraca ostatni zapis mechanik, w tym warunki, statusy i kolejność akcji. [Obsługa edytora](NARZEDZIA.md#układ-edytora-na-komputerze)
+- W Chromium sprawdzono górny pasek przy szerokościach 1180, 1440 i 2560 px, odstępy, strzałki kolejności, podpowiedzi myszą i klawiaturą oraz odrzucanie i zapis mechanik na kopii danych. Sprawdzono też przyciski grafik, obrysów, tras, ocen, rewersów i wersji. Godot zwrócił `BOOTSTRAP_READY`. Uruchomiono ponownie edytor na porcie 8765. Układ pozostaje do oceny na ekranie właściciela.
+
+## 27 listopada 2026 — układ masowej podmiany rewersów
+
+- Zastąpiono szeroką listę siatką awersów z osobnym przewijaniem. Panel grafiki pokazuje obok siebie obecny rewers i nowy plik, a przy mieszanym wyborze lub braku rewersów wyświetla stan zaznaczenia. Uporządkowano wybór pliku i przycisk zapisu. [Obsługa rewersów](NARZEDZIA.md#masowa-podmiana-rewersów)
+- W Chromium sprawdzono szerokości 1180, 1440 i 2560 px, filtry, wybór klawiaturą, podgląd różnych rewersów oraz reakcję na uszkodzony plik. Na kopii zapisano rewersy dwóch z pięciu Upiorów i porównano wszystkie wcześniejsze wpisy. Godot zakończył test startu komunikatem `BOOTSTRAP_READY`. Widok jest dostępny na porcie 8765 do oceny na monitorze właściciela.
+
+## 27 listopada 2026 — zawężanie według wspólnego rewersu
+
+- Pierwsze zaznaczenie w zakładce „Rewersy” zawęża bieżące wyniki do wspólnej grafiki albo kart bez rewersu. Odznaczenie wszystkich kart zwalnia to zawężenie. [Obsługa rewersów](NARZEDZIA.md#masowa-podmiana-rewersów)
+- W Chromium sprawdzono wybór klawiaturą, powrót do wyników po zmianie filtra i wyczyszczeniu wyboru, obie grupy oraz zapis dwóch zaznaczonych kart na kopii. Godot zwrócił `BOOTSTRAP_READY`.

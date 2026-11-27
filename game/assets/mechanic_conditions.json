@@ -1,0 +1,135 @@
+{
+  "resource_min": {
+    "name": "Postać posiada co najmniej",
+    "parameters": {
+      "resource": {
+        "type": "enum",
+        "label": "Zasób",
+        "options": {
+          "power": "Miecz",
+          "magic": "Magia",
+          "health": "Życie",
+          "gold": "Złoto",
+          "item": "Przedmiot",
+          "companion": "Przyjaciel",
+          "spell": "Zaklęcie"
+        },
+        "default": "power"
+      },
+      "amount": {
+        "type": "integer",
+        "label": "Wymagana liczba",
+        "default": 0,
+        "min": 0
+      }
+    }
+  },
+  "stat_below": {
+    "name": "Parametr postaci poniżej",
+    "parameters": {
+      "stat": {
+        "type": "enum",
+        "label": "Parametr",
+        "options": {
+          "power": "Miecz",
+          "magic": "Magia",
+          "health": "Życie"
+        },
+        "default": "power"
+      },
+      "amount": {
+        "type": "integer",
+        "label": "Próg",
+        "default": 0,
+        "min": 0
+      }
+    }
+  },
+  "combat_result": {
+    "name": "Wynik walki",
+    "parameters": {
+      "result": {
+        "type": "enum",
+        "label": "Wynik",
+        "options": {
+          "loss": "Porażka",
+          "win": "Zwycięstwo",
+          "draw": "Remis"
+        },
+        "default": "loss"
+      }
+    }
+  },
+  "in_combat": {
+    "name": "Podczas walki",
+    "parameters": {}
+  },
+  "owns_source": {
+    "name": "Postać posiada tę kartę",
+    "parameters": {}
+  },
+  "field_empty": {
+    "name": "Pole jest puste",
+    "parameters": {}
+  },
+  "alignment": {
+    "name": "Natura postaci",
+    "parameters": {
+      "alignment": {
+        "type": "enum",
+        "label": "Natura",
+        "options": {
+          "good": "Dobra",
+          "evil": "Zła",
+          "neutral": "Chaotyczna"
+        },
+        "default": "good"
+      }
+    }
+  },
+  "enemy_stat": {
+    "name": "Parametr walki przeciwnika",
+    "parameters": {
+      "stat": {
+        "type": "enum",
+        "label": "Parametr przeciwnika",
+        "options": {
+          "power": "Miecz",
+          "magic": "Magia"
+        },
+        "default": "power"
+      }
+    }
+  },
+  "at_field": {
+    "name": "Postać stoi na polu",
+    "parameters": {
+      "field": {
+        "type": "enum",
+        "label": "Pole planszy",
+        "default": "unresolved",
+        "options": {
+          "unresolved": "Do opracowania"
+        },
+        "catalog": "fields"
+      }
+    }
+  },
+  "board_available": {
+    "name": "Plansza uczestniczy w grze",
+    "parameters": {
+      "board": {
+        "type": "enum",
+        "label": "Plansza",
+        "default": "podstawka",
+        "options": {
+          "podstawka": "Magiczny Miecz",
+          "jaskinia": "Jaskinia",
+          "grod": "Gród",
+          "labirynt_magow": "Labirynt Magów",
+          "krypta_upiorow": "Krypta Upiorów"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "id": "transfer",
+  "name": "Przekaż zasób",
+  "description": "Przenosi zasób między wskazanymi uczestnikami.",
+  "parameters": {
+    "resource": {
+      "type": "enum",
+      "label": "Co przekazać",
+      "options": {
+        "unresolved": "Do opracowania",
+        "power": "Miecz",
+        "magic": "Magia",
+        "health": "Życie",
+        "gold": "Złoto",
+        "item": "Przedmiot",
+        "companion": "Przyjaciel",
+        "spell": "Zaklęcie",
+        "source_card": "Ta karta"
+      },
+      "default": "unresolved"
+    },
+    "amount": {
+      "label": "Ilość",
+      "type": "integer",
+      "default": 1,
+      "min": 1
+    },
+    "source": {
+      "type": "enum",
+      "label": "Od kogo",
+      "options": {
+        "unresolved": "Do opracowania",
+        "self": "Własny",
+        "owner": "Właściciel",
+        "caster": "Rzucający",
+        "chosen": "Wybrana postać",
+        "encountered": "Napotkana postać",
+        "defeated": "Pokonana postać",
+        "winner": "Zwycięzca"
+      },
+      "default": "unresolved"
+    },
+    "recipient": {
+      "type": "enum",
+      "label": "Komu",
+      "options": {
+        "unresolved": "Do opracowania",
+        "self": "Własny",
+        "owner": "Właściciel",
+        "caster": "Rzucający",
+        "chosen": "Wybrana postać",
+        "encountered": "Napotkana postać",
+        "defeated": "Pokonana postać",
+        "winner": "Zwycięzca"
+      },
+      "default": "unresolved"
+    }
+  }
+}

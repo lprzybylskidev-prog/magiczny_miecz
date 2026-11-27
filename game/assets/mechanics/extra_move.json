@@ -1,0 +1,13 @@
+{
+  "id": "extra_move",
+  "name": "Dodatkowy ruch",
+  "description": "Pozwala wykonać dodatkowy ruch.",
+  "parameters": {
+    "amount": {
+      "label": "Liczba ruchów",
+      "type": "integer",
+      "default": 1,
+      "min": 1
+    }
+  }
+}

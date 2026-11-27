@@ -1,0 +1,26 @@
+{
+  "id": "scale_stat",
+  "name": "Pomnóż wartość",
+  "description": "Mnoży wskazany parametr lub wynik rzutu.",
+  "parameters": {
+    "value": {
+      "type": "enum",
+      "label": "Wartość",
+      "options": {
+        "unresolved": "Do opracowania",
+        "power": "Miecz",
+        "magic": "Magia",
+        "health": "Życie",
+        "gold": "Złoto",
+        "movement_roll": "Wynik rzutu na ruch"
+      },
+      "default": "unresolved"
+    },
+    "factor": {
+      "label": "Mnożnik",
+      "type": "integer",
+      "default": 2,
+      "min": 1
+    }
+  }
+}

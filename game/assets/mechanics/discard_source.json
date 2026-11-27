@@ -1,0 +1,6 @@
+{
+  "id": "discard_source",
+  "name": "Odłóż tę kartę",
+  "description": "Odkłada rozpatrywaną kartę na stos kart użytych jej talii.",
+  "parameters": {}
+}

@@ -1,0 +1,30 @@
+{
+  "id": "replace_character",
+  "name": "Zmień kartę postaci",
+  "description": "Zastępuje kartę postaci i określa, które elementy stanu przechodzą na nową postać.",
+  "parameters": {
+    "character": {
+      "type": "enum",
+      "label": "Nowa postać",
+      "options": {
+        "unresolved": "Do opracowania",
+        "source_card": "Ta karta",
+        "drawn_card": "Dobrana karta",
+        "field_card": "Karta na polu",
+        "chosen_card": "Wybrana karta"
+      },
+      "default": "unresolved",
+      "catalog": "cards"
+    },
+    "retain": {
+      "type": "enum",
+      "label": "Zachowywane elementy",
+      "options": {
+        "unresolved": "Do opracowania",
+        "all": "Wszystkie punkty i stan posiadania poprzedniej postaci",
+        "nothing": "Nic"
+      },
+      "default": "unresolved"
+    }
+  }
+}

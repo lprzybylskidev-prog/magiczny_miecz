@@ -1,0 +1,34 @@
+{
+  "id": "exchange_card",
+  "name": "Wymień kartę",
+  "description": "Zastępuje oddawaną kartę określoną kartą ze wskazanego źródła.",
+  "parameters": {
+    "offer": {
+      "type": "enum",
+      "label": "Oddawana karta",
+      "options": {
+        "unresolved": "Do opracowania",
+        "source_card": "Ta karta",
+        "drawn_card": "Dobrana karta",
+        "field_card": "Karta na polu",
+        "chosen_card": "Wybrana karta"
+      },
+      "default": "unresolved",
+      "catalog": "cards"
+    },
+    "receive": {
+      "type": "enum",
+      "label": "Otrzymana karta",
+      "options": {
+        "unresolved": "Do opracowania",
+        "source_card": "Ta karta",
+        "drawn_card": "Dobrana karta",
+        "field_card": "Karta na polu",
+        "chosen_card": "Wybrana karta",
+        "next_card": "Następna z talii"
+      },
+      "default": "unresolved",
+      "catalog": "cards"
+    }
+  }
+}

@@ -1,21 +1,21 @@
+import hashlib
 import json
 import os
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
+from functools import cached_property
 from pathlib import Path
 
 from PIL import Image, ImageFilter, ImageOps, ImageStat
 
 from .files import file_sha256, write_json
 from .ocr_service import PROJECT, SOCKET_PATH, WORK, send_request
-from .sheets import SheetLayout
+from .sheets import SheetLayout, load_format_sizes
 
 
 DATA = Path(__file__).with_name("data")
 RULES = DATA / "card_sheets.json"
 IMPORT = WORK / "card_import"
-ASSETS = PROJECT / "game/assets"
-CATALOG = ASSETS / "cards.json"
 KINDS = dict(p="pion", c="postac", k="kredyt", d="zdarzenie", g="wyjety", s="kamien", a="charakter", m="specjalna")
 OCR_PROFILES = {
     "postac": (
@@ -56,18 +56,32 @@ class Sheet:
     layout: Path
     geometry: SheetLayout
 
-    @property
+    @cached_property
     def directory(self) -> Path:
-        return IMPORT / "cuts" / self.key
+        cache = IMPORT / "cuts" / self.key
+        if not cache.exists():
+            return cache
+        manifest = json.loads((cache / "manifest.json").read_text(encoding="utf-8"))
+        layout_digest = file_sha256(self.layout)
+        source_digest = file_sha256(self.geometry.source.path)
+        sizes = load_format_sizes(self.geometry.crops)
+        if (manifest["layout"]["sha256"] == layout_digest
+                and manifest["source"]["sha256"] == source_digest
+                and all(not crop.get("format") or tuple(crop.get("size", ())) == tuple(sizes.get(crop["format"], ()))
+                        for crop in manifest["crops"])):
+            return cache
+        fingerprint = hashlib.sha256(json.dumps([layout_digest, source_digest, sizes], sort_keys=True).encode())
+        return IMPORT / "cuts_by_source" / fingerprint.hexdigest() / self.key
+
+    @property
+    def ocr_directory(self) -> Path:
+        if self.directory.is_relative_to(IMPORT / "cuts"):
+            return IMPORT / "ocr" / self.key
+        return IMPORT / "ocr_by_source" / self.directory.relative_to(IMPORT / "cuts_by_source")
 
     def cut(self) -> None:
         if not self.directory.exists():
             self.geometry.cut(self.layout.relative_to(PROJECT), self.directory)
-        else:
-            manifest = json.loads((self.directory / "manifest.json").read_text(encoding="utf-8"))
-            if (manifest["layout"]["sha256"] != file_sha256(self.layout)
-                or manifest["source"]["sha256"] != file_sha256(self.geometry.source.path)):
-                raise ValueError(f"Use a fresh output for changed sheet geometry: {self.key}")
 
     def candidates(self):
         manifest = json.loads((self.directory / "manifest.json").read_text(encoding="utf-8"))
@@ -117,7 +131,7 @@ class Card:
 
     @property
     def raw_directory(self) -> Path:
-        return IMPORT / "ocr" / self.sheet.key / self.key
+        return self.sheet.ocr_directory / self.key
 
     def ocr(self, refresh: bool = False) -> None:
         if self.rear:

@@ -1,0 +1,36 @@
+{
+  "id": "combat",
+  "name": "Rozegraj starcie",
+  "description": "Opisuje starcie rozstrzygane wskazanym parametrem. Wartość 0 oznacza, że siłę trzeba ustalić podczas rozpatrywania.",
+  "parameters": {
+    "stat": {
+      "label": "Parametr walki",
+      "type": "enum",
+      "default": "power",
+      "options": {
+        "power": "Miecz",
+        "magic": "Magia"
+      }
+    },
+    "opponent": {
+      "type": "enum",
+      "label": "Przeciwnik",
+      "options": {
+        "unresolved": "Do opracowania",
+        "any_enemy": "Przeciwnik",
+        "demon": "Demon",
+        "beast": "Bestia",
+        "non_demon": "Przeciwnik poza Demonem",
+        "source_card": "Rozpatrywana karta"
+      },
+      "default": "unresolved",
+      "catalog": "cards"
+    },
+    "strength": {
+      "label": "Siła przeciwnika",
+      "type": "integer",
+      "default": 0,
+      "min": 0
+    }
+  }
+}

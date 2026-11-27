@@ -1,0 +1,6 @@
+{
+  "id": "restore_initial_health",
+  "name": "Przywróć początkowe Życie",
+  "description": "Przywraca wszystkie utracone punkty Życia do wartości startowej.",
+  "parameters": {}
+}

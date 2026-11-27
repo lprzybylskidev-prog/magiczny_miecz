@@ -1,0 +1,23 @@
+{
+  "id": "avoid_combat",
+  "name": "Wymiń przeciwnika",
+  "description": "Pozwala ominąć starcie, jeśli jest spełniony warunek przypisania.",
+  "parameters": {
+    "opponent": {
+      "type": "enum",
+      "label": "Typ przeciwnika",
+      "options": {
+        "unresolved": "Do opracowania",
+        "any_enemy": "Przeciwnik",
+        "demon": "Demon",
+        "beast": "Bestia",
+        "non_demon": "Przeciwnik poza Demonem",
+        "source_card": "Rozpatrywana karta",
+        "power_enemy": "Wróg o parametrze Miecz",
+        "magic_enemy": "Wróg o parametrze Magia"
+      },
+      "default": "unresolved",
+      "catalog": "cards"
+    }
+  }
+}

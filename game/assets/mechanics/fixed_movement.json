@@ -1,0 +1,93 @@
+{
+  "id": "fixed_movement",
+  "name": "Ustal prędkość ruchu",
+  "description": "Wyznacza liczbę pól pokonywanych w turze.",
+  "parameters": {
+    "steps": {
+      "label": "Pola na turę",
+      "type": "integer",
+      "default": 1,
+      "min": 1
+    },
+    "duration": {
+      "type": "enum",
+      "label": "Czas działania",
+      "options": {
+        "unresolved": "Do opracowania",
+        "this_combat": "Jedna walka",
+        "next_turn": "W następnej turze",
+        "while_owned": "Podczas posiadania karty",
+        "turns": "Określona liczba tur",
+        "in_area": "Podczas pobytu w obszarze",
+        "next_movement": "Następny ruch"
+      },
+      "default": "unresolved"
+    },
+    "turns": {
+      "type": "integer",
+      "label": "Liczba tur",
+      "default": 1,
+      "min": 1,
+      "when": {
+        "duration": "turns"
+      }
+    },
+    "target": {
+      "type": "enum",
+      "label": "Kogo dotyczy ruch",
+      "options": {
+        "self": "Rozpatrująca postać",
+        "chosen": "Wybrana postać",
+        "all": "Wszystkie postacie",
+        "board": "Postacie na wskazanej planszy",
+        "region": "Postacie w kręgu zdarzenia"
+      },
+      "default": "self"
+    },
+    "board": {
+      "type": "enum",
+      "label": "Plansza",
+      "options": {
+        "podstawka": "Magiczny Miecz",
+        "jaskinia": "Jaskinia",
+        "grod": "Gród",
+        "labirynt_magow": "Labirynt Magów",
+        "krypta_upiorow": "Krypta Upiorów"
+      },
+      "default": "podstawka",
+      "when": {
+        "target": "board"
+      }
+    },
+    "area": {
+      "type": "enum",
+      "label": "Obszar",
+      "options": {
+        "podstawka_gorny_krag": "Górny Krąg · Magiczny Miecz",
+        "podstawka_srodkowy_krag": "Środkowy Krąg · Magiczny Miecz",
+        "podstawka_dolny_krag": "Dolny Krąg · Magiczny Miecz",
+        "podstawka_kamienny_most": "Kamienny Most · Magiczny Miecz",
+        "jaskinia_jaskinia": "Jaskinia · Jaskinia",
+        "grod_grod": "Gród · Gród",
+        "labirynt_magow_labirynt_magow": "Labirynt Magów · Labirynt Magów",
+        "krypta_upiorow_krypta_upiorow": "Krypta Upiorów · Krypta Upiorów"
+      },
+      "default": "podstawka_gorny_krag",
+      "when": {
+        "duration": "in_area"
+      }
+    },
+    "start": {
+      "type": "enum",
+      "label": "Pierwsza liczona tura",
+      "options": {
+        "next": "Następna tura",
+        "current": "Bieżąca tura"
+      },
+      "default": "next",
+      "when": {
+        "duration": "turns"
+      }
+    }
+  }
+}

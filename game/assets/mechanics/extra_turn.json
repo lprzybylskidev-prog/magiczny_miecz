@@ -1,0 +1,13 @@
+{
+  "id": "extra_turn",
+  "name": "Przyznaj dodatkową turę",
+  "description": "Daje postaci dodatkową turę po zakończeniu aktualnej.",
+  "parameters": {
+    "turns": {
+      "label": "Liczba tur",
+      "type": "integer",
+      "default": 1,
+      "min": 1
+    }
+  }
+}

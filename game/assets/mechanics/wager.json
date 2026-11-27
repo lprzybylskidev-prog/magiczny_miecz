@@ -1,0 +1,32 @@
+{
+  "id": "wager",
+  "name": "Ustal stawkę gry",
+  "description": "Wskazuje minigrę oraz zasób rozliczany między jej uczestnikami.",
+  "parameters": {
+    "game": {
+      "type": "enum",
+      "label": "Gra",
+      "options": {
+        "unresolved": "Do opracowania",
+        "dragon_princess": "Smok i Księżniczka",
+        "sphinx": "Zagadka Sfinksa"
+      },
+      "default": "unresolved"
+    },
+    "resource": {
+      "type": "enum",
+      "label": "Stawka",
+      "options": {
+        "unresolved": "Do opracowania",
+        "power": "Miecz",
+        "magic": "Magia",
+        "health": "Życie",
+        "gold": "Złoto",
+        "item": "Przedmiot",
+        "companion": "Przyjaciel",
+        "spell": "Zaklęcie"
+      },
+      "default": "unresolved"
+    }
+  }
+}

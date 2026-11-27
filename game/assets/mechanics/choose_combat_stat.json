@@ -1,0 +1,6 @@
+{
+  "id": "choose_combat_stat",
+  "name": "Wybierz rodzaj walki",
+  "description": "Uprawniona postać wybiera między zwykłą walką a walką magiczną.",
+  "parameters": {}
+}

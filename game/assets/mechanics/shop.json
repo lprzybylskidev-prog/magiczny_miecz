@@ -1,0 +1,26 @@
+{
+  "id": "shop",
+  "name": "Kup towar",
+  "description": "Pozwala nabyć określony towar za podaną cenę w złocie.",
+  "parameters": {
+    "item": {
+      "type": "enum",
+      "label": "Towar",
+      "options": {
+        "unresolved": "Do opracowania",
+        "source_card": "Ta karta",
+        "drawn_card": "Dobrana karta",
+        "field_card": "Karta na polu",
+        "chosen_card": "Wybrana karta"
+      },
+      "default": "unresolved",
+      "catalog": "cards"
+    },
+    "price": {
+      "label": "Cena w złocie",
+      "type": "integer",
+      "default": 1,
+      "min": 0
+    }
+  }
+}

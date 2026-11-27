@@ -1,0 +1,32 @@
+{
+  "id": "duel_card",
+  "name": "Porównaj karty Smoka i Księżniczki",
+  "description": "Określa, z którymi kartami ta karta wygrywa w minigrze.",
+  "parameters": {
+    "dragon": {
+      "type": "boolean",
+      "label": "Smok",
+      "default": false
+    },
+    "princess": {
+      "type": "boolean",
+      "label": "Księżniczka",
+      "default": false
+    },
+    "love": {
+      "type": "boolean",
+      "label": "Miłość",
+      "default": false
+    },
+    "knight": {
+      "type": "boolean",
+      "label": "Rycerz",
+      "default": false
+    },
+    "death": {
+      "type": "boolean",
+      "label": "Śmierć",
+      "default": false
+    }
+  }
+}

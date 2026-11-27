@@ -1,0 +1,50 @@
+{
+  "id": "roll_dice",
+  "name": "Rzuć kośćmi",
+  "description": "Określa liczbę i rodzaj kości do rzutu, którego wynik może warunkować następne efekty.",
+  "parameters": {
+    "count": {
+      "label": "Liczba kości",
+      "type": "integer",
+      "default": 1,
+      "min": 1
+    },
+    "sides": {
+      "label": "Ściany kości",
+      "type": "integer",
+      "default": 6,
+      "min": 2
+    },
+    "adjustment": {
+      "type": "enum",
+      "label": "Korekta sumy oczek",
+      "default": "none",
+      "required": false,
+      "options": {
+        "none": "Bez korekty",
+        "add_power": "Dodaj Miecz",
+        "add_magic": "Dodaj Magię",
+        "subtract_power": "Odejmij Miecz",
+        "subtract_magic": "Odejmij Magię"
+      }
+    },
+    "unmatched": {
+      "type": "enum",
+      "label": "Skutek wyniku spoza tabeli",
+      "default": "unresolved",
+      "options": {
+        "unresolved": "Do opracowania",
+        "no_effect": "Brak efektu",
+        "clamp": "Ogranicz wynik do skrajnych wartości tabeli"
+      },
+      "when": {
+        "adjustment": [
+          "add_magic",
+          "subtract_magic",
+          "add_power",
+          "subtract_power"
+        ]
+      }
+    }
+  }
+}

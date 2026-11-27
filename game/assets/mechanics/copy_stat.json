@@ -1,0 +1,30 @@
+{
+  "id": "copy_stat",
+  "name": "Użyj wartości innego parametru",
+  "description": "Przenosi wartość źródłowego parametru do obliczenia siły lub premii.",
+  "parameters": {
+    "source": {
+      "type": "enum",
+      "label": "Wartość źródłowa",
+      "options": {
+        "unresolved": "Do opracowania",
+        "own_magic": "Własna Magia",
+        "enemy_power": "Miecz przeciwnika",
+        "caster_power": "Miecz rzucającego",
+        "caster_magic": "Magia rzucającego"
+      },
+      "default": "unresolved"
+    },
+    "use": {
+      "type": "enum",
+      "label": "Sposób użycia",
+      "options": {
+        "unresolved": "Do opracowania",
+        "replace_power": "Zastąp Miecz",
+        "replace_magic": "Zastąp Magię",
+        "add_enemy_stat": "Dodaj do odpowiedniego parametru wroga"
+      },
+      "default": "unresolved"
+    }
+  }
+}

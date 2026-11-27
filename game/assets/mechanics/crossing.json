@@ -1,0 +1,20 @@
+{
+  "id": "crossing",
+  "name": "Umożliw przejście",
+  "description": "Otwiera możliwość skorzystania z przejścia na wskazanej trasie.",
+  "parameters": {
+    "destination": {
+      "type": "enum",
+      "label": "Cel lub trasa",
+      "options": {
+        "unresolved": "Do opracowania",
+        "current_field": "Pole rozpatrującego",
+        "chosen_field": "Wybrane legalne pole",
+        "same_ring": "Dowolne pole tego kręgu",
+        "own_start": "Własny MGR"
+      },
+      "default": "unresolved",
+      "catalog": "fields"
+    }
+  }
+}

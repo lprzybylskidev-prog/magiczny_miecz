@@ -1,0 +1,6 @@
+{
+  "id": "choose_action",
+  "name": "Wybierz wariant",
+  "description": "Rozpatrujący wybiera jeden dostępny wariant i wykonuje jego akcje w zapisanej kolejności.",
+  "parameters": {}
+}

@@ -1,0 +1,6 @@
+{
+  "id": "eliminate",
+  "name": "Wyeliminuj postać",
+  "description": "Postać zostaje wyeliminowana na warunkach opisanych w źródle.",
+  "parameters": {}
+}

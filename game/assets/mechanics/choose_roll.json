@@ -1,0 +1,24 @@
+{
+  "id": "choose_roll",
+  "name": "Wybierz wynik rzutu",
+  "description": "Umożliwia wykonanie kilku rzutów i wybór jednego wyniku.",
+  "parameters": {
+    "count": {
+      "label": "Liczba rzutów",
+      "type": "integer",
+      "default": 2,
+      "min": 1
+    },
+    "choice": {
+      "type": "enum",
+      "label": "Zasada wyboru",
+      "options": {
+        "unresolved": "Do opracowania",
+        "highest": "Najwyższy wynik",
+        "lowest": "Najniższy wynik",
+        "chosen": "Dowolny wynik"
+      },
+      "default": "unresolved"
+    }
+  }
+}

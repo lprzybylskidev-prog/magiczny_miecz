@@ -1,0 +1,28 @@
+{
+  "id": "card_pool",
+  "name": "Umieść żetony na karcie",
+  "description": "Tworzy zapas żetonów na karcie. Warunki pobrania i usunięcia karty określają dalsze przypisania.",
+  "parameters": {
+    "resource": {
+      "type": "enum",
+      "label": "Rodzaj żetonu",
+      "options": {
+        "unresolved": "Do opracowania",
+        "power": "Miecz",
+        "magic": "Magia",
+        "health": "Życie",
+        "gold": "Złoto",
+        "item": "Przedmiot",
+        "companion": "Przyjaciel",
+        "spell": "Zaklęcie"
+      },
+      "default": "unresolved"
+    },
+    "amount": {
+      "label": "Liczba żetonów",
+      "type": "integer",
+      "default": 1,
+      "min": 1
+    }
+  }
+}

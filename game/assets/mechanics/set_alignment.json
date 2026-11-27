@@ -1,0 +1,18 @@
+{
+  "id": "set_alignment",
+  "name": "Zmień naturę",
+  "description": "Ustawia naturę postaci na wskazaną wartość.",
+  "parameters": {
+    "alignment": {
+      "label": "Natura",
+      "type": "enum",
+      "default": "neutral",
+      "options": {
+        "good": "Dobra",
+        "evil": "Zła",
+        "neutral": "Chaotyczna",
+        "chosen": "Wybrana natura"
+      }
+    }
+  }
+}

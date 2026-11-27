@@ -1,0 +1,19 @@
+{
+  "id": "place_card",
+  "name": "Umieść kartę na polu",
+  "description": "Odkłada kartę na wskazane pole lub na pole wybrane według warunku.",
+  "parameters": {
+    "destination": {
+      "type": "enum",
+      "label": "Pole docelowe",
+      "options": {
+        "unresolved": "Do opracowania",
+        "current_field": "Pole rozpatrującego",
+        "chosen_field": "Wybrane legalne pole",
+        "same_ring": "Dowolne pole tego kręgu"
+      },
+      "default": "unresolved",
+      "catalog": "fields"
+    }
+  }
+}

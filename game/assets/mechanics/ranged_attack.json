@@ -1,0 +1,29 @@
+{
+  "id": "ranged_attack",
+  "name": "Atak na odległość",
+  "description": "Pozwala zaatakować cel w zasięgu broni lub pomocnika.",
+  "parameters": {
+    "strength": {
+      "label": "Miecz ataku",
+      "type": "integer",
+      "default": 3,
+      "min": 1
+    },
+    "distance": {
+      "label": "Maksymalna odległość w polach",
+      "type": "integer",
+      "default": 1,
+      "min": 1
+    },
+    "targets": {
+      "type": "enum",
+      "label": "Dozwolone cele",
+      "options": {
+        "unresolved": "Do opracowania",
+        "character": "Postać",
+        "character_or_enemy": "Postać lub Wróg"
+      },
+      "default": "unresolved"
+    }
+  }
+}

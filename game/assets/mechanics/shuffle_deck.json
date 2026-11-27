@@ -1,0 +1,22 @@
+{
+  "id": "shuffle_deck",
+  "name": "Potasuj stos",
+  "description": "Tasuje pozostałe karty we wskazanym stosie.",
+  "parameters": {
+    "deck": {
+      "type": "enum",
+      "label": "Stos",
+      "options": {
+        "unresolved": "Do opracowania",
+        "encounter": "Zdarzenia",
+        "spell": "Zaklęcia",
+        "local": "Talia pola",
+        "cave": "Jaskinia",
+        "crypt": "Krypta",
+        "equipment": "Wyposażenie",
+        "chosen": "Dowolna"
+      },
+      "default": "unresolved"
+    }
+  }
+}

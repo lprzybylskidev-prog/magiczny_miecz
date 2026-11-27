@@ -1,0 +1,23 @@
+{
+  "id": "enemy_health",
+  "name": "Zapisuj Życie wroga",
+  "description": "Śledzi Życie wroga między starciami i usuwa jego kartę po utracie ostatniego punktu.",
+  "parameters": {
+    "initial": {
+      "label": "Początkowe Życie",
+      "type": "integer",
+      "default": 1,
+      "min": 1
+    },
+    "on_win": {
+      "label": "Zmiana po wygranej wroga",
+      "type": "integer",
+      "default": 1
+    },
+    "on_loss": {
+      "label": "Zmiana po przegranej wroga",
+      "type": "integer",
+      "default": -1
+    }
+  }
+}

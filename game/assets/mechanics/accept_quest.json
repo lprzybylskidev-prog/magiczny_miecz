@@ -1,0 +1,23 @@
+{
+  "id": "accept_quest",
+  "name": "Przyjmij misję",
+  "description": "Wyznacza cel misji oraz wymaganą liczbę zwycięstw lub przekazywanych sztuk złota.",
+  "parameters": {
+    "goal": {
+      "type": "enum",
+      "label": "Cel",
+      "default": "defeat_enemy",
+      "options": {
+        "defeat_enemy": "Pokonać Wroga",
+        "defeat_character": "Pokonać inną Postać",
+        "deliver_gold": "Dostarczyć złoto"
+      }
+    },
+    "amount": {
+      "type": "integer",
+      "label": "Wymagana liczba",
+      "default": 1,
+      "min": 1
+    }
+  }
+}

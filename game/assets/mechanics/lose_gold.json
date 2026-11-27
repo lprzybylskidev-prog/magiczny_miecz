@@ -1,0 +1,24 @@
+{
+  "id": "lose_gold",
+  "name": "Strać złoto",
+  "description": "Odejmuje wskazaną liczbę sztuk złota od zasobów celu.",
+  "parameters": {
+    "amount": {
+      "label": "Sztuki złota",
+      "type": "integer",
+      "default": 1,
+      "min": 1
+    },
+    "target": {
+      "label": "Cel",
+      "type": "enum",
+      "default": "self",
+      "options": {
+        "self": "Rozpatrująca postać",
+        "one": "Wybrana postać",
+        "area": "Postacie w obszarze",
+        "all": "Wszystkie postacie"
+      }
+    }
+  }
+}

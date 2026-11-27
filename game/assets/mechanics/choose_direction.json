@@ -1,0 +1,32 @@
+{
+  "id": "choose_direction",
+  "name": "Wybierz kierunek",
+  "description": "Pozwala wskazać kierunek ruchu w opisanej sytuacji.",
+  "parameters": {
+    "who": {
+      "type": "enum",
+      "label": "Czyj ruch",
+      "options": {
+        "unresolved": "Do opracowania",
+        "self": "Własny",
+        "owner": "Właściciel",
+        "caster": "Rzucający",
+        "chosen": "Wybrana postać",
+        "encountered": "Napotkana postać",
+        "defeated": "Pokonana postać",
+        "winner": "Zwycięzca"
+      },
+      "default": "unresolved"
+    },
+    "where": {
+      "type": "enum",
+      "label": "Miejsce lub trasa",
+      "options": {
+        "unresolved": "Do opracowania",
+        "next_move": "Najbliższy ruch",
+        "next_fork": "Najbliższe rozwidlenie"
+      },
+      "default": "unresolved"
+    }
+  }
+}

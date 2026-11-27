@@ -1,0 +1,41 @@
+{
+  "id": "substitute_combatant",
+  "name": "Walcz w zastępstwie",
+  "description": "Pomocnik przejmuje walkę w imieniu właściciela.",
+  "parameters": {
+    "fighter": {
+      "type": "enum",
+      "label": "Kto walczy",
+      "options": {
+        "unresolved": "Do opracowania",
+        "source_card": "Ta karta",
+        "drawn_card": "Dobrana karta",
+        "field_card": "Karta na polu",
+        "chosen_card": "Wybrana karta"
+      },
+      "default": "unresolved",
+      "catalog": "cards"
+    },
+    "duration": {
+      "type": "enum",
+      "label": "Zakres zastępstwa",
+      "options": {
+        "unresolved": "Do opracowania",
+        "this_combat": "Jedna walka",
+        "next_turn": "W następnej turze",
+        "while_owned": "Podczas posiadania karty",
+        "turns": "Określona liczba tur"
+      },
+      "default": "unresolved"
+    },
+    "turns": {
+      "type": "integer",
+      "label": "Liczba tur",
+      "default": 1,
+      "min": 1,
+      "when": {
+        "duration": "turns"
+      }
+    }
+  }
+}

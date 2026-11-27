@@ -30,19 +30,37 @@ python3 -m tools validate asset_sources/pliki_robocze/card_trial/catalog.json \
 
 ## Przeglądarka i edytor katalogu
 
-Jedna lokalna aplikacja w HTML, CSS i JavaScripcie korzysta z danych JSON oraz grafik używanych przez Godota. Lokalny serwer w pakiecie `tools/` udostępnia katalog i zapisuje zmiany po walidacji danych, zastępując plik atomowo.
+Jedna lokalna aplikacja w HTML, CSS i JavaScripcie korzysta z danych JSON oraz grafik używanych przez Godota. Lokalny serwer w pakiecie `tools/` udostępnia wersje katalogu i zapisuje zweryfikowane zmiany w transakcjach SQLite.
 
 - **Etap 2 — karty.** Lista kart ma wyszukiwarkę i filtry zestawu, kategorii oraz statusu. Filtr podtypu pojawia się, gdy dostępny jest co najmniej jeden oznaczony podtyp. „Grafiki” pokazują awers i rewers jednocześnie, a przy postaci dodają obie strony pionka. Pionki są dostępne w widoku postaci. „Arkusze” pokazują źródła grafik z granicami wycinków, a link „Oryginał” otwiera odpowiednią stronę skanu.
 - **Etap 3 — plansze.** W tej samej aplikacji można otworzyć pełną grafikę planszy i kliknąć obrys każdego pola. Lista „Pole” daje dostęp do tych samych pól z klawiatury. Po wyborze pole zostaje podświetlone z punktem pionka. Szczegóły pokazują obrócony wycinek w kolorze, opis, następne pola zwykłego ruchu, surowy OCR i dostępne źródła zasad. Kliknięcie następnego pola wybiera je na tej samej planszy. „Zapisz korektę” aktualizuje nazwę i opis w katalogu Godota. Przyciski oceny pola zapisują status osobno, więc można nadal pracować nad otwartym szkicem opisu.
-- **Etap 4 — mechaniki.** Gdy katalog mechanik będzie gotowy, przeglądarka pokaże mechaniki przypisane do kart i pól.
+- **Etap 4 — mechaniki.** Osobny panel pokazuje i edytuje mechaniki przypisane do otwartej karty lub pola.
 
 Każda karta ma status „Do weryfikacji”, „Zatwierdzona” albo „Błędna”. Po sprawdzeniu karty użyj „Zatwierdź” lub „Oznacz jako błędną”. „Wróć do weryfikacji” przywraca status oczekujący. Po zapisie otwarta karta pozostaje widoczna, a lista od razu uwzględnia aktywny filtr. Nazwę i opis można poprawić niezależnie od oceny, porównując je z kartą i surowym OCR.
 
 Podgląd pokazuje dwie akcje dostępne dla bieżącego statusu. Statusy i przyciski używają wspólnych kolorów dla weryfikacji, zatwierdzenia i błędu.
 
-Zapis z przeglądarki aktualizuje katalog gry. Surowy odczyt z metadanymi pozostaje w katalogu roboczym. Ponowny OCR może odświeżyć surowy odczyt. Odbudowa katalogu zachowuje oceny, korekty danych i grafiki wgrane w edytorze. [Katalog i pochodzenie rekordów](ZASOBY.md#katalog-json-i-pochodzenie-rekordów)
+Zapis z przeglądarki aktualizuje otwartą wersję katalogu. Podgląd surowego OCR korzysta z wyników dołączonych do tej wersji. [Katalog i pochodzenie rekordów](ZASOBY.md#katalog-json-i-pochodzenie-rekordów)
 
 W terminalu devcontainera uruchom `python3 -m tools browse` i otwórz lokalny adres `http://127.0.0.1:8765`. Po zmianie tras serwera uruchom proces ponownie i odśwież otwartą stronę.
+
+### Wersje katalogu i eksport do Godota
+
+Przy pierwszym otwarciu edytora lub imporcie narzędzia tworzą wersję „Katalog początkowy” z istniejących plików gry i oznaczają ją jako główną. Edytor zapisuje dane w `asset_sources/pliki_robocze/catalog/versions.sqlite3`. Katalog `versions.sqlite3.assets/` obok bazy zawiera grafiki i kopie surowych wyników OCR według sum SHA-256. Do przeniesienia całego katalogu potrzebna jest baza wraz z tym katalogiem.
+
+W górnym pasku wybierz wersję. Każdą można edytować. Przycisk odświeżania listy pokazuje nowo zakończone importy. Ikona gwiazdki ustawia oznaczenie „Wersja główna” i chroni wersję przed usunięciem. Możesz oznaczyć kilka wersji. Po usunięciu wersji pozostałe zachowują współdzielone grafiki i odczyty OCR.
+
+„Eksportuj do Godota” zapisuje `cards.json`, `boards.json` i `mechanic_assignments.json` z wybranej wersji w `game/assets/` oraz kopiuje brakujące grafiki. Dane i grafiki już wyeksportowane są dostępne dla gry po usunięciu wersji z edytora. Reguły gotowe strukturalnie do wykonania można wyeksportować osobno poleceniem `mechanics --runtime`.
+
+Do prób używaj osobnej bazy z opcją `--database`. W `browse` opcja `--game-assets` wskazuje osobny katalog wejściowy pierwszej wersji i cel eksportu.
+
+### Układ edytora na komputerze
+
+Edytor zajmuje całe okno i jest przeznaczony do pracy na komputerze (od 1180 px szerokości). Lista kart znajduje się po lewej. Obok są trzy niezależnie przewijane panele: grafiki, dane karty i mechaniki. Plansze mają analogiczny podział na mapę, dane pola i mechaniki. Nie ma limitu szerokości widoku ani układu dla smartfonów.
+
+Przeciągnij separator między panelami, aby zmienić ich szerokości. Po ustawieniu fokusu na separatorze można używać strzałek w lewo i prawo. Przeglądarka zapamiętuje proporcje osobno dla kart i plansz. Dwuklik separatora przywraca domyślny układ. W trybie edycji obrysu lub tras mapa dostaje większą przestrzeń, a panel mechanik jest schowany do zakończenia edycji.
+
+Panel mechanik ma stale widoczny nagłówek i dolny pasek dodawania, odrzucania i zapisu zmian. Przypisania mają numer, nazwę i skrót parametrów, momentu uruchomienia oraz warunku. Pierwsze przypisanie jest otwarte; pozostałe można rozwijać pojedynczo albo przyciskami „Rozwiń wszystkie” i „Zwiń wszystkie”. Zwijanie zachowuje szkic. Informacja „Niezapisane zmiany” dotyczy przypisań otwartego rekordu. „Odrzuć zmiany” odtwarza ostatni zapis przypisań wraz z kolejnością, warunkami i akcjami wewnątrz wariantów. Przyciski ikonowe pokazują podpowiedź po najechaniu lub po przejściu na nie klawiszem Tab.
 
 ### Edycja kart i grafik
 
@@ -50,9 +68,28 @@ W sekcji „Dane karty” wybierz zestaw i kategorię. Dla Zdarzeń oraz kart Gr
 
 Pod każdą stroną karty i pionka użyj „Podmień grafikę” lub „Dodaj grafikę”, gdy pliku brakuje. Wybór pliku zapisuje daną stronę od razu. Możesz użyć PNG, JPEG lub WebP do 16 MB. Grafika zachowuje proporcje na płótnie w formacie karty lub pionka. Zakładka „Arkusze” nadal prowadzi do skanu, jeśli dla tej strony istnieje źródło.
 
+### Bank i przypisania mechanik
+
+Sekcja „Mechaniki” w edytorze kart i pól wczytuje opracowane przypisania w kolejności rozpatrywania. Po dodaniu wiersza wybierz typ akcji. Formularz pokazuje parametry tego typu. W ruchu na określoną liczbę tur pojawia się licznik i wybór pierwszej tury. Przy odrzucaniu wszystkich kart znika pole liczby kart. W kontekście walki pole „Tylko przeciwko” pozwala wskazać konkretną kartę przeciwnika albo drukowany rodzaj wroga. Drukowany rodzaj samej karty zmienia się w polu „Podtyp” sekcji „Dane karty”.
+
+Mechanika ma status „Do weryfikacji”, „Zatwierdzona” albo „Błędna”, widoczny też w zwiniętym wierszu. Akcje wewnątrz rzutów i wyborów mają własne oceny. „Dodaj warunek” pozwala składać testy i określić, czy mają obowiązywać wszystkie, czy wystarczy dowolny. „Gracz może odmówić” włącza decyzję w rozgrywce. Rozwiń komunikat o eksporcie reguł, aby zobaczyć braki wykryte automatycznie.
+
+Rozwiń wiersz wyniku rzutu, aby edytować dolną i górną granicę oraz akcje tego wyniku. Możesz dodać lub usunąć zakres, wstawić kilka kolejnych akcji oraz zagnieździć następny rzut lub wybór. Pusty jawnie zapisany zakres oznacza brak akcji. Pominięty zakres może wymagać uzupełnienia. Przy mechanice „Wybierz wariant” edytujesz nazwę każdej możliwości i jej akcje. Strzałki w górę i w dół zmieniają kolejność akcji w obrębie tej samej listy.
+
+„Zapisz mechaniki” zapisuje cały zestaw dla otwartej karty lub pola. Po równoczesnej edycji serwer sygnalizuje konflikt. „Wczytaj ponownie” pobiera aktualny zapis. Tekst opisowy i przypisania mają oddzielne przyciski zapisu. Po korekcie OCR zmień odpowiednie parametry lub efekty.
+
+```sh
+python3 -m tools mechanics --version 1 --output asset_sources/pliki_robocze/mechanics/review.json --runtime asset_sources/pliki_robocze/mechanics/runtime.json
+python3 -m tools browse
+```
+
+Audyt sprawdza definicje, wartości parametrów, odwołania do katalogów, zakresy i akcje zagnieżdżone. Podsumowanie liczy także akcje wewnątrz wariantów. Raport zawiera źródło i zapisane przypisania dla każdego rekordu. Bez `--version` audyt wybiera najstarszą wersję główną, a przy jej braku najnowszą dostępną wersję. [Format danych](ROZGRYWKA.md#wspólne-mechaniki-i-interakcje)
+
 ### Masowa podmiana rewersów
 
-Wybierz „Rewersy” w górnym menu. Sekcja „Filtruj karty” zawęża listę według zestawu, kategorii, podtypu, statusu oraz wyszukiwanej nazwy lub treści. W sekcji „Karty do podmiany” kliknij wybrane karty z miniaturami albo użyj „Zaznacz wyniki”, aby zaznaczyć całą widoczną listę. Po zmianie filtra zaznaczenie zachowują karty, które nadal są widoczne. Zapis podmienia rewersy zaznaczonych kart. Gdy zaznaczone karty mają wspólną grafikę, możesz porównać ją z nowym plikiem. [Widok masowej podmiany](http://127.0.0.1:8765/?view=rewersy)
+Wybierz „Rewersy” w górnym menu. Użyj wyszukiwarki i filtrów, a następnie zaznacz karty w siatce awersów. Pierwsze zaznaczenie zawęża listę do kart z tą samą grafiką rewersu. Jeśli wybrana karta nie ma rewersu, lista pokazuje karty bez rewersu. Ikona „Zaznacz wyniki” wybiera widoczne karty o wspólnym rewersie. Odznaczenie ostatniej karty przywraca wyniki bieżących filtrów. Po zmianie filtra zaznaczenie zachowują karty, które nadal są widoczne.
+
+Panel „Grafika rewersu” pokazuje liczbę zaznaczonych kart. Jeśli mają ten sam rewers, pokazuje go obok nowej grafiki. Przy braku rewersu panel pokazuje odpowiedni komunikat. Wybierz plik PNG, JPEG lub WebP i sprawdź podgląd. Ikona obok nazwy pliku pozwala go usunąć z formularza. „Podmień rewersy” zapisuje zmianę dla zaznaczonych kart. [Widok masowej podmiany](http://127.0.0.1:8765/?view=rewersy)
 
 ### Edycja obrysu i tras
 
@@ -69,8 +106,7 @@ python3 -m tools cards all
 python3 -m tools cards audit
 ```
 
-`cards all` czyta reguły arkuszy, wywołuje cięcie i kontener OCR, buduje katalog i sprawdza go. Fazy można uruchomić osobno poleceniami `cards cut`, `cards ocr` i `cards build`. `cards ocr --refresh-ocr` ponawia lokalny odczyt. `cards build` zachowuje edycje zapisane w przeglądarce. Wyniki pośrednie, manifesty i raport audytu są w `asset_sources/pliki_robocze/card_import/`. [Reguły arkuszy](../tools/data/card_sheets.json) · [Liczby z audytu według zestawów i talii](../tools/data/card_audit.json)
-
+`cards all` czyta reguły arkuszy, wycina grafiki, korzysta z lokalnego OCR-u i buduje czysty katalog kart. Każde udane `cards all` i `cards build` po audycie zapisuje nową wersję. `cards cut`, `cards ocr` i `cards audit` służą do przygotowania i sprawdzenia danych wejściowych. Opcja `--refresh-ocr` ponawia lokalny odczyt. Wycinki, manifesty i raport są w `asset_sources/pliki_robocze/card_import/`. [Reguły arkuszy](../tools/data/card_sheets.json) · [Liczby z audytu według zestawów i talii](../tools/data/card_audit.json)
 
 ### Ponowny import plansz
 
@@ -81,4 +117,6 @@ python3 -m tools boards audit
 
 `boards all` odczytuje [reguły plansz](../tools/data/boards.json), renderuje pełne strony w Popplerze, przygotowuje wycinki w Pillow i wysyła je do istniejącej usługi OCR. Fazy można uruchomić osobno przez `boards render`, `boards ocr` i `boards build`. Opcja `--refresh-ocr` ponawia odczyty. `boards ocr` czyta też strony instrukcji i tabel wskazane w regułach pól i zwykłego ruchu. Konfiguracja wskazuje wycinek, obrót oraz linie opisu lub zweryfikowane brzmienie przyjęte na podstawie OCR-u.
 
-Grafiki trafiają do `game/assets/boards/`, a dane do `game/assets/boards.json`. Audyt sprawdza inwentarz, sumy plików, położenie i pochodzenie wycinków, poprawność wielokątów, dostępność punktów pionków, referencje oraz spójność domyślnych tras zwykłego ruchu w każdym obszarze. Raport `audit.json`, pełne rendery, wycinki, surowy OCR i logi renderowania są w `asset_sources/pliki_robocze/board_import/`. Korekty tekstu, oceny, obrysy i trasy z podglądu przetrwają `boards build` i `boards all`.
+Rendery, OCR i raport są w `asset_sources/pliki_robocze/board_import/`. Audyt sprawdza sumy plików, inwentarz, obrysy, pozycje pionków i zwykłe trasy. Udane `boards all` i `boards build` tworzą nową wersję plansz.
+
+Przy imporcie jednego rodzaju danych drugi rodzaj jest pobierany z najnowszego importu tego rodzaju lub z katalogu początkowego. Dzięki temu w nowej wersji kart można otworzyć pola MGR. Nowa wersja zaczyna z pustym katalogiem przypisań mechanik. Eksport do Godota jest osobną akcją w edytorze.

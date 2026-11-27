@@ -1,0 +1,52 @@
+{
+  "id": "set_status",
+  "name": "Nałóż stan",
+  "description": "Przypisuje postaci stan, który obowiązuje przez określoną liczbę tur lub do spełnienia warunku.",
+  "parameters": {
+    "status": {
+      "type": "enum",
+      "label": "Nazwa stanu",
+      "options": {
+        "unresolved": "Do opracowania",
+        "petrified": "Zaklęty w Kamień",
+        "outlaw": "Wyjęty spod Prawa",
+        "imprisoned": "Uwięziony",
+        "released": "Uwolniony",
+        "possessed": "Opętanie przez Upiora Krypty"
+      },
+      "default": "unresolved"
+    },
+    "duration": {
+      "type": "enum",
+      "label": "Czas lub warunek zakończenia",
+      "options": {
+        "unresolved": "Do opracowania",
+        "this_combat": "Jedna walka",
+        "next_turn": "W następnej turze",
+        "while_owned": "Podczas posiadania karty",
+        "turns": "Określona liczba tur"
+      },
+      "default": "unresolved"
+    },
+    "target": {
+      "label": "Cel",
+      "type": "enum",
+      "default": "self",
+      "options": {
+        "self": "Rozpatrująca postać",
+        "one": "Wybrana postać",
+        "area": "Postacie w obszarze",
+        "all": "Wszystkie postacie"
+      }
+    },
+    "turns": {
+      "type": "integer",
+      "label": "Liczba tur",
+      "default": 1,
+      "min": 1,
+      "when": {
+        "duration": "turns"
+      }
+    }
+  }
+}

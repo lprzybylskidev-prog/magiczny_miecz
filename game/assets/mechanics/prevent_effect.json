@@ -1,0 +1,29 @@
+{
+  "id": "prevent_effect",
+  "name": "Zapobiegnij efektowi",
+  "description": "W określonym momencie blokuje efekt spełniający podany warunek.",
+  "parameters": {
+    "effect": {
+      "type": "enum",
+      "label": "Efekt, któremu można zapobiec",
+      "options": {
+        "unresolved": "Do opracowania",
+        "combat_health_loss": "Utrata punktu Życia w tej walce",
+        "owner_health_loss": "Utrata punktu Życia właściciela",
+        "targeted_spell": "Skierowane zaklęcie"
+      },
+      "default": "unresolved"
+    },
+    "target": {
+      "label": "Cel",
+      "type": "enum",
+      "default": "self",
+      "options": {
+        "self": "Rozpatrująca postać",
+        "one": "Wybrana postać",
+        "area": "Postacie w obszarze",
+        "all": "Wszystkie postacie"
+      }
+    }
+  }
+}

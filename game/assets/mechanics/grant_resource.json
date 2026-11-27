@@ -1,0 +1,35 @@
+{
+  "id": "grant_resource",
+  "name": "Przyznaj zasób",
+  "description": "Przyznaje celowi wskazaną liczbę zasobów określonego rodzaju.",
+  "parameters": {
+    "resource": {
+      "label": "Zasób",
+      "type": "enum",
+      "default": "gold",
+      "options": {
+        "gold": "Złoto",
+        "item": "Przedmiot",
+        "companion": "Przyjaciel",
+        "spell": "Zaklęcie"
+      }
+    },
+    "amount": {
+      "label": "Liczba",
+      "type": "integer",
+      "default": 1,
+      "min": 1
+    },
+    "target": {
+      "label": "Cel",
+      "type": "enum",
+      "default": "self",
+      "options": {
+        "self": "Rozpatrująca postać",
+        "one": "Wybrana postać",
+        "area": "Postacie w obszarze",
+        "all": "Wszystkie postacie"
+      }
+    }
+  }
+}

@@ -1,4 +1,6 @@
+import { request, versionUrl } from "/versions.js";
 import { createBoardEditor } from "/board_edit.js";
+import { showMechanics } from "/mechanics.js";
 
 const $ = (id) => document.getElementById(id);
 const state = {boards: new Map(), fields: new Map(), board: null, field: null, loading: false, saving: false};
@@ -6,16 +8,8 @@ const reviews = {pending: "Do weryfikacji", approved: "Zatwierdzone", invalid: "
 const review = (field) => field.review_status ?? "pending";
 const directions = {north: "północ", south: "południe", east: "wschód", west: "zachód"};
 const encode = encodeURIComponent;
-const endpoint = (route, entry) => `${route}?id=${encode(entry.id)}`;
+const endpoint = (route, entry) => versionUrl(`${route}?id=${encode(entry.id)}`);
 
-async function request(url, options) {
-  const response = await fetch(url, options);
-  if (!response.ok) {
-    const error = await response.json().catch(() => ({}));
-    throw new Error(error.error || `Błąd odczytu (${response.status})`);
-  }
-  return response.json();
-}
 
 export async function loadBoards(fieldId) {
   if (state.boards.size && fieldId) openField(fieldId);
@@ -139,6 +133,7 @@ function selectField(id) {
   $("field-image").alt = `Wycinek pola „${field.name}”`;
   $("field-name").value = field.name;
   $("field-text").value = field.text;
+  showMechanics($("field-mechanics"), "fields", field, request);
   $("field-id").textContent = field.id;
   $("field-save-status").textContent = "";
   $("field-ocr-panel").open = false;
@@ -282,6 +277,7 @@ $("field-editor").addEventListener("submit", async (event) => {
     }
     if (state.field?.id === field.id) {
       $("field-name").value = field.name;
+      showMechanics($("field-mechanics"), "fields", field, request);
       $("field-title").textContent = field.name;
       $("field-image").alt = `Wycinek pola „${field.name}”`;
       $("field-save-status").textContent = "Zapisano.";

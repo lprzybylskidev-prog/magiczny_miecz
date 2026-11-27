@@ -1,0 +1,19 @@
+{
+  "id": "ignore_encounter",
+  "name": "Pomiń spotkanie",
+  "description": "Pozwala pominąć wskazaną kartę lub instrukcję.",
+  "parameters": {
+    "subject": {
+      "type": "enum",
+      "label": "Co można pominąć",
+      "options": {
+        "unresolved": "Do opracowania",
+        "field_rule": "Instrukcja pola",
+        "field_card": "Karta na polu",
+        "demons": "Napotkane Demony"
+      },
+      "default": "unresolved",
+      "catalog": "cards"
+    }
+  }
+}

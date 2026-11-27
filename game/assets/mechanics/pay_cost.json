@@ -1,0 +1,24 @@
+{
+  "id": "pay_cost",
+  "name": "Zapłać koszt",
+  "description": "Oddaje wskazaną liczbę zasobów jako koszt dobrowolnej lub wymaganej czynności.",
+  "parameters": {
+    "resource": {
+      "label": "Zasób",
+      "type": "enum",
+      "default": "gold",
+      "options": {
+        "gold": "Złoto",
+        "item": "Przedmiot",
+        "companion": "Przyjaciel",
+        "spell": "Zaklęcie"
+      }
+    },
+    "amount": {
+      "label": "Koszt",
+      "type": "integer",
+      "default": 1,
+      "min": 1
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "id": "use_field",
+  "name": "Rozpatrz instrukcję pola",
+  "description": "Stosuje zasady wskazanego pola w miejscu lub sytuacji określonej przez przypisanie.",
+  "parameters": {
+    "field": {
+      "type": "enum",
+      "label": "Pole",
+      "options": {
+        "unresolved": "Do opracowania",
+        "current_field": "Pole rozpatrującego",
+        "chosen_field": "Wybrane legalne pole",
+        "same_ring": "Dowolne pole tego kręgu"
+      },
+      "default": "unresolved",
+      "catalog": "fields"
+    }
+  }
+}

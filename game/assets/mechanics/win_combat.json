@@ -1,0 +1,23 @@
+{
+  "id": "win_combat",
+  "name": "Wygraj starcie",
+  "description": "Rozstrzyga wskazane starcie na korzyść postaci bez zwykłego porównania wyników.",
+  "parameters": {
+    "opponent": {
+      "type": "enum",
+      "label": "Przeciwnik",
+      "options": {
+        "unresolved": "Do opracowania",
+        "any_enemy": "Przeciwnik",
+        "demon": "Demon",
+        "beast": "Bestia",
+        "non_demon": "Przeciwnik poza Demonem",
+        "source_card": "Rozpatrywana karta",
+        "power_enemy": "Wróg o parametrze Miecz",
+        "magic_enemy": "Wróg o parametrze Magia"
+      },
+      "default": "unresolved",
+      "catalog": "cards"
+    }
+  }
+}

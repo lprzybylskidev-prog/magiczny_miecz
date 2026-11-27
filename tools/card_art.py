@@ -54,7 +54,7 @@ def upload_artwork(
     if size not in prepared:
         png = normalize_upload(image_bytes, size)
         digest = hashlib.sha256(png).hexdigest()
-        path = Path("cards", "grafiki_uzytkownika", f"{digest}.png")
+        path = Path("catalog_art", f"{digest}.png")
         publish_artwork(assets, path, png)
         prepared[size] = path.as_posix(), digest
     path, digest = prepared[size]
@@ -77,11 +77,11 @@ def upload_artwork(
     if role == "front":
         changed = [saved]
     elif role == "back":
-        changed = [dict(owner, back_id=saved["id"], back_edited=True), saved]
+        changed = [dict(owner, back_id=saved["id"]), saved]
     elif role == "pawn-front":
-        changed = [dict(owner, pawn_id=saved["id"], pawn_edited=True), saved]
+        changed = [dict(owner, pawn_id=saved["id"]), saved]
     else:
-        changed = [owner, dict(pawn, back_id=saved["id"], back_edited=True), saved]
+        changed = [owner, dict(pawn, back_id=saved["id"]), saved]
     CatalogEntry.load(saved, assets)
     for entry in changed:
         entries[entry["id"]] = entry

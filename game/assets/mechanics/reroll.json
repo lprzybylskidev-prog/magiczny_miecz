@@ -1,0 +1,13 @@
+{
+  "id": "reroll",
+  "name": "Powtórz rzut",
+  "description": "Pozwala wykonać rzut ponownie. Warunek przypisania opisuje wybór wyniku.",
+  "parameters": {
+    "attempts": {
+      "label": "Liczba powtórek",
+      "type": "integer",
+      "default": 1,
+      "min": 1
+    }
+  }
+}

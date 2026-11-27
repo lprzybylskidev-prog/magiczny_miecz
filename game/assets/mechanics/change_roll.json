@@ -1,0 +1,12 @@
+{
+  "id": "change_roll",
+  "name": "Zmień wynik rzutu",
+  "description": "Dodaje podaną wartość do wyniku rzutu kością.",
+  "parameters": {
+    "delta": {
+      "label": "Zmiana wyniku",
+      "type": "integer",
+      "default": 1
+    }
+  }
+}

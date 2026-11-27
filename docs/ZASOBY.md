@@ -75,7 +75,7 @@ Katalog kart jest w `game/assets/cards.json`, a PNG w `game/assets/cards/`. Każ
 
 `type` określa kategorię, np. `zdarzenie`, `zaklecie` albo `wyposazenie`. Awersy kart Zdarzeń, Grodu, Jaskini, Krypty i Labiryntu mają też `subtype` z nagłówka, np. `spotkanie` lub `wrog_bestia`. Wydrukowany zastępczy nagłówek „Typ Karty” otrzymuje wartość `nieoznaczony`. Pole `face` określa awers lub rewers. Wspólny rewers ma własny wpis, do którego mogą odsyłać karty z całej talii. Gdy element nie ma opisu, `text` ma wartość `null`.
 
-`pawn_id` na awersie postaci wskazuje awers odpowiadającego jej pionka w tym samym zestawie. Przeglądarka korzysta z jego `back_id` oraz metadanych źródła wszystkich czterech grafik. Import wiąże postać z pionkiem przed zastosowaniem ręcznych korekt nazwy i opisu.
+`pawn_id` na awersie postaci wskazuje awers odpowiadającego jej pionka w tym samym zestawie. Przeglądarka korzysta z jego `back_id` oraz metadanych źródła wszystkich czterech grafik. Import wiąże postać z pionkiem na podstawie danych źródłowych.
 
 Wpis utworzony z manifestu cięcia może w `source` przechować także sumę SHA-256 skanu w `sha256` i kadr w `box`. Dla PDF-u kadr podajemy wraz z `dpi` renderu. Dla JPEG-u współrzędne odnoszą się do natywnych pikseli pliku. Kadr wskazuje pozycję również na arkuszach o nieregularnym układzie. [Reguły cięcia](NARZEDZIA.md#cięcie-arkuszy-i-walidacja)
 
@@ -85,13 +85,13 @@ Nazwy i opisy pochodzą z lokalnego OCR-u. Sprawdzenie objęło m.in. polskie zn
 
 Kartę i jej źródło można porównać w lokalnej przeglądarce oraz zapisać poprawione dane i grafikę do katalogu. Dane pól planszy korzystają z tej samej procedury. [Przeglądarka i edytor katalogu](NARZEDZIA.md#przeglądarka-i-edytor-katalogu)
 
-Edytor pozwala zmienić `set`, `type` i `subtype`. Po zmianie identyfikator pozostaje stały, a `classification_origin` przechowuje klasyfikację ze skanu na potrzeby audytu. `details_overrides` wskazuje pola zmienione ręcznie. Karta Charakter pokazuje strony „Zły” i „Dobry” na grafikach oraz ma wspólną nazwę „Charakter” i pusty opis.
+Edytor pozwala zmienić `set`, `type` i `subtype`. Identyfikator pozostaje stały po zmianie klasyfikacji. Karta Charakter pokazuje strony „Zły” i „Dobry” na grafikach oraz ma wspólną nazwę „Charakter” i pusty opis.
 
 Postać może zawierać `miecz`, `magia`, `natura` i `mgr_field_id` z [katalogu plansz](#plansze-i-definicje-pól). Przy niejednoznacznym lub ruchomym miejscu startowym `mgr_ocr` zachowuje odczyt do weryfikacji. Miecz i Magia określają wartości początkowe. Karty przemiany z modyfikatorami względem poprzedniej postaci mają surowy odczyt tych modyfikatorów w panelu OCR. Życie i Złoto nie są polami formularza. Instrukcja podstawki podaje domyślne 4 punkty Życia i 1 sztukę Złota, a indywidualne wyjątki pozostają w treści kart.
 
 Karty Zdarzeń, Grodu, Jaskini, Krypty i Labiryntu mają opcjonalny `resolution_order` w zakresie od 1 do 6. Wartość importowana pochodzi z odczytu numeru albo z kolejności odpowiadającej podtypowi według instrukcji podstawki. `resolution_order_source` zapisuje metodę uzupełnienia. Dla wrogów `combat_stat` wskazuje Miecz lub Magię, a `combat_strength` określa stałą wartość. Sobowtór ma zmienną siłę opisaną na karcie. Alternatywne zakończenia oraz specjalne karty Krypty zawierają streszczenia ze wskazaniem strony instrukcji i lokalnego OCR w `rules`. [Źródła opisów](../tools/data/card_instruction_text.json)
 
-Wgrane grafiki trafiają do `cards/grafiki_uzytkownika/` jako PNG nazwane sumą SHA-256. `uploaded_art` zapisuje nazwę wgranego pliku i sumę gotowego PNG. Nowe wpisy grafik mają `added_in_editor`. Pojedyncza podmiana rewersu zmienia powiązanie jednej karty, a operacja grupowa zapisuje powiązania wszystkich wskazanych kart w jednym zapisie katalogu. [Obsługa edytora](NARZEDZIA.md#edycja-kart-i-grafik)
+Wgrane grafiki trafiają do katalogu grafik wersji jako PNG nazwane sumą SHA-256. `uploaded_art` zapisuje nazwę wgranego pliku i sumę gotowego PNG. Nowe wpisy grafik mają `added_in_editor`. Pojedyncza podmiana rewersu zmienia powiązanie jednej karty, a operacja grupowa zapisuje powiązania wszystkich wskazanych kart w jednym zapisie katalogu. [Obsługa edytora](NARZEDZIA.md#edycja-kart-i-grafik)
 
 ## Plansze i definicje pól
 
@@ -120,8 +120,8 @@ Grafiki w `game/assets/boards/` są pełnymi renderami PDF-ów w 300 DPI zapisan
 
 Przeprawy między kręgami, warunkowe wejście na Kamienny Most, ruch po efektach i przejścia między planszami, w tym wejścia zależne od kart, trafiają do analizy mechanik w etapie 4. Dotychczasowe odwołania do pól, kart i instrukcji są w [materiale do analizy](../tools/data/board_mechanic_sources.json).
 
-Edycja obrysu zapisuje `polygon` i `pawn` z oznaczeniem `geometry_edited`. Pole z poprawionym obrysem korzysta z niego także przy generowaniu kolorowego wycinka. Kadr OCR pozostaje zapisany jako źródło odczytu. Zapis tras oznacza planszę polem `links_edited`. Odbudowa zachowuje poprawione obrysy i zapisany układ tras danej planszy. Zmiana rozmiaru lub orientacji grafiki z poprawionym obrysem wymaga przeniesienia współrzędnych. [Edytor obrysów i tras](NARZEDZIA.md#edycja-obrysu-i-tras)
+Edycja obrysu zapisuje `polygon` i `pawn` z oznaczeniem `geometry_edited`. Pole z poprawionym obrysem korzysta z niego także przy generowaniu kolorowego wycinka. Kadr OCR pozostaje zapisany jako źródło odczytu. Edytowane obrysy i trasy są zapisane w otwartej wersji katalogu. [Edytor obrysów i tras](NARZEDZIA.md#edycja-obrysu-i-tras)
 
-Pole może mieć odwołania `rules` do dalszego opisu, m.in. do tabel Jaskini lub opisu Kamiennego Mostu. Opisy zawierają odczyt OCR lub uporządkowany zapis z tego odczytu. Surowy wynik, wycinek i metadane modelu pozostają w katalogu roboczym. Status `edited` oznacza korektę zapisaną w przeglądarce. Odbudowa zachowuje korektę i status przeglądu po stałym identyfikatorze. [Procedura importu plansz](NARZEDZIA.md#ponowny-import-plansz)
+Pole może mieć odwołania `rules` do dalszego opisu, m.in. do tabel Jaskini lub opisu Kamiennego Mostu. Opisy zawierają odczyt OCR lub uporządkowany zapis z tego odczytu. Surowy wynik, wycinek i metadane modelu pozostają w katalogu roboczym. Status `edited` oznacza korektę zapisaną w przeglądarce. Korekta i status przeglądu są przypisane do otwartej wersji. [Procedura importu plansz](NARZEDZIA.md#ponowny-import-plansz)
 
 Fanowska plansza korzysta z tego samego formatu. Rozszerzenie dostarcza grafikę planszy, definicje pól i ich połączenia oraz odwołania do mechanik silnika.

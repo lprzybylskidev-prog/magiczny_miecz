@@ -1,0 +1,43 @@
+{
+  "id": "relocate",
+  "name": "Przenieś postać",
+  "description": "Przenosi cel bez wykonywania kolejnych kroków zwykłego ruchu.",
+  "parameters": {
+    "destination": {
+      "type": "enum",
+      "label": "Pole, obszar lub reguła wskazania celu",
+      "options": {
+        "unresolved": "Do opracowania",
+        "current_field": "Pole rozpatrującego",
+        "chosen_field": "Wybrane legalne pole",
+        "same_ring": "Dowolne pole tego kręgu",
+        "own_start": "Własny MGR"
+      },
+      "default": "unresolved",
+      "catalog": "fields"
+    },
+    "arrival": {
+      "label": "Po dotarciu",
+      "type": "enum",
+      "default": "unspecified",
+      "options": {
+        "unspecified": "Do ustalenia",
+        "encounter": "Spotkanie lub badanie pola",
+        "scripted": "Czynność opisana w źródle",
+        "end_turn": "Koniec tury",
+        "next_turn": "Kontynuacja w kolejnej turze"
+      }
+    },
+    "target": {
+      "label": "Cel",
+      "type": "enum",
+      "default": "self",
+      "options": {
+        "self": "Rozpatrująca postać",
+        "one": "Wybrana postać",
+        "area": "Postacie w obszarze",
+        "all": "Wszystkie postacie"
+      }
+    }
+  }
+}

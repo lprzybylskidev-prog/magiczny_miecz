@@ -1,0 +1,6 @@
+{
+  "id": "choose_reward",
+  "name": "Wybierz jedną nagrodę",
+  "description": "Gracz wybiera jedną z nagród. Każdy wariant zawiera własne akcje.",
+  "parameters": {}
+}

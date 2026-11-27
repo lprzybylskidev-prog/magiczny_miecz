@@ -1,0 +1,53 @@
+{
+  "id": "draw_select",
+  "name": "Dobierz i wybierz",
+  "description": "Zmienia liczbę oglądanych kart i sposób wyboru kart do rozpatrzenia.",
+  "parameters": {
+    "deck": {
+      "type": "enum",
+      "label": "Talia",
+      "options": {
+        "unresolved": "Do opracowania",
+        "encounter": "Zdarzenia",
+        "spell": "Zaklęcia",
+        "local": "Talia pola",
+        "cave": "Jaskinia",
+        "crypt": "Krypta",
+        "equipment": "Wyposażenie",
+        "chosen": "Dowolna"
+      },
+      "default": "unresolved"
+    },
+    "quantity": {
+      "type": "enum",
+      "label": "Liczba dobieranych",
+      "options": {
+        "unresolved": "Do opracowania",
+        "extra_one": "O jedną więcej",
+        "double": "Dwukrotność instrukcji pola",
+        "fixed": "Ustalona liczba"
+      },
+      "default": "unresolved"
+    },
+    "keep": {
+      "type": "enum",
+      "label": "Które zachować",
+      "options": {
+        "unresolved": "Do opracowania",
+        "discard_one": "Odrzuć jedną",
+        "keep_one": "Zachowaj jedną",
+        "discard_half": "Odrzuć połowę"
+      },
+      "default": "unresolved"
+    },
+    "count": {
+      "type": "integer",
+      "label": "Liczba dobieranych kart",
+      "default": 1,
+      "min": 1,
+      "when": {
+        "quantity": "fixed"
+      }
+    }
+  }
+}

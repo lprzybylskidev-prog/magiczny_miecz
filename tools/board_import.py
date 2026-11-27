@@ -11,9 +11,8 @@ from PIL import Image, ImageChops, ImageOps, __version__ as pillow_version
 from .files import file_sha256, write_json
 from .ocr_service import PROJECT, SOCKET_PATH, WORK, send_request
 
-ASSETS = PROJECT / "game/assets"
-CATALOG = ASSETS / "boards.json"
 IMPORT = WORK / "board_import"
+ARTWORK = IMPORT / "artwork"
 LAYOUTS = Path(__file__).with_name("data") / "boards.json"
 
 
@@ -35,7 +34,7 @@ class BoardLayout:
 
     @property
     def image(self) -> Path:
-        return ASSETS / "boards" / f"{self.id}.jpg"
+        return ARTWORK / "boards" / f"{self.id}.jpg"
 
     @property
     def work(self) -> Path:
@@ -118,40 +117,30 @@ class BoardLayout:
         right, bottom = self.scale_point((x + width, y + height), size)
         return left, top, right - left, bottom - top
 
-    def record(self, previous: dict) -> dict:
+    def record(self) -> dict:
         render = self.verify_render()
         with Image.open(self.image) as artwork:
             size = artwork.size
-        old_fields = {field["id"]: field for field in previous.get("fields", [])}
-        fields = [self.field_record(field, size, old_fields) for field in self.data["fields"]]
-        for field in fields:
-            old = old_fields.get(field["id"], {})
-            if old.get("geometry_edited"):
-                if list(size) != previous["size"] or render["rotation"] != previous["source"]["rotation"]:
-                    raise ValueError(f"{self.id}: board dimensions or orientation changed with saved geometry edits.")
-                field.update(polygon=old["polygon"], pawn=old["pawn"], geometry_edited=True)
+        fields = [self.field_record(field, size) for field in self.data["fields"]]
         links = [
             {**link, "start": self.field_id(link["start"]), "end": self.field_id(link["end"])}
             for link in self.data["links"]
         ]
-        if previous.get("links_edited"):
-            links = previous["links"]
         return {
             "id": self.id, "name": self.data["name"],
-            "image": self.image.relative_to(ASSETS).as_posix(),
+            "image": self.image.relative_to(ARTWORK).as_posix(),
             "size": list(size), "source": {
                 "file": relative(self.source), "page": self.data["page"], "dpi": self.data["dpi"],
                 "rotation": render["rotation"], "sha256": render["source_sha256"],
                 "image_sha256": render["image_sha256"], "renderer": render["renderer"], "pillow": render["pillow"],
             },
             "areas": self.data["areas"], "fields": fields, "links": links,
-            **({"links_edited": True} if previous.get("links_edited") else {}),
         }
 
     def field_id(self, identifier: str) -> str:
         return identifier if "." in identifier else f"{self.id}.{identifier}"
 
-    def field_record(self, field: dict, size, previous: dict) -> dict:
+    def field_record(self, field: dict, size) -> dict:
         identifier = self.field_id(field["id"])
         raw = load(self.ocr_path(field))
         source_width = size[1] if self.data["rotation"] == 90 else size[0]
@@ -166,7 +155,7 @@ class BoardLayout:
             text = "\n".join(lines[start:end]).strip()
         record = {
             "id": identifier, "area": field["area"], "name": name, "text": text,
-            "text_status": "ocr", "polygon": [self.scale_point(p, size) for p in field["polygon"]],
+            "text_status": "ocr", "review_status": "pending", "polygon": [self.scale_point(p, size) for p in field["polygon"]],
             "pawn": self.scale_point(field.get("pawn") or [
                 sum(values) / len(values) for values in zip(*field["polygon"])
             ], size),
@@ -175,10 +164,6 @@ class BoardLayout:
         }
         if "rules" in field:
             record["rules"] = [dict(rule, ocr=relative(rule_ocr_path(rule))) for rule in field["rules"]]
-        old = previous.get(identifier, {})
-        record["review_status"] = old.get("review_status", "pending")
-        if old.get("text_status") == "edited":
-            record.update(name=old["name"], text=old["text"], text_status="edited")
         return record
 
 
@@ -240,7 +225,7 @@ def read_rule_source(rule: dict, refresh: bool) -> None:
     recognize(image, source, output, page, None, 3, file_sha256(source), refresh)
 
 
-def import_boards(action: str, jobs: int, refresh: bool) -> None:
+def import_boards(action: str, jobs: int, refresh: bool) -> list | None:
     layouts = [BoardLayout(data) for data in load(LAYOUTS)]
     if action in ("all", "render"):
         renderer = subprocess.run(["pdftoppm", "-v"], capture_output=True, text=True, check=True).stderr.splitlines()[0]
@@ -252,11 +237,10 @@ def import_boards(action: str, jobs: int, refresh: bool) -> None:
                 layout.read_fields(pool, refresh)
                 print(f"OCR ready: {layout.id}", flush=True)
             list(pool.map(lambda rule: read_rule_source(rule, refresh), rule_sources(layouts).values()))
-    if action in ("all", "build"):
-        from .board_catalog import build
-
-        build(layouts)
-    if action in ("all", "audit"):
+    if action in ("all", "build", "audit"):
         from .board_catalog import audit
 
-        audit(layouts)
+        boards = [layout.record() for layout in layouts]
+        audit(layouts, boards)
+        return boards
+    return None

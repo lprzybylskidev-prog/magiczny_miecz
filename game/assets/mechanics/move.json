@@ -1,0 +1,23 @@
+{
+  "id": "move",
+  "name": "Przesuń o pola",
+  "description": "Przesuwa postać o zadaną liczbę pól zgodnie z określonym kierunkiem.",
+  "parameters": {
+    "steps": {
+      "label": "Liczba pól",
+      "type": "integer",
+      "default": 1,
+      "min": 1
+    },
+    "direction": {
+      "label": "Kierunek",
+      "type": "enum",
+      "default": "chosen",
+      "options": {
+        "chosen": "Do wyboru",
+        "forward": "Do przodu",
+        "backward": "Do tyłu"
+      }
+    }
+  }
+}

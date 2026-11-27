@@ -1,0 +1,23 @@
+{
+  "id": "repeat_combat",
+  "name": "Kolejne starcia",
+  "description": "Wymaga rozegrania serii starć ze wskazanymi przeciwnikami.",
+  "parameters": {
+    "number": {
+      "label": "Liczba starć",
+      "type": "integer",
+      "default": 2,
+      "min": 1
+    },
+    "reset": {
+      "type": "enum",
+      "label": "Skutek porażki",
+      "options": {
+        "unresolved": "Do opracowania",
+        "restart_on_loss": "Po porażce rozpocznij serię od początku",
+        "continue_series": "Kontynuuj serię"
+      },
+      "default": "unresolved"
+    }
+  }
+}

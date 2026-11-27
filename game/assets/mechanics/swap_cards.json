@@ -1,0 +1,17 @@
+{
+  "id": "swap_cards",
+  "name": "Zamień karty miejscami",
+  "description": "Wymienia położenie dwóch kart spełniających kryteria.",
+  "parameters": {
+    "cards": {
+      "type": "enum",
+      "label": "Dozwolone karty",
+      "options": {
+        "unresolved": "Do opracowania",
+        "encounters_in_region": "Dwie karty Zdarzeń w krainie rzucającego",
+        "unoccupied_encounters": "Dwie odkryte karty Zdarzeń na polach bez innych postaci"
+      },
+      "default": "unresolved"
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "id": "bonus_stat",
+  "name": "Premia do parametru",
+  "description": "Modyfikuje parametr, kiedy obowiązuje przypisanie.",
+  "parameters": {
+    "stat": {
+      "label": "Parametr",
+      "type": "enum",
+      "default": "health",
+      "options": {
+        "health": "Życie",
+        "power": "Miecz",
+        "magic": "Magia"
+      }
+    },
+    "delta": {
+      "label": "Zmiana",
+      "type": "integer",
+      "default": 1
+    }
+  }
+}

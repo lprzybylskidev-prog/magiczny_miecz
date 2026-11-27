@@ -1,0 +1,25 @@
+{
+  "id": "unload_carrier",
+  "name": "Rozlicz przedmioty po utracie transportu",
+  "description": "Po utracie zwierzęcia, pomocnika lub pojemnika określa, które przedmioty postać traci i gdzie pozostają.",
+  "parameters": {
+    "contents": {
+      "type": "enum",
+      "label": "Które przedmioty",
+      "default": "overflow",
+      "options": {
+        "overflow": "Ponad pozostały udźwig",
+        "carried": "Wszystkie przewożone"
+      }
+    },
+    "destination": {
+      "type": "enum",
+      "label": "Co się z nimi dzieje",
+      "default": "field",
+      "options": {
+        "field": "Pozostają na polu utraty",
+        "lost": "Przepadają właścicielowi"
+      }
+    }
+  }
+}

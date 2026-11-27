@@ -1,0 +1,28 @@
+{
+  "id": "inspect_deck",
+  "name": "Obejrzyj karty talii",
+  "description": "Ujawnia oglądającemu wskazaną liczbę kart z wierzchu stosu.",
+  "parameters": {
+    "deck": {
+      "type": "enum",
+      "label": "Talia",
+      "options": {
+        "unresolved": "Do opracowania",
+        "encounter": "Zdarzenia",
+        "spell": "Zaklęcia",
+        "local": "Talia pola",
+        "cave": "Jaskinia",
+        "crypt": "Krypta",
+        "equipment": "Wyposażenie",
+        "chosen": "Dowolna"
+      },
+      "default": "unresolved"
+    },
+    "amount": {
+      "label": "Liczba kart",
+      "type": "integer",
+      "default": 1,
+      "min": 1
+    }
+  }
+}

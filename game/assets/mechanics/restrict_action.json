@@ -1,0 +1,18 @@
+{
+  "id": "restrict_action",
+  "name": "Ogranicz czynność",
+  "description": "Blokuje wskazaną czynność w określonych okolicznościach.",
+  "parameters": {
+    "action": {
+      "type": "enum",
+      "label": "Zablokowana czynność",
+      "options": {
+        "unresolved": "Do opracowania",
+        "own_companions": "Posiadanie przyjaciół",
+        "use_spells": "Używanie zaklęć",
+        "use_shield": "Jednoczesne użycie tarczy"
+      },
+      "default": "unresolved"
+    }
+  }
+}

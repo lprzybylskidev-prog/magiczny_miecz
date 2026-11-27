@@ -1,0 +1,34 @@
+{
+  "id": "lose_stat",
+  "name": "Strać punkty",
+  "description": "Obniża wskazany parametr o określoną liczbę punktów.",
+  "parameters": {
+    "stat": {
+      "label": "Parametr",
+      "type": "enum",
+      "default": "health",
+      "options": {
+        "health": "Życie",
+        "power": "Miecz",
+        "magic": "Magia"
+      }
+    },
+    "amount": {
+      "label": "Punkty",
+      "type": "integer",
+      "default": 1,
+      "min": 1
+    },
+    "target": {
+      "label": "Cel",
+      "type": "enum",
+      "default": "self",
+      "options": {
+        "self": "Rozpatrująca postać",
+        "one": "Wybrana postać",
+        "area": "Postacie w obszarze",
+        "all": "Wszystkie postacie"
+      }
+    }
+  }
+}

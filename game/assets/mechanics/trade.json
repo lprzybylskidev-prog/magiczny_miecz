@@ -1,0 +1,60 @@
+{
+  "id": "trade",
+  "name": "Wymień zasoby",
+  "description": "Rozpatrująca postać płaci koszt i dostaje nagrodę w jednej operacji. Przy wielu wymianach gracz wybiera dodatni mnożnik w granicach dostępnego zasobu.",
+  "parameters": {
+    "offer": {
+      "type": "enum",
+      "label": "Oddawany zasób",
+      "options": {
+        "power": "Miecz",
+        "magic": "Magia",
+        "health": "Życie",
+        "gold": "Złoto",
+        "item": "Przedmiot",
+        "companion": "Przyjaciel",
+        "spell": "Zaklęcie",
+        "unresolved": "Do opracowania",
+        "source_card": "Rozpatrywana karta"
+      },
+      "default": "power"
+    },
+    "offer_amount": {
+      "type": "integer",
+      "label": "Koszt jednej wymiany",
+      "default": 1,
+      "min": 1
+    },
+    "receive": {
+      "type": "enum",
+      "label": "Otrzymywany zasób",
+      "options": {
+        "power": "Miecz",
+        "magic": "Magia",
+        "health": "Życie",
+        "gold": "Złoto",
+        "item": "Przedmiot",
+        "companion": "Przyjaciel",
+        "spell": "Zaklęcie",
+        "unresolved": "Do opracowania",
+        "equipment_item": "Wybrany przedmiot ze stosu Wyposażenia"
+      },
+      "default": "magic"
+    },
+    "receive_amount": {
+      "type": "integer",
+      "label": "Nagroda za jedną wymianę",
+      "default": 1,
+      "min": 1
+    },
+    "quantity": {
+      "type": "enum",
+      "label": "Liczba wymian",
+      "options": {
+        "once": "Jedna",
+        "player": "Gracz wybiera liczbę"
+      },
+      "default": "once"
+    }
+  }
+}

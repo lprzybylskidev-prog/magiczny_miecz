@@ -1,3 +1,5 @@
+import { iconButton, setIcon, svg } from "/icons.js";
+
 const $ = (id) => document.getElementById(id);
 const shapeTools = {
   move: ["Przesuń obrys", "Chwyć obrys i przeciągnij go razem z punktem pionka.", "M12 2v20M2 12h20M9 5l3-3 3 3m-6 14 3 3 3-3M5 9l-3 3 3 3m14-6 3 3-3 3"],
@@ -10,23 +12,7 @@ const shapeTools = {
   pawn: ["Punkt pionka", "Kliknij wewnątrz obrysu, aby ustawić pionek.", "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-3 0c0 4-4 5-4 8h14c0-3-4-4-4-8"],
   pan: ["Przesuń widok planszy", "Przeciągnij planszę po przybliżeniu.", "M8 13V6a1.5 1.5 0 0 1 3 0v5-7a1.5 1.5 0 0 1 3 0v7-5a1.5 1.5 0 0 1 3 0v6-3a1.5 1.5 0 0 1 3 0v5a7 7 0 0 1-13 4l-3-5a1.5 1.5 0 0 1 2.5-1.5Z"],
 };
-const trashIcon = "M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5";
 const diceDirections = ["north", "west", "south", "east"];
-
-function svg(tag, attrs) {
-  const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
-  for (const [name, value] of Object.entries(attrs)) node.setAttribute(name, value);
-  return node;
-}
-
-function icon(path) {
-  const image = svg("svg", {
-    viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": 1.7,
-    "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": true,
-  });
-  image.append(svg("path", {d: path}));
-  return image;
-}
 
 function geometryBounds({polygon, pawn}) {
   const coordinates = [...polygon, pawn];
@@ -113,14 +99,8 @@ export function createBoardEditor({state, request, onSave}) {
   const routeWay = () => document.querySelector('input[name="route-direction"]:checked').value;
   const toolbar = $("shape-toolbar");
   for (const [key, [label, , path]] of Object.entries(shapeTools)) {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "icon-button";
+    const button = iconButton(path, label, () => setTool(key));
     button.dataset.tool = key;
-    button.dataset.tooltip = label;
-    button.setAttribute("aria-label", label);
-    button.append(icon(path));
-    button.addEventListener("click", () => setTool(key));
     toolbar.append(button);
   }
 
@@ -425,7 +405,7 @@ export function createBoardEditor({state, request, onSave}) {
     $("route-roll").value = link?.roll ?? "";
     $("route-wrap").checked = link?.kind === "wrap";
     $("route-apply").textContent = link ? "Zastosuj zmianę trasy" : "Dodaj trasę";
-    $("route-new").textContent = link ? "Nowa trasa" : "Wyczyść";
+    setIcon($("route-new"), link ? "add" : "cancel", link ? "Nowa trasa" : "Wyczyść trasę");
     $("route-new").hidden = !link;
     previewRouteForm();
   }
@@ -460,18 +440,13 @@ export function createBoardEditor({state, request, onSave}) {
         drawRoutes();
         targetSelect.focus();
       });
-      const remove = document.createElement("button");
-      remove.type = "button";
-      remove.className = "icon-button route-delete";
-      remove.title = `Usuń trasę · ${target}`;
-      remove.append(icon(trashIcon));
-      remove.setAttribute("aria-label", `Usuń trasę · ${target}`);
-      remove.addEventListener("click", () => {
+      const remove = iconButton("trash", `Usuń trasę · ${target}`, () => {
         remember();
         draft.splice(index, 1);
         resetRoute();
         drawRoutes();
       });
+      remove.classList.add("route-delete");
       row.append(edit, remove);
       row.addEventListener("pointerenter", () => highlight(id, way));
       row.addEventListener("pointerleave", previewRouteForm);

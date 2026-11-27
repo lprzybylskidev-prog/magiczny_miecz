@@ -1,0 +1,17 @@
+{
+  "id": "shift_form",
+  "name": "Przyjmij rolę",
+  "description": "Zmienia rolę napotkanej karty wobec gracza.",
+  "parameters": {
+    "role": {
+      "type": "enum",
+      "label": "Nowa rola",
+      "options": {
+        "unresolved": "Do opracowania",
+        "companion": "Przyjaciel",
+        "enemy": "Wróg"
+      },
+      "default": "unresolved"
+    }
+  }
+}

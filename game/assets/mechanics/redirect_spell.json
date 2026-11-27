@@ -1,0 +1,22 @@
+{
+  "id": "redirect_spell",
+  "name": "Zmień cel zaklęcia",
+  "description": "Kieruje wypowiedziane zaklęcie przeciw wskazanej postaci.",
+  "parameters": {
+    "target": {
+      "type": "enum",
+      "label": "Nowy cel",
+      "options": {
+        "unresolved": "Do opracowania",
+        "self": "Własny",
+        "owner": "Właściciel",
+        "caster": "Rzucający",
+        "chosen": "Wybrana postać",
+        "encountered": "Napotkana postać",
+        "defeated": "Pokonana postać",
+        "winner": "Zwycięzca"
+      },
+      "default": "unresolved"
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "id": "heal",
+  "name": "Ulecz",
+  "description": "Przywraca utracone punkty Życia do limitu leczenia.",
+  "parameters": {
+    "amount": {
+      "label": "Punkty do odzyskania",
+      "type": "integer",
+      "default": 1,
+      "min": 1
+    },
+    "target": {
+      "label": "Cel",
+      "type": "enum",
+      "default": "self",
+      "options": {
+        "self": "Rozpatrująca postać",
+        "one": "Wybrana postać",
+        "area": "Postacie w obszarze",
+        "all": "Wszystkie postacie"
+      }
+    }
+  }
+}

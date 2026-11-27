@@ -1,0 +1,23 @@
+{
+  "id": "fill_card_slots",
+  "name": "Uzupełnij karty na polu",
+  "description": "Dobiera karty do wskazanej liczby, uwzględniając karty już leżące na polu.",
+  "parameters": {
+    "deck": {
+      "label": "Talia",
+      "type": "enum",
+      "default": "encounter",
+      "options": {
+        "encounter": "Zdarzenia",
+        "spell": "Zaklęcia",
+        "local": "Talia obszaru"
+      }
+    },
+    "total": {
+      "label": "Docelowa liczba kart",
+      "type": "integer",
+      "default": 1,
+      "min": 1
+    }
+  }
+}

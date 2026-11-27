@@ -109,7 +109,10 @@ def positive_integer(value: object) -> bool:
 
 
 def validate_catalog(path: Path, images: Path) -> int:
-    data = json.loads(path.read_text(encoding="utf-8"))
+    return validate_entries(json.loads(path.read_text(encoding="utf-8")), images)
+
+
+def validate_entries(data: list, images: Path) -> int:
     if not isinstance(data, list) or not data:
         raise ValueError("The catalog must be a nonempty list of entries.")
     images = images.resolve()

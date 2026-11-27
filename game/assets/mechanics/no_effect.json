@@ -1,0 +1,6 @@
+{
+  "id": "no_effect",
+  "name": "Brak skutku",
+  "description": "Rozpatrzenie tego wyniku kończy się bez dodatkowej akcji.",
+  "parameters": {}
+}

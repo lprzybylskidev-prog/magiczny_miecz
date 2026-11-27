@@ -1,0 +1,33 @@
+{
+  "id": "move_card",
+  "name": "Przenieś kartę",
+  "description": "Przenosi wskazaną kartę na inne pole lub stos.",
+  "parameters": {
+    "card": {
+      "type": "enum",
+      "label": "Która karta",
+      "options": {
+        "unresolved": "Do opracowania",
+        "source_card": "Ta karta",
+        "drawn_card": "Dobrana karta",
+        "field_card": "Karta na polu",
+        "chosen_card": "Wybrana karta"
+      },
+      "default": "unresolved",
+      "catalog": "cards"
+    },
+    "destination": {
+      "type": "enum",
+      "label": "Dokąd",
+      "options": {
+        "unresolved": "Do opracowania",
+        "current_field": "Pole rozpatrującego",
+        "chosen_field": "Wybrane legalne pole",
+        "same_ring": "Dowolne pole tego kręgu",
+        "discard_pile": "Stos kart użytych"
+      },
+      "default": "unresolved",
+      "catalog": "fields"
+    }
+  }
+}

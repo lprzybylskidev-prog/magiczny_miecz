@@ -1,0 +1,41 @@
+{
+  "id": "force_route",
+  "name": "Wymuś trasę",
+  "description": "Nakazuje ruch określoną trasą do celu lub do końca wskazanego okresu.",
+  "parameters": {
+    "destination": {
+      "type": "enum",
+      "label": "Cel",
+      "options": {
+        "unresolved": "Do opracowania",
+        "current_field": "Pole rozpatrującego",
+        "chosen_field": "Wybrane legalne pole",
+        "same_ring": "Dowolne pole tego kręgu",
+        "own_start": "Własny MGR"
+      },
+      "default": "unresolved",
+      "catalog": "fields"
+    },
+    "duration": {
+      "type": "enum",
+      "label": "Jak długo",
+      "options": {
+        "unresolved": "Do opracowania",
+        "this_combat": "Jedna walka",
+        "next_turn": "W następnej turze",
+        "while_owned": "Podczas posiadania karty",
+        "turns": "Określona liczba tur"
+      },
+      "default": "unresolved"
+    },
+    "turns": {
+      "type": "integer",
+      "label": "Liczba tur",
+      "default": 1,
+      "min": 1,
+      "when": {
+        "duration": "turns"
+      }
+    }
+  }
+}

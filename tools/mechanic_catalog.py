@@ -1,0 +1,325 @@
+import json
+import re
+from collections import Counter
+from dataclasses import dataclass
+from pathlib import Path
+
+from .card_fields import ENEMIES
+from .catalog import REVIEW_STATUSES
+from .ocr_service import PROJECT
+
+
+ASSETS = PROJECT / "game/assets"
+BANK = ASSETS / "mechanics"
+TRIGGERS = {
+    "in_branch": "Przy rozpatrywaniu wariantu",
+    "unspecified": "Do ustalenia", "setup": "Przy przygotowaniu gry",
+    "on_encounter": "Przy rozpatrywaniu karty", "on_draw": "Po dobraniu karty", "on_use": "Przy użyciu",
+    "on_enter": "Po wejściu na pole", "turn_start": "Na początku tury", "turn_end": "Na końcu tury",
+    "before_roll": "Przed rzutem", "after_roll": "Po rzucie", "before_combat": "Przed walką",
+    "on_loss": "Przy utracie karty", "after_combat": "Po walce", "while_active": "Gdy obowiązuje",
+}
+ID = re.compile(r"[a-z][a-z0-9_]*")
+PARAMETER_TYPES = {"integer", "boolean", "enum"}
+class AssignmentConflict(ValueError):
+    pass
+
+
+def read_json(path: Path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def check_parameter(name: str, spec: dict, value) -> None:
+    kind = spec["type"]
+    valid = {
+        "integer": type(value) is int and abs(value) <= 2**53 - 1,
+        "boolean": type(value) is bool,
+        "enum": isinstance(value, str) and value in spec.get("options", {}),
+    }[kind]
+    if kind == "integer" and valid:
+        valid = all(
+            bound not in spec or compare(value, spec[bound])
+            for bound, compare in (("min", int.__ge__), ("max", int.__le__))
+        )
+    if not valid:
+        raise ValueError(f"Nieprawidłowa wartość parametru {name}.")
+
+
+@dataclass(frozen=True)
+class MechanicBank:
+    definitions: dict
+
+    conditions: dict
+
+    @classmethod
+    def load(cls, directory: Path, catalogs: dict | None = None) -> "MechanicBank":
+        definitions = {}
+        catalogs = catalogs if catalogs is not None else catalog_entries(read_json(ASSETS / "cards.json"), read_json(ASSETS / "boards.json"))
+        references = {
+            scope: {row["id"]: f'{row["name"]} · {row["id"]}' for row in rows}
+            for scope, rows in catalogs.items()
+        }
+        conditions = read_json(directory.parent / "mechanic_conditions.json")
+        for condition in conditions.values():
+            for name, spec in condition["parameters"].items():
+                cls.check_definition(name, spec)
+                if "catalog" in spec:
+                    spec["options"].update(references[spec["catalog"]])
+        for path in sorted(directory.glob("*.json")):
+            definition = read_json(path)
+            identifier = path.stem
+            if not isinstance(definition, dict) or not ID.fullmatch(identifier) or definition.get("id") != identifier:
+                raise ValueError(f"Nazwa pliku musi odpowiadać identyfikatorowi mechaniki. {path}")
+            for name in ("name", "description"):
+                if not isinstance(definition.get(name), str) or not definition[name].strip():
+                    raise ValueError(f"Brakuje tytułu lub opisu mechaniki. {path}")
+            parameters = definition.get("parameters")
+            if not isinstance(parameters, dict):
+                raise ValueError(f"Brakuje definicji parametrów. {path}")
+            for name, parameter in parameters.items():
+                cls.check_definition(name, parameter)
+                if "catalog" in parameter:
+                    parameter["options"].update(references[parameter["catalog"]])
+                for parent, value in parameter.get("when", {}).items():
+                    if parent == name or parent not in parameters or "when" in parameters[parent]:
+                        raise ValueError(f"Błędna zależność parametru {name}.")
+                    for match in value if isinstance(value, list) else [value]:
+                        check_parameter(parent, parameters[parent], match)
+            definitions[identifier] = definition
+        if not definitions:
+            raise ValueError(f"Bank mechanik jest pusty. {directory}")
+        return cls(definitions, conditions)
+
+    @staticmethod
+    def check_definition(name: str, spec: dict) -> None:
+        if (
+            not ID.fullmatch(name) or not isinstance(spec, dict)
+            or not isinstance(spec.get("type"), str) or spec["type"] not in PARAMETER_TYPES
+        ):
+            raise ValueError(f"Nieprawidłowa definicja parametru {name}.")
+        if not isinstance(spec.get("label"), str) or not spec["label"].strip() or "default" not in spec:
+            raise ValueError(f"Brakuje etykiety lub wartości domyślnej parametru {name}.")
+        if spec["type"] == "enum":
+            options = spec.get("options")
+            if not isinstance(options, dict) or not options or not all(
+                ID.fullmatch(key) and isinstance(value, str) and value.strip() for key, value in options.items()
+            ):
+                raise ValueError(f"Nieprawidłowe opcje parametru {name}.")
+        for bound in ("min", "max"):
+            if bound in spec and (
+                spec["type"] != "integer" or type(spec[bound]) is not int or abs(spec[bound]) > 2**53 - 1
+            ):
+                raise ValueError(f"Nieprawidłowe ograniczenie parametru {name}.")
+        check_parameter(name, spec, spec["default"])
+
+    def check_values(self, identifier: str, values: dict, *, complete: bool) -> None:
+        if not isinstance(identifier, str) or identifier not in self.definitions:
+            raise ValueError(f"Nieznana mechanika {identifier}.")
+        specs = self.definitions[identifier]["parameters"]
+        if not isinstance(values, dict):
+            raise ValueError("Podaj obiekt parametrów.")
+        specs = {name: spec for name, spec in specs.items() if all(
+            values.get(key) in (match if isinstance(match, list) else [match]) for key, match in spec.get("when", {}).items()
+        )}
+        required = {name for name, spec in specs.items() if spec.get("required", True)}
+        if not isinstance(values, dict) or values.keys() - specs.keys() or (complete and required - values.keys()):
+            raise ValueError(f"Nieprawidłowe parametry mechaniki {identifier}.")
+        for name, value in values.items():
+            check_parameter(name, specs[name], value)
+
+    def check_predicate(self, predicate: dict) -> None:
+        if not isinstance(predicate, dict) or predicate.keys() != {"type", "parameters"}:
+            raise ValueError("Nieprawidłowy warunek.")
+        kind = predicate["type"]
+        if not isinstance(kind, str) or kind not in self.conditions:
+            raise ValueError("Nieznany typ warunku.")
+        specs = self.conditions[kind]["parameters"]
+        values = predicate["parameters"]
+        if not isinstance(values, dict) or specs.keys() != values.keys():
+            raise ValueError("Nieprawidłowe parametry warunku.")
+        for key, value in values.items():
+            check_parameter(key, specs[key], value)
+
+    def check_assignments(self, assignments: list, opponents: set[str], depth: int = 0) -> None:
+        if depth > 4 or not isinstance(assignments, list) or len(assignments) > 100:
+            raise ValueError("Podaj listę do 100 przypisań.")
+        for entry in assignments:
+            if not isinstance(entry, dict) or entry.keys() - {"branches", "opponent", "condition", "optional"} != {"mechanic_id", "parameters", "trigger", "review_status"}:
+                raise ValueError("Nieprawidłowe przypisanie mechaniki.")
+            self.check_values(entry["mechanic_id"], entry["parameters"], complete=True)
+            if not isinstance(entry["trigger"], str) or entry["trigger"] not in TRIGGERS:
+                raise ValueError("Nieznany moment uruchomienia.")
+            if "optional" in entry and type(entry["optional"]) is not bool:
+                raise ValueError("Nieprawidłowa opcjonalność.")
+            if not isinstance(entry["review_status"], str) or entry["review_status"] not in REVIEW_STATUSES:
+                raise ValueError("Nieznany status mechaniki.")
+            if "condition" in entry:
+                condition = entry["condition"]
+                if not isinstance(condition, dict) or condition.keys() not in ({"all"}, {"any"}):
+                    raise ValueError("Wybierz sposób łączenia warunków.")
+                predicates = next(iter(condition.values()))
+                if not isinstance(predicates, list) or not 1 <= len(predicates) <= 30:
+                    raise ValueError("Podaj od 1 do 30 warunków.")
+                for predicate in predicates:
+                    self.check_predicate(predicate)
+            if depth == 0 and entry["trigger"] == "in_branch":
+                raise ValueError("Moment wykonania wariantu wymaga akcji zagnieżdżonej.")
+            if entry["mechanic_id"] == "trade" and entry["parameters"]["offer"] == entry["parameters"]["receive"] != "unresolved":
+                raise ValueError("Wybierz dwa różne zasoby wymiany.")
+
+            if "opponent" in entry and (not isinstance(entry["opponent"], str) or entry["opponent"] not in opponents):
+                raise ValueError("Nieznana karta lub rodzaj przeciwnika.")
+            if "branches" in entry:
+                branches = entry["branches"]
+                choice = entry["mechanic_id"] in {"choose_action", "choose_reward"}
+                if not (choice or entry["mechanic_id"] == "roll_dice") or not isinstance(branches, list) or len(branches) > 100:
+                    raise ValueError("Warianty można przypisać do rzutu lub wyboru akcji.")
+                ranges = []
+                for branch in branches:
+                    if choice:
+                        if (not isinstance(branch, dict) or branch.keys() != {"label", "actions"}
+                                or not isinstance(branch["label"], str) or not 0 < len(branch["label"].strip()) <= 120):
+                            raise ValueError("Podaj nazwę wariantu wyboru (do 120 znaków).")
+                        self.check_assignments(branch["actions"], opponents, depth + 1)
+                        continue
+                    if not isinstance(branch, dict) or branch.keys() != {"min", "max", "actions"}:
+                        raise ValueError("Nieprawidłowy wiersz tabeli.")
+                    low, high = branch["min"], branch["max"]
+                    if type(low) is not int or type(high) is not int or low > high:
+                        raise ValueError("Nieprawidłowy zakres wyniku.")
+                    if any(low <= b and high >= a for a, b in ranges):
+                        raise ValueError("Zakresy tego rzutu nakładają się.")
+                    ranges.append((low, high))
+                    self.check_assignments(branch["actions"], opponents, depth + 1)
+
+
+def action_issues(entry: dict) -> list[str]:
+    issues = []
+    mechanic = entry["mechanic_id"]
+    params = entry["parameters"]
+    predicates = next(iter(entry.get("condition", {}).values()), [])
+    if any("unresolved" in predicate["parameters"].values() for predicate in predicates):
+        issues.append(f"{mechanic} — nieuzupełniony warunek")
+    if entry["trigger"] == "unspecified" or any(
+        value in ("unresolved", "scripted", "unspecified") for value in params.values()
+    ):
+        issues.append(f"{mechanic} — nieuzupełnione parametry lub moment uruchomienia")
+    branches = entry.get("branches", [])
+    if mechanic in {"choose_action", "choose_reward"} and (not branches or any(not b["actions"] for b in branches)):
+        issues.append(f"{mechanic} — uzupełnij akcje wariantów")
+    if mechanic == "combat" and params["strength"] == 0:
+        issues.append("combat — nieustalona siła")
+    if mechanic == "roll_dice" and not branches:
+        issues.append("roll_dice — brak rozstrzygnięcia rzutu")
+    if mechanic == "roll_dice" and branches and params.get("unmatched") == "clamp":
+        ordered = sorted(branches, key=lambda b: b["min"])
+        if any(a["max"] + 1 != b["min"] for a, b in zip(ordered, ordered[1:])):
+            issues.append("roll_dice — luka wewnątrz tabeli")
+    if mechanic == "roll_dice" and branches and params.get("adjustment", "none") == "none":
+        next_result = params["count"]
+        for branch in sorted(branches, key=lambda row: row["min"]):
+            if branch["max"] < next_result:
+                continue
+            if branch["min"] > next_result:
+                break
+            next_result = branch["max"] + 1
+        if next_result <= params["count"] * params["sides"]:
+            issues.append("roll_dice — niepełna tabela")
+    return issues
+
+
+def rule_issues(actions: list) -> list[str]:
+    issues = []
+    for entry in actions:
+        issues.extend(action_issues(entry))
+        if entry["review_status"] == "invalid":
+            issues.append(f"{entry['mechanic_id']} — oznaczona jako błędna")
+        for branch in entry.get("branches", []):
+            issues.extend(rule_issues(branch["actions"]))
+    return issues
+
+
+def migrate_action_statuses(assignments: dict) -> dict:
+    def migrate(entry: dict) -> dict:
+        action = {key: value for key, value in entry.items() if key != "review"}
+        action.setdefault("review_status", "invalid" if action_issues(action) else "pending")
+        if "branches" in action:
+            action["branches"] = [
+                dict(branch, actions=[migrate(child) for child in branch["actions"]])
+                for branch in action["branches"]
+            ]
+        return action
+
+    return {
+        scope: {identifier: [migrate(action) for action in actions] for identifier, actions in records.items()}
+        for scope, records in assignments.items()
+    }
+
+
+def usable_card(card: dict) -> bool:
+    return card.get("face") == "awers" and card.get("type") != "pion"
+
+
+def catalog_entries(cards: list, boards: list) -> dict:
+    return {
+        "cards": [card for card in cards if usable_card(card)],
+        "fields": [field for board in boards for field in board["fields"]],
+    }
+
+
+def action_count(actions: list) -> int:
+    return len(actions) + sum(
+        action_count(branch["actions"]) for action in actions for branch in action.get("branches", [])
+    )
+
+
+def review_catalog(bank: MechanicBank, stored: dict, catalogs: dict) -> dict:
+    summary = {}
+    entries = {}
+    opponents = set(ENEMIES) | {card["id"] for card in catalogs["cards"]}
+    for scope, records in catalogs.items():
+        unknown = stored[scope].keys() - {record["id"] for record in records}
+        if unknown:
+            raise ValueError(f"Przypisania do nieistniejących rekordów: {', '.join(sorted(unknown))}")
+        for binding in stored[scope].values():
+            bank.check_assignments(binding, opponents)
+        scope_entries = {}
+        for entry in records:
+            text = entry.get("text") or ""
+            scope_entries[entry["id"]] = {
+                "name": entry["name"], "role": entry.get("type", "field"),
+                "source": entry.get("source"), "rules": entry.get("rules", []),
+                "review_status": entry.get("review_status", "pending"),
+                "text_present": bool(text.strip()),
+                "assignments": stored[scope].get(entry["id"], []),
+                "issues": rule_issues(stored[scope].get(entry["id"], [])) if stored[scope].get(entry["id"]) else ["Brak przypisań"],
+            }
+        entries[scope] = scope_entries
+        summary[scope] = {
+            "records": len(records),
+            "exportable": sum(not record["issues"] for record in scope_entries.values()),
+            "missing_text": sum(not item["text_present"] for item in scope_entries.values()),
+            "with_assignments": sum(bool(values) for values in stored[scope].values()),
+            "assignments": sum(action_count(values) for values in stored[scope].values()),
+            "cleared_assignments": sum(not values for values in stored[scope].values()),
+            "records_by_role": dict(Counter(item["role"] for item in scope_entries.values())),
+        }
+    return {"definitions": len(bank.definitions), "summary": summary, "entries": entries}
+
+
+def runtime_rules(report: dict) -> dict:
+    def runtime_actions(actions: list) -> list:
+        runtime = []
+        for action in actions:
+            entry = {key: value for key, value in action.items() if key != "review_status"}
+            if "branches" in entry:
+                entry["branches"] = [
+                    dict(branch, actions=runtime_actions(branch["actions"])) for branch in entry["branches"]
+                ]
+            runtime.append(entry)
+        return runtime
+
+    return {"version": 1, **{
+        scope: {key: runtime_actions(entry["assignments"]) for key, entry in records.items() if not entry["issues"]}
+        for scope, records in report["entries"].items()
+    }}

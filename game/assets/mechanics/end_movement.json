@@ -1,0 +1,17 @@
+{
+  "id": "end_movement",
+  "name": "Zatrzymaj ruch",
+  "description": "Kończy bieżący ruch na polu i pozwala ruszyć dalej w określonym terminie.",
+  "parameters": {
+    "resume": {
+      "type": "enum",
+      "label": "Kiedy można iść dalej",
+      "options": {
+        "unresolved": "Do opracowania",
+        "next_turn": "W następnej turze",
+        "retry_next_turn": "Ponowna próba w następnej turze"
+      },
+      "default": "unresolved"
+    }
+  }
+}

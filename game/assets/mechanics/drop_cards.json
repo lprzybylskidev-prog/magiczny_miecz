@@ -1,0 +1,32 @@
+{
+  "id": "drop_cards",
+  "name": "Zostaw karty na polu",
+  "description": "Odkłada wskazane karty rozpatrującej postaci na bieżącym polu.",
+  "parameters": {
+    "resource": {
+      "label": "Zasób",
+      "type": "enum",
+      "default": "gold",
+      "options": {
+        "gold": "Złoto",
+        "item": "Przedmiot",
+        "companion": "Przyjaciel",
+        "spell": "Zaklęcie"
+      }
+    },
+    "amount": {
+      "label": "Liczba kart",
+      "type": "integer",
+      "default": 1,
+      "min": 1,
+      "when": {
+        "all_cards": false
+      }
+    },
+    "all_cards": {
+      "label": "Zostaw wszystkie wskazane karty",
+      "type": "boolean",
+      "default": false
+    }
+  }
+}

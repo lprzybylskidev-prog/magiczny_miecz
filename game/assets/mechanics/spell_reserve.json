@@ -1,0 +1,13 @@
+{
+  "id": "spell_reserve",
+  "name": "Uzupełnij zapas zaklęć",
+  "description": "Po zużyciu kart pozwala dobrać zaklęcia do wskazanego minimum.",
+  "parameters": {
+    "minimum": {
+      "label": "Minimalna liczba zaklęć",
+      "type": "integer",
+      "default": 1,
+      "min": 0
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "id": "carry_capacity",
+  "name": "Zmień pojemność",
+  "description": "Zwiększa dopuszczalną liczbę niesionych przedmiotów.",
+  "parameters": {
+    "extra": {
+      "label": "Dodatkowe miejsca",
+      "type": "integer",
+      "default": 1,
+      "when": {
+        "unlimited": false
+      },
+      "min": 0
+    },
+    "unlimited": {
+      "label": "Bez limitu",
+      "type": "boolean",
+      "default": false
+    }
+  }
+}

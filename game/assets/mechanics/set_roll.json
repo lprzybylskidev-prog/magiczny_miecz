@@ -1,0 +1,17 @@
+{
+  "id": "set_roll",
+  "name": "Ustal wynik",
+  "description": "Zastępuje losowy wynik wartością wybraną na opisanych zasadach.",
+  "parameters": {
+    "choice": {
+      "type": "enum",
+      "label": "Dopuszczalny wybór",
+      "options": {
+        "unresolved": "Do opracowania",
+        "chosen_face": "Wybrana ścianka kości",
+        "chosen_move": "Wybrana liczba pól do 6"
+      },
+      "default": "unresolved"
+    }
+  }
+}

@@ -1,25 +1,15 @@
-import fcntl
 import re
 from collections import Counter
-from contextlib import contextmanager
 
 from PIL import Image
 
-from .board_import import ASSETS, CATALOG, IMPORT, load, relative, rule_sources
+from .board_import import ARTWORK, IMPORT, load, relative, rule_sources
 from .catalog import REVIEW_STATUSES
 from .files import file_sha256, write_json
 from .ocr_service import PROJECT, SCANS, shared_path
 
 CODE = re.compile(r"[a-z0-9_]+")
 LINK_KINDS = {"path", "wrap"}
-
-
-@contextmanager
-def catalog_lock():
-    IMPORT.mkdir(parents=True, exist_ok=True)
-    with (IMPORT / "catalog.lock").open("a") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
-        yield
 
 
 def validate_text(name: str, text: str) -> None:
@@ -99,7 +89,7 @@ def validate(boards, layouts) -> dict:
     identifiers = {}
     for board in boards:
         layout = expected[board["id"]]
-        if board["image"] != layout.image.relative_to(ASSETS).as_posix():
+        if board["image"] != layout.image.relative_to(ARTWORK).as_posix():
             raise ValueError(f"Invalid artwork reference: {layout.id}")
         with Image.open(layout.image) as image:
             size = list(image.size)
@@ -131,11 +121,9 @@ def validate(boards, layouts) -> dict:
             validate_rule(source, identifiers)
     for board in boards:
         validate_links(board["fields"], board["links"])
-        if not board.get("links_edited"):
-            validate_layout_connectivity(board)
+        validate_layout_connectivity(board)
         for field in board["fields"]:
-            if any(other is not field and not field.get("geometry_edited") and not other.get("geometry_edited")
-                   and contains(other["polygon"], field["pawn"]) for other in board["fields"]):
+            if any(other is not field and contains(other["polygon"], field["pawn"]) for other in board["fields"]):
                 raise ValueError(f'Pawn point is obscured by another field: {field["id"]}')
     return {"boards": len(boards), "fields": len(identifiers),
             "connections": sum(len(board["links"]) for board in boards)}
@@ -183,50 +171,34 @@ def validate_links(fields, links) -> None:
             directions.add(key)
 
 
-def build(layouts) -> None:
-    with catalog_lock():
-        previous = {board["id"]: board for board in load(CATALOG)} if CATALOG.exists() else {}
-        boards = [layout.record(previous.get(layout.id, {})) for layout in layouts]
-        validate(boards, layouts)
-        write_json(CATALOG, boards)
-    print(f"Built {len(boards)} boards.")
-
-
-def audit(layouts) -> None:
-    with catalog_lock():
-        boards = load(CATALOG)
-        result = validate(boards, layouts)
-        by_id = {board["id"]: board for board in boards}
-        for layout in layouts:
-            board = by_id[layout.id]
-            exported = layout.record(board)
-            if exported != board:
-                raise ValueError(f"{layout.id}: catalog differs from the configured import.")
-            scan_digest = board["source"]["sha256"]
-            for field, config in zip(board["fields"], layout.data["fields"], strict=True):
-                raw_path = layout.ocr_path(config)
-                raw = load(raw_path)
-                image = raw_path.with_suffix(".png")
-                x, y, w, h = raw["source"]["box"].values()
-                width, height = board["size"][::-1] if board["source"]["rotation"] == 90 else board["size"]
-                if (raw["source"]["sha256"] != scan_digest or raw["source"]["file"] != relative(layout.source)
-                        or raw["source"]["page"] != board["source"]["page"]
-                        or x < 0 or y < 0 or w <= 0 or h <= 0 or x + w > width or y + h > height
-                        or raw["input"]["file"] != relative(image) or raw["input"]["sha256"] != file_sha256(image)
-                        or raw["ocr"]["language"] != "pol" or raw["ocr"]["model"] != "pol.traineddata"
-                        or not re.fullmatch(r"[0-9a-f]{64}", raw["ocr"]["model_sha256"])
-                        or raw["ocr"]["psm"] != config.get("ocr_psm", 6)
-                        or not raw["ocr"]["engine"].startswith("tesseract")):
-                    raise ValueError(f'Invalid OCR provenance: {field["id"]}')
-        rules = rule_sources(layouts)
-        for path, rule in rules.items():
-            source = PROJECT / rule["file"]
-            raw = load(path)
-            if (raw["source"]["file"] != rule["file"] or raw["source"]["page"] != rule["page"]
-                    or raw["source"]["sha256"] != file_sha256(source) or not raw["text"].strip()
-                    or raw["input"]["sha256"] != file_sha256(path.with_suffix(".png"))):
-                raise ValueError(f"Invalid rule OCR provenance: {path}")
-        result["rule_pages"] = len(rules)
-        write_json(IMPORT / "audit.json", result)
+def audit(layouts, boards) -> None:
+    result = validate(boards, layouts)
+    for layout, board in zip(layouts, boards, strict=True):
+        scan_digest = board["source"]["sha256"]
+        for field, config in zip(board["fields"], layout.data["fields"], strict=True):
+            raw_path = layout.ocr_path(config)
+            raw = load(raw_path)
+            image = raw_path.with_suffix(".png")
+            x, y, w, h = raw["source"]["box"].values()
+            width, height = board["size"][::-1] if board["source"]["rotation"] == 90 else board["size"]
+            if (raw["source"]["sha256"] != scan_digest or raw["source"]["file"] != relative(layout.source)
+                    or raw["source"]["page"] != board["source"]["page"]
+                    or x < 0 or y < 0 or w <= 0 or h <= 0 or x + w > width or y + h > height
+                    or raw["input"]["file"] != relative(image) or raw["input"]["sha256"] != file_sha256(image)
+                    or raw["ocr"]["language"] != "pol" or raw["ocr"]["model"] != "pol.traineddata"
+                    or not re.fullmatch(r"[0-9a-f]{64}", raw["ocr"]["model_sha256"])
+                    or raw["ocr"]["psm"] != config.get("ocr_psm", 6)
+                    or not raw["ocr"]["engine"].startswith("tesseract")):
+                raise ValueError(f'Invalid OCR provenance: {field["id"]}')
+    rules = rule_sources(layouts)
+    for path, rule in rules.items():
+        source = PROJECT / rule["file"]
+        raw = load(path)
+        if (raw["source"]["file"] != rule["file"] or raw["source"]["page"] != rule["page"]
+                or raw["source"]["sha256"] != file_sha256(source) or not raw["text"].strip()
+                or raw["input"]["sha256"] != file_sha256(path.with_suffix(".png"))):
+            raise ValueError(f"Invalid rule OCR provenance: {path}")
+    result["rule_pages"] = len(rules)
+    write_json(IMPORT / "audit.json", result)
     print(f"Validated {result['boards']} boards, {result['fields']} fields, "
           f"{result['connections']} movement connections.")

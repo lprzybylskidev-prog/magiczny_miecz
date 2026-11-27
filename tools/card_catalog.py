@@ -1,4 +1,3 @@
-import fcntl
 import json
 import re
 import shutil
@@ -6,14 +5,13 @@ import unicodedata
 from collections import Counter, defaultdict
 from dataclasses import dataclass
 from difflib import SequenceMatcher
-from pathlib import PurePosixPath
-from tempfile import NamedTemporaryFile
+from pathlib import Path, PurePosixPath
 
 from PIL import Image, ImageChops, ImageStat
 
-from .card_fields import ENCOUNTERS, ENEMIES, prune_inapplicable_details
-from .card_import import ASSETS, CATALOG, DATA, IMPORT, RULES, Card
-from .catalog import review_status, validate_catalog
+from .card_fields import ENCOUNTERS, ENEMIES
+from .card_import import DATA, IMPORT, RULES, Card
+from .catalog import review_status
 from .files import write_json
 from .ocr_service import PROJECT
 
@@ -218,10 +216,8 @@ class CardEnrichment:
     }
     ROMAN = ("I", "II", "III", "IV", "V", "VI")
 
-    def __init__(self):
+    def __init__(self, boards: list):
         self.instructions = json.loads((DATA / "card_instruction_text.json").read_text(encoding="utf-8"))
-        board_path = ASSETS / "boards.json"
-        boards = json.loads(board_path.read_text(encoding="utf-8")) if board_path.is_file() else []
         self.fields = defaultdict(set)
         for board in boards:
             for field in board["fields"]:
@@ -318,52 +314,6 @@ class CardEnrichment:
             entry["rules"] = [{key: rules[key] for key in ("file", "page", "ocr", "label")}]
 
 
-def save_art(card: Card, entry: dict) -> None:
-    target = ASSETS / entry["image"]
-    target.parent.mkdir(parents=True, exist_ok=True)
-    with card.image.open("rb") as source, NamedTemporaryFile(dir=target.parent, delete=False) as output:
-        staged = target.parent / output.name
-        try:
-            shutil.copyfileobj(source, output)
-            output.close()
-            staged.chmod(0o644)
-            staged.replace(target)
-        finally:
-            staged.unlink(missing_ok=True)
-
-
-def keep_corrections(entries: list[dict]) -> None:
-    if not CATALOG.is_file():
-        return
-    previous = {entry["id"]: entry for entry in json.loads(CATALOG.read_text(encoding="utf-8"))}
-    for entry in entries:
-        old = previous.get(entry["id"])
-        if not old:
-            continue
-        if old.get("details_overrides"):
-            for key in old["details_overrides"]:
-                entry.pop(key, None)
-                if key in old:
-                    entry[key] = old[key]
-            entry.update(details_overrides=old["details_overrides"], classification_origin=old["classification_origin"])
-            prune_inapplicable_details(entry)
-        if "resolution_order" in old.get("details_overrides", ()):
-            entry.pop("resolution_order_source", None)
-        if entry.get("mgr_field_id"):
-            entry.pop("mgr_ocr", None)
-        if old.get("text_status") == "edited":
-            entry.update(name=old["name"], text=old["text"], text_status="edited")
-        if "review_status" in old and "review_status" in entry:
-            entry["review_status"] = old["review_status"]
-        if old.get("uploaded_art"):
-            entry.update(image=old["image"], uploaded_art=old["uploaded_art"])
-        for key in ("back", "pawn"):
-            if old.get(f"{key}_edited"):
-                entry.update({f"{key}_edited": True, f"{key}_id": old[f"{key}_id"]})
-    current_ids = {entry["id"] for entry in entries}
-    entries.extend(entry for entry in previous.values() if entry.get("added_in_editor") and entry["id"] not in current_ids)
-
-
 def link_pawns(entries: list[dict]) -> None:
     pawns = {}
     for entry in entries:
@@ -418,7 +368,7 @@ def assign_art_paths(entries: list[dict]) -> None:
         entry["image"] = path.as_posix()
 
 
-def build_catalog(cards: list[Card]) -> None:
+def build_catalog(cards: list[Card], assets: Path, boards: list) -> list:
     patches = json.loads((DATA / "card_titles.json").read_text(encoding="utf-8"))
     rear_cards = [card for card in cards if card.rear]
     rears = {(card.sheet.key, *position(card)): card for card in rear_cards}
@@ -430,7 +380,7 @@ def build_catalog(cards: list[Card]) -> None:
     named_rears = {stem_id(card): card for card in rear_cards}
     groups = defaultdict(list)
     fronts = []
-    enrichment = CardEnrichment()
+    enrichment = CardEnrichment(boards)
     missing_back = []
     duplicate_count = 0
     represented = set()
@@ -474,24 +424,14 @@ def build_catalog(cards: list[Card]) -> None:
                     sheet = front.card.sheet.key.split("/")[1]
                     front.entry["variant"] = f"{sheet.replace('_', ' ')} · {row}/{column}"
     assign_art_paths(entries)
-    for front in fronts:
-        save_art(front.card, front.entry)
-    for card, entry in back_entries.values():
-        save_art(card, entry)
+    for card, entry in [(front.card, front.entry) for front in fronts] + list(back_entries.values()):
+        target = assets / entry["image"]
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(card.image, target)
     source_cells = Counter()
     for front in fronts:
         entry = front.entry
         source_cells[f'{entry["set"]}.{entry["type"]}'] += 1 + len(entry.get("copies", []))
-    with (IMPORT / "catalog.lock").open("a") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
-        keep_corrections(entries)
-        draft = ASSETS / ".cards.build.json"
-        try:
-            write_json(draft, entries)
-            validate_catalog(draft, ASSETS)
-            draft.replace(CATALOG)
-        finally:
-            draft.unlink(missing_ok=True)
     report = {
         "front_cuts": len(represented), "front_entries": len(fronts), "back_entries": len(back_entries),
         "consolidated_copies": duplicate_count, "missing_backs": missing_back,
@@ -501,3 +441,4 @@ def build_catalog(cards: list[Card]) -> None:
     }
     write_json(IMPORT / "coverage.json", report)
     print(json.dumps({key: value for key, value in report.items() if key not in ("missing_backs", "source_cells")}, ensure_ascii=False, indent=2))
+    return entries

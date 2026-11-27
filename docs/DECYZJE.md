@@ -87,3 +87,26 @@ Masowa podmiana była dostępna w oknie otwieranym z podglądu wybranej karty. P
 ## 26 listopada 2026 — zaznaczanie kart do podmiany rewersu
 
 Pole „Zakres” zastąpiono listą z miniaturami i polami wyboru, żeby można było wskazać dowolny podzbiór wyników. Filtrowanie określa widoczną listę, a zapis obejmuje zaznaczone karty. Gdy filtr ukryje kartę, jej zaznaczenie znika. [Masowa podmiana rewersów](NARZEDZIA.md#masowa-podmiana-rewersów)
+
+## 26 listopada 2026 — przypisania opracowane z opisów kart i pól
+
+Pierwszy bank proponował akcje na podstawie wzorców tekstowych i zapisywał wybrane dopasowania. Pomijał nawet wymianę karty na jedną sztukę złota. Zgodnie z decyzją właściciela opracowujemy efekty z całej bazy, porównujemy pokrewne przypadki i zapisujemy instancje wspólnych mechanik bezpośrednio w danych. Korekty wprowadzamy w edytorze. [Format banku](ROZGRYWKA.md#wspólne-mechaniki-i-interakcje)
+
+## 26 listopada 2026 — edytor katalogu na komputerze
+
+**Zmiana.** Na prośbę właściciela zastąpiono układ o ograniczonej szerokości i formularzu mechanik pod danymi widokiem na całe okno z regulowanymi panelami. Docelowym urządzeniem jest komputer; wcześniejsze dopasowanie do smartfonów nie jest już wymaganiem edytora. Powodem była niewykorzystana przestrzeń monitora i konieczność długiego przewijania przy edycji mechanik. [Bieżąca obsługa](NARZEDZIA.md#układ-edytora-na-komputerze)
+
+## 26 listopada 2026 — format reguł dla silnika
+
+Pierwszy bank dopuszczał polskie opisy warunków, zasobów i skutków bezpośrednio w przypisaniach. Ułatwiało to spisanie materiału, ale silnik nie miał sposobu wykonania takiej akcji. W edytorze autor wybiera operację, warunki, moment i typowane parametry. Niejasną treść zachowujemy do opracowania i pomijamy całą kartę lub pole w eksporcie do gry. [Kontrakt danych i przykład Kuglarza](ROZGRYWKA.md#wspólne-mechaniki-i-interakcje)
+
+
+## 27 listopada 2026 — wersje SQLite i oceny akcji
+
+Katalog edytora był zestawem JSON-ów współdzielonych z grą. Ponowny import przepisywał ręczne korekty rozpoznane po identyfikatorach. Właściciel wybrał samodzielne wersje, aby porównywać odczyty i wracać do przeskanowanych lub opracowanych danych. Każdy udany import zapisuje wersję w SQLite. Kilka wersji może być jednocześnie chronionych przed usunięciem. Zapis danych gry wymaga jawnego eksportu.
+
+Przypisania wcześniej miały opcjonalne pole `review` z nieprzetworzonym fragmentem zasady. Właściciel wybrał trzy stany oceny na każdej akcji i usunięcie tekstowych notatek. Początkowe „Błędna” wynika z jednoznacznego braku, np. nieustalonego parametru, warunku lub brakującego wyniku rzutu. Pozostałe akcje są do weryfikacji. [Obsługa wersji](NARZEDZIA.md#wersje-katalogu-i-eksport-do-godota) · [Format reguł](ROZGRYWKA.md#wspólne-mechaniki-i-interakcje)
+
+## 27 listopada 2026 — grupowanie kart według rewersu
+
+W widoku masowej podmiany można było zaznaczać karty z różnymi rewersami. Właściciel ustalił, że pierwsze zaznaczenie zawęża wyniki do wspólnej grafiki, żeby szybciej znaleźć karty przeznaczone do tej samej podmiany. Karty bez rewersu tworzą wspólną grupę. [Obsługa rewersów](NARZEDZIA.md#masowa-podmiana-rewersów)

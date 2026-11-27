@@ -1,0 +1,31 @@
+{
+  "id": "select_card",
+  "name": "Wybierz kartę",
+  "description": "Wskazuje konkretną kartę lub pozwala wybrać ją z dostępnej puli.",
+  "parameters": {
+    "pool": {
+      "type": "enum",
+      "label": "Skąd",
+      "options": {
+        "unresolved": "Do opracowania",
+        "available": "Dostępne karty",
+        "spells": "Stos Zaklęć",
+        "runes": "Dostępne Runy"
+      },
+      "default": "unresolved"
+    },
+    "card": {
+      "type": "enum",
+      "label": "Karta lub kryterium",
+      "options": {
+        "unresolved": "Do opracowania",
+        "source_card": "Ta karta",
+        "drawn_card": "Dobrana karta",
+        "field_card": "Karta na polu",
+        "chosen_card": "Wybrana karta"
+      },
+      "default": "unresolved",
+      "catalog": "cards"
+    }
+  }
+}
