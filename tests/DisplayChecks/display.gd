@@ -28,14 +28,28 @@ func expect(condition: bool, message: String) -> void:
 		printerr(message)
 
 
-func press(parent: Node, caption: String) -> void:
-	for node in parent.find_children("*", "Button", true, false):
+func visible_button(parent: Node, caption: String, occurrence := 0) -> Button:
+	for node: Button in parent.find_children("*", "Button", true, false):
 		if node.is_visible_in_tree() and node.text == caption:
-			expect(not node.disabled, "Disabled button: " + caption)
-			if not node.disabled:
-				node.pressed.emit()
-			return
+			if occurrence == 0:
+				return node
+			occurrence -= 1
 	expect(false, "Missing button: " + caption)
+	return null
+
+
+func press(parent: Node, caption: String) -> void:
+	var button := visible_button(parent, caption)
+	if button != null:
+		expect(not button.disabled, "Disabled button: " + caption)
+		if not button.disabled:
+			button.pressed.emit()
+
+
+func open_options() -> void:
+	press(scene, "Opcje")
+	options = scene.find_child("DisplayOptions", true, false) as Control
+	options_screen = options.owner
 
 
 func choose(field: String, index: int) -> void:
@@ -80,19 +94,49 @@ func toggle() -> void:
 	root.push_input(input)
 
 
+func check_picker_actions() -> void:
+	for caption in ["Anuluj", "Losowa postać", "Zatwierdź postać"]:
+		var control := visible_button(scene, caption)
+		if control != null:
+			check_inside(control, root.get_visible_rect())
+
+
+func send_key(keycode: Key) -> void:
+	var event := InputEventKey.new()
+	event.keycode = keycode
+	event.pressed = true
+	root.push_input(event)
+	event = event.duplicate()
+	event.pressed = false
+	root.push_input(event)
+
+
+func click(position: Vector2) -> void:
+	for pressed in [true, false]:
+		var event := InputEventMouseButton.new()
+		event.button_index = MOUSE_BUTTON_LEFT
+		event.position = position
+		event.global_position = position
+		event.pressed = pressed
+		root.push_input(event)
+
+
 func run() -> void:
 	await process_frame
 	scene = load("res://scenes/bootstrap.tscn").instantiate()
 	root.add_child(scene)
-	options_screen = scene.get_node("Options")
-	options = options_screen.find_child("DisplayOptions", true, false)
-	confirmation = root.find_child("DisplayConfirmation", true, false)
-	expect(options != null and confirmation != null, "Display service is missing")
-	if options == null or confirmation == null:
+	confirmation = root.find_child("DisplayConfirmation", true, false) as ConfirmationDialog
+	expect(confirmation != null, "Display service is missing")
+	if confirmation == null:
 		quit(1)
 		return
 
 	var args := OS.get_cmdline_user_args()
+	if "--check-embedded" in args:
+		await check_embedded()
+		finish()
+		return
+
 	if "--check-exit" in args:
 		await check_exit()
 		return
@@ -107,9 +151,14 @@ func run() -> void:
 		finish()
 		return
 
+	if "--check-fullscreen-transition" in args:
+		await check_fullscreen_transition()
+		finish()
+		return
+
 	if "--check-reload" in args or "--check-defaults" in args:
 		await settle()
-		press(scene, "Opcje")
+		open_options()
 		var reload := "--check-reload" in args
 		expect(root.mode == (Window.MODE_WINDOWED if reload else Window.MODE_FULLSCREEN), "Startup display mode")
 		if not reload:
@@ -129,21 +178,29 @@ func run() -> void:
 		func(button: Button): return button.is_visible_in_tree())
 	expect(menu_buttons.map(func(button: Button): return button.text) == ["Nowa gra", "Opcje", "Wyjdź z gry"],
 		"Main menu actions appear together and in order")
-	press(scene, "Opcje")
+	open_options()
 	await settle()
 	check_options_screen()
-	expect(not scene.get_node("GameScreen").visible, "Options replace the main menu on screen")
+	expect(not menu_buttons[0].is_visible_in_tree(), "Options replace the main menu on screen")
 	await capture("ustawienia_start")
 	expect(options.find_child("Resolution", true, false).disabled, "Borderless locks resolution")
 	choose("Mode", 0)
 	choose("Resolution", 0)
+	visible_button(options, "Zastosuj").grab_focus()
 	press(options, "Zastosuj")
 	await settle()
 	expect(root.mode == Window.MODE_WINDOWED and confirmation.visible, "Windowed preview")
+	var previous_focus := visible_button(options, "Zastosuj")
+	expect(confirmation.gui_get_focus_owner() == confirmation.get_cancel_button(), "The modal focuses Cancel")
+	click(visible_button(options_screen, "Wróć").get_global_rect().get_center())
+	send_key(KEY_TAB)
+	expect(confirmation.visible and options_screen.is_inside_tree() and
+		confirmation.gui_get_focus_owner() != null, "The modal blocks background clicks and traps Tab")
 	expect(not FileAccess.file_exists(CONFIG), "Unconfirmed changes must not create settings.cfg")
 	press(confirmation, "Zachowaj ustawienia")
 	await settle()
 	expect(options_screen.visible and not confirmation.visible and config_value("mode") == 0, "Windowed confirmation")
+	expect(root.gui_get_focus_owner() == previous_focus, "The modal restores the previous focus")
 
 	var confirmed_size := root.size
 	choose("Mode", 1)
@@ -167,7 +224,7 @@ func run() -> void:
 	await settle()
 	expect(root.mode == Window.MODE_WINDOWED and config_value("mode") == 0, "Immediate rollback")
 
-	press(scene, "Opcje")
+	open_options()
 	choose("Mode", 2)
 	press(options, "Zastosuj")
 	await settle()
@@ -208,8 +265,9 @@ func run() -> void:
 
 	press(scene, "Nowa gra")
 	press(scene, "Wybierz postać")
-	press(scene, "Czarodziej")
-	var card := scene.find_children("*", "TextureRect", true, false).front() as TextureRect
+	press(scene, "Awanturnik")
+	var card := scene.find_children("*", "TextureRect", true, false).filter(
+		func(texture: TextureRect): return texture.is_visible_in_tree()).front() as TextureRect
 	expect(card.texture != null and card.stretch_mode == TextureRect.STRETCH_KEEP_ASPECT_CENTERED, "Card preserves aspect")
 	await settle()
 	for button: Button in scene.find_children("*", "Button", true, false):
@@ -218,34 +276,36 @@ func run() -> void:
 			expect(button.size.x >= 80, "Cancel has room for its caption")
 	await capture("wybor_postaci")
 	press(scene, "Zatwierdź postać")
+	visible_button(scene, "Wybierz postać").grab_focus()
 	press(scene, "Wybierz postać")
-	press(scene, "Książę")
+	press(scene, "Barbarzyńca")
 	press(scene, "Zatwierdź postać")
-	press(scene, "Rozpocznij grę")
-	press(scene, "Przejmij turę")
-	press(scene, "Rzuć kością")
-	var state := scene.find_children("*", "Label", true, false).filter(
-		func(label: Label): return label.text.begins_with("Rzut:")).front() as Label
-	var board := root.find_child("MatchBoard", true, false) as Control
-	expect(board != null and board.visible and state != null, "Active match shows the board and rolled value")
+	var start_button := visible_button(scene, "Rozpocznij grę")
+	var character_button := visible_button(scene, "Zmień postać", 1)
+	var options_button := visible_button(scene, "Opcje")
+	expect(start_button.disabled, "A complete roster cannot start a match")
 
 	root.size = Vector2i(1920, 1080)
 	await settle()
-	var board_pixels: Vector2 = board.size * root.content_scale_factor
 	var focus_before_options := root.gui_get_focus_owner()
-	press(scene, "Opcje")
-	expect(not state.is_visible_in_tree() and not board.is_visible_in_tree(), "Options replace the match view on screen")
+	expect(focus_before_options == character_button, "The selected slot has focus")
+	open_options()
+	expect(not start_button.is_visible_in_tree(), "Options replace the roster on screen")
 	press(options_screen, "Wróć")
-	expect(not options_screen.visible and state.is_visible_in_tree() and board.is_visible_in_tree(), "Back restores the same match view")
-	expect(root.gui_get_focus_owner() == focus_before_options, "Back restores match focus")
+	expect(options_screen.get_parent() == null and start_button.is_visible_in_tree(), "Back restores the same roster")
+	expect(root.gui_get_focus_owner() == focus_before_options, "Back restores roster focus")
 	for scale in range(6):
-		press(scene, "Opcje")
+		open_options()
 		choose("UiScale", scale)
 		press(options, "Zastosuj")
 		press(options_screen, "Wróć")
 		await settle()
 		expect(is_equal_approx(root.content_scale_factor, 0.75 + 0.25 * scale), "UI scale index %d" % scale)
-		expect((board.size * root.content_scale_factor).distance_to(board_pixels) < 3, "Board size independent of UI scale")
+		check_inside(start_button, root.get_visible_rect())
+		press(scene, "Zmień postać")
+		await process_frame
+		check_picker_actions()
+		press(scene, "Anuluj")
 
 	if "--check-sizes" in args:
 		for size: Vector2i in SIZES:
@@ -253,27 +313,30 @@ func run() -> void:
 			await settle()
 			expect(root.size == size, "Client area %s (actual %s)" % [size, root.size])
 			var limits := root.get_visible_rect()
-			check_inside(board, limits)
-			var settings_button := scene.find_children("*", "Button", true, false).filter(
-				func(button: Button): return button.text == "Opcje" and button.is_visible_in_tree()).front() as Button
-			check_inside(settings_button, limits)
-			expect(is_instance_valid(state) and state.is_visible_in_tree(), "Changing display preserves the current move")
+			check_inside(options_button, limits)
+			check_inside(start_button, limits)
+			expect(start_button.is_visible_in_tree() and start_button.disabled and character_button.is_visible_in_tree(),
+				"Changing display preserves the roster and start lock")
 			if size in CAPTURES:
-				await capture("partia_%dx%d" % [size.x, size.y])
-			press(scene, "Opcje")
+				await capture("konfiguracja_%dx%d" % [size.x, size.y])
+				press(scene, "Zmień postać")
+				await process_frame
+				check_picker_actions()
+				press(scene, "Anuluj")
+			open_options()
 			await settle()
 			check_options_screen()
 			if size in CAPTURES:
 				await capture("opcje_%dx%d" % [size.x, size.y])
 			press(options_screen, "Wróć")
 
-	# Changing the native mode in the middle of a turn must also preserve the current move.
+	# Changing the native mode must preserve the roster.
 	toggle()
 	await settle()
-	expect(confirmation.visible and root.mode == Window.MODE_EXCLUSIVE_FULLSCREEN, "Fullscreen during a match")
+	expect(confirmation.visible and root.mode == Window.MODE_EXCLUSIVE_FULLSCREEN, "Fullscreen during roster setup")
 	press(confirmation, "Zachowaj ustawienia")
 	await settle()
-	expect(is_instance_valid(state) and state.is_visible_in_tree(), "Fullscreen preserves active match")
+	expect(start_button.is_visible_in_tree() and character_button.is_visible_in_tree(), "Fullscreen preserves the roster")
 	toggle()
 	await settle()
 	press(confirmation, "Zachowaj ustawienia")
@@ -282,20 +345,34 @@ func run() -> void:
 	root.size = Vector2i(640, 480)
 	await settle()
 	expect(root.content_scale_factor < 2 and root.get_visible_rect().size.y >= 379, "UI scale restricted in a small window")
-	press(scene, "Opcje")
+	open_options()
 	await settle()
 	check_options_screen()
+	var fields := options.find_child("FieldsScroll", true, false) as ScrollContainer
+	expect(fields.scroll_vertical == 0, "Options open with the first field visible in the minimum window")
 	await capture("opcje_640x480")
-	var escape := InputEventKey.new()
-	escape.pressed = true
-	escape.keycode = KEY_ESCAPE
-	root.push_input(escape)
-	expect(not options_screen.visible and state.is_visible_in_tree(), "Escape returns to the same match")
+	send_key(KEY_ESCAPE)
+	expect(options_screen.get_parent() == null and start_button.is_visible_in_tree(), "Escape returns to the same roster")
+
+	# Persist the minimum window before exercising the modal at its effective scale.
+	open_options()
+	press(options, "Zastosuj")
+	press(options_screen, "Wróć")
+	toggle()
+	await settle()
+	press(confirmation, "Zachowaj ustawienia")
+	await settle()
+	toggle()
+	await settle()
+	expect(root.size == Vector2i(640, 480) and confirmation.visible, "Confirmation fits the minimum window")
+	await capture("potwierdzenie_640x480")
+	press(confirmation, "Zachowaj ustawienia")
+	await settle()
 
 	# Leave a known configuration for the independent startup check.
 	root.size = Vector2i(1280, 720)
 	await settle()
-	press(scene, "Opcje")
+	open_options()
 	choose("UiScale", 2)
 	press(options, "Zastosuj")
 	expect(config_value("window_size") == Vector2i(1280, 720), "Manual resize is saved on Apply")
@@ -335,7 +412,7 @@ func check_exit() -> void:
 
 func check_monitors() -> void:
 	await settle()
-	press(scene, "Opcje")
+	open_options()
 	var monitor := options.find_child("Monitor", true, false) as OptionButton
 	var resolution := options.find_child("Resolution", true, false) as OptionButton
 	expect(DisplayServer.get_screen_count() == 2 and monitor.item_count == 2, "Two monitors detected")
@@ -371,9 +448,11 @@ func check_wayland() -> void:
 	await settle()
 	expect(DisplayServer.get_name() == "Wayland", "Native Wayland backend")
 	expect(root.mode == Window.MODE_FULLSCREEN, "Wayland starts in borderless desktop")
-	press(scene, "Opcje")
+	open_options()
 	expect(options.find_child("Monitor", true, false).disabled, "Wayland delegates monitor choice to compositor")
-	expect(options.find_child("Mode", true, false).is_item_disabled(1), "Wayland reports one fullscreen mode")
+	var mode := options.find_child("Mode", true, false) as OptionButton
+	expect(mode.item_count == 2 and mode.get_item_text(1) == "Pełny ekran" and not mode.is_item_disabled(1),
+		"Wayland offers fullscreen through the compositor")
 	expect(options.find_child("Resolution", true, false).disabled, "Wayland borderless uses desktop size")
 	choose("Mode", 0)
 	choose("Resolution", 0)
@@ -392,6 +471,103 @@ func check_wayland() -> void:
 	await settle()
 	expect(config_value("mode") == 2, "Wayland borderless confirmed")
 	await capture("wayland_borderless")
+
+
+func check_fullscreen_transition() -> void:
+	await settle()
+	open_options()
+	var mode := options.find_child("Mode", true, false) as OptionButton
+	var fullscreen_index := 1
+	var fullscreen_mode := Window.MODE_FULLSCREEN if DisplayServer.get_name() == "Wayland" else Window.MODE_EXCLUSIVE_FULLSCREEN
+	expect(mode.get_item_text(fullscreen_index) == "Pełny ekran", "The fullscreen choice is available by name")
+	choose("Mode", 0)
+	press(options, "Zastosuj")
+	await wait_until_confirmable()
+	press(confirmation, "Zachowaj ustawienia")
+	expect(config_value("mode") == 0, "Saved windowed mode before the transition")
+
+	choose("Mode", fullscreen_index)
+	press(options, "Zastosuj")
+	expect(confirmation.visible and confirmation.get_ok_button().disabled,
+		"Wait for the display server before enabling confirmation")
+	confirmation.confirmed.emit()
+	expect(confirmation.visible and config_value("mode") == 0,
+		"A premature confirmation neither reverts nor writes settings")
+	await wait_until_confirmable()
+	expect(root.mode == fullscreen_mode, "Fullscreen is active")
+	await capture("pelny_ekran")
+	press(confirmation, "Zachowaj ustawienia")
+	var expected_id := mode.get_item_id(fullscreen_index)
+	expect(not confirmation.visible and config_value("mode") == expected_id and mode.selected == fullscreen_index,
+		"Fullscreen was saved and remains selected")
+	print("FULLSCREEN_CONFIRMED ", DisplayServer.get_name(), " screen=", root.current_screen, " size=", root.size)
+
+	input_windowed_preview()
+	await wait_until_confirmable()
+	press(confirmation, "Przywróć poprzednie")
+	await settle()
+	var restore_deadline := Time.get_ticks_msec() + 5500
+	while root.mode != fullscreen_mode and Time.get_ticks_msec() < restore_deadline:
+		await process_frame
+	expect(root.mode == fullscreen_mode and config_value("mode") == expected_id, "Cancel restores confirmed fullscreen")
+
+	input_windowed_preview()
+	await wait_until_confirmable()
+	press(confirmation, "Zachowaj ustawienia")
+	expect(config_value("mode") == 0, "Return to windowed mode was saved")
+	if DisplayServer.get_name() == "Wayland":
+		choose("Mode", fullscreen_index)
+		press(options, "Zastosuj")
+		press(confirmation, "Przywróć poprzednie")
+		await settle()
+		var rollback_deadline := Time.get_ticks_msec() + 5500
+		while (root.mode != Window.MODE_WINDOWED or confirmation.visible) and Time.get_ticks_msec() < rollback_deadline:
+			await process_frame
+		expect(root.mode == Window.MODE_WINDOWED and not confirmation.visible and config_value("mode") == 0,
+			"Pending cancellation should restore windowed mode (actual: %s, dialog: %s, saved: %s)" %
+			[root.mode, confirmation.visible, config_value("mode")])
+		return
+	choose("Mode", fullscreen_index)
+	press(options, "Zastosuj")
+	root.mode = Window.MODE_WINDOWED
+	await create_timer(5.3, true, false, true).timeout
+	var status := options.find_child("Status", true, false) as Label
+	expect(not confirmation.visible and not status.text.is_empty() and config_value("mode") == 0,
+		"An unapplied native fullscreen transition expires without changing the saved mode")
+
+
+func input_windowed_preview() -> void:
+	toggle()
+	expect(confirmation.visible and confirmation.get_ok_button().disabled, "Alt+Enter starts a pending windowed preview")
+
+
+func wait_until_confirmable() -> void:
+	var deadline := Time.get_ticks_msec() + 5500
+	while confirmation.visible and confirmation.get_ok_button().disabled and Time.get_ticks_msec() < deadline:
+		await process_frame
+	expect(confirmation.visible and not confirmation.get_ok_button().disabled,
+		"The window reached the requested display state")
+
+
+func check_embedded() -> void:
+	await settle()
+	expect(Engine.is_embedded_in_editor(), "The game is embedded in an external window")
+	open_options()
+	for field in ["Mode", "Monitor", "Resolution"]:
+		expect(options.find_child(field, true, false).disabled, field + " is managed by the editor")
+	var note := options.find_child("PlatformNote", true, false) as Label
+	expect(note.is_visible_in_tree() and note.text.contains("Embed Game on Next Play"),
+		"The form tells the user how to enable fullscreen")
+	await settle()
+	var scroll := options.find_child("FieldsScroll", true, false) as ScrollContainer
+	check_inside(note, scroll.get_global_rect())
+	toggle()
+	await settle()
+	expect(root.mode == Window.MODE_WINDOWED and not confirmation.visible, "Alt+Enter leaves the embedded window alone")
+	choose("FpsLimit", 2)
+	press(options, "Zastosuj")
+	expect(not confirmation.visible and Engine.max_fps == 120 and config_value("mode") == 2,
+		"Other settings can be saved without overwriting the standalone mode")
 
 
 func finish() -> void:

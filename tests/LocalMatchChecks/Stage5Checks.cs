@@ -2,8 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Text.Json;
-using System.Text.Json.Serialization;
 using MagicznyMiecz.Gameplay;
 
 internal static class Stage5Checks
@@ -19,12 +17,7 @@ internal static class Stage5Checks
 
     public static void Run(string path, string? editedPath)
     {
-        var options = new JsonSerializerOptions(JsonSerializerDefaults.Web)
-        {
-            UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
-            AllowOutOfOrderMetadataProperties = true
-        };
-        var setup = JsonSerializer.Deserialize<MatchSetup>(File.ReadAllText(path), options)!;
+        var setup = MatchSetupJson.Read(File.ReadAllText(path));
         Check(setup.Cards?.Count == 26 && setup.Spaces.Count == 57, "expected real card and board data");
         Check(setup.Players[0].InitialStats!["power"] == 3 && setup.Players[1].InitialStats!["power"] == 5,
             "character stats come from reviewed cards");
@@ -121,7 +114,7 @@ internal static class Stage5Checks
         CheckAdditionalMechanics(setup);
         if (editedPath is not null)
         {
-            var edited = JsonSerializer.Deserialize<MatchSetup>(File.ReadAllText(editedPath), options)!;
+            var edited = MatchSetupJson.Read(File.ReadAllText(editedPath));
             var editedSwamp = swamp with
             {
                 Players = new[] { swamp.Players[0], swamp.Players[1] with

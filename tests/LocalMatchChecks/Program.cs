@@ -72,8 +72,7 @@ const string fixture = """
 }
 """;
 
-var options = new JsonSerializerOptions(JsonSerializerDefaults.Web);
-var setup = JsonSerializer.Deserialize<MatchSetup>(fixture, options)!;
+var setup = MatchSetupJson.Read(fixture);
 var rolls = new Queue<int>(new[] { 1, 2, 2, 1, 5, 1 });
 var match = new LocalMatch(setup, rolls.Dequeue);
 Check(match.VisibleHand.Count == 0 && match.HandCapacity is null, "the handoff must hide the hand");
@@ -114,6 +113,11 @@ Arrive(match);
 Check(match.Winner?.Name == "A" && Deck(match, "field").Discarded == 2 && rolls.Count == 0,
     "an exhausted deck must still allow the finish and collected cards must stay out of discard");
 
+var replay = new LocalMatch(setup, () => 1);
+Check(replay.Winner is null && replay.Phase == TurnPhase.Handoff && replay.ActivePlayerIndex == setup.FirstPlayer &&
+    replay.ActivePlayer.Progress == 0 && replay.VisibleHand.Count == 0 && Deck(replay, "field").Remaining == 3,
+    "starting a new match from the same setup resets the winner, turn, progress and decks");
+
 var failure = new LocalMatch(setup with
 {
     Spaces = new[] { setup.Spaces[0] with { Draw = new FieldDraw("field", 1) } },
@@ -130,7 +134,12 @@ Throws<ArgumentException>(() => new LocalMatch(
     setup with { Decks = new[] { new DeckSetup("field", new[] { "missing" }), setup.Decks![1] } }, () => 1));
 Throws<ArgumentException>(() => new LocalMatch(
     setup with { Spaces = new[] { setup.Spaces[0] with { Draw = new FieldDraw("hand", 2) } } }, () => 1));
-Throws<JsonException>(() => JsonSerializer.Deserialize<MatchSetup>(fixture.Replace("\"amount\": 1", "\"other\": 1"), options));
+Throws<JsonException>(() => MatchSetupJson.Read(fixture.Replace("\"amount\": 1", "\"other\": 1")));
+Throws<JsonException>(() => MatchSetupJson.Read(fixture.Replace("\"firstPlayer\"", "\"unexpected\"")));
+Throws<JsonException>(() => MatchSetupJson.Read("null"));
+Check(MatchSetupJson.Read(fixture.Replace("""{"type": "changeStat", "stat": "tokens", "amount": 1}""",
+    """{"stat": "tokens", "amount": 1, "type": "changeStat"}""")).Players[0].SetupEffects![0]
+    is ChangeStatEffect { Stat: "tokens", Amount: 1 }, "effect types may follow their values in the scenario");
 
 var route = new MatchSetup(
     new[] { new LocalPlayer("A", "start"), new LocalPlayer("B", "start") },
@@ -276,13 +285,64 @@ Throws<ArgumentException>(() => new LocalMatch(venue with
 }, () => 1));
 
 CheckInventoryLossRules();
-if (args is ["--lower-ring", var lowerRing, ..])
+if (args is ["--catalog", var catalog, ..])
+    CatalogChecks.Run(catalog, args.Length > 2 ? args[2] : null, args.Length > 3 ? args[3] : null, args.Length > 4 ? args[4] : null);
+else if (args is ["--lower-ring", var lowerRing, ..])
     LowerRingChecks.Run(lowerRing, args.Length > 2 ? args[2] : null);
 else if (args is ["--edited-displacement", var editedDisplacement])
     RosterChecks.CheckEditedDisplacement(editedDisplacement);
 else if (args.Length > 0)
     Stage5Checks.Run(args[0], args.Length > 1 ? args[1] : null);
+CheckOwnedProtectionAndVictories();
 Console.WriteLine("LOCAL_MATCH_CHECKS_OK");
+
+static void CheckOwnedProtectionAndVictories()
+{
+    var charm = new CardSetup("charm", "Charm", Collect: true, ResolutionOrder: 5,
+        FieldEntryRules: new[] { new FieldEntryRule(new[] { "spring" }, Array.Empty<MatchEffect>(),
+            Alignment: "evil", PreventHealthLoss: true) },
+        AutomaticVictories: new[] { "shades" });
+    var shade = new CardSetup("shade", "Shade", Effects: new[] { new ChallengeEffect("magic", 2, IsCombat: true) },
+        RemainUnlessWon: true, EncounterKind: "shades", ResolutionOrder: 2);
+    var scout = shade with
+    {
+        Id = "scout", Name = "Scout", EncounterKind = "scouts",
+        Effects = new[] { new ChallengeEffect("magic", 2,
+            OnSuccess: new[] { new ChangeStatEffect("health", -1) }, IsCombat: true) }
+    };
+    var spring = new BoardSpace("spring", "Spring", Array.Empty<BoardLink>(),
+        Effects: new MatchEffect[] { new ChangeStatEffect("health", -1), new ChangeStatEffect("score", 1) });
+    var setup = new MatchSetup(
+        new[] { new LocalPlayer("Keeper", "start", Alignment: "evil", InitialCards: new[] { charm.Id }),
+            new LocalPlayer("Other", "start") },
+        new[] { new BoardSpace("start", "Start", new[] { new BoardLink(spring.Id, "forward") }), spring },
+        0, 1, Stats: new[] { new StatSetup("health", "Health", 4), new StatSetup("score", "Score", 0),
+            new StatSetup("magic", "Magic", 2) }, Cards: new[] { charm, shade, scout });
+    var dice = new Queue<int>(new[] { 1 });
+    var visit = new LocalMatch(setup, dice.Dequeue);
+    visit.AcceptTurn();
+    Arrive(visit);
+    Check(visit.ActivePlayer.Stats["health"] == 4 && visit.ActivePlayer.Stats["score"] == 1,
+        "a field protection cancels only the owner's health loss");
+
+    var mixed = setup with
+    {
+        Spaces = new[] { setup.Spaces[0], spring with { Draw = new FieldDraw("events", 3) } },
+        Decks = new[] { new DeckSetup("events", new[] { scout.Id, shade.Id, shade.Id }) }
+    };
+    dice = new Queue<int>(new[] { 1, 4 });
+    var encounter = new LocalMatch(mixed, dice.Dequeue);
+    encounter.AcceptTurn();
+    Arrive(encounter);
+    encounter.ResolveEncounter();
+    Check(encounter.EncounterCount == 1 && encounter.NextEncounter?.Id == scout.Id &&
+        encounter.Decks.Single().Discarded == 2 && dice.Count == 1,
+        "defeat both matching foes without rolling and retain the unrelated foe");
+    encounter.ResolveEncounter();
+    Check(encounter.Phase == TurnPhase.End && encounter.LastChallenge?.Outcome == ChallengeOutcome.Success &&
+        encounter.ActivePlayer.Stats["health"] == 3 && dice.Count == 0,
+        "ordinary combat and its health loss are unaffected by field protection");
+}
 
 static void CheckInventoryLossRules()
 {

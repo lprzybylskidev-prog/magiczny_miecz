@@ -64,10 +64,9 @@ def check(process):
     if status.get("project_name") != "Magiczny Miecz" or not status.get("editor_connected"):
         raise RuntimeError("Open Magiczny Miecz in the host Godot editor before checking MCP")
     tree = call("godot_scene_tree", {"scene": SCENE})
-    serialized_tree = json.dumps(tree)
-    if tree.get("backend") != "editor" or not all(
-        node in serialized_tree for node in ("Bootstrap", "Title")
-    ):
+    root = tree.get("root", {})
+    if (tree.get("backend") != "editor" or root.get("name") != "Bootstrap"
+            or root.get("script") != "res://scripts/Bootstrap.cs"):
         raise RuntimeError(f"Expected the live bootstrap scene: {tree}")
     print(f"MCP_OK: {server['serverInfo']['version']}, {SCENE}, backend=editor")
 

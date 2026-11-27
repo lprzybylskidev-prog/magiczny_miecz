@@ -41,6 +41,7 @@ internal sealed class DisplayCapabilities
     public bool CanMoveWindow { get; } = DisplayServer.GetName() is "Windows" or "X11" or "macOS";
     public bool HasDesktop { get; } = DisplayServer.GetName() != "headless";
     public bool HasExclusiveFullscreen => DisplayServer.GetName() is "Windows" or "X11" or "macOS";
+    public bool IsWayland { get; } = DisplayServer.GetName() == "Wayland";
 
     public DisplayMonitor[] ReadMonitors(IReadOnlyDictionary<Vector2I, MonitorIdentity> names)
     {

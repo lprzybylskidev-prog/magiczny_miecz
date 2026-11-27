@@ -1,0 +1,183 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/UI/CharacterPicker.cs" id="script"]
+
+[ext_resource type="PackedScene" path="res://scenes/ui/card_preview.tscn" id="card"]
+
+[ext_resource type="Script" path="res://scripts/UI/ScreenFrame.cs" id="frame"]
+
+[node name="CharacterPicker" type="Control"]
+script = ExtResource("script")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Margin" type="MarginContainer" parent="."]
+script = ExtResource("frame")
+theme_type_variation = "ScreenMargin"
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Layout" type="VBoxContainer" parent="Margin"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="Header" type="HBoxContainer" parent="Margin/Layout"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Margin/Layout/Header"]
+text = "Wybór postaci"
+layout_mode = 2
+theme_type_variation = "ScreenTitle"
+
+[node name="PlayerName" type="Label" parent="Margin/Layout/Header"]
+unique_name_in_owner = true
+text = ""
+layout_mode = 2
+size_flags_horizontal = 3
+text_overrun_behavior = 3
+horizontal_alignment = 2
+theme_type_variation = "MutedText"
+
+[node name="Columns" type="HBoxContainer" parent="Margin/Layout"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="ListScroll" type="ScrollContainer" parent="Margin/Layout/Columns"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+follow_focus = true
+custom_minimum_size = Vector2(192, 0)
+size_flags_stretch_ratio = 0.65
+
+[node name="Characters" type="VBoxContainer" parent="Margin/Layout/Columns/ListScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="Preview" type="PanelContainer" parent="Margin/Layout/Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+size_flags_stretch_ratio = 1.35
+
+[node name="DetailScroll" type="ScrollContainer" parent="Margin/Layout/Columns/Preview"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+follow_focus = true
+
+[node name="PreviewBody" type="VBoxContainer" parent="Margin/Layout/Columns/Preview/DetailScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="Hint" type="Label" parent="Margin/Layout/Columns/Preview/DetailScroll/PreviewBody"]
+unique_name_in_owner = true
+text = "Wybierz postać, aby zobaczyć jej kartę i zdolności."
+layout_mode = 2
+autowrap_mode = 3
+theme_type_variation = "MutedText"
+
+[node name="Detail" type="VBoxContainer" parent="Margin/Layout/Columns/Preview/DetailScroll/PreviewBody"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+visible = false
+
+[node name="CharacterName" type="Label" parent="Margin/Layout/Columns/Preview/DetailScroll/PreviewBody/Detail"]
+unique_name_in_owner = true
+text = ""
+layout_mode = 2
+autowrap_mode = 3
+theme_type_variation = "SectionTitle"
+
+[node name="Card" parent="Margin/Layout/Columns/Preview/DetailScroll/PreviewBody/Detail" instance=ExtResource("card")]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 206)
+
+[node name="Availability" type="Label" parent="Margin/Layout/Columns/Preview/DetailScroll/PreviewBody/Detail"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"MutedText"
+autowrap_mode = 3
+
+[node name="Stats" type="Label" parent="Margin/Layout/Columns/Preview/DetailScroll/PreviewBody/Detail"]
+unique_name_in_owner = true
+text = ""
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="StartSpace" type="Label" parent="Margin/Layout/Columns/Preview/DetailScroll/PreviewBody/Detail"]
+unique_name_in_owner = true
+text = ""
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="Alignment" type="Label" parent="Margin/Layout/Columns/Preview/DetailScroll/PreviewBody/Detail"]
+unique_name_in_owner = true
+text = ""
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="Spells" type="Label" parent="Margin/Layout/Columns/Preview/DetailScroll/PreviewBody/Detail"]
+unique_name_in_owner = true
+text = ""
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="Equipment" type="Label" parent="Margin/Layout/Columns/Preview/DetailScroll/PreviewBody/Detail"]
+unique_name_in_owner = true
+text = ""
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="Description" type="Label" parent="Margin/Layout/Columns/Preview/DetailScroll/PreviewBody/Detail"]
+unique_name_in_owner = true
+text = ""
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="Actions" type="HBoxContainer" parent="Margin/Layout"]
+layout_mode = 2
+
+[node name="Cancel" type="Button" parent="Margin/Layout/Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(84, 0)
+text = "Anuluj"
+layout_mode = 2
+theme_type_variation = "CancelButton"
+
+[node name="Spacer" type="Control" parent="Margin/Layout/Actions"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="Draw" type="Button" parent="Margin/Layout/Actions"]
+unique_name_in_owner = true
+text = "Losowa postać"
+layout_mode = 2
+
+[node name="Confirm" type="Button" parent="Margin/Layout/Actions"]
+unique_name_in_owner = true
+text = "Zatwierdź postać"
+layout_mode = 2
+disabled = true
+theme_type_variation = "PrimaryButton"

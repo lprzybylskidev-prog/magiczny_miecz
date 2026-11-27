@@ -1,0 +1,29 @@
+{
+  "formatVersion": 1,
+  "catalogVersion": 1,
+  "revision": 0,
+  "diagnostics": [],
+  "setup": {
+    "players": [],
+    "spaces": [{ "id": "hall", "name": "Sala", "links": [] }],
+    "firstPlayer": 0,
+    "progressGoal": 1,
+    "cards": [
+      { "id": "test_character_1", "name": "Postać testowa 1" },
+      { "id": "test_character_2", "name": "Postać testowa 2" },
+      { "id": "test_character_3", "name": "Postać testowa 3" },
+      { "id": "test_character_4", "name": "Postać testowa 4" },
+      { "id": "test_character_5", "name": "Postać testowa 5" },
+      { "id": "test_character_6", "name": "Postać testowa 6" }
+    ],
+    "decks": [],
+    "characterPool": [
+      { "name": "Postać testowa 1", "startSpace": "hall", "characterCard": "test_character_1", "alignment": "neutral" },
+      { "name": "Postać testowa 2", "startSpace": "hall", "characterCard": "test_character_2", "alignment": "neutral" },
+      { "name": "Postać testowa 3", "startSpace": "hall", "characterCard": "test_character_3", "alignment": "neutral" },
+      { "name": "Postać testowa 4", "startSpace": "hall", "characterCard": "test_character_4", "alignment": "neutral" },
+      { "name": "Postać testowa 5", "startSpace": "hall", "characterCard": "test_character_5", "alignment": "neutral" },
+      { "name": "Postać testowa 6", "startSpace": "hall", "characterCard": "test_character_6", "alignment": "neutral" }
+    ]
+  }
+}

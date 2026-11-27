@@ -1676,7 +1676,7 @@
         "ocr": {
           "body": "asset_sources/pliki_robocze/board_import/podstawka/mokradla_polnoc.json"
         },
-        "review_status": "pending"
+        "review_status": "approved"
       },
       {
         "id": "podstawka.czarci_mlyn",
@@ -1722,7 +1722,7 @@
         "ocr": {
           "body": "asset_sources/pliki_robocze/board_import/podstawka/czarci_mlyn.json"
         },
-        "review_status": "pending"
+        "review_status": "approved"
       },
       {
         "id": "podstawka.krag_mocy",
@@ -1768,14 +1768,14 @@
         "ocr": {
           "body": "asset_sources/pliki_robocze/board_import/podstawka/krag_mocy.json"
         },
-        "review_status": "pending"
+        "review_status": "approved"
       },
       {
         "id": "podstawka.studnia_wiecznosci",
         "area": "dolny_krag",
         "name": "Studnia Wieczności",
-        "text": "Dobra Postać może odzyskać Życie do wartości z początku gry albo rzucić kostką. 1–3: woda nie wywołuje skutku. 4: zyskujesz 1 Życie. 5: zyskujesz 1 zaklęcie. 6: zyskujesz dodatkowy ruch.",
-        "text_status": "ocr",
+        "text": "Dobra Postać wybiera: odzyskuje utracone punkty Życia do wartości początkowej albo rzuca kostką. 1–3: nic się nie dzieje. 4: zyskuje 1 punkt Życia. 5: zyskuje 1 Zaklęcie. 6: zyskuje dodatkowy ruch. Chaotyczna Postać nie rozpatruje żadnego efektu. Zła Postać traci 1 punkt Życia, chyba że posiada Relikwiarz.",
+        "text_status": "edited",
         "polygon": [
           [
             3339,
@@ -1814,7 +1814,7 @@
         "ocr": {
           "body": "asset_sources/pliki_robocze/board_import/podstawka/studnia_wiecznosci.json"
         },
-        "review_status": "pending"
+        "review_status": "approved"
       },
       {
         "id": "podstawka.bezdroza",
@@ -1860,7 +1860,7 @@
         "ocr": {
           "body": "asset_sources/pliki_robocze/board_import/podstawka/bezdroza.json"
         },
-        "review_status": "pending"
+        "review_status": "approved"
       },
       {
         "id": "podstawka.grod",
@@ -1906,7 +1906,7 @@
         "ocr": {
           "body": "asset_sources/pliki_robocze/board_import/podstawka/grod.json"
         },
-        "review_status": "pending"
+        "review_status": "approved"
       },
       {
         "id": "podstawka.osada",
@@ -1952,7 +1952,7 @@
         "ocr": {
           "body": "asset_sources/pliki_robocze/board_import/podstawka/osada.json"
         },
-        "review_status": "pending"
+        "review_status": "approved"
       },
       {
         "id": "podstawka.kurhan",
@@ -1998,7 +1998,7 @@
         "ocr": {
           "body": "asset_sources/pliki_robocze/board_import/podstawka/kurhan.json"
         },
-        "review_status": "pending"
+        "review_status": "approved"
       },
       {
         "id": "podstawka.mokradla_poludnie",
@@ -2044,7 +2044,7 @@
         "ocr": {
           "body": "asset_sources/pliki_robocze/board_import/podstawka/mokradla_poludnie.json"
         },
-        "review_status": "pending"
+        "review_status": "approved"
       },
       {
         "id": "podstawka.step_poludnie",
@@ -2090,7 +2090,7 @@
         "ocr": {
           "body": "asset_sources/pliki_robocze/board_import/podstawka/step_poludnie.json"
         },
-        "review_status": "pending"
+        "review_status": "approved"
       },
       {
         "id": "podstawka.uroczysko",
@@ -2136,7 +2136,7 @@
         "ocr": {
           "body": "asset_sources/pliki_robocze/board_import/podstawka/uroczysko.json"
         },
-        "review_status": "pending"
+        "review_status": "approved"
       },
       {
         "id": "podstawka.karczma",
@@ -2182,7 +2182,7 @@
         "ocr": {
           "body": "asset_sources/pliki_robocze/board_import/podstawka/karczma.json"
         },
-        "review_status": "pending"
+        "review_status": "approved"
       },
       {
         "id": "podstawka.step_polnoc",
@@ -2232,7 +2232,7 @@
         "ocr": {
           "body": "asset_sources/pliki_robocze/board_import/podstawka/step_polnoc.json"
         },
-        "review_status": "pending"
+        "review_status": "approved"
       },
       {
         "id": "podstawka.mrozne_pustkowie",
@@ -2282,7 +2282,7 @@
         "ocr": {
           "body": "asset_sources/pliki_robocze/board_import/podstawka/mrozne_pustkowie.json"
         },
-        "review_status": "pending"
+        "review_status": "approved"
       },
       {
         "id": "podstawka.wejscie_zachod",

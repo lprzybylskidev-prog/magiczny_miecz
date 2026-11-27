@@ -19803,7 +19803,7 @@
     "mgr_field_id": "podstawka.studnia_wiecznosci",
     "miecz": 2,
     "magia": 4,
-    "review_status": "pending",
+    "review_status": "approved",
     "pawn_id": "podstawka.piony_postaci.r01_c04",
     "image": "cards/podstawka/postacie/czarodziej.png"
   },
@@ -19845,7 +19845,7 @@
     "mgr_field_id": "podstawka.czarci_mlyn",
     "miecz": 2,
     "magia": 4,
-    "review_status": "pending",
+    "review_status": "approved",
     "pawn_id": "podstawka.piony_postaci.r01_c05",
     "image": "cards/podstawka/postacie/demon.png"
   },
@@ -20055,7 +20055,7 @@
     "mgr_field_id": "podstawka.krag_mocy",
     "miecz": 2,
     "magia": 4,
-    "review_status": "pending",
+    "review_status": "approved",
     "pawn_id": "podstawka.piony_postaci.r02_c05",
     "image": "cards/podstawka/postacie/kaplan.png"
   },
@@ -20265,7 +20265,7 @@
     "mgr_field_id": "podstawka.grod",
     "miecz": 4,
     "magia": 3,
-    "review_status": "pending",
+    "review_status": "approved",
     "pawn_id": "podstawka.piony_postaci.r03_c05",
     "image": "cards/podstawka/postacie/ksiaze.png"
   },
@@ -20685,7 +20685,7 @@
     "mgr_field_id": "podstawka.mrozne_pustkowie",
     "miecz": 6,
     "magia": 1,
-    "review_status": "pending",
+    "review_status": "approved",
     "pawn_id": "podstawka.zdarzenia_9_dobry_zly_kamien_piony.r04_c03",
     "image": "cards/podstawka/postacie/troll.png"
   },
@@ -20769,7 +20769,7 @@
     "mgr_field_id": "podstawka.osada",
     "miecz": 4,
     "magia": 3,
-    "review_status": "pending",
+    "review_status": "approved",
     "pawn_id": "podstawka.zdarzenia_9_dobry_zly_kamien_piony.r04_c05",
     "image": "cards/podstawka/postacie/zdobywca.png"
   },
@@ -21180,7 +21180,7 @@
         "dpi": 300
       }
     ],
-    "review_status": "pending",
+    "review_status": "approved",
     "image": "cards/podstawka/wyposazenie/miecz.png"
   },
   {
@@ -21324,7 +21324,7 @@
         "dpi": 300
       }
     ],
-    "review_status": "pending",
+    "review_status": "approved",
     "image": "cards/podstawka/wyposazenie/sztylet.png"
   },
   {
@@ -21378,7 +21378,7 @@
         "dpi": 300
       }
     ],
-    "review_status": "pending",
+    "review_status": "approved",
     "image": "cards/podstawka/wyposazenie/tarcza.png"
   },
   {
@@ -22106,7 +22106,7 @@
       "title": "asset_sources/pliki_robocze/card_import/ocr/podstawka/zaklecia/r02_c03/title.json",
       "body": "asset_sources/pliki_robocze/card_import/ocr/podstawka/zaklecia/r02_c03/body.json"
     },
-    "review_status": "pending",
+    "review_status": "approved",
     "image": "cards/podstawka/zaklecia/odrodzenie.png"
   },
   {
@@ -22364,7 +22364,7 @@
       "title": "asset_sources/pliki_robocze/card_import/ocr/podstawka/zaklecia/r04_c01/title.json",
       "body": "asset_sources/pliki_robocze/card_import/ocr/podstawka/zaklecia/r04_c01/body.json"
     },
-    "review_status": "pending",
+    "review_status": "approved",
     "image": "cards/podstawka/zaklecia/siewca_spustoszenia.png"
   },
   {
@@ -24913,7 +24913,7 @@
     },
     "resolution_order": 4,
     "resolution_order_source": "ocr",
-    "review_status": "pending",
+    "review_status": "approved",
     "image": "cards/podstawka/zdarzenia/nieznajomy/urocza_diablica.png"
   },
   {
@@ -26689,7 +26689,7 @@
     },
     "resolution_order": 5,
     "resolution_order_source": "ocr",
-    "review_status": "pending",
+    "review_status": "approved",
     "image": "cards/podstawka/zdarzenia/przedmiot_magiczny/relikwiarz.png"
   },
   {

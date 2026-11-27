@@ -1,0 +1,100 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/UI/NewGameScreen.cs" id="script"]
+
+[ext_resource type="Script" path="res://scripts/UI/ScreenFrame.cs" id="frame"]
+
+[node name="NewGame" type="Control"]
+script = ExtResource("script")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Margin" type="MarginContainer" parent="."]
+script = ExtResource("frame")
+theme_type_variation = "ScreenMargin"
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Layout" type="VBoxContainer" parent="Margin"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="Header" type="HBoxContainer" parent="Margin/Layout"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Margin/Layout/Header"]
+text = "Nowa gra"
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = "ScreenTitle"
+
+[node name="Options" type="Button" parent="Margin/Layout/Header"]
+unique_name_in_owner = true
+text = "Opcje"
+layout_mode = 2
+
+[node name="Roster" type="HBoxContainer" parent="Margin/Layout"]
+layout_mode = 2
+
+[node name="Count" type="Label" parent="Margin/Layout/Roster"]
+unique_name_in_owner = true
+text = ""
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = "SectionTitle"
+
+[node name="Add" type="Button" parent="Margin/Layout/Roster"]
+unique_name_in_owner = true
+text = "+ Dodaj gracza"
+layout_mode = 2
+
+[node name="Scroll" type="ScrollContainer" parent="Margin/Layout"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+follow_focus = true
+
+[node name="Slots" type="GridContainer" parent="Margin/Layout/Scroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+columns = 2
+
+[node name="Status" type="Label" parent="Margin/Layout"]
+unique_name_in_owner = true
+text = ""
+layout_mode = 2
+autowrap_mode = 3
+theme_type_variation = "MutedText"
+
+[node name="Actions" type="HBoxContainer" parent="Margin/Layout"]
+layout_mode = 2
+
+[node name="Back" type="Button" parent="Margin/Layout/Actions"]
+unique_name_in_owner = true
+text = "Wróć"
+layout_mode = 2
+theme_type_variation = "CancelButton"
+
+[node name="Spacer" type="Control" parent="Margin/Layout/Actions"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="Start" type="Button" parent="Margin/Layout/Actions"]
+text = "Rozpocznij grę"
+layout_mode = 2
+disabled = true
+theme_type_variation = "PrimaryButton"

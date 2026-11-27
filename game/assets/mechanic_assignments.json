@@ -179,6 +179,344 @@
         "optional": true
       }
     ],
+    "podstawka.postacie_1.r02_c01": [
+      {
+        "mechanic_id": "grant_resource",
+        "trigger": "setup",
+        "parameters": {
+          "resource": "spell",
+          "amount": 2,
+          "target": "self"
+        },
+        "review_status": "approved"
+      },
+      {
+        "mechanic_id": "spell_reserve",
+        "trigger": "while_active",
+        "parameters": {
+          "minimum": 2
+        },
+        "review_status": "approved"
+      },
+      {
+        "mechanic_id": "ignore_encounter",
+        "trigger": "on_encounter",
+        "parameters": {
+          "subject": "meetings",
+          "newly_drawn": true
+        },
+        "review_status": "approved",
+        "optional": true
+      },
+      {
+        "mechanic_id": "ignore_encounter",
+        "trigger": "on_encounter",
+        "parameters": {
+          "subject": "strangers",
+          "newly_drawn": true
+        },
+        "review_status": "approved",
+        "optional": true
+      },
+      {
+        "mechanic_id": "ignore_encounter",
+        "trigger": "on_encounter",
+        "parameters": {
+          "subject": "podstawka.zdarzenia_4.r01_c05"
+        },
+        "review_status": "approved",
+        "optional": true
+      }
+    ],
+    "podstawka.postacie_1.r02_c02": [
+      {
+        "mechanic_id": "grant_resource",
+        "trigger": "setup",
+        "parameters": {
+          "resource": "spell",
+          "amount": 1,
+          "target": "self"
+        },
+        "review_status": "approved"
+      },
+      {
+        "mechanic_id": "ignore_encounter",
+        "trigger": "on_encounter",
+        "parameters": {
+          "subject": "demons"
+        },
+        "review_status": "approved"
+      },
+      {
+        "mechanic_id": "roll_dice",
+        "trigger": "before_spell_effect",
+        "parameters": {
+          "count": 1,
+          "sides": 6,
+          "adjustment": "none"
+        },
+        "review_status": "approved",
+        "optional": true,
+        "branches": [
+          {
+            "min": 1,
+            "max": 2,
+            "actions": [
+              {
+                "mechanic_id": "prevent_effect",
+                "trigger": "in_branch",
+                "parameters": {
+                  "effect": "targeted_spell",
+                  "target": "self"
+                },
+                "review_status": "approved"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "mechanic_id": "transfer",
+        "trigger": "choose_spoils",
+        "parameters": {
+          "resource": "health",
+          "amount": 1,
+          "source": "defeated",
+          "recipient": "self"
+        },
+        "review_status": "approved",
+        "condition": {
+          "all": [
+            {
+              "type": "enemy_stat",
+              "parameters": {
+                "stat": "magic"
+              }
+            }
+          ]
+        },
+        "optional": true
+      }
+    ],
+    "podstawka.postacie_2.r01_c01": [
+      {
+        "mechanic_id": "grant_resource",
+        "trigger": "setup",
+        "parameters": {
+          "resource": "spell",
+          "amount": 1,
+          "target": "self"
+        },
+        "review_status": "approved"
+      },
+      {
+        "mechanic_id": "reroll",
+        "trigger": "after_roll",
+        "parameters": {
+          "attempts": 1,
+          "context": "prayer"
+        },
+        "review_status": "approved",
+        "optional": true
+      },
+      {
+        "mechanic_id": "roll_dice",
+        "trigger": "before_combat",
+        "parameters": {
+          "count": 1,
+          "sides": 6,
+          "adjustment": "none"
+        },
+        "review_status": "approved",
+        "optional": true,
+        "branches": [
+          {
+            "min": 1,
+            "max": 3,
+            "actions": [
+              {
+                "mechanic_id": "win_combat",
+                "trigger": "in_branch",
+                "parameters": {
+                  "opponent": "demon"
+                },
+                "review_status": "approved"
+              }
+            ]
+          }
+        ],
+        "opponent": "wrog_demon"
+      }
+    ],
+    "podstawka.postacie_2.r02_c03": [
+      {
+        "mechanic_id": "grant_resource",
+        "trigger": "setup",
+        "parameters": {
+          "resource": "gold",
+          "amount": 5,
+          "target": "self"
+        },
+        "review_status": "approved"
+      },
+      {
+        "mechanic_id": "select_card",
+        "trigger": "setup",
+        "parameters": {
+          "pool": "available",
+          "card": "podstawka.wyposazenie.r01_c01"
+        },
+        "review_status": "approved"
+      },
+      {
+        "mechanic_id": "select_card",
+        "trigger": "setup",
+        "parameters": {
+          "pool": "available",
+          "card": "podstawka.wyposazenie.r03_c04"
+        },
+        "review_status": "approved"
+      },
+      {
+        "mechanic_id": "select_card",
+        "trigger": "on_use",
+        "parameters": {
+          "pool": "available",
+          "card": "podstawka.wyposazenie.r01_c01"
+        },
+        "review_status": "approved",
+        "optional": true,
+        "condition": {
+          "all": [
+            {
+              "type": "at_field",
+              "parameters": {
+                "field": "podstawka.zamek"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "mechanic_id": "select_card",
+        "trigger": "on_use",
+        "parameters": {
+          "pool": "available",
+          "card": "podstawka.wyposazenie.r03_c04"
+        },
+        "review_status": "approved",
+        "optional": true,
+        "condition": {
+          "all": [
+            {
+              "type": "at_field",
+              "parameters": {
+                "field": "podstawka.zamek"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "mechanic_id": "ignore_encounter",
+        "trigger": "before_explore",
+        "parameters": {
+          "subject": "leave_drawn_face_down"
+        },
+        "review_status": "approved",
+        "optional": true
+      }
+    ],
+    "podstawka.postacie_3.r03_c01": [
+      {
+        "mechanic_id": "ignore_encounter",
+        "trigger": "on_enter",
+        "parameters": {
+          "subject": "field_rule"
+        },
+        "review_status": "approved",
+        "optional": true,
+        "condition": {
+          "any": [
+            {
+              "type": "at_field",
+              "parameters": {
+                "field": "podstawka.krag_mocy"
+              }
+            },
+            {
+              "type": "at_field",
+              "parameters": {
+                "field": "podstawka.kurhan"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "mechanic_id": "displace_defeated",
+        "trigger": "after_spoils",
+        "parameters": {
+          "count": 1,
+          "sides": 6
+        },
+        "review_status": "approved",
+        "optional": true
+      }
+    ],
+    "podstawka.postacie_3.r03_c03": [
+      {
+        "mechanic_id": "select_card",
+        "trigger": "setup",
+        "parameters": {
+          "pool": "available",
+          "card": "podstawka.wyposazenie.r03_c04"
+        },
+        "review_status": "approved"
+      },
+      {
+        "mechanic_id": "select_card",
+        "trigger": "setup",
+        "parameters": {
+          "pool": "available",
+          "card": "podstawka.wyposazenie_i_zaklecia.r01_c03"
+        },
+        "review_status": "approved"
+      },
+      {
+        "mechanic_id": "trade",
+        "trigger": "on_use",
+        "parameters": {
+          "offer": "companion",
+          "offer_amount": 1,
+          "receive": "health",
+          "receive_amount": 1,
+          "quantity": "once"
+        },
+        "review_status": "approved"
+      },
+      {
+        "mechanic_id": "lose_stat",
+        "trigger": "choose_spoils",
+        "parameters": {
+          "stat": "health",
+          "amount": 2,
+          "target": "one"
+        },
+        "review_status": "approved",
+        "condition": {
+          "all": [
+            {
+              "type": "enemy_stat",
+              "parameters": {
+                "stat": "power"
+              }
+            }
+          ]
+        },
+        "optional": true
+      }
+    ],
     "podstawka.wyposazenie.r01_c01": [
       {
         "mechanic_id": "roll_dice",
@@ -283,6 +621,94 @@
         }
       }
     ],
+    "podstawka.wyposazenie.r03_c04": [
+      {
+        "trigger": "while_active",
+        "mechanic_id": "bonus_stat",
+        "parameters": {
+          "stat": "power",
+          "delta": 1
+        },
+        "condition": {
+          "all": [
+            {
+              "type": "in_combat",
+              "parameters": {}
+            }
+          ]
+        },
+        "review_status": "approved"
+      }
+    ],
+    "podstawka.wyposazenie.r04_c05": [
+      {
+        "trigger": "while_active",
+        "mechanic_id": "bonus_stat",
+        "parameters": {
+          "stat": "power",
+          "delta": 1
+        },
+        "condition": {
+          "all": [
+            {
+              "type": "in_combat",
+              "parameters": {}
+            }
+          ]
+        },
+        "review_status": "approved"
+      }
+    ],
+    "podstawka.wyposazenie_i_zaklecia.r01_c03": [
+      {
+        "trigger": "after_combat",
+        "mechanic_id": "roll_dice",
+        "parameters": {
+          "count": 1,
+          "sides": 6,
+          "adjustment": "none"
+        },
+        "branches": [
+          {
+            "min": 1,
+            "max": 2,
+            "actions": [
+              {
+                "trigger": "in_branch",
+                "mechanic_id": "prevent_effect",
+                "parameters": {
+                  "effect": "combat_health_loss",
+                  "target": "self"
+                },
+                "review_status": "approved"
+              }
+            ]
+          }
+        ],
+        "review_status": "approved",
+        "optional": true,
+        "condition": {
+          "all": [
+            {
+              "type": "owns_source",
+              "parameters": {}
+            },
+            {
+              "type": "combat_result",
+              "parameters": {
+                "result": "loss"
+              }
+            },
+            {
+              "type": "enemy_stat",
+              "parameters": {
+                "stat": "power"
+              }
+            }
+          ]
+        }
+      }
+    ],
     "podstawka.wyposazenie_i_zaklecia.r03_c01": [
       {
         "mechanic_id": "counter_spell",
@@ -312,6 +738,36 @@
         },
         "review_status": "approved",
         "optional": true
+      }
+    ],
+    "podstawka.zaklecia.r02_c03": [
+      {
+        "mechanic_id": "restore_initial_health",
+        "trigger": "on_use",
+        "parameters": {
+          "target": "one"
+        },
+        "review_status": "approved"
+      }
+    ],
+    "podstawka.zaklecia.r04_c01": [
+      {
+        "mechanic_id": "move_card",
+        "trigger": "turn_start",
+        "parameters": {
+          "card": "face_up_event",
+          "destination": "discard_pile"
+        },
+        "review_status": "approved"
+      },
+      {
+        "mechanic_id": "move_card",
+        "trigger": "after_movement",
+        "parameters": {
+          "card": "face_up_event",
+          "destination": "discard_pile"
+        },
+        "review_status": "approved"
       }
     ],
     "podstawka.zdarzenia_1.r01_c01": [
@@ -556,6 +1012,114 @@
             }
           ]
         }
+      }
+    ],
+    "podstawka.zdarzenia_4.r01_c05": [
+      {
+        "trigger": "on_encounter",
+        "mechanic_id": "roll_dice",
+        "parameters": {
+          "count": 1,
+          "sides": 6,
+          "adjustment": "none"
+        },
+        "branches": [
+          {
+            "min": 1,
+            "max": 1,
+            "actions": [
+              {
+                "trigger": "in_branch",
+                "mechanic_id": "grant_resource",
+                "parameters": {
+                  "resource": "spell",
+                  "amount": 1,
+                  "target": "self"
+                },
+                "review_status": "approved"
+              }
+            ]
+          },
+          {
+            "min": 2,
+            "max": 2,
+            "actions": [
+              {
+                "trigger": "in_branch",
+                "mechanic_id": "gain_stat",
+                "parameters": {
+                  "stat": "magic",
+                  "amount": 1,
+                  "target": "self"
+                },
+                "review_status": "approved"
+              }
+            ]
+          },
+          {
+            "min": 3,
+            "max": 3,
+            "actions": [
+              {
+                "trigger": "in_branch",
+                "mechanic_id": "gain_stat",
+                "parameters": {
+                  "stat": "power",
+                  "amount": 1,
+                  "target": "self"
+                },
+                "review_status": "approved"
+              }
+            ]
+          },
+          {
+            "min": 4,
+            "max": 4,
+            "actions": [
+              {
+                "trigger": "in_branch",
+                "mechanic_id": "discard_cards",
+                "parameters": {
+                  "resource": "item",
+                  "amount": 1,
+                  "all_cards": false
+                },
+                "review_status": "approved"
+              }
+            ]
+          },
+          {
+            "min": 5,
+            "max": 5,
+            "actions": [
+              {
+                "trigger": "in_branch",
+                "mechanic_id": "lose_stat",
+                "parameters": {
+                  "stat": "health",
+                  "amount": 1,
+                  "target": "self"
+                },
+                "review_status": "approved"
+              }
+            ]
+          },
+          {
+            "min": 6,
+            "max": 6,
+            "actions": [
+              {
+                "mechanic_id": "apply_status_card",
+                "trigger": "in_branch",
+                "parameters": {
+                  "card": "podstawka.zdarzenia_9_dobry_zly_kamien_piony.r02_c01"
+                },
+                "review_status": "approved"
+              }
+            ]
+          }
+        ],
+        "review_status": "approved"
       }
     ],
     "podstawka.zdarzenia_4.r02_c05": [
@@ -854,6 +1418,82 @@
         "optional": true
       }
     ],
+    "podstawka.zdarzenia_7.r01_c01": [
+      {
+        "mechanic_id": "prevent_effect",
+        "trigger": "on_enter",
+        "parameters": {
+          "effect": "owner_health_loss",
+          "target": "self"
+        },
+        "review_status": "approved",
+        "condition": {
+          "all": [
+            {
+              "type": "owns_source",
+              "parameters": {}
+            },
+            {
+              "type": "at_field",
+              "parameters": {
+                "field": "podstawka.czarci_mlyn"
+              }
+            },
+            {
+              "type": "alignment",
+              "parameters": {
+                "alignment": "good"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "mechanic_id": "prevent_effect",
+        "trigger": "on_enter",
+        "parameters": {
+          "effect": "owner_health_loss",
+          "target": "self"
+        },
+        "review_status": "approved",
+        "condition": {
+          "all": [
+            {
+              "type": "owns_source",
+              "parameters": {}
+            },
+            {
+              "type": "at_field",
+              "parameters": {
+                "field": "podstawka.studnia_wiecznosci"
+              }
+            },
+            {
+              "type": "alignment",
+              "parameters": {
+                "alignment": "evil"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "mechanic_id": "win_combat",
+        "trigger": "on_encounter",
+        "parameters": {
+          "opponent": "demon"
+        },
+        "review_status": "approved",
+        "condition": {
+          "all": [
+            {
+              "type": "owns_source",
+              "parameters": {}
+            }
+          ]
+        }
+      }
+    ],
     "podstawka.zdarzenia_7.r03_c03": [
       {
         "mechanic_id": "trade",
@@ -1141,5 +1781,1039 @@
       }
     ]
   },
-  "fields": {}
+  "fields": {
+    "podstawka.mokradla_polnoc": [
+      {
+        "trigger": "on_enter",
+        "mechanic_id": "fill_card_slots",
+        "parameters": {
+          "deck": "encounter",
+          "total": 1
+        },
+        "review_status": "approved"
+      }
+    ],
+    "podstawka.czarci_mlyn": [
+      {
+        "trigger": "on_enter",
+        "mechanic_id": "lose_stat",
+        "parameters": {
+          "stat": "health",
+          "amount": 1,
+          "target": "self"
+        },
+        "review_status": "approved",
+        "condition": {
+          "all": [
+            {
+              "type": "alignment",
+              "parameters": {
+                "alignment": "good"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "trigger": "on_enter",
+        "mechanic_id": "roll_dice",
+        "parameters": {
+          "count": 1,
+          "sides": 6,
+          "adjustment": "none"
+        },
+        "condition": {
+          "all": [
+            {
+              "type": "alignment",
+              "parameters": {
+                "alignment": "neutral"
+              }
+            }
+          ]
+        },
+        "branches": [
+          {
+            "min": 1,
+            "max": 3,
+            "actions": [
+              {
+                "trigger": "in_branch",
+                "mechanic_id": "gain_stat",
+                "parameters": {
+                  "stat": "health",
+                  "amount": 1,
+                  "target": "self"
+                },
+                "review_status": "approved"
+              }
+            ]
+          },
+          {
+            "min": 4,
+            "max": 6,
+            "actions": [
+              {
+                "trigger": "in_branch",
+                "mechanic_id": "lose_stat",
+                "parameters": {
+                  "stat": "health",
+                  "amount": 1,
+                  "target": "self"
+                },
+                "review_status": "approved"
+              }
+            ]
+          }
+        ],
+        "review_status": "approved"
+      },
+      {
+        "trigger": "on_enter",
+        "mechanic_id": "roll_dice",
+        "parameters": {
+          "count": 1,
+          "sides": 6,
+          "adjustment": "none"
+        },
+        "branches": [
+          {
+            "min": 1,
+            "max": 1,
+            "actions": [
+              {
+                "trigger": "in_branch",
+                "mechanic_id": "gain_stat",
+                "parameters": {
+                  "stat": "power",
+                  "amount": 1,
+                  "target": "self"
+                },
+                "review_status": "approved"
+              }
+            ]
+          },
+          {
+            "min": 2,
+            "max": 2,
+            "actions": [
+              {
+                "trigger": "in_branch",
+                "mechanic_id": "gain_stat",
+                "parameters": {
+                  "stat": "magic",
+                  "amount": 1,
+                  "target": "self"
+                },
+                "review_status": "approved"
+              }
+            ]
+          },
+          {
+            "min": 3,
+            "max": 3,
+            "actions": [
+              {
+                "trigger": "in_branch",
+                "mechanic_id": "grant_resource",
+                "parameters": {
+                  "resource": "spell",
+                  "amount": 1,
+                  "target": "self"
+                },
+                "review_status": "approved"
+              }
+            ]
+          },
+          {
+            "min": 4,
+            "max": 4,
+            "actions": [
+              {
+                "trigger": "in_branch",
+                "mechanic_id": "extra_move",
+                "parameters": {
+                  "amount": 1
+                },
+                "review_status": "approved"
+              }
+            ]
+          },
+          {
+            "min": 5,
+            "max": 5,
+            "actions": [
+              {
+                "trigger": "in_branch",
+                "mechanic_id": "skip_turns",
+                "parameters": {
+                  "turns": 1,
+                  "includes_current": false,
+                  "target": "self"
+                },
+                "review_status": "approved"
+              }
+            ]
+          },
+          {
+            "min": 6,
+            "max": 6,
+            "actions": [
+              {
+                "trigger": "in_branch",
+                "mechanic_id": "lose_stat",
+                "parameters": {
+                  "stat": "health",
+                  "amount": 1,
+                  "target": "self"
+                },
+                "review_status": "approved"
+              }
+            ]
+          }
+        ],
+        "review_status": "approved",
+        "condition": {
+          "all": [
+            {
+              "type": "alignment",
+              "parameters": {
+                "alignment": "evil"
+              }
+            }
+          ]
+        },
+        "optional": true
+      }
+    ],
+    "podstawka.krag_mocy": [
+      {
+        "trigger": "on_enter",
+        "mechanic_id": "roll_dice",
+        "parameters": {
+          "count": 1,
+          "sides": 6,
+          "adjustment": "none"
+        },
+        "branches": [
+          {
+            "min": 1,
+            "max": 1,
+            "actions": [
+              {
+                "trigger": "in_branch",
+                "mechanic_id": "combat",
+                "parameters": {
+                  "stat": "power",
+                  "opponent": "any_enemy",
+                  "strength": 5
+                },
+                "review_status": "approved"
+              }
+            ]
+          },
+          {
+            "min": 2,
+            "max": 3,
+            "actions": [
+              {
+                "trigger": "in_branch",
+                "mechanic_id": "skip_turns",
+                "parameters": {
+                  "turns": 1,
+                  "includes_current": false,
+                  "target": "self"
+                },
+                "review_status": "approved"
+              }
+            ]
+          },
+          {
+            "min": 4,
+            "max": 5,
+            "actions": []
+          },
+          {
+            "min": 6,
+            "max": 6,
+            "actions": [
+              {
+                "trigger": "in_branch",
+                "mechanic_id": "gain_stat",
+                "parameters": {
+                  "stat": "magic",
+                  "amount": 1,
+                  "target": "self"
+                },
+                "review_status": "approved"
+              }
+            ]
+          }
+        ],
+        "review_status": "approved"
+      }
+    ],
+    "podstawka.studnia_wiecznosci": [
+      {
+        "trigger": "on_enter",
+        "mechanic_id": "choose_action",
+        "parameters": {},
+        "review_status": "approved",
+        "branches": [
+          {
+            "label": "Odzyskaj początkowe Życie",
+            "actions": [
+              {
+                "trigger": "in_branch",
+                "mechanic_id": "restore_initial_health",
+                "parameters": {},
+                "review_status": "approved"
+              }
+            ]
+          },
+          {
+            "label": "Napij się wody i rzuć kością",
+            "actions": [
+              {
+                "trigger": "in_branch",
+                "mechanic_id": "roll_dice",
+                "parameters": {
+                  "count": 1,
+                  "sides": 6,
+                  "adjustment": "none"
+                },
+                "branches": [
+                  {
+                    "min": 1,
+                    "max": 3,
+                    "actions": []
+                  },
+                  {
+                    "min": 4,
+                    "max": 4,
+                    "actions": [
+                      {
+                        "trigger": "in_branch",
+                        "mechanic_id": "gain_stat",
+                        "parameters": {
+                          "stat": "health",
+                          "amount": 1,
+                          "target": "self"
+                        },
+                        "review_status": "approved"
+                      }
+                    ]
+                  },
+                  {
+                    "min": 5,
+                    "max": 5,
+                    "actions": [
+                      {
+                        "trigger": "in_branch",
+                        "mechanic_id": "grant_resource",
+                        "parameters": {
+                          "resource": "spell",
+                          "amount": 1,
+                          "target": "self"
+                        },
+                        "review_status": "approved"
+                      }
+                    ]
+                  },
+                  {
+                    "min": 6,
+                    "max": 6,
+                    "actions": [
+                      {
+                        "trigger": "in_branch",
+                        "mechanic_id": "extra_move",
+                        "parameters": {
+                          "amount": 1
+                        },
+                        "review_status": "approved"
+                      }
+                    ]
+                  }
+                ],
+                "review_status": "approved"
+              }
+            ]
+          }
+        ],
+        "condition": {
+          "all": [
+            {
+              "type": "alignment",
+              "parameters": {
+                "alignment": "good"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "mechanic_id": "no_effect",
+        "trigger": "on_enter",
+        "parameters": {},
+        "review_status": "approved",
+        "condition": {
+          "all": [
+            {
+              "type": "alignment",
+              "parameters": {
+                "alignment": "neutral"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "mechanic_id": "lose_stat",
+        "trigger": "on_enter",
+        "parameters": {
+          "stat": "health",
+          "amount": 1,
+          "target": "self"
+        },
+        "review_status": "approved",
+        "condition": {
+          "all": [
+            {
+              "type": "alignment",
+              "parameters": {
+                "alignment": "evil"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "podstawka.bezdroza": [
+      {
+        "trigger": "on_enter",
+        "mechanic_id": "fill_card_slots",
+        "parameters": {
+          "deck": "encounter",
+          "total": 2
+        },
+        "review_status": "approved"
+      }
+    ],
+    "podstawka.grod": [
+      {
+        "trigger": "on_enter",
+        "mechanic_id": "choose_action",
+        "parameters": {},
+        "review_status": "approved",
+        "optional": true,
+        "branches": [
+          {
+            "label": "Wróżbita",
+            "actions": [
+              {
+                "trigger": "in_branch",
+                "mechanic_id": "roll_dice",
+                "parameters": {
+                  "count": 1,
+                  "sides": 6,
+                  "adjustment": "none"
+                },
+                "branches": [
+                  {
+                    "min": 1,
+                    "max": 1,
+                    "actions": [
+                      {
+                        "trigger": "in_branch",
+                        "mechanic_id": "grant_resource",
+                        "parameters": {
+                          "resource": "spell",
+                          "amount": 1,
+                          "target": "self"
+                        },
+                        "review_status": "approved"
+                      }
+                    ]
+                  },
+                  {
+                    "min": 2,
+                    "max": 2,
+                    "actions": [
+                      {
+                        "mechanic_id": "apply_status_card",
+                        "trigger": "in_branch",
+                        "parameters": {
+                          "card": "podstawka.zdarzenia_9_dobry_zly_kamien_piony.r02_c01"
+                        },
+                        "review_status": "approved"
+                      }
+                    ]
+                  },
+                  {
+                    "min": 3,
+                    "max": 3,
+                    "actions": [
+                      {
+                        "mechanic_id": "change_alignment_from",
+                        "trigger": "in_branch",
+                        "parameters": {
+                          "source": "evil",
+                          "destination": "good"
+                        },
+                        "review_status": "approved"
+                      },
+                      {
+                        "mechanic_id": "change_alignment_from",
+                        "trigger": "in_branch",
+                        "parameters": {
+                          "source": "neutral",
+                          "destination": "evil"
+                        },
+                        "review_status": "approved"
+                      }
+                    ]
+                  },
+                  {
+                    "min": 4,
+                    "max": 6,
+                    "actions": []
+                  }
+                ],
+                "review_status": "approved"
+              }
+            ]
+          },
+          {
+            "label": "Lichwiarz",
+            "actions": [
+              {
+                "trigger": "in_branch",
+                "mechanic_id": "trade",
+                "parameters": {
+                  "offer": "item",
+                  "offer_amount": 1,
+                  "receive": "gold",
+                  "receive_amount": 1,
+                  "quantity": "player"
+                },
+                "review_status": "approved"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "podstawka.osada": [
+      {
+        "trigger": "on_enter",
+        "mechanic_id": "choose_action",
+        "parameters": {},
+        "review_status": "approved",
+        "optional": true,
+        "branches": [
+          {
+            "label": "Czarownica",
+            "actions": [
+              {
+                "trigger": "in_branch",
+                "mechanic_id": "roll_dice",
+                "parameters": {
+                  "count": 1,
+                  "sides": 6,
+                  "adjustment": "none"
+                },
+                "branches": [
+                  {
+                    "min": 1,
+                    "max": 2,
+                    "actions": [
+                      {
+                        "trigger": "in_branch",
+                        "mechanic_id": "choose_action",
+                        "parameters": {},
+                        "review_status": "approved",
+                        "optional": false,
+                        "branches": [
+                          {
+                            "label": "Strać 1 Miecz",
+                            "actions": [
+                              {
+                                "trigger": "in_branch",
+                                "mechanic_id": "lose_stat",
+                                "parameters": {
+                                  "stat": "power",
+                                  "amount": 1,
+                                  "target": "self"
+                                },
+                                "review_status": "approved"
+                              }
+                            ]
+                          },
+                          {
+                            "label": "Strać 1 Magię",
+                            "actions": [
+                              {
+                                "trigger": "in_branch",
+                                "mechanic_id": "lose_stat",
+                                "parameters": {
+                                  "stat": "magic",
+                                  "amount": 1,
+                                  "target": "self"
+                                },
+                                "review_status": "approved"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "min": 3,
+                    "max": 4,
+                    "actions": [
+                      {
+                        "trigger": "in_branch",
+                        "mechanic_id": "choose_action",
+                        "parameters": {},
+                        "review_status": "approved",
+                        "optional": false,
+                        "branches": [
+                          {
+                            "label": "Zyskaj 1 Miecz",
+                            "actions": [
+                              {
+                                "trigger": "in_branch",
+                                "mechanic_id": "gain_stat",
+                                "parameters": {
+                                  "stat": "power",
+                                  "amount": 1,
+                                  "target": "self"
+                                },
+                                "review_status": "approved"
+                              }
+                            ]
+                          },
+                          {
+                            "label": "Zyskaj 1 Magię",
+                            "actions": [
+                              {
+                                "trigger": "in_branch",
+                                "mechanic_id": "gain_stat",
+                                "parameters": {
+                                  "stat": "magic",
+                                  "amount": 1,
+                                  "target": "self"
+                                },
+                                "review_status": "approved"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "min": 5,
+                    "max": 5,
+                    "actions": [
+                      {
+                        "trigger": "in_branch",
+                        "mechanic_id": "grant_resource",
+                        "parameters": {
+                          "resource": "spell",
+                          "amount": 1,
+                          "target": "self"
+                        },
+                        "review_status": "approved"
+                      }
+                    ]
+                  },
+                  {
+                    "min": 6,
+                    "max": 6,
+                    "actions": []
+                  }
+                ],
+                "review_status": "approved"
+              }
+            ]
+          },
+          {
+            "label": "Płatnerz",
+            "actions": [
+              {
+                "trigger": "in_branch",
+                "mechanic_id": "choose_action",
+                "parameters": {
+                  "repeat": true
+                },
+                "review_status": "approved",
+                "optional": true,
+                "branches": [
+                  {
+                    "label": "Miecz · 2 złota",
+                    "actions": [
+                      {
+                        "trigger": "in_branch",
+                        "mechanic_id": "shop",
+                        "parameters": {
+                          "item": "podstawka.wyposazenie.r03_c04",
+                          "price": 2
+                        },
+                        "review_status": "approved"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Sztylet · 3 złota",
+                    "actions": [
+                      {
+                        "trigger": "in_branch",
+                        "mechanic_id": "shop",
+                        "parameters": {
+                          "item": "podstawka.wyposazenie.r04_c05",
+                          "price": 3
+                        },
+                        "review_status": "approved"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Hełm · 1 złota",
+                    "actions": [
+                      {
+                        "trigger": "in_branch",
+                        "mechanic_id": "shop",
+                        "parameters": {
+                          "item": "podstawka.wyposazenie.r01_c01",
+                          "price": 1
+                        },
+                        "review_status": "approved"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "label": "Medyk",
+            "actions": [
+              {
+                "trigger": "in_branch",
+                "mechanic_id": "trade",
+                "parameters": {
+                  "offer": "gold",
+                  "offer_amount": 1,
+                  "receive": "health",
+                  "receive_amount": 1,
+                  "quantity": "player"
+                },
+                "review_status": "approved"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "podstawka.kurhan": [
+      {
+        "trigger": "on_enter",
+        "mechanic_id": "roll_dice",
+        "parameters": {
+          "count": 1,
+          "sides": 6,
+          "adjustment": "none"
+        },
+        "branches": [
+          {
+            "min": 1,
+            "max": 1,
+            "actions": [
+              {
+                "trigger": "in_branch",
+                "mechanic_id": "gain_stat",
+                "parameters": {
+                  "stat": "power",
+                  "amount": 1,
+                  "target": "self"
+                },
+                "review_status": "approved"
+              }
+            ]
+          },
+          {
+            "min": 2,
+            "max": 3,
+            "actions": []
+          },
+          {
+            "min": 4,
+            "max": 5,
+            "actions": [
+              {
+                "trigger": "in_branch",
+                "mechanic_id": "skip_turns",
+                "parameters": {
+                  "turns": 1,
+                  "includes_current": false,
+                  "target": "self"
+                },
+                "review_status": "approved"
+              }
+            ]
+          },
+          {
+            "min": 6,
+            "max": 6,
+            "actions": [
+              {
+                "trigger": "in_branch",
+                "mechanic_id": "combat",
+                "parameters": {
+                  "stat": "magic",
+                  "opponent": "any_enemy",
+                  "strength": 4
+                },
+                "review_status": "approved"
+              }
+            ]
+          }
+        ],
+        "review_status": "approved"
+      }
+    ],
+    "podstawka.mokradla_poludnie": [
+      {
+        "trigger": "on_enter",
+        "mechanic_id": "fill_card_slots",
+        "parameters": {
+          "deck": "encounter",
+          "total": 1
+        },
+        "review_status": "approved"
+      }
+    ],
+    "podstawka.step_poludnie": [
+      {
+        "trigger": "on_enter",
+        "mechanic_id": "fill_card_slots",
+        "parameters": {
+          "deck": "encounter",
+          "total": 1
+        },
+        "review_status": "approved"
+      }
+    ],
+    "podstawka.uroczysko": [
+      {
+        "trigger": "on_enter",
+        "mechanic_id": "fill_card_slots",
+        "parameters": {
+          "deck": "encounter",
+          "total": 1
+        },
+        "review_status": "approved"
+      },
+      {
+        "trigger": "on_enter",
+        "mechanic_id": "choose_action",
+        "parameters": {},
+        "review_status": "approved",
+        "optional": true,
+        "branches": [
+          {
+            "label": "Przeprawa do Lasu Błędnych Ogni",
+            "actions": [
+              {
+                "trigger": "in_branch",
+                "mechanic_id": "roll_dice",
+                "parameters": {
+                  "count": 2,
+                  "sides": 6,
+                  "adjustment": "subtract_magic",
+                  "unmatched": "clamp"
+                },
+                "review_status": "approved",
+                "branches": [
+                  {
+                    "min": -1,
+                    "max": 0,
+                    "actions": [
+                      {
+                        "trigger": "in_branch",
+                        "mechanic_id": "crossing",
+                        "parameters": {
+                          "destination": "podstawka.las_blednych_ogni"
+                        },
+                        "review_status": "approved"
+                      }
+                    ]
+                  },
+                  {
+                    "min": 1,
+                    "max": 12,
+                    "actions": [
+                      {
+                        "trigger": "in_branch",
+                        "mechanic_id": "lose_stat",
+                        "parameters": {
+                          "stat": "health",
+                          "amount": 1,
+                          "target": "self"
+                        },
+                        "review_status": "approved"
+                      },
+                      {
+                        "trigger": "in_branch",
+                        "mechanic_id": "end_movement",
+                        "parameters": {
+                          "resume": "next_turn"
+                        },
+                        "review_status": "approved"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "podstawka.karczma": [
+      {
+        "trigger": "on_enter",
+        "mechanic_id": "roll_dice",
+        "parameters": {
+          "count": 1,
+          "sides": 6,
+          "adjustment": "none"
+        },
+        "branches": [
+          {
+            "min": 1,
+            "max": 1,
+            "actions": [
+              {
+                "trigger": "in_branch",
+                "mechanic_id": "lose_gold",
+                "parameters": {
+                  "amount": 1,
+                  "target": "self"
+                },
+                "review_status": "approved"
+              }
+            ]
+          },
+          {
+            "min": 2,
+            "max": 2,
+            "actions": [
+              {
+                "trigger": "in_branch",
+                "mechanic_id": "grant_resource",
+                "parameters": {
+                  "resource": "gold",
+                  "amount": 1,
+                  "target": "self"
+                },
+                "review_status": "approved"
+              }
+            ]
+          },
+          {
+            "min": 3,
+            "max": 3,
+            "actions": [
+              {
+                "trigger": "in_branch",
+                "mechanic_id": "skip_turns",
+                "parameters": {
+                  "turns": 1,
+                  "includes_current": false,
+                  "target": "self"
+                },
+                "review_status": "approved"
+              }
+            ]
+          },
+          {
+            "min": 4,
+            "max": 4,
+            "actions": [
+              {
+                "trigger": "in_branch",
+                "mechanic_id": "combat",
+                "parameters": {
+                  "stat": "power",
+                  "opponent": "any_enemy",
+                  "strength": 4
+                },
+                "review_status": "approved"
+              }
+            ]
+          },
+          {
+            "min": 5,
+            "max": 5,
+            "actions": [
+              {
+                "trigger": "in_branch",
+                "mechanic_id": "relocate",
+                "parameters": {
+                  "destination": "same_ring",
+                  "arrival": "encounter",
+                  "target": "self"
+                },
+                "review_status": "approved",
+                "optional": true
+              }
+            ]
+          },
+          {
+            "min": 6,
+            "max": 6,
+            "actions": [
+              {
+                "trigger": "in_branch",
+                "mechanic_id": "relocate",
+                "parameters": {
+                  "destination": "podstawka.swiatynia_bogini_nemed",
+                  "arrival": "encounter",
+                  "target": "self"
+                },
+                "optional": true,
+                "review_status": "approved"
+              }
+            ]
+          }
+        ],
+        "review_status": "approved"
+      }
+    ],
+    "podstawka.step_polnoc": [
+      {
+        "trigger": "on_enter",
+        "mechanic_id": "fill_card_slots",
+        "parameters": {
+          "deck": "encounter",
+          "total": 1
+        },
+        "review_status": "approved"
+      }
+    ],
+    "podstawka.mrozne_pustkowie": [
+      {
+        "trigger": "on_enter",
+        "mechanic_id": "fill_card_slots",
+        "parameters": {
+          "deck": "encounter",
+          "total": 1
+        },
+        "review_status": "approved"
+      }
+    ]
+  }
 }

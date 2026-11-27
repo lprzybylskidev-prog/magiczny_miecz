@@ -1,7 +1,9 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/UI/OptionsScreen.cs" id="1_options"]
-[ext_resource type="Script" path="res://scripts/Display/DisplaySettingsMenu.cs" id="2_display"]
+[ext_resource type="PackedScene" path="res://scenes/ui/display_options.tscn" id="2_display"]
+
+[ext_resource type="Script" path="res://scripts/UI/ScreenFrame.cs" id="frame"]
 
 [node name="Options" type="Control"]
 layout_mode = 3
@@ -12,31 +14,18 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_options")
 
-[node name="Background" type="ColorRect" parent="."]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-color = Color(0.09, 0.11, 0.13, 1)
-
 [node name="Margin" type="MarginContainer" parent="."]
+script = ExtResource("frame")
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/margin_left = 24
-theme_override_constants/margin_top = 20
-theme_override_constants/margin_right = 24
-theme_override_constants/margin_bottom = 20
+theme_type_variation = &"ScreenMargin"
 
 [node name="Layout" type="VBoxContainer" parent="Margin"]
 layout_mode = 2
-theme_override_constants/separation = 14
 
 [node name="Header" type="HBoxContainer" parent="Margin/Layout"]
 layout_mode = 2
@@ -44,12 +33,12 @@ layout_mode = 2
 [node name="Title" type="Label" parent="Margin/Layout/Header"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 30
+theme_type_variation = &"ScreenTitle"
 text = "Opcje"
 
 [node name="Back" type="Button" parent="Margin/Layout/Header"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(104, 36)
+theme_type_variation = &"CancelButton"
 layout_mode = 2
 text = "Wróć"
 
@@ -66,7 +55,6 @@ theme_override_constants/margin_top = 16
 theme_override_constants/margin_right = 16
 theme_override_constants/margin_bottom = 16
 
-[node name="DisplayOptions" type="VBoxContainer" parent="Margin/Layout/Tabs/Wyświetlanie"]
+[node name="DisplayOptions" parent="Margin/Layout/Tabs/Wyświetlanie" instance=ExtResource("2_display")]
 unique_name_in_owner = true
 layout_mode = 2
-script = ExtResource("2_display")

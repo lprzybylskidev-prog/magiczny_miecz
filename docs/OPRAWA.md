@@ -16,13 +16,13 @@ Przyciski „Nowa gra”, „Opcje” i „Wyjdź z gry” tworzą listę akcji 
 
 ## Ustawienia wyświetlania
 
-Przycisk „Opcje” w menu głównym i nad panelem partii otwiera osobną scenę, która wypełnia obszar gry. Górny pasek zawiera zakładki. Obecnie dostępna jest zakładka „Wyświetlanie”, a jej formularz znajduje się poniżej. „Wróć” lub Escape przywracają poprzedni widok i jego fokus. „Zastosuj” stosuje wybrane wartości. „Cofnij zmiany” odtwarza bieżące wartości w formularzu, a „Przywróć ustawienia domyślne” wypełnia go wartościami fabrycznymi. Zmiana trybu, monitora lub rozmiaru wymaga potwierdzenia w ciągu 15 sekund. Można ją natychmiast odwrócić. Alt+Enter przełącza między oknem a ostatnim trybem pełnoekranowym i korzysta z tego samego potwierdzenia.
+Przycisk „Opcje” w menu głównym i konfiguracji graczy otwiera osobną scenę, która wypełnia obszar gry. Górny pasek zawiera zakładki. Obecnie dostępna jest zakładka „Wyświetlanie”, a jej formularz znajduje się poniżej. „Wróć” lub Escape przywracają poprzedni widok i jego fokus. „Zastosuj” stosuje wybrane wartości. „Cofnij zmiany” odtwarza bieżące wartości w formularzu, a „Przywróć ustawienia domyślne” wypełnia go wartościami fabrycznymi. Po zmianie trybu, monitora lub rozmiaru gra czeka do pięciu sekund na zastosowanie ustawień przez system. Dopiero po zastosowaniu można je zapisać i zaczyna się 15-sekundowe odliczanie do cofnięcia. Alt+Enter przełącza między oknem a ostatnim trybem pełnoekranowym i korzysta z tego samego potwierdzenia.
 
 | Tryb | Zachowanie |
 | --- | --- |
 | Okno | Okno z ramką, ręczną zmianą rozmiaru i listą rozmiarów obliczaną z obszaru roboczego wybranego monitora. Lista pokazuje także bieżący rozmiar. |
-| Pełny ekran | Godot `ExclusiveFullscreen`. Wyświetla grę w bieżącej rozdzielczości monitora na sterownikach z odrębnym trybem ekskluzywnym. |
-| Okno bez ramek | Godot `Fullscreen`. Zajmuje cały monitor w bieżącej rozdzielczości pulpitu. |
+| Pełny ekran | Godot `ExclusiveFullscreen` na X11 i Windowsie. Na natywnym Waylandzie ta opcja używa trybu `Fullscreen` kompozytora. |
+| Okno bez ramek | Godot `Fullscreen`. Zajmuje cały monitor w bieżącej rozdzielczości pulpitu. Osobna pozycja jest dostępna na sterownikach z odrębnym trybem ekskluzywnym. |
 
 Domyślnie gra wybiera okno bez ramek na głównym monitorze, skalę 100%, VSync i limit 60 FPS. Limit FPS działa również przy włączonym VSync. Synchronizacja może dodatkowo ograniczyć liczbę klatek do odświeżania monitora, a dostępność zmiany VSync zależy od sterownika.
 
@@ -31,25 +31,87 @@ Domyślnie gra wybiera okno bez ramek na głównym monitorze, skalę 100%, VSync
 - [DisplaySettingsService](../game/scripts/Display/DisplaySettingsService.cs) to autoload `DisplaySettings`. Udostępnia aktualną konfigurację, stosuje ją do głównego okna, zarządza podglądem i używa zegara monotonicznego do cofnięcia zmiany.
 - [DisplayCapabilities](../game/scripts/Display/DisplayCapabilities.cs) wykrywa ekrany, wylicza rozmiary okna i waliduje ustawienia. [MonitorNames](../game/scripts/Display/MonitorNames.cs) pobiera identyfikatory i nazwy z Win32 albo RandR. Przy braku tych danych gra używa numeru monitora w interfejsie i, tam gdzie dostępna, pozycji na pulpicie jako identyfikatora awaryjnego.
 - [DisplayPreferences](../game/scripts/Display/DisplayPreferences.cs) definiuje ustawienia i zapisuje zatwierdzone wartości w sekcji `[display]` pliku `user://settings.cfg`. Osobno zapamiętuje rozmiar okna i ostatni tryb pełnoekranowy. Zapis podmienia plik po przygotowaniu pełnej treści. Brak lub błąd odczytu przywraca wartości fabryczne. Nieprawidłowe pola przechodzą walidację.
-- [Scena opcji](../game/scenes/options.tscn) ma wspólny nagłówek, przycisk powrotu i `TabContainer`. Kolejne kategorie można dodawać jako osobne zakładki. [DisplaySettingsMenu](../game/scripts/Display/DisplaySettingsMenu.cs) udostępnia formularz w zakładce „Wyświetlanie”. Grę i menu startowe zachowujemy w drzewie scen na czas pokazywania opcji. [DisplayConfirmation](../game/scripts/Display/DisplayConfirmation.cs) obsługuje potwierdzenie także po zmianie przez Alt+Enter poza opcjami.
+- [Scena opcji](../game/scenes/options.tscn) ma wspólny nagłówek, przycisk powrotu i `TabContainer`. Kolejne kategorie można dodawać jako osobne zakładki. [Scena formularza](../game/scenes/ui/display_options.tscn) zawiera kontrolki zakładki „Wyświetlanie”. Podczas pokazywania opcji menu lub konfiguracja graczy pozostają w drzewie scen. [DisplaySettingsMenu](../game/scripts/Display/DisplaySettingsMenu.cs) wypełnia listy wartości, a [DisplayConfirmation](../game/scripts/Display/DisplayConfirmation.cs) obsługuje potwierdzenie także po zmianie przez Alt+Enter poza opcjami.
 
 ### Układ i skalowanie
 
-Rozmiar projektowy to 1920 × 1080. Układ dopasowuje się do widocznego obszaru. Buduj nowe widoki z anchorów i kontenerów. Zawijaj opisy, umieszczaj długą zawartość w przewijanych panelach, a przyciski potrzebne do wyjścia i zatwierdzenia trzymaj w widocznym obszarze. Kafelki zmieniają liczbę kolumn, a przy wąskich oknach plansza i panel mogą ułożyć się pionowo. Okna dialogowe są osadzone w głównym oknie, a długie formularze mają przewijaną zawartość.
+Rozmiar projektowy to 1920 × 1080. Układ dopasowuje się do widocznego obszaru. Buduj nowe widoki z anchorów i kontenerów. Zawijaj opisy, umieszczaj długą zawartość w przewijanych panelach, a przyciski potrzebne do wyjścia i zatwierdzenia trzymaj w widocznym obszarze. Kafelki graczy zmieniają liczbę kolumn. Okna dialogowe są osadzone w głównym oknie, a długie formularze mają przewijaną zawartość.
 
-Skala HUD (75–200% w krokach co 25 punktów procentowych) obejmuje typografię, kontrolki, podpowiedzi i dialogi. Przy małym oknie gra obniża skalę efektywną tak, by zachować nominalnie co najmniej 520 × 380 jednostek układu, i pokazuje używaną wartość. Prymitywy oznaczeń na planszy oraz jej obszar są wyrażane w pikselach niezależnie od skali HUD. Plansza i tekstury kart używają jednolitego współczynnika dopasowania obu osi. Do przyszłego przybliżania planszy należy użyć transformacji samego widoku planszy.
+Skala HUD (75–200% w krokach co 25 punktów procentowych) obejmuje typografię, kontrolki, podpowiedzi i dialogi. Przy małym oknie gra obniża skalę efektywną tak, by zachować nominalnie co najmniej 520 × 380 jednostek układu, i pokazuje używaną wartość. Tekstury podglądu postaci zachowują proporcje.
 
 ### Ograniczenia platform
 
-Godot 4.7 używa aktualnego trybu wideo monitora w obu trybach pełnoekranowych. Wyboru sprzętowej rozdzielczości można dokonać w ustawieniach systemu. W grze lista rozmiarów jest dostępna w trybie okienkowym. Na natywnym Waylandzie kompozytor steruje położeniem, a wyłączny pełny ekran zachowuje się jak zwykły. Gra udostępnia tam okno i okno bez ramek, pokazuje bieżący monitor i oznacza go numerem. Pozycję, rozmiar obszaru klienta i sposób obsługi DPI dostarcza sterownik okien Godota. Przy uruchomieniu osadzonym w edytorze Godot kontroluje tryb oraz rozmiar okna. [Tryby i możliwości DisplayServer](https://docs.godotengine.org/en/latest/classes/class_displayserver.html) · [Sterownik Wayland w Godocie 4.7.2](https://github.com/godotengine/godot/blob/ed1daf0bf/platform/linuxbsd/wayland/display_server_wayland.cpp)
+Godot 4.7 używa aktualnego trybu wideo monitora w obu trybach pełnoekranowych. Wyboru sprzętowej rozdzielczości można dokonać w ustawieniach systemu. W grze lista rozmiarów jest dostępna w trybie okienkowym. Na natywnym Waylandzie gra udostępnia „Okno” i „Pełny ekran”, a ekran i położenie wybiera kompozytor. Kompozytor może też dostosować rozmiar okna. Wtedy potwierdzenie pokazuje rzeczywisty rozmiar i zapisuje go po zatwierdzeniu. [Tryby i możliwości DisplayServer](https://docs.godotengine.org/en/4.7/classes/class_displayserver.html#enum-displayserver-windowmode) · [Sterownik Wayland w Godocie 4.7.2](https://github.com/godotengine/godot/blob/ed1daf0bf/platform/linuxbsd/wayland/display_server_wayland.cpp)
+
+Podczas osadzenia, również w pływającym oknie edytora, tryb, rozmiar i położenie kontroluje Godot. Gra odczytuje stan osadzenia z API silnika i wyłącza odpowiednie kontrolki i Alt+Enter. Aby sprawdzić pełny ekran, w Godocie wybierz **Game**, wyłącz **Embed Game on Next Play** z menu po prawej stronie paska i uruchom grę ponownie. [Osadzanie gry w Godocie 4.7](https://docs.godotengine.org/en/4.7/tutorials/editor/game_embedding.html)
 
 ### Weryfikacja
 
-[Test ustawień](../tests/DisplayChecks/display.gd) uruchamia rzeczywiste menu gry. Na X11 sprawdza trzy tryby, Alt+Enter, zmianę rozmiaru, potwierdzenie i cofnięcie, opcje VSync i FPS, przywrócenie ustawień domyślnych, skalę HUD oraz zachowanie rzutu w trakcie partii. Osobne uruchomienia sprawdzają odczyt ustawień i reakcję na błędną konfigurację. W Xorg sprawdzono zmianę między ekranami 1920 × 1080 i 1280 × 1024 oraz odłączenie drugiego ekranu w trakcie działania. Natywny Wayland sprawdzono w Westonie ze skalą wyświetlacza 2.
+[Test ustawień](../tests/DisplayChecks/display.gd) uruchamia rzeczywiste menu gry. Na X11 sprawdza trzy tryby, Alt+Enter, zmianę rozmiaru, potwierdzenie i cofnięcie, opcje VSync i FPS, przywrócenie ustawień domyślnych, skalę HUD oraz zachowanie wybranych postaci, blokady startu i fokusu konfiguracji. Osobne uruchomienia sprawdzają odczyt ustawień i reakcję na błędną konfigurację. W Xorg sprawdzono zmianę między ekranami 1920 × 1080 i 1280 × 1024 oraz odłączenie drugiego ekranu w trakcie działania. Natywny Wayland sprawdzono w Westonie ze skalą wyświetlacza 2.
 
-Próby na X11 objęły 13 rozmiarów okna od 1024 × 768 do 5120 × 1440. Zrzuty planszy i formularza z sześciu proporcji oraz podglądu karty, potwierdzenia i okna 640 × 480 zapisano w `.cache/checks/display/captures/`. Godot MCP uruchomił osobną kopię gry, otworzył formularz kliknięciem i zapisał `mcp_ustawienia.png`. Sterownik testowy X11 odmówił włączenia VSync. Sprawdzono odczyt tej odmowy, zapis preferencji i działanie limitu FPS. Uruchomienie na Windowsie oraz próby na fizycznych monitorach o różnych DPI pozostają do wykonania.
+Próby na X11 objęły 13 rozmiarów okna od 1024 × 768 do 5120 × 1440. Archiwalne zrzuty planszy i formularza z sześciu proporcji oraz podglądu karty, potwierdzenia i okna 640 × 480 zapisano w `.cache/checks/display/captures/`. Godot MCP uruchomił osobną kopię gry, otworzył formularz kliknięciem i zapisał `mcp_ustawienia.png`. Sterownik testowy X11 odmówił włączenia VSync. Sprawdzono odczyt tej odmowy, zapis preferencji i działanie limitu FPS. Uruchomienie na Windowsie oraz próby na fizycznych monitorach o różnych DPI pozostają do wykonania.
 
-Po zmianie na osobną scenę test X11 potwierdził, że „Opcje” wypełniają obszar gry, zakładka znajduje się nad formularzem, a przyciski pozostają dostępne także w oknie 640 × 480. Powrót przyciskiem lub Escape odtwarza ten sam widok partii i fokus. Powtórzono próby 13 rozmiarów oraz potwierdzenia zmian. Godot MCP otworzył „Opcje” kliknięciem z menu. Zrzuty tej wersji znajdują się w `.cache/checks/options/captures/`.
+Po zmianie na osobną scenę test X11 potwierdził, że „Opcje” wypełniają obszar gry, zakładka znajduje się nad formularzem, a przyciski pozostają dostępne także w oknie 640 × 480. W prototypie powrót przyciskiem lub Escape odtwarzał widok partii i fokus. Powtórzono próby 13 rozmiarów oraz potwierdzenia zmian. Godot MCP otworzył „Opcje” kliknięciem z menu. Zrzuty tej wersji znajdują się w `.cache/checks/options/captures/`.
+
+
+W 5A.4 powtórzono próby na Godocie 4.7.2 .NET w osobnej kopii. Xvfb z Openboksem sprawdził 13 rozmiarów okna, sześć skal, obsługę klawiatury i powrót fokusu po zamknięciu modala. Zrzuty obejmują menu, konfigurację, wybór postaci, opcje i modal, w tym minimalne okno 640 × 480. W oddzielnej kopii z sześcioma postaciami sprawdzono długą nazwę i brak grafiki. Xorg z dwoma wirtualnymi monitorami potwierdził przełączanie i zmianę dostępności po odłączeniu monitora. Weston potwierdził tryby i Alt+Enter na natywnym Waylandzie. LlvmPipe nie pozwolił potwierdzić włączenia VSync. [Próby i logi](DZIENNIK.md#27-listopada-2026--sceny-i-konfiguracja-graczy-5a4)
+
+## Interfejs po refaktoryzacji
+
+Menu, konfiguracja, wybór postaci i opcje używają scen i wspólnego Theme. Przycisk „Rozpocznij grę” jest nieaktywny do czasu wdrożenia ekranu partii w 5B. [Plan interfejsu](PLAN.md#5a4-sceny-konfiguracja-graczy-i-nawigacja)
+
+### Audyt interfejsu 5A.1
+
+Stan przed usunięciem prototypu.
+
+| Część | Zachowanie i zależności |
+| --- | --- |
+| `bootstrap.tscn`, `Bootstrap.cs`, `Bootstrap.NewGame.cs` | Scena startowa uruchamia C# budujący menu, konfigurację, wybór postaci i stary ekran partii. Szkic konfiguracji przechowuje pozycje i wybory od 2 do 6 graczy oraz wyznacza dostępność postaci. Przyciski przywracają fokus po powrocie. „Wyjdź z gry” zapisuje geometrię przez usługę i kończy aplikację. |
+| `options.tscn` i `UI/OptionsScreen.cs` | Scena określa układ, zakładkę i przycisk „Wróć”. `DisplaySettingsMenu` wypełnia formularz programowo. Opcje zakrywają menu lub partię, a zamknięcie i Escape przywracają poprzedni ekran oraz fokus. |
+| `Display/` | Autoload `DisplaySettingsService` uruchamia konfigurację, obsługuje Alt+Enter, zapis i podgląd ze zwrotem poprzednich wartości. `DisplayPreferences` formalizuje preferencje i zapis w `user://settings.cfg`, `DisplayCapabilities` ustala rozmiar i dostępność trybów, `MonitorNames` pobiera tożsamości przez X11 albo Win32. `DisplayConfirmation` obsługuje wspólny modal potwierdzenia, również poza opcjami. |
+| `MatchBoard.cs` i widok partii | Używają stanu i współrzędnych silnika. `Bootstrap` pobiera tekstury z zasobów wskazanych przez scenariusz. Stary widok rysuje własne znaczniki pionków i renderuje akcje właściwe aktualnej fazie. [Mapa punktów wejścia](ROZGRYWKA.md#mapa-punktów-wejścia-silnika-5a1) |
+
+**Próby do dostosowania.** `tests/DisplayChecks/display.gd` w głównym przebiegu uruchamia partię, naciska przyciski tury i bada `MatchBoard`, stan ruchu oraz powrót z opcji w jego trakcie. Po usunięciu ekranu przypadki układu, skalowania, opcji, fokusu i zmiany trybu należy sprawdzić na zachowanym menu lub konfiguracji. Główna próba ma nadal obejmować układ przy tych samych rozmiarach i skalach. Podpróby startu, wyjścia, monitorów i Waylanda mają osobne wejścia. Dotychczasowa próba `roster.gd` ma zachować kroki wyboru, anulowania, oznaczeń zajętości, dodawania i usuwania, a po uzupełnieniu składu ma potwierdzać blokadę startu. Faktyczne MGR i pierwszy ruch pozostają w teście silnika. Archiwalne próby przycisków „Partia testowa”, `MatchBoard`, HUD-u, wyniku i rewanżu są związane z historycznym interfejsem.
+
+Przebieg na Godocie 4.7.2 w osobnej kopii gry na X11 (Xvfb, Openbox) zwrócił `ROSTER_MENU_OK` i dwa wyniki `DISPLAY_CHECKS_OK` dla 13 rozmiarów, pełnego przebiegu i ponownego wczytania zapisu. Podczas próby sterownik Mesa llvmpipe zgłosił `VSYNC_DRIVER_LIMIT`. Próba pełna bez działającego menedżera okien zgłaszała różnice w trybach okna i potwierdzeniu. Przebieg powtórzono po wskazaniu konfiguracji i motywu Openboksa. [Dziennik wyników](DZIENNIK.md#27-listopada-2026--audyt-i-punkt-odniesienia-5a1)
+
+### Menu po wycofaniu ekranu partii
+
+„Nowa gra” odczytuje zatwierdzoną pulę postaci z paczki katalogu. W aktualnej wersji wybór ogranicza się do Awanturnika i Barbarzyńcy. [Przygotowanie partii](ROZGRYWKA.md#nowa-gra-w-dolnym-kręgu)
+
+Godot uruchamia menu główne z trzema przyciskami „Nowa gra”, „Opcje” i „Wyjdź z gry”. Dawny argument `--local-match` prowadzi do zwykłego startu aplikacji. Przy pełnym składzie konfiguracja pokazuje nieaktywny przycisk „Rozpocznij grę” i informację o pracach nad ekranem rozgrywki. Próba menu sprawdza podgląd, anulowanie, przydzielanie i usuwanie postaci oraz blokadę rozpoczęcia. Próba ustawień sprawdza zmianę trybu, skalę, rozmiar i powrót do zachowanej konfiguracji. [Próba menu](../tests/MenuChecks/roster.gd) · [Próba ustawień](../tests/DisplayChecks/display.gd)
+
+### Sceny i nawigacja
+
+[Bootstrap](../game/scripts/Bootstrap.cs) uruchamia [nawigację](../game/scripts/UI/MenuNavigation.cs), która otwiera [menu główne](../game/scenes/main_menu.tscn), [nową grę](../game/scenes/new_game.tscn), [wybór postaci](../game/scenes/character_picker.tscn) i [opcje](../game/scenes/options.tscn). Sceny definiują układ i kontrolki. Kod instancjonuje kafelki zgodnie ze składem i tworzy po jednym przycisku listy na każdą postać w katalogu. Ekrany zgłaszają intencje, a nawigacja pokazuje kolejny ekran, ukrywa poprzedni i zapamiętuje jego fokus.
+
+„Wróć” i Escape zamykają bieżący ekran, zwalniają jego scenę i przywracają fokus. Wybór postaci zachowuje konfigurację w tle. Powrót do menu zwalnia widok konfiguracji i zachowuje dane składu w pamięci. Kolejne wejście odczytuje paczkę. Jeśli jej treść się zmieniła, nowy skład korzysta z aktualnych danych. „Wyjdź z gry” zapisuje bieżący rozmiar okna.
+
+### Nazwy i wybór postaci
+
+Nazwa ustawiona na kafelku jest zatwierdzana po Enterze lub po opuszczeniu pola. Model obcina skrajne białe znaki i stosuje normalizację Unicode NFC. Limit 24 znaków liczy widoczne znaki, w tym złożone emoji. Porównanie nazw ignoruje wielkość liter, zachowując różnicę między literami z diakrytyką i bez niej. W razie błędu wyświetla się komunikat, a dane składu zachowują ostatnią zatwierdzoną nazwę. Nowe miejsce dostaje najniższy wolny numer w nazwie „Gracz N”. Identyfikator miejsca pozostaje stały podczas zmiany nazwy i usuwania sąsiada.
+
+„Losowa postać” na kafelku od razu przypisuje wynik. Na ekranie wyboru losowanie zmienia podgląd i wymaga zatwierdzenia. Anulowanie zachowuje poprzednie przypisanie. Losowanie pomija postacie innych graczy oraz bieżący wybór, gdy istnieje alternatywa. Gdy jedyną dostępną postacią jest bieżąca, można ją zachować. Zajętą kartę można obejrzeć wraz z nazwą gracza, który ją wybrał. [Model konfiguracji](ROZGRYWKA.md#nowa-gra-w-dolnym-kręgu)
+
+### Theme i responsywność
+
+Wspólny [Theme](../game/ui/menu_theme.tres) jest ustawiony dla projektu. Zawiera typografię, odstępy i paletę dla przycisków, etykiet, pól tekstowych, list, paneli, zakładek, pasków przewijania i okien dialogowych. Warianty obejmują m.in. `PrimaryButton`, `CancelButton`, `DangerButton`, `ScreenTitle`, `SectionTitle`, `MutedText`, `ErrorText`, `RaisedPanel` i warianty ramek kart. Fokus, wskazanie myszą, naciśnięcie i blokada kontrolek mają osobne stany.
+
+[ScreenFrame](../game/scripts/UI/ScreenFrame.cs) ogranicza szerokość głównych formularzy do 1200 jednostek układu, a Theme nadaje wspólne marginesy. Kafelki przechodzą między jedną, dwiema i trzema kolumnami. Zawartość listy, kart i formularza przewija się niezależnie od przycisków zatwierdzania i powrotu. [Tryby, monitory i skalowanie](#ustawienia-wyświetlania)
+
+Przy odbiorze powtórzono próby w oknie oraz w headless na obu pulach postaci. W szybkim powrocie z opcji formularz sprawdza ważność kontrolki przed odroczonym przewinięciem. [Wyniki 5A.5](ODBIOR_5A.md#próby-odbioru)
+
+### Katalog komponentów
+
+| Komponent | Użycie |
+| --- | --- |
+| [Kafelek gracza](../game/scenes/ui/player_tile.tscn) | `PlayerTile` przyjmuje nazwę, dane miniatury i dostępność akcji. Zgłasza zmianę nazwy, wybór, losowanie i usunięcie. |
+| [Podgląd karty](../game/scenes/ui/card_preview.tscn) | `CardPreview.SetImage` przyjmuje ścieżkę PNG lub JPG z katalogu. Zachowuje proporcje i pokazuje „Brak grafiki”, gdy pliku brakuje. Kafelek używa wariantu `PortraitPanel`. |
+| [Modal potwierdzenia](../game/scenes/ui/confirmation_modal.tscn) | `ConfirmationModal.Present` przyjmuje tytuł, tekst i etykiety przycisków. Modal blokuje interakcje pod oknem, zaczyna z fokusem na anulowaniu i odtwarza go przez `Dismiss`. Potwierdzenie wyświetlania aktualizuje odliczanie na podstawie zdarzeń usługi. |
+| [Rama ekranu](../game/scripts/UI/ScreenFrame.cs) | Wspólny kontener używany przez konfigurację, wybór postaci i opcje. Ogranicza szerokość zawartości wraz ze zmianą rozmiaru okna. |
+| [Formularz wyświetlania](../game/scenes/ui/display_options.tscn) | `DisplaySettingsMenu.Open` odczytuje obowiązujące ustawienia. Formularz przekazuje zmiany do usługi wyświetlania i wypisuje się z jej zdarzeń po zamknięciu. |
+
+Przed dodaniem sceny sprawdź powyższe komponenty i warianty Theme. W edytorze sprawdź hierarchię sceny, a w uruchomionej grze przejścia, fokus, układ i przewijanie przy najmniejszym oknie. Polecenia uruchamiania prób są w skillu Godota. [Próby menu i wyświetlania](../.agents/skills/magiczny-miecz-godot/SKILL.md#sprawdzenie-menu-i-składu)
 
 ## Rzut planszy, rama i pionki
 

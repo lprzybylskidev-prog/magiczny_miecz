@@ -2488,7 +2488,7 @@
             }
           ]
         },
-        "review_status": "pending"
+        "review_status": "approved"
       }
     ],
     "podstawka.wyposazenie.r04_c05": [
@@ -2507,7 +2507,7 @@
             }
           ]
         },
-        "review_status": "pending"
+        "review_status": "approved"
       }
     ],
     "podstawka.zdarzenia_5.r04_c02": [
@@ -3372,12 +3372,33 @@
                   "effect": "combat_health_loss",
                   "target": "self"
                 },
-                "review_status": "pending"
+                "review_status": "approved"
               }
             ]
           }
         ],
-        "review_status": "pending"
+        "review_status": "approved",
+        "optional": true,
+        "condition": {
+          "all": [
+            {
+              "type": "owns_source",
+              "parameters": {}
+            },
+            {
+              "type": "combat_result",
+              "parameters": {
+                "result": "loss"
+              }
+            },
+            {
+              "type": "enemy_stat",
+              "parameters": {
+                "stat": "power"
+              }
+            }
+          ]
+        }
       }
     ],
     "podstawka.wyposazenie_i_zaklecia.r02_c04": [
@@ -7310,7 +7331,7 @@
         "parameters": {
           "target": "one"
         },
-        "review_status": "pending"
+        "review_status": "approved"
       }
     ],
     "podstawka.zaklecia.r02_c04": [
@@ -8255,7 +8276,7 @@
                   "amount": 1,
                   "target": "self"
                 },
-                "review_status": "pending"
+                "review_status": "approved"
               }
             ]
           },
@@ -8271,7 +8292,7 @@
                   "amount": 1,
                   "target": "self"
                 },
-                "review_status": "pending"
+                "review_status": "approved"
               }
             ]
           },
@@ -8287,7 +8308,7 @@
                   "amount": 1,
                   "target": "self"
                 },
-                "review_status": "pending"
+                "review_status": "approved"
               }
             ]
           },
@@ -8303,7 +8324,7 @@
                   "amount": 1,
                   "all_cards": false
                 },
-                "review_status": "pending"
+                "review_status": "approved"
               }
             ]
           },
@@ -8319,7 +8340,7 @@
                   "amount": 1,
                   "target": "self"
                 },
-                "review_status": "pending"
+                "review_status": "approved"
               }
             ]
           },
@@ -8333,12 +8354,12 @@
                 "parameters": {
                   "card": "podstawka.zdarzenia_9_dobry_zly_kamien_piony.r02_c01"
                 },
-                "review_status": "pending"
+                "review_status": "approved"
               }
             ]
           }
         ],
-        "review_status": "pending"
+        "review_status": "approved"
       }
     ],
     "podstawka.zdarzenia_4.r02_c01": [
@@ -14423,7 +14444,7 @@
           "amount": 2,
           "target": "self"
         },
-        "review_status": "pending"
+        "review_status": "approved"
       },
       {
         "mechanic_id": "spell_reserve",
@@ -14431,7 +14452,7 @@
         "parameters": {
           "minimum": 2
         },
-        "review_status": "pending"
+        "review_status": "approved"
       },
       {
         "mechanic_id": "ignore_encounter",
@@ -14440,7 +14461,7 @@
           "subject": "meetings",
           "newly_drawn": true
         },
-        "review_status": "pending",
+        "review_status": "approved",
         "optional": true
       },
       {
@@ -14450,7 +14471,7 @@
           "subject": "strangers",
           "newly_drawn": true
         },
-        "review_status": "pending",
+        "review_status": "approved",
         "optional": true
       },
       {
@@ -14459,7 +14480,7 @@
         "parameters": {
           "subject": "podstawka.zdarzenia_4.r01_c05"
         },
-        "review_status": "pending",
+        "review_status": "approved",
         "optional": true
       }
     ],
@@ -14472,7 +14493,7 @@
           "amount": 1,
           "target": "self"
         },
-        "review_status": "pending"
+        "review_status": "approved"
       },
       {
         "mechanic_id": "ignore_encounter",
@@ -14480,7 +14501,7 @@
         "parameters": {
           "subject": "demons"
         },
-        "review_status": "pending"
+        "review_status": "approved"
       },
       {
         "mechanic_id": "roll_dice",
@@ -14490,7 +14511,7 @@
           "sides": 6,
           "adjustment": "none"
         },
-        "review_status": "pending",
+        "review_status": "approved",
         "optional": true,
         "branches": [
           {
@@ -14504,7 +14525,7 @@
                   "effect": "targeted_spell",
                   "target": "self"
                 },
-                "review_status": "pending"
+                "review_status": "approved"
               }
             ]
           }
@@ -14519,7 +14540,7 @@
           "source": "defeated",
           "recipient": "self"
         },
-        "review_status": "pending",
+        "review_status": "approved",
         "condition": {
           "all": [
             {
@@ -14588,7 +14609,7 @@
           "amount": 1,
           "target": "self"
         },
-        "review_status": "pending"
+        "review_status": "approved"
       },
       {
         "mechanic_id": "reroll",
@@ -14597,7 +14618,7 @@
           "attempts": 1,
           "context": "prayer"
         },
-        "review_status": "pending",
+        "review_status": "approved",
         "optional": true
       },
       {
@@ -14608,7 +14629,7 @@
           "sides": 6,
           "adjustment": "none"
         },
-        "review_status": "pending",
+        "review_status": "approved",
         "optional": true,
         "branches": [
           {
@@ -14621,7 +14642,7 @@
                 "parameters": {
                   "opponent": "demon"
                 },
-                "review_status": "pending"
+                "review_status": "approved"
               }
             ]
           }
@@ -17436,7 +17457,7 @@
         "parameters": {
           "subject": "field_rule"
         },
-        "review_status": "pending",
+        "review_status": "approved",
         "optional": true,
         "condition": {
           "any": [
@@ -17462,7 +17483,7 @@
           "count": 1,
           "sides": 6
         },
-        "review_status": "pending",
+        "review_status": "approved",
         "optional": true
       }
     ],
@@ -17551,7 +17572,7 @@
           "amount": 5,
           "target": "self"
         },
-        "review_status": "pending"
+        "review_status": "approved"
       },
       {
         "mechanic_id": "select_card",
@@ -17560,7 +17581,7 @@
           "pool": "available",
           "card": "podstawka.wyposazenie.r01_c01"
         },
-        "review_status": "pending"
+        "review_status": "approved"
       },
       {
         "mechanic_id": "select_card",
@@ -17569,7 +17590,7 @@
           "pool": "available",
           "card": "podstawka.wyposazenie.r03_c04"
         },
-        "review_status": "pending"
+        "review_status": "approved"
       },
       {
         "mechanic_id": "select_card",
@@ -17578,7 +17599,7 @@
           "pool": "available",
           "card": "podstawka.wyposazenie.r01_c01"
         },
-        "review_status": "pending",
+        "review_status": "approved",
         "optional": true,
         "condition": {
           "all": [
@@ -17598,7 +17619,7 @@
           "pool": "available",
           "card": "podstawka.wyposazenie.r03_c04"
         },
-        "review_status": "pending",
+        "review_status": "approved",
         "optional": true,
         "condition": {
           "all": [
@@ -17617,7 +17638,7 @@
         "parameters": {
           "subject": "leave_drawn_face_down"
         },
-        "review_status": "pending",
+        "review_status": "approved",
         "optional": true
       }
     ],
@@ -17656,7 +17677,7 @@
           "pool": "available",
           "card": "podstawka.wyposazenie.r03_c04"
         },
-        "review_status": "pending"
+        "review_status": "approved"
       },
       {
         "mechanic_id": "select_card",
@@ -17665,7 +17686,7 @@
           "pool": "available",
           "card": "podstawka.wyposazenie_i_zaklecia.r01_c03"
         },
-        "review_status": "pending"
+        "review_status": "approved"
       },
       {
         "mechanic_id": "trade",
@@ -17677,7 +17698,7 @@
           "receive_amount": 1,
           "quantity": "once"
         },
-        "review_status": "pending"
+        "review_status": "approved"
       },
       {
         "mechanic_id": "lose_stat",
@@ -17687,7 +17708,7 @@
           "amount": 2,
           "target": "one"
         },
-        "review_status": "pending",
+        "review_status": "approved",
         "condition": {
           "all": [
             {
@@ -18102,7 +18123,7 @@
           "card": "face_up_event",
           "destination": "discard_pile"
         },
-        "review_status": "pending"
+        "review_status": "approved"
       },
       {
         "mechanic_id": "move_card",
@@ -18111,7 +18132,7 @@
           "card": "face_up_event",
           "destination": "discard_pile"
         },
-        "review_status": "pending"
+        "review_status": "approved"
       }
     ],
     "podstawka.zaklecia.r04_c04": [
@@ -19232,30 +19253,78 @@
     ],
     "podstawka.zdarzenia_7.r01_c01": [
       {
-        "trigger": "on_use",
         "mechanic_id": "prevent_effect",
+        "trigger": "on_enter",
         "parameters": {
-          "effect": "unresolved",
+          "effect": "owner_health_loss",
           "target": "self"
         },
-        "review_status": "invalid"
+        "review_status": "approved",
+        "condition": {
+          "all": [
+            {
+              "type": "owns_source",
+              "parameters": {}
+            },
+            {
+              "type": "at_field",
+              "parameters": {
+                "field": "podstawka.czarci_mlyn"
+              }
+            },
+            {
+              "type": "alignment",
+              "parameters": {
+                "alignment": "good"
+              }
+            }
+          ]
+        }
       },
       {
-        "trigger": "on_use",
         "mechanic_id": "prevent_effect",
+        "trigger": "on_enter",
         "parameters": {
-          "effect": "unresolved",
+          "effect": "owner_health_loss",
           "target": "self"
         },
-        "review_status": "invalid"
+        "review_status": "approved",
+        "condition": {
+          "all": [
+            {
+              "type": "owns_source",
+              "parameters": {}
+            },
+            {
+              "type": "at_field",
+              "parameters": {
+                "field": "podstawka.studnia_wiecznosci"
+              }
+            },
+            {
+              "type": "alignment",
+              "parameters": {
+                "alignment": "evil"
+              }
+            }
+          ]
+        }
       },
       {
-        "trigger": "on_use",
         "mechanic_id": "win_combat",
+        "trigger": "on_encounter",
         "parameters": {
           "opponent": "demon"
         },
-        "review_status": "pending"
+        "review_status": "approved",
+        "condition": {
+          "all": [
+            {
+              "type": "owns_source",
+              "parameters": {}
+            }
+          ]
+        }
       }
     ],
     "podstawka.zdarzenia_7.r01_c02": [
@@ -21129,7 +21198,7 @@
           "deck": "encounter",
           "total": 1
         },
-        "review_status": "pending"
+        "review_status": "approved"
       }
     ],
     "podstawka.bezdroza": [
@@ -21140,7 +21209,7 @@
           "deck": "encounter",
           "total": 2
         },
-        "review_status": "pending"
+        "review_status": "approved"
       }
     ],
     "podstawka.mokradla_poludnie": [
@@ -21151,7 +21220,7 @@
           "deck": "encounter",
           "total": 1
         },
-        "review_status": "pending"
+        "review_status": "approved"
       }
     ],
     "podstawka.step_poludnie": [
@@ -21162,7 +21231,7 @@
           "deck": "encounter",
           "total": 1
         },
-        "review_status": "pending"
+        "review_status": "approved"
       }
     ],
     "podstawka.uroczysko": [
@@ -21173,13 +21242,13 @@
           "deck": "encounter",
           "total": 1
         },
-        "review_status": "pending"
+        "review_status": "approved"
       },
       {
         "trigger": "on_enter",
         "mechanic_id": "choose_action",
         "parameters": {},
-        "review_status": "pending",
+        "review_status": "approved",
         "optional": true,
         "branches": [
           {
@@ -21191,27 +21260,50 @@
                 "parameters": {
                   "count": 2,
                   "sides": 6,
-                  "adjustment": "none"
+                  "adjustment": "subtract_magic",
+                  "unmatched": "clamp"
                 },
-                "review_status": "invalid"
-              },
-              {
-                "trigger": "in_branch",
-                "mechanic_id": "crossing",
-                "parameters": {
-                  "destination": "podstawka.las_blednych_ogni"
-                },
-                "review_status": "pending"
-              },
-              {
-                "trigger": "in_branch",
-                "mechanic_id": "lose_stat",
-                "parameters": {
-                  "stat": "health",
-                  "amount": 1,
-                  "target": "self"
-                },
-                "review_status": "pending"
+                "review_status": "approved",
+                "branches": [
+                  {
+                    "min": -1,
+                    "max": 0,
+                    "actions": [
+                      {
+                        "trigger": "in_branch",
+                        "mechanic_id": "crossing",
+                        "parameters": {
+                          "destination": "podstawka.las_blednych_ogni"
+                        },
+                        "review_status": "approved"
+                      }
+                    ]
+                  },
+                  {
+                    "min": 1,
+                    "max": 12,
+                    "actions": [
+                      {
+                        "trigger": "in_branch",
+                        "mechanic_id": "lose_stat",
+                        "parameters": {
+                          "stat": "health",
+                          "amount": 1,
+                          "target": "self"
+                        },
+                        "review_status": "approved"
+                      },
+                      {
+                        "trigger": "in_branch",
+                        "mechanic_id": "end_movement",
+                        "parameters": {
+                          "resume": "next_turn"
+                        },
+                        "review_status": "approved"
+                      }
+                    ]
+                  }
+                ]
               }
             ]
           }
@@ -21226,7 +21318,7 @@
           "deck": "encounter",
           "total": 1
         },
-        "review_status": "pending"
+        "review_status": "approved"
       }
     ],
     "podstawka.mrozne_pustkowie": [
@@ -21237,7 +21329,7 @@
           "deck": "encounter",
           "total": 1
         },
-        "review_status": "pending"
+        "review_status": "approved"
       }
     ],
     "jaskinia.korytarz_01": [
@@ -22845,7 +22937,7 @@
           "amount": 1,
           "target": "self"
         },
-        "review_status": "pending",
+        "review_status": "approved",
         "condition": {
           "all": [
             {
@@ -22888,7 +22980,7 @@
                   "amount": 1,
                   "target": "self"
                 },
-                "review_status": "pending"
+                "review_status": "approved"
               }
             ]
           },
@@ -22904,12 +22996,12 @@
                   "amount": 1,
                   "target": "self"
                 },
-                "review_status": "pending"
+                "review_status": "approved"
               }
             ]
           }
         ],
-        "review_status": "pending"
+        "review_status": "approved"
       },
       {
         "trigger": "on_enter",
@@ -22932,7 +23024,7 @@
                   "amount": 1,
                   "target": "self"
                 },
-                "review_status": "pending"
+                "review_status": "approved"
               }
             ]
           },
@@ -22948,7 +23040,7 @@
                   "amount": 1,
                   "target": "self"
                 },
-                "review_status": "pending"
+                "review_status": "approved"
               }
             ]
           },
@@ -22964,7 +23056,7 @@
                   "amount": 1,
                   "target": "self"
                 },
-                "review_status": "pending"
+                "review_status": "approved"
               }
             ]
           },
@@ -22978,7 +23070,7 @@
                 "parameters": {
                   "amount": 1
                 },
-                "review_status": "pending"
+                "review_status": "approved"
               }
             ]
           },
@@ -22994,7 +23086,7 @@
                   "includes_current": false,
                   "target": "self"
                 },
-                "review_status": "pending"
+                "review_status": "approved"
               }
             ]
           },
@@ -23010,12 +23102,12 @@
                   "amount": 1,
                   "target": "self"
                 },
-                "review_status": "pending"
+                "review_status": "approved"
               }
             ]
           }
         ],
-        "review_status": "pending",
+        "review_status": "approved",
         "condition": {
           "all": [
             {
@@ -23051,7 +23143,7 @@
                   "opponent": "any_enemy",
                   "strength": 5
                 },
-                "review_status": "pending"
+                "review_status": "approved"
               }
             ]
           },
@@ -23067,7 +23159,7 @@
                   "includes_current": false,
                   "target": "self"
                 },
-                "review_status": "pending"
+                "review_status": "approved"
               }
             ]
           },
@@ -23088,12 +23180,12 @@
                   "amount": 1,
                   "target": "self"
                 },
-                "review_status": "pending"
+                "review_status": "approved"
               }
             ]
           }
         ],
-        "review_status": "pending"
+        "review_status": "approved"
       }
     ],
     "podstawka.studnia_wiecznosci": [
@@ -23101,8 +23193,7 @@
         "trigger": "on_enter",
         "mechanic_id": "choose_action",
         "parameters": {},
-        "review_status": "pending",
-        "optional": true,
+        "review_status": "approved",
         "branches": [
           {
             "label": "Odzyskaj początkowe Życie",
@@ -23111,7 +23202,7 @@
                 "trigger": "in_branch",
                 "mechanic_id": "restore_initial_health",
                 "parameters": {},
-                "review_status": "pending"
+                "review_status": "approved"
               }
             ]
           },
@@ -23144,7 +23235,7 @@
                           "amount": 1,
                           "target": "self"
                         },
-                        "review_status": "pending"
+                        "review_status": "approved"
                       }
                     ]
                   },
@@ -23160,7 +23251,7 @@
                           "amount": 1,
                           "target": "self"
                         },
-                        "review_status": "pending"
+                        "review_status": "approved"
                       }
                     ]
                   },
@@ -23174,12 +23265,12 @@
                         "parameters": {
                           "amount": 1
                         },
-                        "review_status": "pending"
+                        "review_status": "approved"
                       }
                     ]
                   }
                 ],
-                "review_status": "pending"
+                "review_status": "approved"
               }
             ]
           }
@@ -23196,75 +23287,32 @@
         }
       },
       {
+        "mechanic_id": "no_effect",
         "trigger": "on_enter",
-        "mechanic_id": "roll_dice",
-        "parameters": {
-          "count": 1,
-          "sides": 6,
-          "adjustment": "none"
-        },
-        "branches": [
-          {
-            "min": 1,
-            "max": 3,
-            "actions": []
-          },
-          {
-            "min": 4,
-            "max": 4,
-            "actions": [
-              {
-                "trigger": "in_branch",
-                "mechanic_id": "gain_stat",
-                "parameters": {
-                  "stat": "health",
-                  "amount": 1,
-                  "target": "self"
-                },
-                "review_status": "pending"
-              }
-            ]
-          },
-          {
-            "min": 5,
-            "max": 5,
-            "actions": [
-              {
-                "trigger": "in_branch",
-                "mechanic_id": "grant_resource",
-                "parameters": {
-                  "resource": "spell",
-                  "amount": 1,
-                  "target": "self"
-                },
-                "review_status": "pending"
-              }
-            ]
-          },
-          {
-            "min": 6,
-            "max": 6,
-            "actions": [
-              {
-                "trigger": "in_branch",
-                "mechanic_id": "extra_move",
-                "parameters": {
-                  "amount": 1
-                },
-                "review_status": "pending"
-              }
-            ]
-          }
-        ],
-        "review_status": "pending",
+        "parameters": {},
+        "review_status": "approved",
         "condition": {
-          "any": [
+          "all": [
             {
               "type": "alignment",
               "parameters": {
                 "alignment": "neutral"
               }
-            },
+            }
+          ]
+        }
+      },
+      {
+        "mechanic_id": "lose_stat",
+        "trigger": "on_enter",
+        "parameters": {
+          "stat": "health",
+          "amount": 1,
+          "target": "self"
+        },
+        "review_status": "approved",
+        "condition": {
+          "all": [
             {
               "type": "alignment",
               "parameters": {
@@ -23280,7 +23328,7 @@
         "trigger": "on_enter",
         "mechanic_id": "choose_action",
         "parameters": {},
-        "review_status": "pending",
+        "review_status": "approved",
         "optional": true,
         "branches": [
           {
@@ -23307,7 +23355,7 @@
                           "amount": 1,
                           "target": "self"
                         },
-                        "review_status": "pending"
+                        "review_status": "approved"
                       }
                     ]
                   },
@@ -23321,7 +23369,7 @@
                         "parameters": {
                           "card": "podstawka.zdarzenia_9_dobry_zly_kamien_piony.r02_c01"
                         },
-                        "review_status": "pending"
+                        "review_status": "approved"
                       }
                     ]
                   },
@@ -23336,7 +23384,7 @@
                           "source": "evil",
                           "destination": "good"
                         },
-                        "review_status": "pending"
+                        "review_status": "approved"
                       },
                       {
                         "mechanic_id": "change_alignment_from",
@@ -23345,7 +23393,7 @@
                           "source": "neutral",
                           "destination": "evil"
                         },
-                        "review_status": "pending"
+                        "review_status": "approved"
                       }
                     ]
                   },
@@ -23355,7 +23403,7 @@
                     "actions": []
                   }
                 ],
-                "review_status": "pending"
+                "review_status": "approved"
               }
             ]
           },
@@ -23372,7 +23420,7 @@
                   "receive_amount": 1,
                   "quantity": "player"
                 },
-                "review_status": "pending"
+                "review_status": "approved"
               }
             ]
           }
@@ -23384,7 +23432,7 @@
         "trigger": "on_enter",
         "mechanic_id": "choose_action",
         "parameters": {},
-        "review_status": "pending",
+        "review_status": "approved",
         "optional": true,
         "branches": [
           {
@@ -23407,7 +23455,7 @@
                         "trigger": "in_branch",
                         "mechanic_id": "choose_action",
                         "parameters": {},
-                        "review_status": "pending",
+                        "review_status": "approved",
                         "optional": false,
                         "branches": [
                           {
@@ -23421,7 +23469,7 @@
                                   "amount": 1,
                                   "target": "self"
                                 },
-                                "review_status": "pending"
+                                "review_status": "approved"
                               }
                             ]
                           },
@@ -23436,7 +23484,7 @@
                                   "amount": 1,
                                   "target": "self"
                                 },
-                                "review_status": "pending"
+                                "review_status": "approved"
                               }
                             ]
                           }
@@ -23452,7 +23500,7 @@
                         "trigger": "in_branch",
                         "mechanic_id": "choose_action",
                         "parameters": {},
-                        "review_status": "pending",
+                        "review_status": "approved",
                         "optional": false,
                         "branches": [
                           {
@@ -23466,7 +23514,7 @@
                                   "amount": 1,
                                   "target": "self"
                                 },
-                                "review_status": "pending"
+                                "review_status": "approved"
                               }
                             ]
                           },
@@ -23481,7 +23529,7 @@
                                   "amount": 1,
                                   "target": "self"
                                 },
-                                "review_status": "pending"
+                                "review_status": "approved"
                               }
                             ]
                           }
@@ -23501,7 +23549,7 @@
                           "amount": 1,
                           "target": "self"
                         },
-                        "review_status": "pending"
+                        "review_status": "approved"
                       }
                     ]
                   },
@@ -23511,7 +23559,7 @@
                     "actions": []
                   }
                 ],
-                "review_status": "pending"
+                "review_status": "approved"
               }
             ]
           },
@@ -23524,7 +23572,7 @@
                 "parameters": {
                   "repeat": true
                 },
-                "review_status": "pending",
+                "review_status": "approved",
                 "optional": true,
                 "branches": [
                   {
@@ -23537,7 +23585,7 @@
                           "item": "podstawka.wyposazenie.r03_c04",
                           "price": 2
                         },
-                        "review_status": "pending"
+                        "review_status": "approved"
                       }
                     ]
                   },
@@ -23551,7 +23599,7 @@
                           "item": "podstawka.wyposazenie.r04_c05",
                           "price": 3
                         },
-                        "review_status": "pending"
+                        "review_status": "approved"
                       }
                     ]
                   },
@@ -23565,7 +23613,7 @@
                           "item": "podstawka.wyposazenie.r01_c01",
                           "price": 1
                         },
-                        "review_status": "pending"
+                        "review_status": "approved"
                       }
                     ]
                   }
@@ -23586,7 +23634,7 @@
                   "receive_amount": 1,
                   "quantity": "player"
                 },
-                "review_status": "pending"
+                "review_status": "approved"
               }
             ]
           }
@@ -23615,7 +23663,7 @@
                   "amount": 1,
                   "target": "self"
                 },
-                "review_status": "pending"
+                "review_status": "approved"
               }
             ]
           },
@@ -23636,7 +23684,7 @@
                   "includes_current": false,
                   "target": "self"
                 },
-                "review_status": "pending"
+                "review_status": "approved"
               }
             ]
           },
@@ -23652,12 +23700,12 @@
                   "opponent": "any_enemy",
                   "strength": 4
                 },
-                "review_status": "pending"
+                "review_status": "approved"
               }
             ]
           }
         ],
-        "review_status": "pending"
+        "review_status": "approved"
       }
     ],
     "podstawka.karczma": [
@@ -23681,7 +23729,7 @@
                   "amount": 1,
                   "target": "self"
                 },
-                "review_status": "pending"
+                "review_status": "approved"
               }
             ]
           },
@@ -23697,7 +23745,7 @@
                   "amount": 1,
                   "target": "self"
                 },
-                "review_status": "pending"
+                "review_status": "approved"
               }
             ]
           },
@@ -23713,7 +23761,7 @@
                   "includes_current": false,
                   "target": "self"
                 },
-                "review_status": "pending"
+                "review_status": "approved"
               }
             ]
           },
@@ -23729,7 +23777,7 @@
                   "opponent": "any_enemy",
                   "strength": 4
                 },
-                "review_status": "pending"
+                "review_status": "approved"
               }
             ]
           },
@@ -23745,7 +23793,7 @@
                   "arrival": "encounter",
                   "target": "self"
                 },
-                "review_status": "pending",
+                "review_status": "approved",
                 "optional": true
               }
             ]
@@ -23763,12 +23811,12 @@
                   "target": "self"
                 },
                 "optional": true,
-                "review_status": "pending"
+                "review_status": "approved"
               }
             ]
           }
         ],
-        "review_status": "pending"
+        "review_status": "approved"
       }
     ],
     "podstawka.wejscie_zachod": [

@@ -1,0 +1,67 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/UI/MainMenu.cs" id="script"]
+
+[node name="MainMenu" type="Control"]
+script = ExtResource("script")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Margin" type="MarginContainer" parent="."]
+theme_type_variation = "ScreenMargin"
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Center" type="CenterContainer" parent="Margin"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="Panel" type="PanelContainer" parent="Margin/Center"]
+theme_type_variation = "RaisedPanel"
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+
+[node name="Actions" type="VBoxContainer" parent="Margin/Center/Panel"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="Title" type="Label" parent="Margin/Center/Panel/Actions"]
+text = "Magiczny Miecz"
+layout_mode = 2
+theme_type_variation = "ScreenTitle"
+
+[node name="Error" type="Label" parent="Margin/Center/Panel/Actions"]
+unique_name_in_owner = true
+text = ""
+layout_mode = 2
+visible = false
+custom_minimum_size = Vector2(320, 0)
+autowrap_mode = 3
+theme_type_variation = "ErrorText"
+
+[node name="NewGame" type="Button" parent="Margin/Center/Panel/Actions"]
+unique_name_in_owner = true
+text = "Nowa gra"
+layout_mode = 2
+theme_type_variation = "PrimaryButton"
+
+[node name="Options" type="Button" parent="Margin/Center/Panel/Actions"]
+unique_name_in_owner = true
+text = "Opcje"
+layout_mode = 2
+
+[node name="Exit" type="Button" parent="Margin/Center/Panel/Actions"]
+unique_name_in_owner = true
+text = "Wyjdź z gry"
+layout_mode = 2
+theme_type_variation = "DangerButton"

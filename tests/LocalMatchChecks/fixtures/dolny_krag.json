@@ -316,7 +316,7 @@
           "direction": "forward"
         }
       ],
-      "description": "Dobra Postać może odzyskać Życie do wartości z początku gry albo rzucić kostką. 1–3: woda nie wywołuje skutku. 4: zyskujesz 1 Życie. 5: zyskujesz 1 zaklęcie. 6: zyskujesz dodatkowy ruch.",
+      "description": "Dobra Postać wybiera: odzyskuje utracone punkty Życia do wartości początkowej albo rzuca kostką. 1–3: nic się nie dzieje. 4: zyskuje 1 punkt Życia. 5: zyskuje 1 Zaklęcie. 6: zyskuje dodatkowy ruch. Chaotyczna Postać nie rozpatruje żadnego efektu. Zła Postać traci 1 punkt Życia, chyba że posiada Relikwiarz.",
       "area": "dolny_krag",
       "pawn": {
         "x": 0.5446113074204947,
@@ -394,7 +394,7 @@
                   ]
                 }
               ],
-              "optional": true,
+              "optional": false,
               "repeat": false
             }
           ]
@@ -403,54 +403,13 @@
           "type": "conditional",
           "requirements": [],
           "alignments": [
-            "evil",
-            "neutral"
+            "evil"
           ],
           "onMatch": [
             {
-              "type": "rollTable",
-              "count": 1,
-              "sides": 6,
-              "ranges": [
-                {
-                  "minimum": 1,
-                  "maximum": 3,
-                  "effects": []
-                },
-                {
-                  "minimum": 4,
-                  "maximum": 4,
-                  "effects": [
-                    {
-                      "type": "changeStat",
-                      "stat": "health",
-                      "amount": 1
-                    }
-                  ]
-                },
-                {
-                  "minimum": 5,
-                  "maximum": 5,
-                  "effects": [
-                    {
-                      "type": "offerSpell",
-                      "deck": "spells",
-                      "alignment": "any",
-                      "count": 1
-                    }
-                  ]
-                },
-                {
-                  "minimum": 6,
-                  "maximum": 6,
-                  "effects": [
-                    {
-                      "type": "extraMove",
-                      "count": 1
-                    }
-                  ]
-                }
-              ]
+              "type": "changeStat",
+              "stat": "health",
+              "amount": -1
             }
           ]
         }
@@ -1015,7 +974,14 @@
             {
               "minimum": 6,
               "maximum": 6,
-              "effects": []
+              "effects": [
+                {
+                  "type": "relocate",
+                  "destination": "podstawka.swiatynia_bogini_nemed",
+                  "exploreOnArrival": true,
+                  "optional": true
+                }
+              ]
             }
           ]
         }
@@ -1932,6 +1898,42 @@
       "image": "cards/podstawka/zdarzenia/nieznajomy/urocza_diablica.png"
     },
     {
+      "id": "podstawka.zdarzenia_7.r01_c01",
+      "name": "Relikwiarz",
+      "description": "Jeżeli właściciel Relikwiarza jest\nDobry, nie traci punktu Życia w\nCzarcim Młynie, jeśli jest Zły - nie\ntraci punktu Życia przy Studni\nWieczności. Postać mająca\nRelikwiarz pokonuje wszystkie\nDemony, bez konieczności walki\nz nimi.",
+      "resolutionOrder": 5,
+      "fieldEntryRules": [
+        {
+          "fields": [
+            "podstawka.czarci_mlyn"
+          ],
+          "effects": [],
+          "minimumInventory": 0,
+          "lossResource": null,
+          "alignment": "good",
+          "preventHealthLoss": true
+        },
+        {
+          "fields": [
+            "podstawka.studnia_wiecznosci"
+          ],
+          "effects": [],
+          "minimumInventory": 0,
+          "lossResource": null,
+          "alignment": "evil",
+          "preventHealthLoss": true
+        }
+      ],
+      "automaticVictories": [
+        "demons"
+      ],
+      "weaponBonuses": [],
+      "fieldBonuses": [],
+      "collect": true,
+      "canSell": true,
+      "image": "cards/podstawka/zdarzenia/przedmiot_magiczny/relikwiarz.png"
+    },
+    {
       "id": "podstawka.wyposazenie.r03_c04",
       "name": "Miecz",
       "description": "Miecz podczas walki dodaje\nwłaścicielowi 1 punkt Miecza.",
@@ -1995,7 +1997,8 @@
         "podstawka.zdarzenia_7.r03_c04",
         "podstawka.zdarzenia_8.r03_c03",
         "podstawka.zdarzenia_8.r03_c04",
-        "podstawka.zdarzenia_4.r01_c05"
+        "podstawka.zdarzenia_4.r01_c05",
+        "podstawka.zdarzenia_7.r01_c01"
       ],
       "shuffle": true
     },

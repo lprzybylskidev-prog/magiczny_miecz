@@ -1,0 +1,171 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/Display/DisplaySettingsMenu.cs" id="script"]
+
+[node name="DisplayOptions" type="VBoxContainer"]
+script = ExtResource("script")
+
+[node name="FieldsScroll" type="ScrollContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+follow_focus = true
+
+[node name="Fields" type="VBoxContainer" parent="FieldsScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="ModeRow" type="HBoxContainer" parent="FieldsScroll/Fields"]
+layout_mode = 2
+
+[node name="Caption" type="Label" parent="FieldsScroll/Fields/ModeRow"]
+text = "Tryb wyświetlania"
+layout_mode = 2
+autowrap_mode = 3
+size_flags_horizontal = 3
+vertical_alignment = 1
+
+[node name="Mode" type="OptionButton" parent="FieldsScroll/Fields/ModeRow"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(220, 36)
+fit_to_longest_item = false
+text_overrun_behavior = 3
+
+[node name="MonitorRow" type="HBoxContainer" parent="FieldsScroll/Fields"]
+layout_mode = 2
+
+[node name="Caption" type="Label" parent="FieldsScroll/Fields/MonitorRow"]
+text = "Monitor"
+layout_mode = 2
+autowrap_mode = 3
+size_flags_horizontal = 3
+vertical_alignment = 1
+
+[node name="Monitor" type="OptionButton" parent="FieldsScroll/Fields/MonitorRow"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(220, 36)
+fit_to_longest_item = false
+text_overrun_behavior = 3
+
+[node name="ResolutionRow" type="HBoxContainer" parent="FieldsScroll/Fields"]
+layout_mode = 2
+
+[node name="Caption" type="Label" parent="FieldsScroll/Fields/ResolutionRow"]
+text = "Rozdzielczość"
+layout_mode = 2
+autowrap_mode = 3
+size_flags_horizontal = 3
+vertical_alignment = 1
+
+[node name="Resolution" type="OptionButton" parent="FieldsScroll/Fields/ResolutionRow"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(220, 36)
+fit_to_longest_item = false
+text_overrun_behavior = 3
+
+[node name="UiScaleRow" type="HBoxContainer" parent="FieldsScroll/Fields"]
+layout_mode = 2
+
+[node name="Caption" type="Label" parent="FieldsScroll/Fields/UiScaleRow"]
+text = "Skala interfejsu"
+layout_mode = 2
+autowrap_mode = 3
+size_flags_horizontal = 3
+vertical_alignment = 1
+
+[node name="UiScale" type="OptionButton" parent="FieldsScroll/Fields/UiScaleRow"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(220, 36)
+fit_to_longest_item = false
+text_overrun_behavior = 3
+
+[node name="ScaleNote" type="Label" parent="FieldsScroll/Fields"]
+unique_name_in_owner = true
+text = ""
+layout_mode = 2
+visible = false
+autowrap_mode = 3
+theme_type_variation = "MutedText"
+
+[node name="VSyncRow" type="HBoxContainer" parent="FieldsScroll/Fields"]
+layout_mode = 2
+
+[node name="Caption" type="Label" parent="FieldsScroll/Fields/VSyncRow"]
+text = "VSync"
+layout_mode = 2
+autowrap_mode = 3
+size_flags_horizontal = 3
+vertical_alignment = 1
+
+[node name="VSync" type="OptionButton" parent="FieldsScroll/Fields/VSyncRow"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(220, 36)
+fit_to_longest_item = false
+text_overrun_behavior = 3
+
+[node name="VSyncNote" type="Label" parent="FieldsScroll/Fields"]
+unique_name_in_owner = true
+text = "Sterownik nie zastosował wybranego ustawienia VSync."
+layout_mode = 2
+visible = false
+autowrap_mode = 3
+theme_type_variation = "MutedText"
+
+[node name="FpsLimitRow" type="HBoxContainer" parent="FieldsScroll/Fields"]
+layout_mode = 2
+
+[node name="Caption" type="Label" parent="FieldsScroll/Fields/FpsLimitRow"]
+text = "Limit FPS"
+layout_mode = 2
+autowrap_mode = 3
+size_flags_horizontal = 3
+vertical_alignment = 1
+
+[node name="FpsLimit" type="OptionButton" parent="FieldsScroll/Fields/FpsLimitRow"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(220, 36)
+fit_to_longest_item = false
+text_overrun_behavior = 3
+
+[node name="Status" type="Label" parent="FieldsScroll/Fields"]
+unique_name_in_owner = true
+text = ""
+layout_mode = 2
+visible = false
+autowrap_mode = 3
+theme_type_variation = "MutedText"
+
+[node name="PlatformNote" type="Label" parent="FieldsScroll/Fields"]
+unique_name_in_owner = true
+text = ""
+layout_mode = 2
+visible = false
+autowrap_mode = 3
+theme_type_variation = "MutedText"
+
+[node name="Actions" type="HFlowContainer" parent="."]
+layout_mode = 2
+
+[node name="Apply" type="Button" parent="Actions"]
+unique_name_in_owner = true
+text = "Zastosuj"
+layout_mode = 2
+theme_type_variation = "PrimaryButton"
+
+[node name="Discard" type="Button" parent="Actions"]
+unique_name_in_owner = true
+text = "Cofnij zmiany"
+layout_mode = 2
+
+[node name="Defaults" type="Button" parent="Actions"]
+unique_name_in_owner = true
+text = "Przywróć ustawienia domyślne"
+layout_mode = 2

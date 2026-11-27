@@ -56,6 +56,138 @@ W górnym pasku wybierz wersję. Każdą można edytować. Przycisk odświeżani
 
 Do prób używaj osobnej bazy z opcją `--database`. W `browse` opcja `--game-assets` wskazuje osobny katalog docelowy eksportu.
 
+### Eksport w refaktoryzacji
+
+Standardowy eksport ma wystarczać do użycia przygotowanej zawartości. Obieg obejmuje zapis w wybranej wersji edytora, przypisanie mechanik, weryfikację i zatwierdzenie, „Eksportuj do Godota” oraz wczytanie paczki przy następnej partii. Osobny audyt `mechanics --runtime` służy obecnie analizie i ma własne kryteria strukturalne. Ścieżka gry ma korzystać z danych zatwierdzonych w zwykłym eksporcie.
+
+Zachować działające filtrowanie kart, postaci i pól, dołączanie powiązanych grafik, filtrowanie tras według końców, walidację wszystkich poziomów przypisań, usuwanie wycofanych rekordów i bezpieczne publikowanie. Przed zmianą formatu sprawdzić, czy potrzebne dane już istnieją. Każde konieczne rozszerzenie wymaga uzasadnienia w zasadach gry, zachowania istniejących danych, zgodności edytora, walidacji, eksportu i silnika oraz testu i aktualizacji dokumentacji. Poprawne przypisania i statusy zachowujemy podczas adaptacji silnika. Potrzebne zatwierdzenia, niespójności i przypadki niewykonywalne zgłaszamy z odniesieniem do konkretnego rekordu.
+
+#### Publikacja danych partii 5A.3
+
+Przycisk **Eksportuj do Godota** przygotowuje `match_catalog.json` z tej samej migawki SQLite co trzy pliki katalogowe i grafiki. Konwersja działa po filtrowaniu zatwierdzonych rekordów i walidacji zagnieżdżonych przypisań. Zachowane są metadane plansz, obszarów, tras i grafik powiązanych. Konwersja wiąże rekordy przez ID zapisane w katalogu i przypisaniach. [Implementacja konwersji](../tools/match_catalog.py) · [Format źródłowy](ZASOBY.md#plansze-i-definicje-pól)
+
+Eksporty do jednego katalogu zapisują się kolejno. Dane wykonawcze trafiają na miejsce przez atomową podmianę jednego pliku po zapisaniu katalogu i grafik. Błąd instalacji przywraca poprzednie pliki, także usunięte obrazy i metadane importu. Cofnięcie zatwierdzenia usuwa rekord z następnej publikacji, a eksport usuwa nieużywaną kopię obrazu w `catalog_export/`. W presetach Godota należy zachować `assets/match_catalog.json` i wskazane zasoby graficzne. [Zapis paczki](../tools/catalog_versions.py)
+
+Po eksporcie edytor pokazuje **Diagnostykę partii**. Każdy wpis wskazuje rekord, mechanikę lub pozycję w przypisaniach i przyczynę. Rekord postaci bez dostępnego MGR albo z nieobsługiwaną zdolnością wypada z puli. Zdolność pomijania konkretnej karty spotkania jest pomijana z informacją o brakującym celu, jeśli karta nie została opublikowana. Brak minimalnej zawartości, niewykonywalna instrukcja dostępnego pola lub nieobsługiwana mechanika karty z talii mogą uniemożliwić rozpoczęcie partii. Ograniczenia dotyczące pól poza paczką są zgłaszane oddzielnie. [Inicjalizacja i dostępność](ROZGRYWKA.md#inicjalizacja-z-katalogu-po-5a3)
+
+Wersja główna 1 w rewizji 35 publikuje 39 kart i 14 pól z podstawki. Osiem kart postaci zawiera powiązania z pionkami i rewersami. Cztery rekordy dołączono razem z sześcioma postaciami. Tarcza jest wyposażeniem startowym Zdobywcy, Czarodziej może pominąć Uroczą Diablicę, a Odrodzenie i Siewca Spustoszenia powiększają talię zaklęć do pięciu egzemplarzy. [Aktualna pula](ROZGRYWKA.md#postacie-dostępne-w-nowej-grze)
+
+#### Powtórzenie prób publikacji
+
+Uruchom `PYTHONPATH=. python3 tests/check_catalog_export.py .cache/checks/nowa_proba` z katalogu repozytorium. Test odczytuje bazę przez SQLite Backup API i zapisuje osobne migawki `initial.json`, `edited.json`, `retired.json` oraz `unsupported.json`. Korzysta z domyślnej bazy lub wskazanej przez `--database`. Bez lokalnej bazy domyślnej test odtwarza katalog z danych początkowych. Skład i reguły wszystkich migawek sprawdza próba C# z argumentem `--catalog`. [Polecenia prób](../.agents/skills/magiczny-miecz-environment/SKILL.md#partia-testowa-z-katalogu)
+
+Porównując dwa eksporty, porównaj rekordy po ID, a zasoby graficzne po sumach treści. Eksport może użyć istniejącej grafiki pod czytelną ścieżką albo utworzyć w `catalog_export/` kopię o nazwie opartej na sumie zawartości. Przy sprawdzaniu edytora użyj osobnej bazy z archiwum `.assets` i osobnego celu eksportu. W Chromium sprawdź zapis i ponowny odczyt, zmianę zatwierdzenia, eksport przyciskiem i diagnostykę partii.
+
+#### Punkt odniesienia 5A.1
+
+Odczytano lokalne `asset_sources/pliki_robocze/catalog/versions.sqlite3`, wersję 1 „Katalog początkowy”, oznaczoną jako główna, rewizja 12. SQLite zwrócił `integrity_check = ok`. Kopia przez SQLite Backup API z archiwum grafik i OCR oraz sumy kontrolne są w `.cache/checks/5a1/`. Próby zapisu używają oddzielnej bazy oraz celu eksportu. Wersja 1, rewizja 12, jest punktem odniesienia audytu. Odbiór używa tej samej wersji w rewizji 15.
+
+| Źródło | Zawartość stwierdzona w audycie |
+| --- | --- |
+| SQLite i `asset_sources/katalog/` | Zgodne 797 rekordów kart, pięć plansz, 166 pól, wszystkie trasy, przypisania i sumy grafik. Różnią się ścieżki grafik, które SQLite wskazuje w archiwum według skrótu. Świeżo zainicjalizowana baza dała ten sam zestaw. |
+| Zwykły eksport `game/assets/` | 26 zatwierdzonych wpisów gry i 10 rekordów powiązanych grafik. 74 zatwierdzone akcje licząc zagnieżdżenia. Puste `boards.json` i mapa przypisań pól. Odtworzony eksport dał te same dane i zawartość grafik przy osobnym katalogu docelowym. |
+| Techniczny `stage5_base.json` | 26 rekordów gry i 57 pól podstawki. Używa tego samego zestawu awersów co zwykły eksport oraz grafiki planszy i pól spoza niego. |
+| „Nowa gra” `dolny_krag.json` | 40 rekordów gry, 14 pól i osiem postaci. Oprócz 26 zatwierdzonych kart zawiera 14 kart i 42 akcje oczekujące na weryfikację. Oba scenariusze odtworzono z SQLite z identycznym JSON-em po uzgodnieniu ścieżek i sprawdzeniu sum grafik. |
+
+W rewizji 12 wszystkie 166 pól miało status `pending`. `CatalogVersions.ready_entries` publikuje planszę po zatwierdzeniu przynajmniej jednego pola, a trasę po zatwierdzeniu obu jej końców. Przed publikacją sprawdza oceny akcji na wszystkich poziomach. Generator scenariusza wybiera pola według obszaru i korzysta z pełnej wersji SQLite. Dlatego obieg scenariusza widzi pola i karty oczekujące na weryfikację. W paczce z punktu odniesienia Awanturnik i Barbarzyńca mają poprawne identyfikatory MGR, lecz paczka nie zawiera tych pól. [Stan po przeglądzie](#gotowość-pól-dolnego-kręgu)
+
+#### Obieg zapisu i publikacji
+
+| Wejście | Zapis i sprawdzenie |
+| --- | --- |
+| `python3 -m tools cards …`, `boards …` | `card_catalog.py` buduje awersy, rewersy, pionki i kopie ze źródeł, łączy grafikę i wzbogaca metadane, w tym statystyki i MGR. `catalog.py` sprawdza rekordy, powiązania, ścieżki i PNG. `board_import.py` buduje plansze i odwołania do materiałów źródłowych, a `board_catalog.py` sprawdza geometrię, punkty pionków, spójność układu, źródła i trasy. `CatalogVersions` zapisuje migawkę po imporcie albo inicjalizuje ją z katalogu początkowego. |
+| `python3 -m tools browse`, `card_view/versions.js`, `app.js` | Edytor dołącza `catalog=<id>` do żądań. `card_viewer.Library` zapisuje dane przez `/api/cards`, status przez `/api/review`, a grafikę przez trasy plików. `card_fields.apply_details` sprawdza typ i podtyp, statystyki walki, kolejność, naturę i istnienie pola MGR. |
+| `boards.js`, `board_edit.js` | `/api/fields` i `/api/field-review` zapisują nazwę, tekst i ocenę. `/api/field-geometry` sprawdza wielokąt i punkt w rozmiarze planszy. `/api/field-links` zastępuje połączenia wybranego pola po sprawdzeniu końców, obszaru, rodzaju, kierunków, duplikatów i zakresu rzutu. Zapisy porównują poprzednie wartości w transakcji. |
+| `mechanics.js`, `/api/mechanics` | Interfejs składa uporządkowane akcje, parametry, momenty, opcjonalność, `all` i `any`, wybory i zakresy rzutów. `MechanicBank` sprawdza typy i odwołania oraz rekurencyjnie waliduje gałęzie. Zapis porównuje poprzednie przypisania. Raport `review_catalog` wykrywa m.in. nierozstrzygnięte wartości i niepełne tabele. Osobny `mechanics --runtime` wybiera strukturalnie gotowe wpisy i usuwa oceny akcji. |
+| „Eksportuj do Godota”, `/api/catalog-export` | `CatalogVersions.export` odczytuje jedną migawkę w transakcji, sprawdza bank, filtruje zaakceptowane rekordy i dołącza rewersy oraz pionki. Publikuje trzy JSON-y i grafiki, usuwa wycofane pliki `catalog_export/` wraz z ich `.import` oraz przywraca wcześniejszą paczkę przy błędzie instalacji. Podmiana odbywa się plik po pliku. Czytelnik równoległy w grze będzie wymagał gwarancji spójnej migawki. |
+
+Warto odróżnić trzy kontrole przy wdrażaniu odczytu. Ocena decyduje o publikacji, `rule_issues` wykrywa braki strukturalne, a wykonanie zależy od obsługi konkretnego przypisania i dostępności jego odwołań. Eksport wywołuje walidację banku i bramkę ocen, lecz nie odrzuca wpisu wyłącznie na podstawie listy `rule_issues` ani nie domyka zależności takich jak MGR, wyposażenie startowe, cel przeniesienia czy cel przypisania. W próbie `mechanics` stwierdzono 86 definicji i 293 strukturalnie gotowe wpisy kart oraz 113 pól. Liczby obejmują wpisy oczekujące na zatwierdzenie.
+
+#### Dolny Krąg i zależności pól
+
+Pola mają przedrostek `podstawka.`. Źródłem wszystkich wierszy jest plansza `podstawka` z `boards.json` i mapa `fields` z przypisań wersji 1. Plansza ma metadane skanu i odwołania do OCR pól. Wszystkie 14 pól ma `text_status: ocr`, pełny obrys `polygon` i punkt pionka `pawn`. Poniższe trasy tworzą zamkniętą pętlę 14 krawędzi `path` z `two_way: true`. W scenariuszu każdy wiersz daje ruch `forward` i połączenie powrotne `backward`. Do publikacji każdego pola potrzeba zatwierdzenia pola i wszystkich jego akcji, a do publikacji trasy zatwierdzenia obu końców.
+
+| Pole i ID | Przypisania w kolejności zapisu | Pionek w pikselach | Koniec trasy zapisanej od tego pola |
+| --- | --- | --- | --- |
+| Step · `step_polnoc` | `fill_card_slots` | 1681, 2109 | `mokradla_polnoc` |
+| Mokradła · `mokradla_polnoc` | `fill_card_slots` | 1675, 1480 | `czarci_mlyn` |
+| Czarci Młyn · `czarci_mlyn` | `lose_stat`, `roll_dice`, `roll_dice` | 2315, 1690 | `krag_mocy` |
+| Krąg Mocy · `krag_mocy` | `roll_dice` | 2980, 1690 | `studnia_wiecznosci` |
+| Studnia Wieczności · `studnia_wiecznosci` | `choose_action`, `no_effect`, `lose_stat` | 3699, 1690 | `bezdroza` |
+| Mroźne Pustkowie · `mrozne_pustkowie` | `fill_card_slots` | 5139, 2100 | `karczma` |
+| Karczma · `karczma` | `roll_dice` | 5128, 3175 | `uroczysko` |
+| Uroczysko · `uroczysko` | `fill_card_slots`, `choose_action` | 4403, 3167 | `step_poludnie` |
+| Step · `step_poludnie` | `fill_card_slots` | 3665, 3167 | `mokradla_poludnie` |
+| Mokradła · `mokradla_poludnie` | `fill_card_slots` | 3051, 3167 | `kurhan` |
+| Kurhan · `kurhan` | `roll_dice` | 2462, 3167 | `osada` |
+| Osada · `osada` | `choose_action` | 1735, 3167 | `step_polnoc` |
+| Bezdroża · `bezdroza` | `fill_card_slots` | 4392, 1690 | `grod` |
+| Gród · `grod` | `choose_action` | 5125, 1520 | `mrozne_pustkowie` |
+
+- **Uroczysko** `podstawka.uroczysko` ma zatwierdzone dobieranie oraz opcjonalną przeprawę do `podstawka.las_blednych_ogni`. Przeprawa ma tabelę `2k6 − Magia`, która przy wyniku do 0 wskazuje przejście, a przy wyniku dodatnim utratę 1 Życia i zatrzymanie ruchu. Zwykły eksport zachowuje całą tabelę. Bieżąca partia pomija wariant przeprawy, gdy jego cel leży poza dostępnym obszarem. [Reguły przeprawy](ZASADY_ZRODLOWE.md#uroczysko-i-studnia-wieczności)
+- **Karczma** `podstawka.karczma` zachowuje pod wynikiem 6 `relocate` do `podstawka.swiatynia_bogini_nemed`. Silnik pomija efekt, ponieważ celu brakuje w puli pól partii. Wynik 5 nadal pozwala wybrać pole w tym samym kręgu.
+- **Osada** `podstawka.osada` ma tabelę Czarownicy, leczenie i wybór usług Płatnerza. `shop` wskazuje zatwierdzone i opublikowane karty Miecza, Sztyletu i Hełmu. **Gród** `podstawka.grod` używa przy przemianie zatwierdzonej karty „Zaklęty w Kamień” oraz akcji odsprzedaży. Znacznik i jego powiązania wymagają zachowania podczas adaptacji.
+- **Zależności kart od pól.** Barbarzyńca i Kij i Sznur mają reakcje dotyczące pól w innych kręgach. Czarodziejska Kość ma premie przy przejściu przez Kamienny Most. Generator filtruje część reguł pól z aktywnej puli, a część referencji pozostawia w metadanych karty. W 5A.3 trzeba zachować przypisania, zweryfikować dostępność celów i opisać, co stanie się z nieaktywną regułą po wczytaniu paczki Dolnego Kręgu.
+
+#### Gotowość pól Dolnego Kręgu
+
+Rewizja 15 dodała Studnię Wieczności i kartę Relikwiarza do wcześniej zatwierdzonej zawartości. Standardowy eksport w `game/assets/` zawiera jedną planszę, wszystkie 14 pól Dolnego Kręgu, pełną pętlę 14 tras i 29 zatwierdzonych wpisów kart. Opis Studni w edytorze uwzględnia korektę reguły. [Korekta i źródła](ZASADY_ZRODLOWE.md#uroczysko-i-studnia-wieczności) · [Przebieg sprawdzenia](DZIENNIK.md#27-listopada-2026--studnia-wieczności-i-relikwiarz)
+
+#### Karty, wyposażenie i grafiki
+
+Tabela zachowuje stan z audytu 5A.1 i opis ówczesnego scenariusza. Identyfikatory mają przedrostek `podstawka.`. Identyfikator karty można odczytać w `cards.json` razem z `source`, `image`, `back_id`, `pawn_id` i zapisanymi kopiami. Liczba kopii obejmuje awers użyty jako rekord i dodatkowe pozycje skanów w `copies`. [Aktualny eksport](#publikacja-danych-partii-5a3)
+
+| Karta i ID | Użycie w „Nowej grze” | Kopie w źródle | Ocena karty · akcji | Dalszy krok |
+| --- | --- | --- | --- | --- |
+| Awanturnik · `postacie_1.r01_c01` | MGR `karczma`, Miecz 3, Magia 3, chaotyczna | 1 | `approved` · 2 `approved` | Włączyć po publikacji MGR |
+| Barbarzyńca · `postacie_1.r01_c02` | MGR `kurhan`, Miecz 5, Magia 1, chaotyczna | 1 | `approved` · 8 `approved` | Włączyć po publikacji MGR |
+| Hełm · `wyposazenie.r01_c01` | pula wyposażenia | 2 | `approved` · 3 `approved` | Odczytać ze zwykłego eksportu |
+| Kij i Sznur · `wyposazenie.r01_c03` | poza pulą sklepu | 3 | `approved` · 2 `approved` | Odczytać ze zwykłego eksportu |
+| Władca Zaklęć · `wyposazenie_i_zaklecia.r03_c01` | Zaklęcia | 2 | `approved` · 1 `approved` | Odczytać ze zwykłego eksportu |
+| Władca Zdarzeń · `wyposazenie_i_zaklecia.r03_c03` | Zaklęcia | 1 | `approved` · 2 `approved` | Odczytać ze zwykłego eksportu |
+| Burza Siedmiu Słońc · `zdarzenia_1.r01_c01` | Zdarzenia | 1 | `approved` · 2 `approved` | Odczytać ze zwykłego eksportu |
+| Danina · `zdarzenia_1.r01_c02` | Zdarzenia | 1 | `approved` · 8 `approved` | Odczytać ze zwykłego eksportu |
+| Cyklop · `zdarzenia_2.r01_c01` | Zdarzenia | 1 | `approved` · 1 `approved` | Odczytać ze zwykłego eksportu |
+| Nobbin · `zdarzenia_2.r03_c01` | Zdarzenia | 2 | `approved` · 1 `approved` | Odczytać ze zwykłego eksportu |
+| Czarna Hybryda · `zdarzenia_2.r01_c02` | Zdarzenia | 1 | `approved` · 1 `approved` | Odczytać ze zwykłego eksportu |
+| Czerwona Hybryda · `zdarzenia_2.r01_c03` | Zdarzenia | 1 | `approved` · 1 `approved` | Odczytać ze zwykłego eksportu |
+| Duch Ciemności · `zdarzenia_3.r01_c03` | Zdarzenia | 1 | `approved` · 1 `approved` | Odczytać ze zwykłego eksportu |
+| Duch Zagłady · `zdarzenia_3.r01_c04` | Zdarzenia | 1 | `approved` · 1 `approved` | Odczytać ze zwykłego eksportu |
+| Cudotwórca · `zdarzenia_3.r03_c03` | Zdarzenia | 1 | `approved` · 1 `approved` | Odczytać ze zwykłego eksportu |
+| Czarodziej · `zdarzenia_3.r03_c04` | Zdarzenia | 1 | `approved` · 1 `approved` | Odczytać ze zwykłego eksportu |
+| 1 Sztuka Złota · `zdarzenia_4.r02_c05` | Zdarzenia | 15 | `approved` · 2 `approved` | Odczytać ze zwykłego eksportu |
+| 2 Sztuki Złota · `zdarzenia_5.r01_c05` | Zdarzenia | 3 | `approved` · 2 `approved` | Odczytać ze zwykłego eksportu |
+| Arondight · `zdarzenia_6.r02_c03` | Zdarzenia | 1 | `approved` · 3 `approved` | Odczytać ze zwykłego eksportu |
+| Czarodziejska Kość · `zdarzenia_6.r02_c04` | Zdarzenia | 1 | `approved` · 9 `approved` | Odczytać ze zwykłego eksportu |
+| Alchemik · `zdarzenia_7.r03_c03` | Zdarzenia | 1 | `approved` · 1 `approved` | Odczytać ze zwykłego eksportu |
+| Chochlik · `zdarzenia_7.r03_c04` | Zdarzenia | 1 | `approved` · 3 `approved` | Odczytać ze zwykłego eksportu |
+| Drzewo Życia · `zdarzenia_8.r03_c03` | Zdarzenia | 1 | `approved` · 2 `approved` | Odczytać ze zwykłego eksportu |
+| Grota · `zdarzenia_8.r03_c04` | Zdarzenia | 1 | `approved` · 7 `approved` | Odczytać ze zwykłego eksportu |
+| Zaklęty w Kamień · `zdarzenia_9_dobry_zly_kamien_piony.r02_c01` | znacznik stanu | 4 | `approved` · 8 `approved` | Odczytać ze zwykłego eksportu |
+| Charakter · `zdarzenia_9_dobry_zly_kamien_piony.r02_c05` | znacznik natury | 4 | `approved` · 1 `approved` | Odczytać ze zwykłego eksportu |
+| Czarodziej · `postacie_1.r02_c01` | MGR `studnia_wiecznosci`, Miecz 2, Magia 4, dobra | 1 | `pending` · 5 `pending` | Sprawdzić i zatwierdzić |
+| Demon · `postacie_1.r02_c02` | MGR `czarci_mlyn`, Miecz 2, Magia 4, zła | 1 | `pending` · 5 `pending` | Sprawdzić i zatwierdzić |
+| Kapłan · `postacie_2.r01_c01` | MGR `krag_mocy`, Miecz 2, Magia 4, chaotyczna | 1 | `pending` · 4 `pending` | Sprawdzić i zatwierdzić |
+| Książę · `postacie_2.r02_c03` | MGR `grod`, Miecz 4, Magia 3, chaotyczna | 1 | `pending` · 6 `pending` | Sprawdzić i zatwierdzić |
+| Troll · `postacie_3.r03_c01` | MGR `mrozne_pustkowie`, Miecz 6, Magia 1, chaotyczna | 1 | `pending` · 2 `pending` | Sprawdzić i zatwierdzić |
+| Zdobywca · `postacie_3.r03_c03` | MGR `osada`, Miecz 4, Magia 3, chaotyczna | 1 | `pending` · 4 `pending` | Sprawdzić i zatwierdzić |
+| Kamień Filozoficzny · `zaklecia.r01_c01` | Zaklęcia | 1 | `pending` · 1 `pending` | Sprawdzić i zatwierdzić |
+| Magiczna Wędrówka · `zaklecia.r01_c05` | Zaklęcia | 1 | `pending` · 1 `pending` | Sprawdzić i zatwierdzić |
+| Odrodzenie · `zaklecia.r02_c03` | Zaklęcia | 1 | `pending` · 1 `pending` | Sprawdzić i zatwierdzić |
+| Siewca Spustoszenia · `zaklecia.r04_c01` | Zaklęcia | 1 | `pending` · 2 `pending` | Sprawdzić i zatwierdzić |
+| Urocza Diablica · `zdarzenia_4.r01_c05` | Zdarzenia | 1 | `pending` · 7 `pending` | Sprawdzić i zatwierdzić |
+| Miecz · `wyposazenie.r03_c04` | pula wyposażenia ×2 | 3 | `pending` · 1 `pending` | Sprawdzić i zatwierdzić |
+| Sztylet · `wyposazenie.r04_c05` | pula wyposażenia | 3 | `pending` · 1 `pending` | Sprawdzić i zatwierdzić |
+| Tarcza · `wyposazenie_i_zaklecia.r01_c03` | pula wyposażenia | 2 | `pending` · 2 `pending` | Sprawdzić i zatwierdzić |
+
+- Książę zaczyna z Hełmem i Mieczem, a Zdobywca z Mieczem i Tarczą. Prototyp używa wspólnej puli pięciu sztuk, w tym dwóch Mieczy. Sześć miejsc i cztery początkowe zaklęcia w aktualnym składzie postaci z taką zdolnością wymagają sprawdzenia dostępności talii. Sama paczka bazowa zawiera dwa rekordy Zaklęć, w tym Władcę Zaklęć z jedną dodatkową kopią. Zachowanie dostępności zależy także od rozstrzygnięcia liczby kopii i odtwarzania stosu.
+- Osobne role w eksporcie mają dwa awersy i dwa rewersy pionków oraz sześć wspólnych rewersów kart. W katalogu są też pary pionków sześciu niezatwierdzonych postaci. Zostaną osiągalne przez `pawn_id → back_id` po publikacji postaci. Awersy wszystkich 40 kart i obraz planszy istnieją w bieżącej paczce przez scenariusze. Zwykły eksport sam dostarcza 26 z tych awersów. Po publikacji pól dołączy także obraz planszy wraz z geometrią.
+- `stage5_base` używa tych samych 26 zatwierdzonych wpisów gry, lecz sztucznie przydziela wyposażenie i pierwsze zaklęcie oraz dobiera po jednym egzemplarzu z każdego wybranego rekordu. W „Nowej grze” pozostają uproszczenia liczebności i dostępności. W obu przypadkach rewersy i pionki są zasobami prezentacji. Charakter i Zaklęty w Kamień to znaczniki reguł poza stosami dobierania.
+
+#### Konwersje zabezpieczone w 5A.2
+
+Oba generatory uruchomiono z wersji 1 na osobnej kopii SQLite i w osobnym katalogu wyjściowym. Dolny Krąg zawiera 41 kart i 14 pól, a scenariusz techniczny 26 kart i 57 pól. Po porównaniu treści wskazywanych grafik uzgodniono ich ścieżki. Wygenerowane dane były identyczne z ówczesnymi plikami gry, w tym trasy, punkty pionków, pule postaci, talie i efekty. Próby .NET uruchomione na tych wynikach sprawdzają wykonanie konwersji przed ich zastąpieniem w 5A.3. [Polecenia prób](ROZGRYWKA.md#uruchomienie-scenariusza-technicznego)
+
 ### Układ edytora na komputerze
 
 Edytor zajmuje całe okno i jest przeznaczony do pracy na komputerze (od 1180 px szerokości). Lista kart znajduje się po lewej. Obok są trzy niezależnie przewijane panele: grafiki, dane karty i mechaniki. Plansze mają analogiczny podział na mapę, dane pola i mechaniki. Nie ma limitu szerokości widoku ani układu dla smartfonów.

@@ -73,7 +73,7 @@ public sealed record TradeEffect(
     : MatchEffect;
 public sealed record RollRange(int Minimum, int Maximum, IReadOnlyList<MatchEffect> Effects);
 public sealed record RollTableEffect(IReadOnlyList<RollRange> Ranges, int Sides = 6, int Count = 1,
-    string? Context = null) : MatchEffect;
+    string? Context = null, string? AdjustmentStat = null, bool SubtractStat = false, bool ClampToRanges = false) : MatchEffect;
 public sealed record ConditionalEffect(
     IReadOnlyList<StatRequirement> Requirements,
     IReadOnlyList<MatchEffect> OnMatch,
@@ -118,6 +118,7 @@ internal sealed record LeaveInventoryEffect(int Player, int Index) : MatchEffect
 internal sealed record SelectedInventoryLossEffect(int Index, string? Field = null) : MatchEffect;
 internal sealed record ContinueInventoryLossEffect(InventoryLossEffect Loss, IReadOnlyList<FieldEntryRule> Rules,
     int NextRule, int? Selected = null) : MatchEffect;
+internal sealed record DrawSpellChoiceEffect(MatchDeck Deck, int Count) : MatchEffect;
 internal sealed record KeepSpellEffect(DrawnCard Chosen, IReadOnlyList<DrawnCard> Unchosen) : MatchEffect;
 internal sealed record PlayerSpoilsEffect(bool WinnerIsActive, bool MayRepeat, string Stat) : MatchEffect;
 internal sealed record TakeSpoilsEffect(int Winner, int Loser, string Kind, int Item, bool MayRepeat, string Stat,
@@ -153,7 +154,12 @@ public sealed record CardSetup(
     int SpellChoiceCount = 0,
     IReadOnlyList<FieldEntryRule>? CardLossRules = null,
     string? Image = null,
-    string? EncounterKind = null
+    string? EncounterKind = null,
+    IReadOnlyList<string>? AutomaticVictories = null,
+    string? BackImage = null,
+    string? PawnImage = null,
+    string? PawnBackImage = null,
+    bool OptionalSpellSelection = false
 );
 
 public sealed record DeckSetup(string Id, IReadOnlyList<string> Cards, bool IsPrivate = false, bool Shuffle = false,
@@ -170,7 +176,7 @@ public sealed record CombatRollRule(string? Stat, int Count, string Choice, bool
 public sealed record WeaponBonus(int Amount, string? Opponent);
 public sealed record FieldBonus(string Field, int Amount, string? Stat);
 public sealed record FieldEntryRule(IReadOnlyList<string> Fields, IReadOnlyList<MatchEffect> Effects, int MinimumInventory = 0,
-    string? LossResource = null);
+    string? LossResource = null, string? Alignment = null, bool PreventHealthLoss = false);
 public sealed record DiceRange(int Minimum, int Maximum);
 public sealed record DiceTrial(int Count, int Sides, IReadOnlyList<DiceRange>? Success = null);
 public sealed record EncounterAbility(string Subject, bool Optional = false, bool NewlyDrawn = false, DiceTrial? VictoryRoll = null);
@@ -211,7 +217,9 @@ public sealed record BoardLink(
     string Direction,
     string? ContinueAs = null,
     IReadOnlyList<StatRequirement>? Requirements = null,
-    IReadOnlyList<string>? RequiredCards = null
+    IReadOnlyList<string>? RequiredCards = null,
+    int? Roll = null,
+    string Kind = "path"
 );
 public sealed record BoardSpace(
     string Id,
@@ -226,11 +234,11 @@ public sealed record BoardSpace(
     IReadOnlyList<string>? FinishCards = null,
     string? Area = null,
     int? FixedMovement = null,
-    BoardPoint? Pawn = null
+    BoardPoint? Pawn = null,
+    string? Board = null,
+    string? Image = null,
+    string? AreaName = null
 );
-
-public sealed record MatchTestPreset(string Name, IReadOnlyList<string> Starts, string Finish,
-    string? ExtraItem = null, bool SwapEquipment = false);
 
 public sealed record MatchSetup(
     IReadOnlyList<LocalPlayer> Players,
@@ -243,7 +251,6 @@ public sealed record MatchSetup(
     HandLimitSetup? HandLimit = null,
     PlayerContestSetup? PlayerContest = null,
     string Description = "",
-    IReadOnlyList<MatchTestPreset>? TestPresets = null,
     string? AlignmentMarker = null,
     string? BoardImage = null,
     bool CardsBeforeFieldEffects = false,

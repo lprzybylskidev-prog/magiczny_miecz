@@ -1,1 +1,767 @@
-[]
+[
+  {
+    "id": "podstawka",
+    "name": "Magiczny Miecz",
+    "image": "boards/podstawka.jpg",
+    "size": [
+      6792,
+      4913
+    ],
+    "source": {
+      "file": "asset_sources/skany/podstawka/plansza.pdf",
+      "page": 1,
+      "dpi": 300,
+      "rotation": 90,
+      "sha256": "1d89451c77080dd2f78636bfc0773d463a5af028664e7801538ba31317137962",
+      "image_sha256": "6161e989e8423a31b57afc2cd7f7575583bab11bba192fc761afb410b59a4c5d",
+      "renderer": "pdftoppm version 24.02.0",
+      "pillow": "10.2.0"
+    },
+    "areas": {
+      "gorny_krag": "Górny Krąg",
+      "srodkowy_krag": "Środkowy Krąg",
+      "dolny_krag": "Dolny Krąg",
+      "kamienny_most": "Kamienny Most"
+    },
+    "fields": [
+      {
+        "id": "podstawka.mokradla_polnoc",
+        "area": "dolny_krag",
+        "name": "Mokradła",
+        "text": "Wyciągnij 1 kartę. Jeśli jakaś karta już tu jest, nie ciągnij kolejnej.",
+        "text_status": "ocr",
+        "polygon": [
+          [
+            1341,
+            1341
+          ],
+          [
+            2009,
+            1341
+          ],
+          [
+            2009,
+            1619
+          ],
+          [
+            1341,
+            1619
+          ]
+        ],
+        "pawn": [
+          1675,
+          1480
+        ],
+        "source": {
+          "file": "asset_sources/skany/podstawka/plansza.pdf",
+          "sha256": "1d89451c77080dd2f78636bfc0773d463a5af028664e7801538ba31317137962",
+          "page": 1,
+          "box": {
+            "x": 3300,
+            "y": 1381,
+            "width": 260,
+            "height": 583
+          },
+          "dpi": 300,
+          "ocr_rotation": 180
+        },
+        "ocr": {
+          "body": "asset_sources/pliki_robocze/board_import/podstawka/mokradla_polnoc.json"
+        },
+        "review_status": "approved"
+      },
+      {
+        "id": "podstawka.czarci_mlyn",
+        "area": "dolny_krag",
+        "name": "Czarci Młyn",
+        "text": "Dobra Postać traci 1 Życie. Chaotyczna rzuca kostką: 1–3 daje 1 Życie, 4–6 odbiera 1 Życie. Zła Postać może wezwać Siły Ciemności i rzucić kostką. 1: zyskujesz 1 Miecz. 2: zyskujesz 1 Magię. 3: zyskujesz 1 zaklęcie. 4: zyskujesz dodatkowy ruch. 5: tracisz turę. 6: tracisz 1 Życie.",
+        "text_status": "ocr",
+        "polygon": [
+          [
+            2009,
+            1341
+          ],
+          [
+            2621,
+            1341
+          ],
+          [
+            2621,
+            2038
+          ],
+          [
+            2009,
+            2038
+          ]
+        ],
+        "pawn": [
+          2315,
+          1690
+        ],
+        "source": {
+          "file": "asset_sources/skany/podstawka/plansza.pdf",
+          "sha256": "1d89451c77080dd2f78636bfc0773d463a5af028664e7801538ba31317137962",
+          "page": 1,
+          "box": {
+            "x": 3136,
+            "y": 2021,
+            "width": 436,
+            "height": 600
+          },
+          "dpi": 300,
+          "ocr_rotation": 180
+        },
+        "ocr": {
+          "body": "asset_sources/pliki_robocze/board_import/podstawka/czarci_mlyn.json"
+        },
+        "review_status": "approved"
+      },
+      {
+        "id": "podstawka.krag_mocy",
+        "area": "dolny_krag",
+        "name": "Krąg Mocy",
+        "text": "Rzuć kostką. 1: atakuje Strażnik Kręgu (Miecz 5). 2–3: tracisz turę. 4–5: nic się nie dzieje. 6: zyskujesz 1 Magię.",
+        "text_status": "ocr",
+        "polygon": [
+          [
+            2621,
+            1341
+          ],
+          [
+            3339,
+            1341
+          ],
+          [
+            3339,
+            2038
+          ],
+          [
+            2621,
+            2038
+          ]
+        ],
+        "pawn": [
+          2980,
+          1690
+        ],
+        "source": {
+          "file": "asset_sources/skany/podstawka/plansza.pdf",
+          "sha256": "1d89451c77080dd2f78636bfc0773d463a5af028664e7801538ba31317137962",
+          "page": 1,
+          "box": {
+            "x": 3272,
+            "y": 2632,
+            "width": 283,
+            "height": 696
+          },
+          "dpi": 300,
+          "ocr_rotation": 180
+        },
+        "ocr": {
+          "body": "asset_sources/pliki_robocze/board_import/podstawka/krag_mocy.json"
+        },
+        "review_status": "approved"
+      },
+      {
+        "id": "podstawka.studnia_wiecznosci",
+        "area": "dolny_krag",
+        "name": "Studnia Wieczności",
+        "text": "Dobra Postać wybiera: odzyskuje utracone punkty Życia do wartości początkowej albo rzuca kostką. 1–3: nic się nie dzieje. 4: zyskuje 1 punkt Życia. 5: zyskuje 1 Zaklęcie. 6: zyskuje dodatkowy ruch. Chaotyczna Postać nie rozpatruje żadnego efektu. Zła Postać traci 1 punkt Życia, chyba że posiada Relikwiarz.",
+        "text_status": "edited",
+        "polygon": [
+          [
+            3339,
+            1341
+          ],
+          [
+            4058,
+            1341
+          ],
+          [
+            4058,
+            2038
+          ],
+          [
+            3339,
+            2038
+          ]
+        ],
+        "pawn": [
+          3699,
+          1690
+        ],
+        "source": {
+          "file": "asset_sources/skany/podstawka/plansza.pdf",
+          "sha256": "1d89451c77080dd2f78636bfc0773d463a5af028664e7801538ba31317137962",
+          "page": 1,
+          "box": {
+            "x": 3147,
+            "y": 3294,
+            "width": 425,
+            "height": 764
+          },
+          "dpi": 300,
+          "ocr_rotation": 180
+        },
+        "ocr": {
+          "body": "asset_sources/pliki_robocze/board_import/podstawka/studnia_wiecznosci.json"
+        },
+        "review_status": "approved"
+      },
+      {
+        "id": "podstawka.bezdroza",
+        "area": "dolny_krag",
+        "name": "Bezdroża",
+        "text": "Wyciągnij 2 karty. Jeśli na polu są już karty, dobierz tylko tyle, żeby ich liczba wynosiła 2.",
+        "text_status": "ocr",
+        "polygon": [
+          [
+            4058,
+            1341
+          ],
+          [
+            4726,
+            1341
+          ],
+          [
+            4726,
+            2038
+          ],
+          [
+            4058,
+            2038
+          ]
+        ],
+        "pawn": [
+          4392,
+          1690
+        ],
+        "source": {
+          "file": "asset_sources/skany/podstawka/plansza.pdf",
+          "sha256": "1d89451c77080dd2f78636bfc0773d463a5af028664e7801538ba31317137962",
+          "page": 1,
+          "box": {
+            "x": 3255,
+            "y": 4064,
+            "width": 305,
+            "height": 656
+          },
+          "dpi": 300,
+          "ocr_rotation": 180
+        },
+        "ocr": {
+          "body": "asset_sources/pliki_robocze/board_import/podstawka/bezdroza.json"
+        },
+        "review_status": "approved"
+      },
+      {
+        "id": "podstawka.grod",
+        "area": "dolny_krag",
+        "name": "Gród",
+        "text": "Możesz odwiedzić Wróżbitę lub Lichwiarza. U Wróżbity rzuć kostką. 1: zyskujesz zaklęcie. 2: zamieniasz się w kamień. 3: zmieniasz naturę ze złej na dobrą albo z chaotycznej na złą. 4–6: zostajesz zignorowany. Lichwiarz płaci 1 sztukę złota za każdy oddany przedmiot.",
+        "text_status": "ocr",
+        "polygon": [
+          [
+            4726,
+            1341
+          ],
+          [
+            5524,
+            1341
+          ],
+          [
+            5524,
+            1698
+          ],
+          [
+            4726,
+            1698
+          ]
+        ],
+        "pawn": [
+          5125,
+          1520
+        ],
+        "source": {
+          "file": "asset_sources/skany/podstawka/plansza.pdf",
+          "sha256": "1d89451c77080dd2f78636bfc0773d463a5af028664e7801538ba31317137962",
+          "page": 1,
+          "box": {
+            "x": 3209,
+            "y": 4726,
+            "width": 351,
+            "height": 792
+          },
+          "dpi": 300,
+          "ocr_rotation": 180
+        },
+        "ocr": {
+          "body": "asset_sources/pliki_robocze/board_import/podstawka/grod.json"
+        },
+        "review_status": "approved"
+      },
+      {
+        "id": "podstawka.osada",
+        "area": "dolny_krag",
+        "name": "Osada",
+        "text": "Możesz odwiedzić Czarownicę, Płatnerza lub Medyka. U Czarownicy rzuć kostką. 1–2 — wybierz, czy tracisz 1 punkt Miecza, czy Magii. 3–4 — wybierz, czy zyskujesz 1 punkt Miecza, czy Magii. 5 — zyskujesz 1 Zaklęcie. 6 — zostajesz zignorowany (brak efektu). U Płatnerza miecz kosztuje 2 Sztuki Złota, sztylet 3, a hełm 1. Medyk przywraca punkt Życia za każdą Sztukę Złota.",
+        "text_status": "ocr",
+        "polygon": [
+          [
+            1302,
+            2785
+          ],
+          [
+            2168,
+            2785
+          ],
+          [
+            2168,
+            3549
+          ],
+          [
+            1302,
+            3549
+          ]
+        ],
+        "pawn": [
+          1735,
+          3167
+        ],
+        "source": {
+          "file": "asset_sources/skany/podstawka/plansza.pdf",
+          "sha256": "1d89451c77080dd2f78636bfc0773d463a5af028664e7801538ba31317137962",
+          "page": 1,
+          "box": {
+            "x": 1370,
+            "y": 1302,
+            "width": 424,
+            "height": 894
+          },
+          "dpi": 300,
+          "ocr_rotation": 0
+        },
+        "ocr": {
+          "body": "asset_sources/pliki_robocze/board_import/podstawka/osada.json"
+        },
+        "review_status": "approved"
+      },
+      {
+        "id": "podstawka.kurhan",
+        "area": "dolny_krag",
+        "name": "Kurhan",
+        "text": "Rzuć kostką. 1: zyskujesz 1 punkt Miecza. 2–3: nic się nie dzieje. 4–5: duchy cię opętują i tracisz turę. 6: atakuje cię Duch (Magia 4).",
+        "text_status": "ocr",
+        "polygon": [
+          [
+            2168,
+            2785
+          ],
+          [
+            2756,
+            2785
+          ],
+          [
+            2756,
+            3549
+          ],
+          [
+            2168,
+            3549
+          ]
+        ],
+        "pawn": [
+          2462,
+          3167
+        ],
+        "source": {
+          "file": "asset_sources/skany/podstawka/plansza.pdf",
+          "sha256": "1d89451c77080dd2f78636bfc0773d463a5af028664e7801538ba31317137962",
+          "page": 1,
+          "box": {
+            "x": 1370,
+            "y": 2173,
+            "width": 385,
+            "height": 583
+          },
+          "dpi": 300,
+          "ocr_rotation": 0
+        },
+        "ocr": {
+          "body": "asset_sources/pliki_robocze/board_import/podstawka/kurhan.json"
+        },
+        "review_status": "approved"
+      },
+      {
+        "id": "podstawka.mokradla_poludnie",
+        "area": "dolny_krag",
+        "name": "Mokradła",
+        "text": "Wyciągnij 1 kartę. Jeśli jakaś karta już tu jest, nie ciągnij kolejnej.",
+        "text_status": "ocr",
+        "polygon": [
+          [
+            2756,
+            2785
+          ],
+          [
+            3345,
+            2785
+          ],
+          [
+            3345,
+            3549
+          ],
+          [
+            2756,
+            3549
+          ]
+        ],
+        "pawn": [
+          3051,
+          3167
+        ],
+        "source": {
+          "file": "asset_sources/skany/podstawka/plansza.pdf",
+          "sha256": "1d89451c77080dd2f78636bfc0773d463a5af028664e7801538ba31317137962",
+          "page": 1,
+          "box": {
+            "x": 1387,
+            "y": 2762,
+            "width": 249,
+            "height": 583
+          },
+          "dpi": 300,
+          "ocr_rotation": 0
+        },
+        "ocr": {
+          "body": "asset_sources/pliki_robocze/board_import/podstawka/mokradla_poludnie.json"
+        },
+        "review_status": "approved"
+      },
+      {
+        "id": "podstawka.step_poludnie",
+        "area": "dolny_krag",
+        "name": "Step",
+        "text": "Wyciągnij 1 kartę. Jeśli jakaś karta już tu jest, nie ciągnij kolejnej.",
+        "text_status": "ocr",
+        "polygon": [
+          [
+            3345,
+            2785
+          ],
+          [
+            3985,
+            2785
+          ],
+          [
+            3985,
+            3549
+          ],
+          [
+            3345,
+            3549
+          ]
+        ],
+        "pawn": [
+          3665,
+          3167
+        ],
+        "source": {
+          "file": "asset_sources/skany/podstawka/plansza.pdf",
+          "sha256": "1d89451c77080dd2f78636bfc0773d463a5af028664e7801538ba31317137962",
+          "page": 1,
+          "box": {
+            "x": 1387,
+            "y": 3351,
+            "width": 220,
+            "height": 605
+          },
+          "dpi": 300,
+          "ocr_rotation": 0
+        },
+        "ocr": {
+          "body": "asset_sources/pliki_robocze/board_import/podstawka/step_poludnie.json"
+        },
+        "review_status": "approved"
+      },
+      {
+        "id": "podstawka.uroczysko",
+        "area": "dolny_krag",
+        "name": "Uroczysko",
+        "text": "Wyciągnij 1 kartę, chyba że jakaś karta już tu jest albo przeprawiasz się do Lasu Błędnych Ogni. Aby się przeprawić, rzuć dwiema kostkami. Wynik nie większy od twojej Magii pozwala przejść. Wyższy oznacza porażkę i utratę 1 Życia. Nie kontynuujesz podróży, dopóki nie przejdziesz przez Trzęsawiska.",
+        "text_status": "ocr",
+        "polygon": [
+          [
+            3985,
+            2785
+          ],
+          [
+            4822,
+            2785
+          ],
+          [
+            4822,
+            3549
+          ],
+          [
+            3985,
+            3549
+          ]
+        ],
+        "pawn": [
+          4403,
+          3167
+        ],
+        "source": {
+          "file": "asset_sources/skany/podstawka/plansza.pdf",
+          "sha256": "1d89451c77080dd2f78636bfc0773d463a5af028664e7801538ba31317137962",
+          "page": 1,
+          "box": {
+            "x": 1375,
+            "y": 3985,
+            "width": 453,
+            "height": 832
+          },
+          "dpi": 300,
+          "ocr_rotation": 0
+        },
+        "ocr": {
+          "body": "asset_sources/pliki_robocze/board_import/podstawka/uroczysko.json"
+        },
+        "review_status": "approved"
+      },
+      {
+        "id": "podstawka.karczma",
+        "area": "dolny_krag",
+        "name": "Karczma",
+        "text": "Rzuć kostką. 1: przegrywasz 1 sztukę złota w kości. 2: wygrywasz 1 sztukę złota. 3: nocujesz i tracisz turę. 4: walczysz z osiłkiem o Mieczu 4. 5: eliksir pozwala przenieść się w dowolne miejsce tego kręgu. 6: eliksir może przenieść cię do Świątyni Nemed.",
+        "text_status": "ocr",
+        "polygon": [
+          [
+            4822,
+            2785
+          ],
+          [
+            5524,
+            2785
+          ],
+          [
+            5524,
+            3549
+          ],
+          [
+            4822,
+            3549
+          ]
+        ],
+        "pawn": [
+          5128,
+          3175
+        ],
+        "source": {
+          "file": "asset_sources/skany/podstawka/plansza.pdf",
+          "sha256": "1d89451c77080dd2f78636bfc0773d463a5af028664e7801538ba31317137962",
+          "page": 1,
+          "box": {
+            "x": 1370,
+            "y": 4777,
+            "width": 764,
+            "height": 753
+          },
+          "dpi": 300,
+          "ocr_rotation": 310
+        },
+        "ocr": {
+          "body": "asset_sources/pliki_robocze/board_import/podstawka/karczma.json"
+        },
+        "review_status": "approved"
+      },
+      {
+        "id": "podstawka.step_polnoc",
+        "area": "dolny_krag",
+        "name": "Step",
+        "text": "Wyciągnij 1 kartę. Jeśli jakaś karta już tu jest, nie ciągnij kolejnej.",
+        "text_status": "ocr",
+        "polygon": [
+          [
+            1341,
+            1619
+          ],
+          [
+            2004,
+            1619
+          ],
+          [
+            2004,
+            2377
+          ],
+          [
+            1732,
+            2473
+          ],
+          [
+            1324,
+            2456
+          ]
+        ],
+        "pawn": [
+          1681,
+          2109
+        ],
+        "source": {
+          "file": "asset_sources/skany/podstawka/plansza.pdf",
+          "sha256": "1d89451c77080dd2f78636bfc0773d463a5af028664e7801538ba31317137962",
+          "page": 1,
+          "box": {
+            "x": 2530,
+            "y": 1370,
+            "width": 708,
+            "height": 226
+          },
+          "dpi": 300,
+          "ocr_rotation": 90
+        },
+        "ocr": {
+          "body": "asset_sources/pliki_robocze/board_import/podstawka/step_polnoc.json"
+        },
+        "review_status": "approved"
+      },
+      {
+        "id": "podstawka.mrozne_pustkowie",
+        "area": "dolny_krag",
+        "name": "Mroźne Pustkowie",
+        "text": "Wyciągnij 1 kartę. Jeśli jakaś karta już tu jest, nie ciągnij kolejnej.",
+        "text_status": "ocr",
+        "polygon": [
+          [
+            4715,
+            1698
+          ],
+          [
+            5524,
+            1698
+          ],
+          [
+            5524,
+            2411
+          ],
+          [
+            5247,
+            2524
+          ],
+          [
+            4709,
+            2496
+          ]
+        ],
+        "pawn": [
+          5139,
+          2100
+        ],
+        "source": {
+          "file": "asset_sources/skany/podstawka/plansza.pdf",
+          "sha256": "1d89451c77080dd2f78636bfc0773d463a5af028664e7801538ba31317137962",
+          "page": 1,
+          "box": {
+            "x": 2558,
+            "y": 5258,
+            "width": 600,
+            "height": 249
+          },
+          "dpi": 300,
+          "ocr_rotation": 270
+        },
+        "ocr": {
+          "body": "asset_sources/pliki_robocze/board_import/podstawka/mrozne_pustkowie.json"
+        },
+        "review_status": "approved"
+      }
+    ],
+    "links": [
+      {
+        "start": "podstawka.step_polnoc",
+        "end": "podstawka.mokradla_polnoc",
+        "two_way": true,
+        "kind": "path"
+      },
+      {
+        "start": "podstawka.mokradla_polnoc",
+        "end": "podstawka.czarci_mlyn",
+        "two_way": true,
+        "kind": "path"
+      },
+      {
+        "start": "podstawka.czarci_mlyn",
+        "end": "podstawka.krag_mocy",
+        "two_way": true,
+        "kind": "path"
+      },
+      {
+        "start": "podstawka.krag_mocy",
+        "end": "podstawka.studnia_wiecznosci",
+        "two_way": true,
+        "kind": "path"
+      },
+      {
+        "start": "podstawka.studnia_wiecznosci",
+        "end": "podstawka.bezdroza",
+        "two_way": true,
+        "kind": "path"
+      },
+      {
+        "start": "podstawka.mrozne_pustkowie",
+        "end": "podstawka.karczma",
+        "two_way": true,
+        "kind": "path"
+      },
+      {
+        "start": "podstawka.karczma",
+        "end": "podstawka.uroczysko",
+        "two_way": true,
+        "kind": "path"
+      },
+      {
+        "start": "podstawka.uroczysko",
+        "end": "podstawka.step_poludnie",
+        "two_way": true,
+        "kind": "path"
+      },
+      {
+        "start": "podstawka.step_poludnie",
+        "end": "podstawka.mokradla_poludnie",
+        "two_way": true,
+        "kind": "path"
+      },
+      {
+        "start": "podstawka.mokradla_poludnie",
+        "end": "podstawka.kurhan",
+        "two_way": true,
+        "kind": "path"
+      },
+      {
+        "start": "podstawka.kurhan",
+        "end": "podstawka.osada",
+        "two_way": true,
+        "kind": "path"
+      },
+      {
+        "start": "podstawka.osada",
+        "end": "podstawka.step_polnoc",
+        "two_way": true,
+        "kind": "path"
+      },
+      {
+        "start": "podstawka.bezdroza",
+        "end": "podstawka.grod",
+        "two_way": true,
+        "kind": "path"
+      },
+      {
+        "start": "podstawka.grod",
+        "end": "podstawka.mrozne_pustkowie",
+        "two_way": true,
+        "kind": "path"
+      }
+    ]
+  }
+]

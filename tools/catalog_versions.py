@@ -1,3 +1,5 @@
+import fcntl
+import hashlib
 import json
 import logging
 import shutil
@@ -5,10 +7,11 @@ import sqlite3
 from contextlib import closing, contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
-from tempfile import NamedTemporaryFile, TemporaryDirectory
+from tempfile import NamedTemporaryFile, TemporaryDirectory, gettempdir
 
 from .catalog import CATALOG_SOURCE, review_status
 from .files import file_sha256, write_json
+from .match_catalog import MatchCatalog, RUNTIME_CATALOG
 from .mechanic_catalog import (
     BANK, MechanicBank, catalog_entries, migrate_action_statuses, read_json, require_approved_actions,
     review_catalog, usable_card,
@@ -260,11 +263,20 @@ class CatalogVersions:
         bank = MechanicBank.load(mechanics, catalogs)
         return review_catalog(bank, snapshot["assignments"], catalogs)
 
+    @contextmanager
+    def publication_lock(self):
+        key = hashlib.sha256(str(self.game_assets).encode()).hexdigest()
+        path = Path(gettempdir()) / f"magiczny_miecz_catalog_{key}.lock"
+        with path.open("a") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            yield
+
     def export(self, identifier: int, mechanics: Path) -> dict:
-        with self.write() as connection:
+        with self.publication_lock(), self.write() as connection:
             row = self.row(connection, identifier)
             snapshot = {key: json.loads(row[key]) for key in CATALOG_FILES}
             self.validate_rules(snapshot, mechanics)
+            source_card_ids = {card["id"] for card in snapshot["cards"]}
             snapshot, counts = self.ready_entries(snapshot)
             self.game_assets.mkdir(parents=True, exist_ok=True)
             with TemporaryDirectory(dir=self.game_assets, prefix=".catalog-export-") as directory:
@@ -279,11 +291,14 @@ class CatalogVersions:
                     for entry in snapshot[kind]:
                         entry["image"] = images[entry["id"]]
                     artwork.update(images.values())
-                for key, filename in CATALOG_FILES.items():
+                runtime = MatchCatalog(snapshot, source_card_ids=source_card_ids).compile(identifier, row["revision"])
+                exports = {filename: snapshot[key] for key, filename in CATALOG_FILES.items()}
+                exports[RUNTIME_CATALOG] = runtime
+                for filename, value in exports.items():
                     current = self.game_assets / filename
                     if current.is_file():
                         shutil.copyfile(current, backups / filename)
-                    write_json(staged / filename, snapshot[key])
+                    write_json(staged / filename, value)
                 published = []
                 removed = []
                 try:
@@ -301,6 +316,7 @@ class CatalogVersions:
                                 (backups / retired).parent.mkdir(exist_ok=True)
                                 (self.game_assets / retired).replace(backups / retired)
                                 removed.append(retired)
+                    self.install(staged, RUNTIME_CATALOG, published)
                 except OSError:
                     for filename in reversed(removed):
                         (backups / filename).replace(self.game_assets / filename)
@@ -311,7 +327,7 @@ class CatalogVersions:
                         else:
                             (self.game_assets / filename).unlink()
                     raise
-        return {"id": identifier, **counts}
+        return {"id": identifier, **counts, "diagnostics": runtime["diagnostics"]}
 
     def install(self, staged: Path, filename: str, published: list) -> None:
         target = self.game_assets / filename
@@ -351,7 +367,7 @@ class CatalogVersions:
             cards=len(fronts), boards=len(boards), fields=len(fields),
         )
 
-    def publish_artwork(self, kind: str, entries, *, staged: Path | None = None) -> dict[str, str]:
+    def publish_artwork(self, kind: str, entries, *, staged: Path) -> dict[str, str]:
         original = self.exported_artwork(self.seed_assets / CATALOG_FILES[kind])
         published = {}
         for entry in entries:
@@ -361,9 +377,9 @@ class CatalogVersions:
                 if path.is_relative_to(self.game_assets) and path.is_file() and file_sha256(path) == source.stem:
                     published[entry["id"]] = initial
                     continue
-            name = Path(PUBLISHED_ART) / source.name if staged else Path(entry["image"])
+            name = Path(PUBLISHED_ART) / source.name
             if not (self.game_assets / name).is_file():
-                copy_asset(source, (staged or self.game_assets) / name)
+                copy_asset(source, staged / name)
             published[entry["id"]] = name.as_posix()
         return published
 

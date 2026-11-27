@@ -25,12 +25,4 @@ public partial class OptionsScreen : Control
         Show();
         _display.Open();
     }
-
-    public override void _UnhandledInput(InputEvent input)
-    {
-        if (!IsVisibleInTree() || !input.IsActionPressed("ui_cancel", allowEcho: false, exactMatch: true))
-            return;
-        GetViewport().SetInputAsHandled();
-        BackRequested?.Invoke();
-    }
 }

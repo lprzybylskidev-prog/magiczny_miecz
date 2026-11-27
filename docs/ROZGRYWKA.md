@@ -4,40 +4,46 @@ Obowiązujące ustalenia o trybach gry, zasadach silnika i funkcjach dostępnych
 
 ## Zakres pierwszej wersji i kolejność trybów
 
-Obecna gra lokalna obsługuje od dwóch do sześciu osób przy jednym komputerze. Uczestnicy wybierają spośród ośmiu postaci podstawki i grają w Dolnym Kręgu z pierwszą pulą kart. Po rozbudowie gry lokalnej i oprawy dojdą kolejno boty, tryb przez internet i integracja ze Steamem. [Plan prac](PLAN.md)
+Menu gry lokalnej pozwala skonfigurować od dwóch do sześciu osób przy jednym komputerze, w granicach zatwierdzonej puli postaci. Silnik wykonuje partię w Dolnym Kręgu w próbach .NET. Po rozbudowie gry lokalnej i oprawy dojdą kolejno boty, tryb przez internet i integracja ze Steamem. [Plan prac](PLAN.md)
 
-Do przeglądu wskazujemy pierwsze wpisy podstawki w każdej uzgodnionej kategorii. Przegląd obejmuje dwie postacie, Charakter, Kamień, dwa wyposażenia, dwa zaklęcia i po dwie karty z każdego podtypu Zdarzeń. W opracowaniu instrukcji sprawdzamy kolejność czynności i źródła reguł. Wątpliwość dotyczącą konkretnej reguły zgłaszamy właścicielowi przed jej implementacją. [Ustalenie o doborze zawartości](DECYZJE.md#27-listopada-2026--wstępny-dobór-wpisów-do-przeglądu) · [Ruch i badanie pola](ZASADY_ZRODLOWE.md#tura-ruch-i-badanie-pola)
+Pierwszy przegląd objął dwie postacie, Charakter, Kamień, wyposażenie, zaklęcia i Zdarzenia. Następnie opublikowano sześć kolejnych postaci z podstawki wraz z zależnościami. W opracowaniu instrukcji sprawdzamy kolejność czynności i źródła reguł. [Pierwszy dobór wpisów](DECYZJE.md#27-listopada-2026--wstępny-dobór-wpisów-do-przeglądu) · [Przywrócenie puli podstawki](DECYZJE.md#27-listopada-2026--przywrócenie-puli-postaci-podstawki)
 
 ### Nowa gra w Dolnym Kręgu
 
-Otwórz `game/project.godot` w Godot .NET, naciśnij **F5** i wybierz **Nowa gra**. Konfiguracja zaczyna się od dwóch pustych miejsc. Dodawanie i usuwanie pozwala ustalić od dwóch do sześciu graczy. Do wyboru jest typ „Człowiek”, a opcja komputera jest wyszarzona. Przycisk **Wybierz postać** otwiera listę kart z osobnym podglądem. Po kliknięciu nazwy widać awers, zdolności, statystyki, naturę i pole MGR. Kartę przypisaną innemu graczowi można obejrzeć. Zatwierdzenie jest dostępne, gdy karta jest wolna albo już należy do tego miejsca.
+Otwórz `game/project.godot` w Godot .NET, naciśnij **F5** i wybierz **Nowa gra**. Konfiguracja zaczyna się od dwóch pustych miejsc. **Dodaj gracza** pozwala dodać kolejne do limitu sześciu lub wyczerpania puli postaci. Na kafelku wpisz nazwę gracza i naciśnij Enter albo przejdź do kolejnej kontrolki. **Wybierz postać** otwiera listę z podglądem, statystykami, zdolnościami, naturą i polem MGR. Zajęta karta jest oznaczona nazwą gracza. **Losowa postać** na kafelku zapisuje wybór od razu, a na liście pokazuje wynik do zatwierdzenia. **Anuluj** zachowuje aktualny wybór. [Zasady konfiguracji](OPRAWA.md#nazwy-i-wybór-postaci)
 
-**Rozpocznij grę** jest dostępne po obsadzeniu wszystkich miejsc. Postacie zaczynają na swoich polach MGR. Kolejność odpowiada miejscom w konfiguracji. Na wspólnym polu gracz wskazuje, kogo spotyka. Reakcje na zaklęcia przechodzą po kolei do następnych graczy, z ukrytą ręką rzucającego.
+`NewGameDraft` przechowuje nazwy, postacie i stabilne identyfikatory miejsc. Silnik dostaje zatwierdzone nazwy i dane wybranych postaci przez `LocalMatchCatalog.CreateMatch(draft)`. Wywołanie wymaga pełnego składu z tej samej migawki katalogu.
 
-Gra wykonuje reguły czternastu pól Dolnego Kręgu. Uroczysko dobiera kartę, a wyprawa do Lasu Błędnych Ogni i przeniesienie do Świątyni Nemed są zablokowane. Studnia Wieczności wykonuje własną instrukcję pola. Pełny finał z Bestią i zasady śmierci postaci są w zakresie rozbudowy.
+**Rozpocznij grę** jest nieaktywne również po obsadzeniu wszystkich miejsc. Poniższe zachowania wykonują próby silnika. Postacie zaczynają na swoich polach MGR. Pierwszego gracza wyznacza losowanie. Kolejność kolejnych tur odpowiada miejscom w konfiguracji. Na wspólnym polu gracz wskazuje, kogo spotyka. Reakcje na zaklęcia przechodzą po kolei do następnych graczy, z ukrytą ręką rzucającego.
 
-Przy wyniku 5 w Karczmie cel wskazuje gracz. Po przeniesieniu można rozpatrzyć pole lub spotkać obecną tam postać jeszcze w tej samej turze. W trakcie jednej sekwencji przeniesień gra pomija wcześniej odwiedzone pola. Zapas Płatnerza zawiera co najmniej jeden egzemplarz każdej przypisanej karty i uwzględnia liczbę kopii potrzebnych jako wyposażenie startowe w całej puli postaci. Wydane egzemplarze schodzą z zapasu przed pierwszą turą. Odłożony przedmiot wraca do zapasu. [Przeniesienia i powrót na pole](ZASADY_ZRODLOWE.md#przeniesienia-i-powrót-na-pole) · [Instrukcja podstawki, s. 9, §21](../asset_sources/skany/podstawka/instrukcja.pdf#page=9)
+Gra wykonuje reguły czternastu pól Dolnego Kręgu. Uroczysko dobiera kartę, a wyprawa do Lasu Błędnych Ogni i przeniesienie do Świątyni Nemed są zablokowane. Pełny finał z Bestią i zasady śmierci postaci są w zakresie rozbudowy.
 
-Obecna „Nowa gra” odczytuje `game/assets/scenarios/dolny_krag.json`. Do prób technicznych plik można odtworzyć poleceniem `python3 -m tools local-test --new-game --version 1`. Przejście „Nowej gry” na zatwierdzony katalog jest zapisane w planie. [Plan etapu 5](PLAN.md#5-pierwsza-grywalna-partia-lokalna) · [Sprawdzenie w devcontainerze](../.agents/skills/magiczny-miecz-environment/SKILL.md#nowa-gra-w-dolnym-kręgu)
+W Studni Wieczności dobra postać wybiera uleczenie do wartości początkowej albo rzut. Chaotyczna pomija efekt, a zła traci 1 Życie. Posiadany Relikwiarz zapobiega tej stracie u złej postaci oraz stracie dobrej postaci w Czarcim Młynie. Jego właściciel pokonuje wszystkie napotkane demony bez rzutu. [Przyjęta korekta i źródła](ZASADY_ZRODLOWE.md#uroczysko-i-studnia-wieczności)
 
-### Postacie dostępne w nowej grze
+Przy wyniku 5 w Karczmie cel wskazuje gracz. Po przeniesieniu można rozpatrzyć pole lub spotkać obecną tam postać jeszcze w tej samej turze. W trakcie jednej sekwencji przeniesień gra pomija wcześniej odwiedzone pola. Wynik 6 zachowuje cel ze zwykłego eksportu. Silnik pomija przeniesienie, gdy tego pola brakuje w dostępnej puli. Eksport zgłasza niedostępne pole docelowe i pomija wariant przeprawy z Uroczyska. Reguła przeprawy przy dostępnej trasie wciąż wymaga rozstrzygnięcia. [Gotowość pól](NARZEDZIA.md#gotowość-pól-dolnego-kręgu) · [Przeniesienia i powrót na pole](ZASADY_ZRODLOWE.md#przeniesienia-i-powrót-na-pole)
 
-| Postać | Pole MGR | Zdolności i wyposażenie |
+Płatnerz sprzedaje Miecz za 2 sztuki złota, Sztylet za 3 i Hełm za 1. Miecz i Sztylet dodają po jednym punkcie Miecza w walce po wybraniu danej broni. Płatnerz udostępnia przedmioty wskazane w przypisaniu pola i pobiera je ze wspólnego zapasu Wyposażenia. Zapas uwzględnia egzemplarz z rekordu i dodatkowe skany w `copies`. Przydzielone wyposażenie startowe schodzi z zapasu przed pierwszą turą. Zużyte wyposażenie wraca do zapasu, a zostawiony przedmiot pozostaje na polu. [Instrukcja podstawki, s. 9, §21](../asset_sources/skany/podstawka/instrukcja.pdf#page=9)
+
+### Postacie dostępne w Nowej grze
+
+Standardowy eksport wersji 1 udostępnia osiem postaci z podstawki. Menu i silnik odczytują ich dane z tej samej paczki. [Publikacja i diagnostyka](NARZEDZIA.md#publikacja-danych-partii-5a3)
+
+| Postać | MGR | Zdolności i dane startowe |
 | --- | --- | --- |
-| Awanturnik | Karczma | Kradzież losowego zaklęcia od spotkanej postaci oraz wybór wyższego wyniku z dwóch rzutów w walce na Miecz. |
-| Barbarzyńca | Kurhan | Możliwość ponowienia wygranego ataku po skutku innym niż utrata Życia. Ochrona na Bagnach, Urwisku i w Wilczym Parowie czeka na udostępnienie tych pól. |
-| Czarodziej | Studnia Wieczności | Dwa zaklęcia na start i uzupełnianie zapasu. Może zignorować dobrane Spotkania i Nieznajomych oraz Uroczą Diablicę. |
-| Demon | Czarci Młyn | Jedno zaklęcie na start, ignorowanie kart Demonów i opcjonalna próba zignorowania zaklęcia skierowanego do postaci. Przejęcie Życia w magicznym pojedynku jest obsłużone przez silnik. Dostępna pula postaci spotyka się na razie w zwykłej walce. |
-| Kapłan | Krąg Mocy | Jedno zaklęcie na start i egzorcyzmy. Powtórzenie rzutu działa przy tabeli oznaczonej jako modlitwa. Pola modlitwy są poza Dolnym Kręgiem. |
-| Książę | Gród | Pięć sztuk złota, Hełm i Miecz. Może pominąć badanie pola i zostawić dobrane karty zakryte do następnej wizyty. Odzyskanie wyposażenia jest przypisane do Zamku, poza Dolnym Kręgiem. |
-| Troll | Mroźne Pustkowie | Może pominąć rzut w Kręgu Mocy i na Kurhanie. Po rozliczeniu skutku zwycięstwa może przepędzić pokonaną postać. |
-| Zdobywca | Osada | Miecz i Tarcza na start, wymiana Przyjaciela na Życie i wybór utraty dwóch punktów Życia przez pokonaną postać w zwykłej walce. |
+| Awanturnik | Karczma | Kradzież zaklęcia i wybór wyższego z dwóch rzutów w walce na Miecz. |
+| Barbarzyńca | Kurhan | Ponowienie wygranego ataku po skutku innym niż utrata Życia. Reakcje na Bagnach, Urwisku i w Wilczym Parowie zależą od publikacji tych pól. |
+| Czarodziej | Studnia Wieczności | Dwa zaklęcia i automatyczne uzupełnianie zapasu według dotychczasowej implementacji. Może pominąć dobrane Spotkania i Nieznajomych oraz Uroczą Diablicę. |
+| Demon | Czarci Młyn | Jedno zaklęcie, ignorowanie Demonów, próba odparcia zaklęcia i przejęcie Życia po wygranej walce magicznej z postacią. Udostępnione spotkania postaci używają walki na Miecz. |
+| Kapłan | Krąg Mocy | Jedno zaklęcie i egzorcyzm. Przerzut działa przy tabeli oznaczonej jako modlitwa. Takie pola leżą poza Dolnym Kręgiem. |
+| Książę | Gród | Pięć sztuk złota, Hełm i Miecz. Może pominąć badanie pola i zostawić dobrane karty zakryte. Odzyskiwanie wyposażenia jest przypisane do Zamku poza Dolnym Kręgiem. |
+| Troll | Mroźne Pustkowie | Może pominąć rzut na Kurhanie i w Kręgu Mocy oraz przepędzić pokonaną postać. |
+| Zdobywca | Osada | Miecz i Tarcza, wymiana Przyjaciela na Życie i możliwość odebrania dwóch punktów Życia po zwykłej walce. |
 
-Talie nowej gry obejmują sześć zaklęć. Pięć kart uzupełniających pulę zapisano w danych nowej gry razem z sześcioma dodatkowymi postaciami. Wykonywanie zaklęć korzysta z dostępnych akcji bieżącej tury i reakcji innych graczy. Przypisania edytuje się w katalogu wersji SQLite. [Dane puli](../tools/data/local_game_cards.json) · [Instrukcja podstawki, §13 i §17–19](../asset_sources/skany/podstawka/instrukcja.pdf#page=7) · [Dyskusja o badaniu pól przez Księcia](https://forum.magiaimiecz.eu/viewtopic.php?t=1406)
+Talie zawierają 37 egzemplarzy Zdarzeń oraz pięć egzemplarzy czterech Zaklęć. Zapas Wyposażenia obejmuje 13 egzemplarzy pięciu kart. Maksymalny przydział początkowy w dowolnym składzie to cztery Zaklęcia. Stosy Zdarzeń i Zaklęć są tasowane osobno. Po wyczerpaniu stosu Zaklęć silnik tasuje odłożone zaklęcia i używa ich ponownie. Zdarzenia w tej wersji zachowują dotychczasową zasadę odkładania na osobny stos zużytych. Znaczniki natury i stanu, pionki oraz rewersy pozostają poza taliami.
 
 ### Karty testowe podstawki
 
-Poniższe 26 kart ma w katalogu status „Zatwierdzona” zgodnie z decyzją właściciela. Zatwierdzono także przypisania tych kart, w tym akcje wewnątrz tabel i wyborów. [Lista identyfikatorów używana przez generator](../tools/data/local_test_cards.json)
+Poniższe 26 kart ma w katalogu status „Zatwierdzona” zgodnie z decyzją właściciela. Zatwierdzono także przypisania tych kart, w tym akcje wewnątrz tabel i wyborów.
 
 | Karta | Typ |
 | --- | --- |
@@ -68,7 +74,7 @@ Poniższe 26 kart ma w katalogu status „Zatwierdzona” zgodnie z decyzją wł
 | [Zaklęty w Kamień](http://127.0.0.1:8765/?catalog=1#podstawka.zdarzenia_9_dobry_zly_kamien_piony.r02_c01) | Znacznik stanu |
 | [Charakter](http://127.0.0.1:8765/?catalog=1#podstawka.zdarzenia_9_dobry_zly_kamien_piony.r02_c05) | Znacznik natury |
 
-Dane techniczne zachowują trzy historyczne konfiguracje i cel testowy przy Studni Wieczności. Służą do regresji silnika i można je odtworzyć poleceniem `python3 -m tools local-test --version 1`. Uruchomienie przyjmuje ścieżkę zgodnie z opisem poniżej. [Konfiguracja edytora](NARZEDZIA.md#bank-i-przypisania-mechanik)
+Dane historycznej partii testowej z celem przy Studni Wieczności są zapisane w katalogu prób. Służą do regresji silnika. [Konfiguracja edytora](NARZEDZIA.md#bank-i-przypisania-mechanik)
 
 Zachowania kart i pól składa się z wielokrotnego użytku akcji, parametrów, momentów uruchomienia i warunków z banku. Kod realizuje wspólne operacje. Każde rozszerzenie banku trzeba sprawdzić od zapisu przypisania do wyniku w grze. [Instrukcje projektu](../AGENTS.md#reguły-gry-i-edytor)
 
@@ -76,7 +82,7 @@ Ochrona ekwipunku składa się z momentu „Przed utratą karty”, warunków po
 
 ### Uruchomienie scenariusza technicznego
 
-Scenariusz techniczny uruchamia polecenie `godot --path game -- --local-match /ścieżka/do/scenariusza.json`. Przekazanie błędnej ścieżki lub uszkodzonych danych wyświetla komunikat w menu. Na ekranie wyniku można zacząć kolejną partię z tymi samymi danymi albo wrócić do menu.
+Scenariusz techniczny sprawdza polecenie `dotnet run --project tests/LocalMatchChecks -- tests/LocalMatchChecks/fixtures/stage5_base.json`. Dla Dolnego Kręgu użyj `dotnet run --project tests/LocalMatchChecks -- --lower-ring tests/LocalMatchChecks/fixtures/dolny_krag.json`.
 
 | Klucz | Wartość |
 | --- | --- |
@@ -146,7 +152,85 @@ Przebieg tury, kolejność kart i walki oraz granice czasu działania wynikają 
 | Tura i ruch | `roll_dice`, `move`, kolejność tur z instrukcji | Rzut 3 umożliwia trzy legalne kroki. Po zakończeniu tury decyzje przejmuje drugi gracz. |
 | Badanie pola | `fill_card_slots`, `draw_cards` | Na polu z limitem 2, na którym leży już jedna karta, dobierana jest jedna karta. |
 | Skutki kart i pól | `grant_resource`, `gain_stat`, `lose_stat`, `combat` | Przegrana z wrogiem i pole odbierające Życie korzystają z tej samej operacji utraty punktu. |
-| Koniec partii | `win_game` | Spełnienie warunku finału kończy partię i pokazuje zwycięzcę. |
+| Koniec partii | `win_game` | Spełnienie warunku finału kończy partię i udostępnia zwycięzcę w stanie silnika. |
+
+## Założenia silnika po refaktoryzacji
+
+Poniżej opisano kontrakt silnika po 5A. Menu uruchamia się według instrukcji „Nowa gra”, a scenariusze techniczne służą regresjom w .NET. [Plan i kryteria](PLAN.md#5a-refaktoryzacja-architektury-gry-lokalnej)
+
+### Dane i wykonanie reguł
+
+- Istniejący edytor definiuje zawartość i zachowania. Zatwierdzony eksport dostarcza komplet danych, z którego silnik oraz konfiguracja graczy wyznaczają dostępną zawartość. Kod silnika obsługuje wspólne reguły, np. przebieg tury i limit zaklęć. Konkretne zachowania kart, postaci i pól wynikają z przypisań, także w adapterach i narzędziach. Identyfikatory mogą wiązać dane, np. cel przeniesienia, bez wiązania kodu z konkretną kartą lub polem.
+- Wykonanie przypisań zachowuje identyfikatory operacji, typowane parametry, momenty, kolejność, warunki `all` i `any`, opcjonalność, wybory gracza i zagnieżdżone akcje. Uwzględnia tabele rzutów, w tym zakresy, korekty i zachowanie poza tabelą, zdarzenia reakcji oraz kontekst celu i źródła. Zakres implementacji wynika z zaakceptowanej zawartości. Rozszerzenia banku służą wielokrotnemu użyciu i wymagają zapisu w edytorze, walidacji, wykonania i syntetycznej próby.
+- Kolejność rozpatrywania pól, kart, walki i pozostałych efektów wynika z istniejącego modelu oraz opracowania zasad. Szczegóły zachowane z dotychczasowych testów, takie jak reakcje na utratę karty, dodatkowy ruch, usługi pól i startowe zdolności postaci, podlegają regresji. Wątpliwości źródłowe rozpatrujemy według procedury projektu. [Reguły i rozbieżności](ZASADY_ZRODLOWE.md)
+- Silnik wyznacza legalne akcje i cele na podstawie aktualnego stanu, pozycji, rzutu lub aktywnej mechaniki, tras i warunków. Uwzględnia znaczenie `start`, `end`, `two_way`, `kind`, `roll` i `direction` z edytora, a przejścia wykonywane przez przypisania pozostają operacjami banku. Wszystkie operacje zmiany pozycji egzekwują dostępność celu. Pierwszy zakres to 14 przygotowanych pól Dolnego Kręgu. Zależności od pozostałych obszarów trzeba ocenić na podstawie danych i zasad, z jawną diagnostyką konfiguracji, których silnik nie wykona. [Format planszy i tras](ZASOBY.md#plansze-i-definicje-pól)
+- Skład talii, pula wyposażenia i pozostałe zasoby wynikają z przeznaczenia kart, typów, podtypów, zestawów, kopii i zasad. Pozycje startowe, statystyki, natura, efekty startowe i kolejność rozpatrywania pochodzą z istniejących danych oraz reguł. Rekordy pionków i rewersów służą do odczytu grafik. Wykorzystać `MatchDecks` i zachować zasady dobierania, tasowania, odrzucania oraz ponownego użycia. Brakującą wartość najpierw sprawdzić w istniejących danych i regułach, a dopiero potem rozważać rozszerzenie schematu.
+
+### Inicjalizacja i źródła losowości
+
+- Inicjalizacja bez GUI odczytuje spójną paczkę, sprawdza konfigurację, przygotowuje postacie, pozycje, zasoby, talie, reguły i źródło losowości, a następnie tworzy stan początkowy `LocalMatch`. Użyteczne modele wewnętrzne mogą być zasilane danymi przygotowanymi podczas standardowego eksportu albo przy odczycie. Wybór miejsca konwersji pozostaje otwarty do audytu.
+- Błędy wymaganych danych, zależności i obsługi mechanik oraz niepoprawna konfiguracja powinny dać odpowiedź z kontekstem karty, postaci, pola lub przypisania. Poprawna, niewykonywalna dziś reguła wymaga obsługi lub jawnego wskazania braku. Trwająca partia zachowuje użyty zestaw danych, a kolejna widzi nowy eksport. Pełne zapisy i odtwarzanie stanu pozostają późniejszym etapem.
+- Produkcyjna losowość obejmuje rzuty ruchu, walki i efektów, tasowanie, losowanie postaci i inne losowe wybory. Modyfikowanie lub wybór wyniku, ponowny rzut i wymuszony ruch mogą wynikać z prawidłowych reguł. W `tests/` można wstrzykiwać źródło losowości, ustalać wyniki, ziarna i kolejność kart oraz tworzyć syntetyczne stany, karty, plansze i postacie. Scenariusze demonstracyjne oraz ich listy i ścieżki uruchomienia zostaną wycofane z normalnej gry.
+
+### Audyt generatorów 5A.1
+
+W chwili audytu obie komendy `local-test` były dostępne w pakiecie Pythona. `export_scenario` pobiera migawkę SQLite, sprawdza bank i zapisuje model silnika z obrazami odwołującymi się do archiwum wybranej wersji. Domyślne pliki docelowe były pod `game/assets/scenarios/`. Ten obieg omija filtrowanie gotowej zawartości przez standardowy eksport. [Porównanie rekordów i stan ocen](NARZEDZIA.md#punkt-odniesienia-5a1)
+
+| Miejsce | Obecna konwersja | Przeznaczenie w kolejnych krokach |
+| --- | --- | --- |
+| `local_test.py` → `LocalTestScenario`, `data/local_test_cards.json` | Lista 26 jawnie wskazanych ID. Przekłada kategorie i przypisania na konkretne efekty, reakcje i flagi `CardSetup`, m.in. walki, bonusy, utratę kart, pulę życia, przemianę, dobieranie i reakcje na zaklęcia. Buduje 57 pól i tylko wybrane instrukcje. Modeluje kierunki przez kolejność końców tras oraz wyjątki Kamiennego Mostu i Magicznych Wrót. | Pokryć dotychczasowe interpretacje testami. Użyć danych, klas efektów i zachowań rdzenia w nowej ścieżce zgodnie z rzeczywistymi przypisaniami. Wyjątki potrzebne do prób mogą zostać w danych testowych. |
+| `local_game.py` → `LowerRingScenario(LocalTestScenario)`, `data/local_game_cards.json` | Dołącza sześć postaci i pięć kart przez listę oraz trzy dalsze karty wyposażenia z przypisań. Ogranicza pola do `dolny_krag`, normalizuje punkt pionka dzieląc go przez wymiary obrazu, tworzy linki `forward` i `backward`. Tłumaczy m.in. tabele rzutu, warianty, warunki natury, leczenie, handel i funkcje zaklęć. Filtruje przeprawę i przeniesienie poza krąg. | Standardowy eksport zachowuje planszę, obszary, geometrię, trasy, karty i przypisania. Zabezpieczyć konwersje i pokryć ich odpowiedniki ogólną adaptacją oraz testami danych. Szczegółowe miejsce adaptacji rozstrzygamy w 5A.3. |
+| `local_test.py:player`, `local_characters.py:CharacterRules` | Przekłada MGR, Miecz, Magię i naturę. Kompiluje zasoby startowe, wybór wyposażenia, odzyskiwanie karty, rezerwę zaklęć, odporność, ignorowanie spotkań, egzorcyzm, przerzut, wybór łupów i inne reakcje. Warunki pól i część zdolności są tłumaczone w metodzie bazowej. `compile_trial` projektuje wyniki tabeli na przedziały sukcesu. | Zabezpieczyć działające konwersje i przenieść inicjalizację postaci oraz egzekwowanie wspólnych zasad do ścieżki bez GUI. Zachować warunki, momenty, kolejność i zależności startowe z danych. |
+| Talie i reguły startu | `match_data` ustawia startowego gracza, Życie 4, Złoto 1, walkę między graczami, limit zaklęć oraz talie. „Nowa gra” tasuje Zdarzenia i Zaklęcia, recykling włącza dla Zaklęć, a wyposażenie zbiera z usług pól i zdolności startowych. Do `MatchSetup.Players` trafiają początkowo dwie pierwsze postacie, podczas gdy konfiguracja korzysta z ośmiu w `CharacterPool`. | Zasady tur, zasobów i talii przypisać rdzeniowi i inicjalizacji, z wykorzystaniem `MatchDecks`. Pula i kopie wynikają z opublikowanych danych i zasad. Konfiguracja graczy przekazuje docelowy skład. |
+| Założenia techniczne | Pula 26 i rozszerzenie do 40 są ręcznym wyborem. `stage5_base` dokłada cel postępu i Studnię jako pole zakończenia, warianty pozycji i wyposażenia, stały ruch na Moście oraz początkowe karty i odwrócony stos Zaklęć. `dolny_krag` dziedziczy format celu z `progressGoal=1`, ale nie ma `isFinish`. | Zachować cele, warianty i ustawiane rzuty dla testów. Produkcyjna partia ma opierać się na katalogu i wspólnych regułach. Finał należy do rozbudowy. |
+
+Kompilatory obsługują określone kombinacje i potrafią zawęzić albo pominąć fragment poprawnego przypisania. Przykłady to obsługa głównie warunków natury w `field_action`, wybranych warunków `all` w zdolnościach postaci, zwężenie zagnieżdżonego wyboru Arondighta do listy premii oraz przyjęcie dla Hełmu tabeli sukcesów odczytanej z gałęzi bez zachowania całego zdarzenia. `compile_roll_table` przyjmuje określone parametry i ograniczenia. Walidacja banku sama nie dowodzi równoważności. Przed wycofaniem generatorów warto zabezpieczyć szczególnie zagnieżdżone wybory, warunki, reakcje i gałęzie zależne od dostępności, razem z diagnostyką niewykonywalnych kombinacji. [Inwentaryzacja zależności](NARZEDZIA.md#dolny-krąg-i-zależności-pól)
+
+### Mapa punktów wejścia silnika 5A.1
+
+Stan sprzed wycofania prototypu. [Stan po 5A.2](#silnik-i-konfiguracja-po-5a2)
+
+- `project.godot` ładuje `scenes/bootstrap.tscn` i autoload `DisplaySettings`. `Bootstrap.OpenNewGame` wczytuje na stałe `res://assets/scenarios/dolny_krag.json`, konstruuje próbny `LocalMatch` do walidacji i otwiera szkic składu. `Bootstrap.NewGame` tworzy programowo miejsca, wybór i podgląd postaci. „Rozpocznij grę” podstawia wybranych graczy i wywołuje `Render`. `--local-match` wchodzi przez `LoadScenario` i może od razu uruchomić oba scenariusze albo dowolny zgodny plik JSON. `ReadScenario` używa JSON z odrzucaniem nieznanych pól. Zwykłe pliki `cards.json`, `boards.json` i `mechanic_assignments.json` nie są wejściem tego kodu.
+- `Gameplay/MatchSetup.cs` opisuje `BoardSpace`, `BoardLink`, `LocalPlayer`, `CardSetup`, `DeckSetup` i warianty `MatchEffect`. `MatchRules` waliduje i zamraża reguły oraz liczy statystyki, wymagania i limity. `MatchDecks` obsługuje dostępne karty, odłożenia, powrót i recykling. `LocalMatch` waliduje i przechowuje stan, wystawia fazę, graczy, cele ruchu, dostępną rękę, spotkania i wybory oraz wykonuje intencje od `AcceptTurn` po `EndTurn`. `LocalMatch.CharacterRules` rozpatruje zdolności i reakcje. Kod w `Gameplay/` jest używany bez Godota przez projekt .NET.
+- Rzut ruchu przekazuje `Bootstrap.CreateMatch`, a niestandardowe kości i talie domyślnie korzystają z `Random.Shared`. Testy podstawiają kontrolowane wyniki i ziarna. Losowość nie zmienia zadeklarowanej kolejności talii, gdy jej dane wyłączają tasowanie.
+- `Bootstrap.Render` buduje stary HUD, panel tury i wynik. `ShowTurnAction` oraz `ShowHand` przekładają fazy, dostępne decyzje i indeksy wyboru na kontrolki i wywołania `LocalMatch`. `MatchBoard` rysuje planszę, cel, dostępne ruchy i pozycje graczy z `MatchSetup` i stanu silnika. Przy usuwaniu widoku trzeba zabezpieczyć wywołania i odczyty stanu w próbach bez GUI, szczególnie wybory z kolejką reakcji, widoczność rąk i rewanż. Geometrię oraz pochodzenie grafik przejmuje katalog. [Wyświetlanie i regresje interfejsu](OPRAWA.md#audyt-interfejsu-5a1)
+
+### Silnik i konfiguracja po 5A.2
+
+- [MatchSetupJson](../game/scripts/Gameplay/MatchSetupJson.cs) odczytuje ten sam format dla Godota i prób .NET. Odrzuca nieznane właściwości, a typ zagnieżdżonej akcji może występować w dowolnym miejscu obiektu JSON.
+- [NewGameDraft](../game/scripts/Gameplay/NewGameDraft.cs) odpowiada za przydział postaci, kolejność, dostępność miejsc i gotowość składu. Próby inicjalizacji przekazują jego wynik jako `MatchSetup.Players`. Silnik udostępnia fazę, ruchy, decyzje, reakcje, widoczną rękę i wynik przez `LocalMatch`. Ponowna inicjalizacja z tego samego opisu tworzy odrębny stan.
+- W chwili zamknięcia 5A.2 generatory dostarczały dane dla prób silnika i konfiguracji postaci. W 5A.3 odczyt zastąpiła zatwierdzona paczka. [Weryfikacja danych generatorów](NARZEDZIA.md#konwersje-zabezpieczone-w-5a2)
+
+### Inicjalizacja z katalogu po 5A.3
+
+`LocalMatchCatalog.Read` odczytuje migawkę wykonawczą z numerem formatu, wersją, rewizją i listą problemów. Ta sama pula zasila wybór postaci i `CreateMatch`. Metoda przyjmuje od dwóch do sześciu unikatowych ID w kolejności miejsc, sprawdza dostępność i tworzy `LocalMatch`. Dane, pozycje, ręce i talie są odrębne dla każdej inicjalizacji. Pierwszy gracz, tasowanie i rzuty korzystają z losowości procesu. Próby mogą przekazać źródło losowości i wyniki kości. [Wejście silnika](../game/scripts/Gameplay/LocalMatchCatalog.cs) · [Próby integracyjne](../tests/LocalMatchChecks/CatalogChecks.cs)
+
+```csharp
+var catalog = LocalMatchCatalog.Read(File.ReadAllText(path));
+var match = catalog.CreateMatch(catalog.CharacterIds.Take(2).ToArray());
+match.AcceptTurn();
+match.RollForMovement();
+```
+
+Zwykły ruch podąża tyle kroków w wybranym kierunku, ile wskazuje kość. Trasy z wynikiem kości jako warunkiem wyznaczają jeden krok, także przez krawędź planszy. W tym trybie rzut 5 pozwala zbadać obecne pole, a 6 wybrać dostępny kierunek. Ruch, przeniesienia i przepędzenie wymagają dostępnego celu. Pula pól wynika z eksportu. Wybory, odmowa, tabele rzutów i warunki natury są wykonywane także w zagnieżdżeniach. Dobierając zaklęcie z Chochlikiem, gracz może dobrać zwyczajnie albo użyć zdolności wyboru. [Format tras](ZASOBY.md#plansze-i-definicje-pól)
+
+Eksport wskazuje niedostępność tras z Uroczyska i Karczmy, reakcji Barbarzyńcy i Kija i Sznura poza Dolnym Kręgiem oraz przypisań Czarodziejskiej Kości do pułapek i rzutów przy dalszych polach. Przeprawa po udostępnieniu celu, niektóre kombinacje momentów i warunków i reguły dodatków wymagają dalszej obsługi. Pełny finał i zasady śmierci pozostają w rozbudowie. [Rozbieżności źródłowe](ZASADY_ZRODLOWE.md#uroczysko-i-studnia-wieczności)
+
+### API dla przyszłego ekranu partii
+
+Nawigacja po 5A zapamiętuje treść migawki i szkic. Przy podłączaniu startu użyj `LocalMatchCatalog.Read(json)`, następnie `CreateDraft()` i zachowaj instancję katalogu razem ze szkicem. Po obsadzeniu miejsc `CreateMatch(draft)` tworzy silnik z nazwami, ID postaci i kolejnością z tego szkicu. Obie metody są dostępne wewnątrz projektu gry. Bez GUI publiczne `CreateMatch(characterIds)` przyjmuje wybrane ID i używa domyślnych nazw z katalogu. Przykład powyżej korzysta z tego wejścia. `Diagnostics` podaje problemy publikacji, a odczyt i start zgłaszają odpowiednio błędny JSON lub niedostępny albo niespójny skład. [Katalog i inicjalizacja](../game/scripts/Gameplay/LocalMatchCatalog.cs) · [Konfiguracja graczy](../game/scripts/Gameplay/NewGameDraft.cs)
+
+| Zadanie widoku | Odczyt | Intencja przekazywana do silnika |
+| --- | --- | --- |
+| Tura i pozycje | `Phase`, `ActivePlayerIndex`, `Players`, `CurrentSpace`, `LastRoll` i `Winner` | `AcceptTurn()`, `RollForMovement()`, `MoveTo(id)` dla pola z `Destinations`, `EndTurn()` |
+| Pole i spotkanie | `CurrentSpace`, `EncounterPlayers`, `NextEncounter`, `OtherEncounterCards`, `CanSkipFieldFaceDown` | `ResolveSpace()`, `MeetOtherPlayer(index)`, `ResolveEncounter()`, `SkipFieldFaceDown()` |
+| Decyzje | `ChoicePrompt`, `ChoiceOptions`, `CanSkipChoice`, `SaleOptions`, `CompanionLifeOptions`, `EquipmentRecoveryOptions` | `ChooseOption(index)`, `SkipChoice()`, `SellItem(index)`, `ExchangeCompanionForLife(index)`, `RecoverEquipment(index)` |
+| Zaklęcia i ręka | `VisibleHand`, `HandCapacity`, `MustDiscard`, `CanStealSpellFrom(index)` oraz w fazie `SpellReaction` także `ReactionPlayer`, `HasAcceptedReaction`, `MayCounter` i `MayResistSpell` | `PlayHandCard(index)`, `DiscardExcessCard(index)`, `StealSpell(index)`, `AcceptSpellReaction()`, `ResolveSpellReaction(counter)`, `TryResistSpell()` |
+| Wynik operacji | `LastChallenge` zawiera m.in. statystykę, rzuty i wynik. `LastTableRoll`, `SpellDefenseRoll`, `Decks` i `AlignmentMarker(index)` uzupełniają stan. | Po każdej intencji odczytaj bieżący stan. |
+
+Metody działają synchronicznie. Aktualizuj akcje po każdej zmianie i w razie decyzji używaj zwróconego indeksu opcji. `VisibleHand` jest puste podczas przekazania tury, reakcji i po wyniku. Silnik sprawdza fazy, zajęte decyzje i poprawność przekazanych celów. [Kod tury, decyzji i reakcji](../game/scripts/Gameplay/LocalMatch.cs) · [Akcje postaci](../game/scripts/Gameplay/LocalMatch.CharacterRules.cs)
+
+`CardView` przekazuje ID, nazwę i opis, a `HandCardView` nazwę, opis i dostępność zagrania. Definicje i ścieżki grafik pozostają w `MatchSetup` wewnątrz paczki. W 5B trzeba udostępnić z tej samej migawki odczyt pełnej geometrii planszy i powiązań grafik, w tym identyfikację kart ręki i postaci graczy. Aktualne API przedstawia wyniki przez właściwości. Uporządkowany strumień operacji dla animacji i pełna lista legalnych intencji są do zaprojektowania w 5B wraz z integracją przycisku startu. [Modele danych](../game/scripts/Gameplay/MatchSetup.cs) · [Modele kart i talii](../game/scripts/Gameplay/MatchDecks.cs) · [Plan 5B](PLAN.md#5b-docelowy-ekran-rozgrywki-lokalnej)
 
 ## Fanowskie rozszerzenia
 
@@ -155,6 +239,8 @@ Rozszerzenie będzie mogło dodawać karty, postacie i plansze jako paczkę plik
 Możliwość tworzenia przez graczy własnych efektów rozważymy na końcu, po uruchomieniu podstawowego systemu modów. Najpierw sprawdzimy konkretne przypadki, których nie da się wygodnie opisać gotowymi elementami. Jedna z opcji to zapisanie kombinacji istniejących efektów pod własną nazwą i używanie jej na wielu kartach. Zakres tej funkcji pozostaje do ustalenia.
 
 ## Tryb deweloperski
+
+Poniższy zakres pozostaje planem po refaktoryzacji. W etapie 5A kontrolowane przebiegi służą testom. Sposób udostępnienia późniejszych narzędzi deweloperskich wymaga doprecyzowania z zachowaniem normalnej inicjalizacji partii. [Plan trybu deweloperskiego](PLAN.md#6-tryb-deweloperski)
 
 Po wpisaniu kodu gracz może otworzyć panel deweloperski. Panel umożliwia:
 

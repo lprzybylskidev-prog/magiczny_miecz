@@ -9,11 +9,22 @@
 
 ## Reguły gry i edytor
 
+- Rozwijaj przyrostowo jeden projekt i jeden silnik gry. Edytor i wybrana wersja katalogu SQLite są źródłem konfiguracji. Publikuj zatwierdzone wpisy, poprawne przypisania i grafiki jednym poleceniem „Eksportuj do Godota”. Gra odczytuje pochodną migawkę `match_catalog.json`. Korekty wykonuj u źródła i ponawiaj eksport. [Obieg publikacji](docs/NARZEDZIA.md#publikacja-danych-partii-5a3)
+- Zaczynaj zmianę silnika od sprawdzenia zasad, rekordów, aktualnych przypisań, banku i kodu wykonującego daną regułę. Wybierz istniejącą operację albo uzasadnij wspólny element, którego brakuje. Sprawdź zapis i ponowny odczyt w edytorze, zwykły eksport i zachowanie silnika. Uwzględnij zagnieżdżenia, dostępność celów oraz zachowanie po wycofaniu wpisu.
+- Inicjalizuj skład i partię z tej samej migawki. Weryfikuj dostępność kart, postaci, pól, połączeń i innych zależności przy publikacji oraz użyciu. Diagnostyka ma wskazywać rekord, przypisanie i skutek dla partii. Nowa partia odczytuje aktualną migawkę, rozpoczęta używa własnego stanu.
+- Produkcja losuje kolejność startu, talie i rzuty przez silnik. Kontrolowane rzuty, ziarna i ustawione pule trzymaj w odrębnych próbach. Scenariusze techniczne i dane syntetyczne należą do `tests/`. [API silnika](docs/ROZGRYWKA.md#api-dla-przyszłego-ekranu-partii)
+
 - Przy niejasnej regule albo błędzie oryginalnej gry sprawdź ustalenia społeczności Magicznego Miecza przed pytaniem do właściciela. Zapisuj pochodzenie przyjętych korekt w opracowaniu zasad.
 - Zachowania kart, postaci i pól konfiguruj w edytorze przez przypisania z banku mechanik. Silnik wykonuje wspólne operacje, a konkretne efekty, parametry, warunki, kolejność i momenty uruchomienia wynikają z danych. Rdzeń zasad, np. limit zaklęć i przebieg tury, może być częścią kodu.
 - Najpierw sprawdź, czy regułę da się złożyć z istniejących elementów. Brak uzupełniaj wielokrotnego użytku akcją, parametrem, warunkiem, wyzwalaczem, modyfikatorem lub wyborem celu. Rozszerzaj bank na podstawie rzeczywistych reguł.
 - Każdy nowy element banku używany przez grę musi działać w edytorze i silniku. Sprawdź zapis oraz wykonanie reguły i dodaj automatyczny test na danych niezależnych od oryginalnej karty. Zgłaszaj konfiguracje, których silnik jeszcze nie wykonuje.
 - Autor moda ma móc zmienić i przypisać dostępną regułę oraz składać własne karty i dodatki bez pisania kodu. Zakaz wiązania zachowania z nazwą lub identyfikatorem konkretnej karty, postaci i pola obowiązuje też w generatorach i prototypach. Odstępstwa od zasad podstawowych konfiguruj w danych.
+
+## Interfejs Godota
+
+- Zaczynaj ekran od istniejących scen, [wariantów Theme](docs/OPRAWA.md#theme-i-responsywność) i [katalogu komponentów](docs/OPRAWA.md#katalog-komponentów). Definiuj układ w edytowalnych scenach. Do dynamicznej zawartości instancjonuj wspólne komponenty. Wspólne style rozwijaj w Theme, a nowe komponenty dopisuj do katalogu.
+- Bootstrap uruchamia aplikację, a nawigacja przełącza sceny, zwalnia zamknięte widoki i przywraca fokus. Kontrolki wyświetlają dane i zgłaszają intencje. Skład, stan i reguły należą do niezależnych modeli. Zmiany wyświetlania obsługuje wspólna usługa.
+- Buduj układ na kontenerach i testuj przewijanie oraz dostępność akcji w małym oknie, w różnych proporcjach, przy obsługiwanych skalach i długich nazwach. Sprawdź klawiaturę, fokus, powroty i blokadę interakcji pod modalem. Otwórz zmienione sceny w edytorze, uruchom próby funkcjonalne i obejrzyj grę lub zrzuty z istotnych rozmiarów. [Próby interfejsu](docs/OPRAWA.md#weryfikacja)
 
 ## Środowisko i lokalne narzędzia
 

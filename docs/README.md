@@ -2,7 +2,8 @@
 
 | Plik | Zawartość |
 | --- | --- |
-| [Plan prac](PLAN.md) | Kolejność etapów, zadania do odhaczenia i sprawdzenia końcowe. |
+| [Odbiór refaktoryzacji 5A](ODBIOR_5A.md) | Zakres, wyniki prób, platformy, inwentarz plików i przekazanie do 5B. |
+| [Plan prac](PLAN.md) | Kolejność etapów, checklista refaktoryzacji gry lokalnej i sprawdzenia końcowe. |
 | [Środowisko pracy i lokalne AI](SRODOWISKO.md) | Godot, devcontainer, usługi lokalne i skille. |
 | [Zasoby i dane gry](ZASOBY.md) | Audyt, formaty grafik, rekordy JSON oraz definicje plansz i pól. |
 | [Narzędzia do pracy nad grą](NARZEDZIA.md) | Pakiet Pythona oraz lokalna przeglądarka i edytor katalogu. |
@@ -13,3 +14,5 @@
 | [Dziennik prac](DZIENNIK.md) | Wykonane zadania, wyniki sprawdzeń, blokady i kolejne kroki. |
 
 Bieżący stan projektu wynika z planu i dokumentów tematycznych. Rejestr decyzji zachowuje kontekst wcześniejszych koncepcji, a dziennik dokumentuje wykonanie prac. [Zasady aktualizacji dokumentacji](../AGENTS.md)
+
+Wybór postaci i silnik korzystają ze [standardowego eksportu](NARZEDZIA.md#publikacja-danych-partii-5a3). Zamknięto [odbiór refaktoryzacji](ODBIOR_5A.md). Kolejny etap to [docelowy ekran rozgrywki lokalnej](PLAN.md#5b-docelowy-ekran-rozgrywki-lokalnej).

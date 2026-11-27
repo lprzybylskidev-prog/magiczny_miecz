@@ -19,6 +19,11 @@ public sealed partial class LocalMatch
         if (spellDeck is not null && (!_decks.TryGetValue(spellDeck, out _spellDeck) || !_spellDeck.IsPrivate))
             throw new ArgumentException("Starting spell and reserve rules require a private spell deck.");
 
+        if (_spellDeck is { } initialSpells && _playerDefinitions.Select((player, index) =>
+                (long)Math.Min(Math.Max(player.StartingSpells, player.SpellReserve),
+                    _rules.HandCapacity(_players[index].Stats) ?? int.MaxValue)).Sum() > initialSpells.Status.Remaining)
+            throw new ArgumentException("Talia zaklęć nie wystarcza na zapas początkowy wybranych postaci.");
+
         for (var index = 0; index < _playerDefinitions.Length; index++)
         {
             var player = _playerDefinitions[index];
@@ -84,6 +89,34 @@ public sealed partial class LocalMatch
         var previousCount = cards.Count;
         _decks[draw.Deck].DrawInto(cards, draw.Slots - previousCount, revealed);
         _drawnThisEncounter.UnionWith(cards.Skip(previousCount));
+    }
+
+    private bool ResolveAutomaticVictories()
+    {
+        var opponents = ActivePlayer.Inventory.SelectMany(item =>
+            _cards[item.Id].AutomaticVictories ?? Array.Empty<string>()).ToHashSet(StringComparer.Ordinal);
+        if (opponents.Count == 0)
+            return false;
+
+        var order = _encounter.Peek().Card.ResolutionOrder;
+        var defeated = _encounter.TakeWhile(drawn => drawn.Card.ResolutionOrder == order)
+            .Where(drawn => drawn.Card.RemainUnlessWon && (opponents.Contains(drawn.Card.Id) ||
+                drawn.Card.EncounterKind is { } kind && opponents.Contains(kind))).ToArray();
+        if (defeated.Length == 0)
+            return false;
+
+        var remaining = _encounter.Where(drawn => !defeated.Contains(drawn)).ToArray();
+        _encounter.Clear();
+        foreach (var drawn in remaining)
+            _encounter.Enqueue(drawn);
+        foreach (var drawn in defeated)
+        {
+            _fieldCards[CurrentSpace.Id].Remove(drawn);
+            drawn.Deck?.Discard(drawn.Card);
+        }
+        if (_encounter.Count == 0)
+            CompleteEncounter();
+        return true;
     }
 
     private bool OfferEncounterAbility(DrawnCard drawn)
@@ -218,7 +251,7 @@ public sealed partial class LocalMatch
 
     private IEnumerable<BoardSpace> RelocationDestinations(string destination) => _spaces.Values
         .Where(space => space.Id != CurrentSpace.Id && !_relocationTrail.Contains(space.Id) &&
-            (destination == "same_ring" ? space.Area == CurrentSpace.Area : space.Id == destination));
+            (destination == "same_ring" ? space.Board == CurrentSpace.Board && space.Area == CurrentSpace.Area : space.Id == destination));
 
     private bool CanUseFieldSpell(CardSetup card) =>
         (Phase == TurnPhase.Roll && !HasMoved && card.SpellTriggers?.Contains("turn_start") == true ||

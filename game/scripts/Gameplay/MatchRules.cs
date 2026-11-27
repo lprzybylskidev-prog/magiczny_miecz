@@ -175,11 +175,13 @@ internal sealed class MatchRules
             case RollTableEffect table:
                 if (table.Count is < 1 or > 100 || table.Sides is < 2 or > 1000 ||
                     table.Ranges is not { Count: > 0 } ||
-                    table.Ranges.Any(range => range is null || range.Minimum < table.Count ||
-                        range.Maximum > table.Count * table.Sides ||
+                    table.Ranges.Any(range => range is null ||
+                        (table.AdjustmentStat is null && (range.Minimum < table.Count || range.Maximum > table.Count * table.Sides)) ||
                         range.Minimum > range.Maximum || range.Effects is null))
                     throw new ArgumentException("A roll table needs valid dice and reachable ranges.");
 
+                if (table.AdjustmentStat is { } adjustmentStat)
+                    RequireStat(adjustmentStat);
                 var ranges = table.Ranges.OrderBy(range => range.Minimum).ToArray();
                 for (var index = 1; index < ranges.Length; index++)
                 {
@@ -253,7 +255,7 @@ internal sealed class MatchRules
                 RequireStat("gold");
                 return shop;
             default:
-                throw new ArgumentException("The scenario contains an unsupported effect.");
+                throw new ArgumentException("The match contains an unsupported effect.");
         }
     }
 

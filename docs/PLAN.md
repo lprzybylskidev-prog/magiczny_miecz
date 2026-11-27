@@ -5,6 +5,8 @@
 - [x] 3. [Plansze i definicje pól](#3-plansze-i-definicje-pól)
 - [x] 4. [Katalog mechanik i zasad](#4-katalog-mechanik-i-zasad)
 - [x] 5. [Pierwsza grywalna partia lokalna](#5-pierwsza-grywalna-partia-lokalna)
+- [x] 5A. [Refaktoryzacja architektury gry lokalnej](#5a-refaktoryzacja-architektury-gry-lokalnej)
+- [ ] 5B. [Docelowy ekran rozgrywki lokalnej](#5b-docelowy-ekran-rozgrywki-lokalnej)
 - [ ] 6. [Tryb deweloperski](#6-tryb-deweloperski)
 - [ ] 7. [Zapis i wznawianie partii](#7-zapis-i-wznawianie-partii)
 - [ ] 8. [Rozbudowa zawartości i mechanik](#8-rozbudowa-zawartości-i-mechanik)
@@ -14,7 +16,7 @@
 - [ ] 12. [Gra przez internet](#12-gra-przez-internet)
 - [ ] 13. [Integracja ze Steamem](#13-integracja-ze-steamem)
 
-Sprawdzono środowisko pracy, katalogi kart i plansz, bank mechanik oraz pierwszą grywalną partię lokalną. Kolejny etap obejmuje tryb deweloperski. Odhaczamy zadania po sprawdzeniu wyniku. [Spis dokumentacji](README.md) prowadzi do obowiązujących ustaleń, rejestru decyzji i dziennika prac.
+Sprawdzono środowisko pracy, katalogi kart i plansz, bank mechanik oraz prototyp partii lokalnej. Właściciel zaakceptował etap 5A po sprawdzeniu pełnego ekranu. Docelowy widok partii ma własny etap 5B. Odhaczamy zadania po sprawdzeniu wyniku. [Spis dokumentacji](README.md) prowadzi do ustaleń, rejestru decyzji i dziennika prac.
 
 ## 1. Środowisko pracy
 
@@ -186,7 +188,7 @@ Bank obejmuje 71 definicji, 1661 przypisań na 647 kartach oraz 744 na 166 polac
 - [x] Udostępnić pierwszą partię bezpośrednio w menu gry. Sprawdzić planszę, pozycje graczy, pole celu, wskazania legalnego ruchu i awers odkrytej karty.
 - [x] Przejść pełną partię w oknie Godota przez zwykłe akcje z menu do wyniku. Sprawdzić także rozpoczęcie rewanżu.
 
-Dwie osoby mogły przejść wariant techniczny Dolnego Kręgu do wyniku przy Studni Wieczności. Etap 5 trwa dalej. Etap 6 czeka na dopracowanie gry lokalnej.
+Dwie osoby mogły przejść wariant techniczny Dolnego Kręgu do wyniku przy Studni Wieczności. Poniższe wyniki dokumentują dotychczasową ścieżkę lokalną. Jej dalsze zadania przeniesiono do etapów 5A i 5B.
 
 - [x] Zastąpić wybór wariantów przyciskiem „Nowa gra”. W Godocie sprawdzić ekran ustawień dwóch graczy ludzkich, zmianę postaci, podgląd kart, danych startowych i przejście do partii.
 - [x] Rozpoczynać partię na polach MGR i ograniczyć wszystkie drogi do Dolnego Kręgu. Sprawdzić obie kolejności postaci, legalne kierunki i brak celu testowego przy Studni Wieczności.
@@ -195,8 +197,6 @@ Dwie osoby mogły przejść wariant techniczny Dolnego Kręgu do wyniku przy Stu
 - [x] Przygotować listę miejsc dla 2–6 graczy i osobny wybór postaci. W Godocie sprawdzić dodawanie, usuwanie, anulowanie, zachowanie wyborów i blokadę startu przy pustym miejscu.
 - [x] Dodać sześć postaci z kart podstawki i przypisaniami z Banku Mechanik. Sprawdzić pola MGR, statystyki, efekty startowe i wykonanie zdolności. Zdolności zależne od pól i rodzaju walki sprawdzić także na danych syntetycznych. [Pula postaci](ROZGRYWKA.md#postacie-dostępne-w-nowej-grze)
 - [x] Sprawdzić pełną kolejkę sześciu graczy, wybór celu na wspólnym polu, rozliczenie starcia i kolejność reakcji na zaklęcie.
-- [ ] W późniejszym terminie podłączyć „Nową grę” bezpośrednio do zatwierdzonego katalogu. Sprawdzić Dolny Krąg, wybór postaci, budowę talii i dostępność nowej zatwierdzonej karty po zwykłym eksporcie.
-- [ ] Po sprawdzeniu ekranu ustawień, postaci i zasad pól przejść do widoku mapy.
 
 ### Ustawienia wyświetlania
 
@@ -206,9 +206,115 @@ Dwie osoby mogły przejść wariant techniczny Dolnego Kręgu do wyniku przy Stu
 - [x] Sprawdzić układ w 13 rozmiarach i obejrzeć zrzuty sześciu proporcji. Sprawdzić planszę, podgląd karty i dostępność dialogów. Zapisać [wyniki i ograniczenia](OPRAWA.md#ustawienia-wyświetlania).
 - [x] Zastąpić formularz w oknie sceną „Opcje” z górnymi zakładkami. Sprawdzić otwarcie z menu i partii, wypełnienie widoku, powrót do tury i potwierdzenie zmian.
 - [x] Umieścić „Opcje” i „Wyjdź z gry” na liście akcji menu głównego. Sprawdzić zamknięcie procesu z zapisem bieżącego rozmiaru okna.
-- [ ] Sprawdzić eksport i działanie okna na Windowsie. Potwierdzić VSync na sterowniku z obsługą przełączania i przejścia między fizycznymi monitorami o różnych DPI.
+- [x] Sprawdzić kompilację i eksport Windows x86-64. Odczytać PCK i potwierdzić format pliku wykonywalnego oraz obecność bibliotek. [Wyniki odbioru](ODBIOR_5A.md#próby-odbioru)
+- [ ] Uruchomić wyeksportowane wydanie na Windowsie i sprawdzić działanie okna. Potwierdzić VSync na sterowniku z obsługą przełączania i przejścia między fizycznymi monitorami o różnych DPI.
+
+## 5A. Refaktoryzacja architektury gry lokalnej
+
+Zakres kończy się działającym menu i silnikiem uruchamianym z zatwierdzonego katalogu bez GUI. Produkcyjny obieg obejmuje istniejący edytor, standardowy eksport, silnik i warstwę prezentacji. Docelowy ekran partii, plansza, HUD i jego tymczasowy zamiennik są poza zakresem. „Rozpocznij grę” pozostaje nieaktywne przy każdej konfiguracji. Na później pozostają oprawa fantasy, animacje, efekty i audio, AI, pełne zapisy, zarządzanie modami, nowe karty i postacie, kolejne kręgi oraz finał. [Uzgodnienie zakresu](DECYZJE.md#27-listopada-2026--refaktoryzacja-przed-dalszym-rozwojem-gry)
+
+Pracę dzielimy na poniższe pakiety. Przy wznowieniu bierzemy pierwszy otwarty pakiet z gotowymi zależnościami. Po każdym istotnym kroku zapisujemy w dzienniku sprawdzony wynik, polecenie lub dowód, blokady i najbliższe zadanie. Decyzje architektoniczne zapisujemy po uzgodnieniu. Zmiany kolejności lub zakresu zgłaszamy do uzgodnienia.
+
+### 5A.1. Audyt i zabezpieczenie punktu odniesienia
+
+- [x] Spisać zakres, kolejność i warunki odbioru z załącznika. Powiązać checklistę z dokumentami tematycznymi, decyzją i dziennikiem.
+- [x] Przeczytać instrukcje projektu, dokumentację, dziennik i skille środowiska oraz Godota. Sporządzić mapę faktycznych punktów wejścia, zależności i testów. Przejrzeć `Bootstrap*`, `MatchBoard`, `options.tscn`, `UI/OptionsScreen`, `Display/`, `Gameplay/`, testy .NET, próby Godota oraz dostępne testy edytora, katalogu, eksportu i banku.
+- [x] Prześledzić obieg od SQLite i edytorów kart, postaci, pól, geometrii, tras, mechanik i warunków po walidator i standardowy eksport. Sprawdzić `tools/catalog_versions.py`, `catalog.py`, `card_catalog.py`, `card_fields.py`, `board_catalog.py`, `mechanic_catalog.py`, `card_viewer.py` i `card_view/`, w tym `board_edit.js` oraz `mechanics.js`, lub ich aktualne odpowiedniki.
+- [x] Odczytać wybraną wersję lokalnego SQLite i porównać ją z katalogiem początkowym, zwykłym eksportem i danymi scenariuszy. Ustalić przyczynę pustego eksportu plansz. Dla 14 pól, tras, reguł, ośmiu dotychczasowych postaci, kart, wyposażenia i grafik przypisać źródło, status, użycie i brakujący krok. Odróżnić wpisy gry od rekordów wyłącznie graficznych. Zapisać wymagane zatwierdzenia lub korekty do rozstrzygnięcia. Sprawdzenia zapisu i eksportu wykonywać na osobnej bazie i w osobnym celu eksportu. [Punkt odniesienia](NARZEDZIA.md#eksport-w-refaktoryzacji)
+- [x] Prześledzić `LowerRingScenario` → `LocalTestScenario`, `local_game.py`, `local_test.py`, `local_characters.py`, obie listy `tools/data/local_*_cards.json` i oba JSON-y z `game/assets/scenarios/`. Rozpoznać konwersję przypisań, postaci, kart, pól, tras i talii oraz założenia demonstracyjne. Ustalić, które elementy przejmą silnik, istniejący eksport lub testy.
+- [x] Zapisać bazowe wyniki testów silnika, narzędzi, menu i wyświetlania. Ustalić, które próby wymagają dostosowania po usunięciu starego ekranu. Udokumentować faktycznie uruchomione polecenia oraz rozbieżności.
+  - [x] Zabezpieczyć odczyt wersji SQLite i sumy paczki, porównać rekordy po identyfikatorach i grafiki po sumach treści. Sprawdzić publikację z odrębnej kopii oraz zachowanie paczki po odmowie publikacji.
+  - [x] Powtórzyć próby .NET, start Godota, konfigurację graczy, opcje i próbę eksportu z edytora. Zapisać logi i opisać zależności prób od starego ekranu.
+
+Wyniki audytu opisano w [narzędziach](NARZEDZIA.md#punkt-odniesienia-5a1), [rozgrywce](ROZGRYWKA.md#audyt-generatorów-5a1), [oprawie](OPRAWA.md#audyt-interfejsu-5a1) i [dzienniku](DZIENNIK.md#27-listopada-2026--audyt-i-punkt-odniesienia-5a1).
+
+### 5A.2. Zabezpieczenie logiki i usunięcie starego ekranu
+
+- [x] Wydzielić użyteczną logikę ze starego widoku i zabezpieczyć konwersje oraz dane znalezione w generatorach. Zachować użyteczne modele `LocalMatch`, `MatchSetup`, `BoardSpace`, `BoardLink`, `CardSetup`, `DeckSetup` i `MatchDecks`, jeśli odpowiadają nowej ścieżce. Pokryć przenoszone zachowania próbami przed usunięciem ich dotychczasowego źródła.
+  - [x] Wydzielić odczyt JSON i szkic składu z Bootstrap. Uruchomić próby odczytu, konfiguracji graczy, reakcji, widoczności rąk, ruchu, wyniku i ponownej inicjalizacji przed wycofaniem widoku.
+  - [x] Odtworzyć oba scenariusze poza paczką gry na kopii katalogu. Porównać dane i grafiki oraz sprawdzić wykonanie konwersji w testach .NET.
+- [x] Wycofać widok planszy, HUD, panel partii i wyniku, programowe kontrolki, kod renderowania i odnośniki nawigacji do partii. Zachować reguły, dane, grafiki oraz geometrię. Sprawdzić start aplikacji, brak wejścia na usunięty ekran i blokadę „Rozpocznij grę” także przy poprawnej konfiguracji. Komunikat o pracach nad ekranem jest opcjonalny.
+  - [x] Uruchomić Godota w trybie headless oraz na X11. Sprawdzić menu, blokadę przy pustym i pełnym składzie, dawny argument CLI, opcje, fokus, 13 rozmiarów, ponowny odczyt ustawień i wyjście z zapisem rozmiaru okna.
+
+Wyniki prób zapisano w [dzienniku](DZIENNIK.md#27-listopada-2026--wycofanie-ekranu-partii-5a2). Wejście przez `--local-match` usunięto razem z ekranem partii.
+
+### 5A.3. Katalog, silnik i inicjalizacja bez scenariusza
+
+- [x] Włączyć konwersję do standardowej publikacji i wczytywać jedną migawkę danych wykonawczych. Sprawdzić eksport dwóch rewizji, wycofanie wpisu oraz przywrócenie paczki przy awarii.
+- [x] Odtworzyć regresje z plików w `tests/` i przeprowadzić rozgrywkę na zatwierdzonym eksporcie. Sprawdzić też trasę o niezależnych ID, brak celu, zmianę z edytora i uruchomienie menu w Godocie.
+
+- [x] Usunąć scenariusze ze ścieżki normalnej gry, w tym pozostałe stałe ścieżki, metody startu i wejścia demonstracyjne. Przenieść potrzebne dane i generowanie techniczne do `tests/`. Wycofać stare pliki z paczki gry i produkcyjne listy oraz generatory po zabezpieczeniu użytecznej logiki i potwierdzeniu pochodzenia danych w 5A.1–5A.2. Usunąć nieaktualne instrukcje i sprawdzić odwołania oraz paczkę zasobów.
+- [x] Ustalić na podstawie audytu miejsce adaptacji danych (standardowy eksport, odczyt w grze lub istniejące warstwy obu). Zachować jeden obieg publikacji, filtrowanie, walidację zagnieżdżonych akcji, zasoby powiązane, usuwanie wycofanych wpisów i bezpieczną podmianę plików. Sprawdzić regresje eksportu, w tym eksport po cofnięciu zatwierdzenia i zachowanie poprzedniej paczki w razie błędu. [Kontrakt narzędzi](NARZEDZIA.md#eksport-w-refaktoryzacji)
+- [x] Wykonać wymagane konfiguracje istniejącego banku, zachowując reguły kart, postaci, pól, tur, walki i kolejność rozpatrywania. Sprawdzić akcje, warunki, reakcje, opcjonalność, wybory i zagnieżdżenia na danych eksportowanych oraz syntetycznych. Wskazać nieobsługiwane kombinacje z identyfikatorem rekordu i przypisania. [Kontrakt silnika](ROZGRYWKA.md#założenia-silnika-po-refaktoryzacji)
+- [x] Wczytać obszary, zatwierdzone pola i trasy standardowego eksportu. Sprawdzić 14 pól Dolnego Kręgu i ich reguły, kierunki, połączenia jedno- i dwukierunkowe, warunkowe i szczególne trasy w zakresie wymaganym przez dane. Sprawdzić legalne ruchy oraz odrzucenie błędnych decyzji. Wymusić dostępność pól przy każdym sposobie zmiany pozycji, w tym przeniesieniu i dodatkowym ruchu. Sprawdzić działanie na niezależnych identyfikatorach.
+- [x] Przygotować postacie, dane początkowe, talie i zasoby na podstawie katalogu i zasad. Sprawdzić MGR, statystyki, naturę, wyposażenie, kopie, zasady dobierania, tasowania, odkładania i ponownego użycia oraz brak grafik pomocniczych w taliach. Opisać braki danych zamiast odtwarzać demonstracyjne pule.
+- [x] Uruchomić `LocalMatch` z zatwierdzonej paczki i zwalidowanej konfiguracji graczy bez zależności od GUI. Korzystać z tego samego źródła dostępności w konfiguracji i inicjalizacji. Sprawdzić diagnostykę niespójnej paczki, niedostępnych zależności, braku zawartości, nieobsługiwanych przypisań i błędnej konfiguracji. Zmiana eksportu ma być widoczna dla nowej partii, z zachowaniem spójnych danych już trwającej.
+- [x] Sprawdzić produkcyjne źródło losowości bez demonstracyjnych ziaren, narzuconych rzutów i kolejności kart. Zachować mechaniki wpływające na losowanie i wstrzykiwanie kontrolowanej losowości w testach.
+- [x] W teście integracyjnym utworzyć rzeczywistą partię i wykonać kolejne legalne tury, rzuty, ruchy, badanie pól, dobieranie, walkę i inne obsługiwane interakcje. Pełne zwycięstwo zależy od dostępności zasad finału. Na kopii bazy dodać lub zmienić wpis korzystający z obsługiwanej mechaniki, zatwierdzić go i sprawdzić jego wpływ na następną partię po zwykłym eksporcie, bez zmiany kodu ani generowania scenariusza.
+
+Opublikowano wersję 1, rewizję 15. Próby potwierdziły zachowanie 14 pól, ruch, kilka tur, dobieranie i walkę na nowej paczce. Zatwierdzona pula zawiera dwie postacie. Stany pozostałych reguł i zależności zapisano w [diagnostyce publikacji](NARZEDZIA.md#publikacja-danych-partii-5a3) i [opisie silnika](ROZGRYWKA.md#inicjalizacja-z-katalogu-po-5a3). [Wyniki 5A.3](DZIENNIK.md#27-listopada-2026--inicjalizacja-partii-z-katalogu-5a3)
+
+### 5A.4. Sceny, konfiguracja graczy i nawigacja
+
+- [x] Wdrożyć osobne sceny ekranów i komponentów. W próbie Godota sprawdzić wielokrotne przejścia, zwolnienie zamkniętych scen oraz fokus po powrocie i zamknięciu modala.
+- [x] Rozszerzyć model składu i próbę .NET o stabilne ID, walidację Unicode, losowanie, pojemność oraz przekazanie nazw do silnika. W Godocie sprawdzić te operacje z zatwierdzoną paczką i na izolowanej puli testowej.
+- [x] Zebrać wyniki kompilacji, importu, testów menu i wyświetlania oraz zrzuty ekranów. Zapisać osobno wyniki prób monitorów i ograniczenia środowiska.
+
+- [x] Wydzielić menu główne, konfigurację nowej gry i wybór postaci do edytowalnych scen `.tscn`. Dostosować istniejące `options.tscn`. Ograniczyć Bootstrap do uruchamiania aplikacji. Sprawdzić ścieżki przejść, powrót i fokus, zachowanie konfiguracji, zwalnianie scen i jednokrotne wywołanie sygnałów po wielokrotnym otwarciu. Zachować „Wyjdź z gry” i zapis rozmiaru okna.
+- [x] Utworzyć wspólny Theme i sceny kafelka gracza, podglądu karty oraz modala z wykorzystaniem obecnego mechanizmu potwierdzenia wyświetlania. Przyjąć prostą stylistykę. Sprawdzić użycie Theme, warianty i stany kontrolek, proporcje kart, brak grafiki, nawigację klawiaturą i blokowanie interakcji pod modalem. [Wymagania interfejsu](OPRAWA.md#interfejs-po-refaktoryzacji)
+- [x] Przenieść konfigurację poza kontrolki. Sprawdzić 2–6 miejsc, stabilne identyfikatory po edycji i usunięciu sąsiada, wolne nazwy domyślne, ręczne nazwy do 24 znaków, odrzucanie pustych i powtórzeń, obcięcie skrajnych spacji, przekazanie nazw do silnika i oznaczenie zajętych postaci.
+- [x] Ustalić porównanie nazw Unicode, limit 24 znaków i zachowanie składu po powrocie do menu. Udokumentować interfejs i sposób przekazania składu do silnika. [Decyzja](DECYZJE.md#27-listopada-2026--nazwy-i-zachowanie-konfiguracji-5a4) · [Sceny](OPRAWA.md#sceny-i-nawigacja) · [Silnik](ROZGRYWKA.md#nowa-gra-w-dolnym-kręgu)
+- [x] Dodać losowanie na kafelku i w wyborze postaci. Przetestować ręczny wybór, ponowne losowanie, pomijanie zajętych postaci, pomijanie obecnej przy dostępnych alternatywach, brak dostępnych wyników, zatwierdzenie ze zwolnieniem poprzedniej postaci i anulowanie z przywróceniem zatwierdzonego wyboru.
+- [x] Sprawdzić funkcjonalnie i wizualnie wszystkie ekrany oraz modal przy minimalnym oknie, różnych proporcjach, wszystkich skalach, długich nazwach, dynamicznych 2–6 miejscach i klawiaturze. Sprawdzić tryby okna, monitory i rozmiary, Alt+Enter, VSync, limit FPS, zapis, przywrócenie, potwierdzenie i automatyczne cofnięcie ustawień. Wykorzystać Godot MCP, gdy dostępny. [Dotychczasowe próby](OPRAWA.md#weryfikacja)
+
+Próby Godota i .NET przeszły na zatwierdzonej paczce i osobnej puli sześciu postaci. Sprawdzono X11, dwa wirtualne monitory i natywny Wayland. Włączenie VSync na obsługiwanym sterowniku, fizyczne monitory o różnych DPI i Windows pozostają w sprawdzeniach platformowych. [Wyniki 5A.4](DZIENNIK.md#27-listopada-2026--sceny-i-konfiguracja-graczy-5a4)
+
+### 5A.5. Odbiór, dokumentacja i przekazanie
+
+- [x] Powtórzyć regresje z tej samej rewizji paczki, porównać świeży eksport SQLite z plikami gry i sprawdzić zapis oraz publikację w Chromium na kopii.
+- [x] Powtórzyć próby Godota na odizolowanych profilach, otworzyć sceny w edytorze i zapisać dowody w `.cache/checks/5a5/`. Rozdzielić kompilację zarządzaną, paczkę, eksport aplikacji i start na każdej platformie.
+- [x] Zweryfikować instrukcje i odnośniki. Do raportu odbioru dołączyć inwentarz zmian względem punktu odniesienia i wskazać zależności 5B.
+
+- [x] Uaktualnić dokumenty rozgrywki, oprawy, narzędzi i zasobów wraz z instrukcjami uruchamiania. Udokumentować faktyczne API inicjalizacji i silnika oraz katalog komponentów UI wskazany w `AGENTS.md`. [Zakres API](ROZGRYWKA.md#api-dla-przyszłego-ekranu-partii) · [Katalog komponentów](OPRAWA.md#katalog-komponentów)
+- [x] Utrwalić standardy kolejnych etapów w `AGENTS.md`, zachowując pozostałe instrukcje. Objąć przyrostowe rozwijanie jednej gry, nadrzędność edytora, standardowy eksport, dostępność i diagnostykę, granicę reguł i danych, inicjalizację i losowość, separację testów, sceny i nawigację, Theme, ponowne użycie komponentów, granice logiki i UI, responsywność oraz weryfikację funkcjonalną i wizualną.
+  - [x] Opisać procedurę rozwoju silnika od sprawdzenia danych, zasad, banku i obecnej implementacji, przez ponowne użycie albo uzasadnione rozszerzenie, po sprawdzenie zgodności edytora, eksportu i silnika. Powiązać procedurę budowy ekranów z istniejącymi scenami, wariantami Theme, katalogiem komponentów i testami. Szczegóły pozostawić w dokumentach tematycznych.
+  - [x] Dostosować lokalne skille Godota/C# i środowiska do wdrożonej organizacji, powtarzalnych poleceń i aktualnych ścieżek testów. Sprawdzić zgodność instrukcji, skilli i dokumentów, w tym odnośniki z `AGENTS.md`.
+- [x] Przejść testy C#, edytora, katalogu, banku, eksportu i interfejsu oraz audyt granic warstw. Sprawdzić brak ścieżek demonstracyjnych, list produkcyjnych, duplikatów źródeł, komponentów i stylów. Otworzyć sceny w edytorze. Rozważyć automatyczną kontrolę zależności od scenariuszy, jeśli obecne testy jej nie pokrywają.
+- [x] W devcontainerze wykonać `bash scripts/check-game.sh` oraz `python3 scripts/check-mcp.py` z otwartym projektem na hoście. Zapisać osobno wyniki kompilacji, eksportu i uruchomienia dla Linuksa i Windowsa oraz ograniczenia sprzętu i środowiska. Zaliczać wyłącznie faktycznie wykonane próby.
+- [x] Przygotować raport zamknięcia. Zebrać wykonany zakres i decyzje, listę plików dodanych, zmienionych i usuniętych, logikę odzyskaną z UI i generatorów, usunięte zależności, obieg danych i wykonanie reguł, zmiany i uzasadnienia dotyczące modelu, edytora i eksportu, niespójności danych, sceny, Theme, komponenty i granice warstw, zmiany instrukcji i skilli, wyniki i pominięte próby, niespełnione kryteria, ograniczenia oraz informacje potrzebne do etapu 5B.
+
+Odbiór zamknięty na wersji 1, rewizji 15. Eksport obu wydań x86-64 i start wydania linuksowego potwierdzone. Próby na Windowsie i sprzęcie pozostają w [ustawieniach wyświetlania](#ustawienia-wyświetlania). [Raport i inwentarz](ODBIOR_5A.md)
+
+### Ustalenia etapu 5A
+
+- [x] Zweryfikować 14 pól Dolnego Kręgu na podstawie OCR, zasad, przypisań i próby silnika. Zatwierdzić 10 sprawdzonych pól oraz potwierdzić zakres standardowego eksportu na kopii katalogu. [Wynik przeglądu](NARZEDZIA.md#gotowość-pól-dolnego-kręgu)
+- [x] Zapisać i zatwierdzić reguły Uroczyska i Karczmy z wyjściami czasowo niedostępnymi w partii Dolnego Kręgu. Sprawdzić zapis w edytorze, eksport, dobieranie w Uroczysku i zachowanie obu wyników przeniesienia w Karczmie.
+- [x] Zweryfikować Miecz i Sztylet, zatwierdzić je razem z akcjami Płatnerza w Osadzie i sprawdzić zakup oraz premię w walce.
+- [x] Zapisać uzgodniony opis Studni Wieczności i jej cztery przypadki. Sprawdzić dane i przebieg w silniku z kartą oraz bez niej.
+- [x] Zweryfikować pełne źródło Relikwiarza, skonfigurować ochronę w dwóch polach i zwycięstwo nad demonami, sprawdzić zapis, eksport i próby syntetyczne, zatwierdzić pole i kartę. [Reguły źródłowe](ZASADY_ZRODLOWE.md#uroczysko-i-studnia-wieczności)
+- [x] Ustalić bazę do odbioru i wyjaśnić różnice puli. Odbiór używa wersji głównej 1 w rewizji 15. Braki zatwierdzeń i zależności od dalszych pól opisuje [raport](ODBIOR_5A.md#dane-i-silnik).
+- [x] Ustalić miejsce adaptacji danych i reguły dostępności. Konwersja działa w standardowym eksporcie, a przed inicjalizacją silnik sprawdza migawkę i skład. [Obieg i diagnostyka](NARZEDZIA.md#publikacja-danych-partii-5a3)
+
+### Przywrócenie puli postaci podstawki
+
+- [x] Porównać dawne postacie z bieżącym katalogiem SQLite i sprawdzić reguły, pola startowe oraz zależności kart.
+- [x] Opublikować co najmniej siedem postaci z podstawki przez standardowy eksport. Sprawdzić ponowny odczyt w edytorze, diagnostykę zależności i dostępność po wycofaniu rekordu.
+- [x] Sprawdzić wybór w Godocie oraz inicjalizację wszystkich sześcioosobowych składów i zdolności w aktualnej partii Dolnego Kręgu. [Aktualna pula postaci](ROZGRYWKA.md#postacie-dostępne-w-nowej-grze)
+
+### Pełny ekran przed akceptacją refaktoryzacji
+
+- [x] Odtworzyć cofnięcie pełnego ekranu i sprawdzić sposób odczytu trybu oraz rozmiaru w Godocie.
+- [x] Poprawić przejście i potwierdzanie pełnego ekranu bez utraty bezpiecznego cofania zmian. Sprawdzić natywny Wayland, X11 i kompilację oraz eksport Windows. [Wyniki](DZIENNIK.md#27-listopada-2026--potwierdzenie-pełnego-ekranu)
+- [x] Sprawdzić uruchomienie osadzone w Godocie i osobne okno na układzie ekranów hosta. Zweryfikować komunikat w osadzeniu i przejście w pełny ekran w samodzielnej grze.
+- [ ] Sprawdzić uruchomienie i przełączanie pełnego ekranu na Windowsie.
+
+## 5B. Docelowy ekran rozgrywki lokalnej
+
+- [ ] Po odbiorze 5A rozpocząć osobne zadanie. Ustalić zakres widoku planszy, prezentacji stanu, HUD-u i podłączenia „Rozpocznij grę” na podstawie udokumentowanego API oraz wyników prób. [Oprawa planszy](OPRAWA.md#rzut-planszy-rama-i-pionki)
 
 ## 6. Tryb deweloperski
+
+Zakres panelu oraz kontrolowanej losowości w narzędziach deweloperskich do doprecyzowania po odbiorze 5A. Normalna inicjalizacja i partia pozostają oparte na zatwierdzonym katalogu i produkcyjnym źródle losowości.
 
 - [ ] Dodać panel odblokowywany kodem.
 - [ ] Umożliwić ustawienie następnego rzutu i kolejności najbliżej dobieranych kart z zachowaniem zwykłych reguł rozpatrywania.

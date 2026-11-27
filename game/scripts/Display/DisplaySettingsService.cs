@@ -15,11 +15,17 @@ public partial class DisplaySettingsService : Node
     private Window _window = null!;
     private Preview? _preview;
     private (int Screen, Window.ModeEnum Mode, ulong Deadline)? _pendingFullscreen;
+    private (Vector2I Size, ulong Deadline, ulong RetryAt)? _pendingWaylandSize;
     private ulong _nextMonitorCheck;
     private int _lastNativeScreen;
     private bool _embedded;
 
-    private sealed record Preview(DisplayPreferences Previous, ulong Deadline);
+    private const ulong ApplyTimeout = 5_000;
+    private const ulong ConfirmationTimeout = 15_000;
+    private const ulong WaylandRetryInterval = 500;
+
+    private sealed record Preview(DisplayPreferences Previous, ulong ApplyDeadline,
+        ulong? ConfirmationDeadline = null, bool CancelRequested = false);
 
     public DisplayPreferences Current { get; private set; } = new();
     public IReadOnlyList<DisplayMonitor> Monitors => _monitors;
@@ -29,9 +35,19 @@ public partial class DisplaySettingsService : Node
     public float EffectiveScale => _window.ContentScaleFactor;
     public bool IsVSyncApplied => !_capabilities.HasDesktop ||
         DisplayServer.WindowGetVsyncMode() == VSyncMode(Current.VSync);
+    internal Vector2I? AdjustedWindowSize
+    {
+        get
+        {
+            if (!_capabilities.IsWayland || Current.Mode != DisplayMode.Windowed)
+                return null;
+            var size = DisplayServer.WindowGetSize();
+            return size == Current.WindowSize ? null : size;
+        }
+    }
     public DisplayMonitor MonitorFor(string id) => _capabilities.Resolve(_monitors, id, _window.CurrentScreen);
     public event Action? Changed;
-    public event Action<int>? PreviewTick;
+    public event Action<int?>? PreviewTick;
     public event Action<string>? PreviewEnded;
 
     public override void _Ready()
@@ -39,7 +55,7 @@ public partial class DisplaySettingsService : Node
         ProcessMode = ProcessModeEnum.Always;
         _window = GetTree().Root;
         _window.GuiEmbedSubwindows = true;
-        _embedded = OS.GetCmdlineArgs().Contains("--wid");
+        _embedded = Engine.IsEmbeddedInEditor();
         _lastNativeScreen = _window.CurrentScreen;
         _monitors = _capabilities.ReadMonitors(MonitorNames.Read());
         Current = Normalize(_store.Load());
@@ -47,7 +63,7 @@ public partial class DisplaySettingsService : Node
         _window.SizeChanged += UpdateUiScale;
         _window.DpiChanged += UpdateUiScale;
         _window.CloseRequested += StoreWindowGeometry;
-        AddChild(new DisplayConfirmation { Name = "DisplayConfirmation", Visible = false });
+        AddChild(new DisplayConfirmation { Name = "DisplayPreview" });
     }
 
     public DisplayPreferences Defaults() => Normalize(new DisplayPreferences());
@@ -58,7 +74,7 @@ public partial class DisplaySettingsService : Node
             _window.Mode != Window.ModeEnum.Windowed)
             return Current;
         var monitor = _monitors.FirstOrDefault(screen => screen.Index == _window.CurrentScreen) ?? MonitorFor(Current.Monitor);
-        return Normalize(Current with { Monitor = monitor.Id, WindowSize = _window.Size });
+        return Normalize(Current with { Monitor = monitor.Id, WindowSize = DisplayServer.WindowGetSize() });
     }
 
     public void Request(DisplayPreferences requested)
@@ -73,39 +89,46 @@ public partial class DisplaySettingsService : Node
         var changeWindow = next.Mode != previous.Mode || next.Monitor != previous.Monitor ||
             next.Mode == DisplayMode.Windowed && next.WindowSize != previous.WindowSize;
         if (changeWindow && _capabilities.HasDesktop)
-            _preview = new Preview(previous, Time.GetTicksMsec() + 15_000);
+            _preview = new Preview(previous, Time.GetTicksMsec() + ApplyTimeout);
 
         Current = next;
         Apply(next, changeWindow);
         if (_preview is null)
             PreviewEnded?.Invoke(Save());
         else
-            PreviewTick?.Invoke(15);
+            PreviewTick?.Invoke(null);
     }
 
     public void Confirm()
     {
-        if (_preview is null)
+        if (_preview?.ConfirmationDeadline is not ulong deadline)
             return;
-        if (Time.GetTicksMsec() >= _preview.Deadline)
+        if (Time.GetTicksMsec() >= deadline)
         {
             Revert();
             return;
         }
-        var monitor = MonitorFor(Current.Monitor);
-        var expectedSize = Current.Mode == DisplayMode.Windowed ? Current.WindowSize : monitor.Desktop.Size;
-        if (_window.Mode != NativeMode(Current.Mode) || _window.Size != expectedSize ||
-            CanChooseMonitor && _window.CurrentScreen != monitor.Index)
+        if (!WindowChangeApplied())
         {
-            Restore("System nie zastosował wybranego trybu, monitora lub rozmiaru. Przywrócono poprzednie ustawienia.");
+            RejectWindowChange();
             return;
         }
 
         _preview = null;
+        Current = Snapshot();
         PreviewEnded?.Invoke(Save());
     }
 
-    public void Revert() => Restore("");
+    public void Revert()
+    {
+        if (_capabilities.IsWayland && _preview is { ConfirmationDeadline: null } applying)
+        {
+            // Reversing the mode before the compositor responds can be ignored by the backend.
+            _preview = applying with { CancelRequested = true };
+            return;
+        }
+        Restore("");
+    }
 
     public override void _Input(InputEvent input)
     {
@@ -127,12 +150,21 @@ public partial class DisplaySettingsService : Node
     public override void _Process(double delta)
     {
         var now = Time.GetTicksMsec();
-        if (_preview is { } preview)
+        if (_pendingWaylandSize is { } windowed)
         {
-            if (now >= preview.Deadline)
-                Revert();
-            else
-                PreviewTick?.Invoke((int)((preview.Deadline - now + 999) / 1000));
+            if (_window.Mode == Window.ModeEnum.Windowed)
+            {
+                _pendingWaylandSize = null;
+                _window.Size = windowed.Size;
+            }
+            else if (now >= windowed.Deadline)
+                _pendingWaylandSize = null;
+            else if (now >= windowed.RetryAt)
+            {
+                // A configure received during the previous transition can supersede the request.
+                _pendingWaylandSize = (windowed.Size, windowed.Deadline, now + WaylandRetryInterval);
+                _window.Mode = Window.ModeEnum.Windowed;
+            }
         }
         if (_pendingFullscreen is { } pending)
         {
@@ -162,6 +194,68 @@ public partial class DisplaySettingsService : Node
             }
             UpdateUiScale();
         }
+        AdvancePreview(now);
+    }
+
+    private void AdvancePreview(ulong now)
+    {
+        if (_preview is not { } preview)
+            return;
+
+        if (preview.ConfirmationDeadline is not ulong deadline)
+        {
+            var applied = WindowChangeApplied();
+            if (preview.CancelRequested && (applied || now >= preview.ApplyDeadline))
+            {
+                Restore("");
+                return;
+            }
+            if (applied)
+            {
+                deadline = now + ConfirmationTimeout;
+                _preview = preview with { ConfirmationDeadline = deadline };
+            }
+            else
+            {
+                if (now >= preview.ApplyDeadline)
+                    RejectWindowChange();
+                return;
+            }
+        }
+
+        if (now >= deadline)
+            Revert();
+        else
+            PreviewTick?.Invoke((int)((deadline - now + 999) / 1000));
+    }
+
+    private bool WindowChangeApplied()
+    {
+        var monitor = MonitorFor(Current.Monitor);
+        if (_pendingFullscreen is not null || _pendingWaylandSize is not null || _window.Mode != NativeMode(Current.Mode) ||
+            CanChooseMonitor && _window.CurrentScreen != monitor.Index)
+            return false;
+
+        var size = DisplayServer.WindowGetSize();
+        // Wayland reports the configured mode and can override windowed and fullscreen sizes.
+        if (_capabilities.IsWayland)
+            return size.X > 0 && size.Y > 0;
+
+        if (Current.Mode == DisplayMode.Windowed)
+            return size == Current.WindowSize;
+
+        // X11 reports the requested mode before the window manager resizes the window.
+        var desktop = monitor.Desktop.Size;
+        return size.X >= desktop.X - 1 && size.Y >= desktop.Y - 1;
+    }
+
+    private void RejectWindowChange()
+    {
+        var monitor = MonitorFor(Current.Monitor);
+        GD.PushWarning($"Display transition on {DisplayServer.GetName()}: requested {Current.Mode} on screen {monitor.Index}, " +
+            $"desktop {monitor.Desktop.Size}, windowed size {Current.WindowSize}; actual {_window.Mode} on screen " +
+            $"{_window.CurrentScreen}, window size {DisplayServer.WindowGetSize()}.");
+        Restore("System nie zastosował wybranego trybu, monitora lub rozmiaru. Przywrócono poprzednie ustawienia.");
     }
 
     private void Restore(string message)
@@ -216,27 +310,37 @@ public partial class DisplaySettingsService : Node
     private void ApplyWindow(DisplayPreferences settings)
     {
         _pendingFullscreen = null;
+        _pendingWaylandSize = null;
         var monitor = MonitorFor(settings.Monitor);
         var targetMode = NativeMode(settings.Mode);
         var moving = CanChooseMonitor && _window.CurrentScreen != monitor.Index;
+        var windowed = targetMode == Window.ModeEnum.Windowed;
+        var waitForWindowed = _capabilities.IsWayland && windowed && _window.Mode != Window.ModeEnum.Windowed;
 
-        if (moving || targetMode == Window.ModeEnum.Windowed)
+        if (moving || windowed)
             _window.Mode = Window.ModeEnum.Windowed;
         _window.MinSize = monitor.MinWindowSize;
         _window.Unresizable = false;
         _window.Borderless = false;
 
-        if (moving || targetMode == Window.ModeEnum.Windowed)
+        if (moving || windowed)
         {
-            _window.Size = settings.WindowSize;
+            // A Wayland compositor can send the previous window size when leaving fullscreen.
+            if (waitForWindowed)
+            {
+                var now = Time.GetTicksMsec();
+                _pendingWaylandSize = (settings.WindowSize, now + ApplyTimeout, now + WaylandRetryInterval);
+            }
+            else
+                _window.Size = settings.WindowSize;
             if (CanChooseMonitor)
                 _window.Position = monitor.WorkArea.Position + (monitor.WorkArea.Size - settings.WindowSize) / 2;
         }
 
         // A window manager can apply the new position asynchronously.
-        if (moving && targetMode != Window.ModeEnum.Windowed)
+        if (moving && !windowed)
             _pendingFullscreen = (monitor.Index, targetMode, Time.GetTicksMsec() + 2000);
-        else
+        else if (!windowed)
             _window.Mode = targetMode;
     }
 

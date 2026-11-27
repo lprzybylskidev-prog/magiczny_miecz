@@ -64,6 +64,134 @@
     "image": "catalog_export/2e505edf0cab2e667b8a748b8c411a0433e9b787b6481a389f03cd7a5876aba8.png"
   },
   {
+    "id": "podstawka.piony_postaci.r01_c04",
+    "set": "podstawka",
+    "type": "pion",
+    "face": "awers",
+    "name": "Czarodziej",
+    "text": null,
+    "source": {
+      "file": "asset_sources/skany/podstawka/piony_postaci.pdf",
+      "sha256": "8c7f7d9c22de87233fc270d5ccac35b5c68e88f5fe229cde9c0d01e8936533e0",
+      "page": 1,
+      "row": 1,
+      "column": 4,
+      "box": [
+        1476,
+        59,
+        473,
+        780
+      ],
+      "size": [
+        2480,
+        3505
+      ],
+      "dpi": 300
+    },
+    "back_id": "podstawka.piony_postaci_tyly.r01_c02",
+    "text_status": "review",
+    "ocr": {
+      "title": "asset_sources/pliki_robocze/card_import/ocr/podstawka/piony_postaci/r01_c04/title_clean.json"
+    },
+    "image": "catalog_export/0aa849bc387da3753669930a075b6ecd7071fa9053247f4a93304bb7bd229dfc.png"
+  },
+  {
+    "id": "podstawka.piony_postaci.r01_c05",
+    "set": "podstawka",
+    "type": "pion",
+    "face": "awers",
+    "name": "Demon",
+    "text": null,
+    "source": {
+      "file": "asset_sources/skany/podstawka/piony_postaci.pdf",
+      "sha256": "8c7f7d9c22de87233fc270d5ccac35b5c68e88f5fe229cde9c0d01e8936533e0",
+      "page": 1,
+      "row": 1,
+      "column": 5,
+      "box": [
+        1949,
+        59,
+        472,
+        780
+      ],
+      "size": [
+        2480,
+        3505
+      ],
+      "dpi": 300
+    },
+    "back_id": "podstawka.piony_postaci_tyly.r01_c01",
+    "text_status": "review",
+    "ocr": {
+      "title": "asset_sources/pliki_robocze/card_import/ocr/podstawka/piony_postaci/r01_c05/title_clean.json"
+    },
+    "image": "catalog_export/b3374553c92c286fc780e8a1c2f457e2a83ae6ad854ba5934ff665568e1c2e1e.png"
+  },
+  {
+    "id": "podstawka.piony_postaci.r02_c05",
+    "set": "podstawka",
+    "type": "pion",
+    "face": "awers",
+    "name": "Kapłan",
+    "text": null,
+    "source": {
+      "file": "asset_sources/skany/podstawka/piony_postaci.pdf",
+      "sha256": "8c7f7d9c22de87233fc270d5ccac35b5c68e88f5fe229cde9c0d01e8936533e0",
+      "page": 1,
+      "row": 2,
+      "column": 5,
+      "box": [
+        1949,
+        839,
+        472,
+        778
+      ],
+      "size": [
+        2480,
+        3505
+      ],
+      "dpi": 300
+    },
+    "back_id": "podstawka.piony_postaci_tyly.r02_c01",
+    "text_status": "review",
+    "ocr": {
+      "title": "asset_sources/pliki_robocze/card_import/ocr/podstawka/piony_postaci/r02_c05/title_clean.json"
+    },
+    "image": "catalog_export/17739d0ca3e31dbcfcab01627fdaeed59363ee2b1e147f97f4db87f29a3c51b4.png"
+  },
+  {
+    "id": "podstawka.piony_postaci.r03_c05",
+    "set": "podstawka",
+    "type": "pion",
+    "face": "awers",
+    "name": "Książę",
+    "text": null,
+    "source": {
+      "file": "asset_sources/skany/podstawka/piony_postaci.pdf",
+      "sha256": "8c7f7d9c22de87233fc270d5ccac35b5c68e88f5fe229cde9c0d01e8936533e0",
+      "page": 1,
+      "row": 3,
+      "column": 5,
+      "box": [
+        1949,
+        1617,
+        472,
+        779
+      ],
+      "size": [
+        2480,
+        3505
+      ],
+      "dpi": 300
+    },
+    "back_id": "podstawka.piony_postaci_tyly.r03_c01",
+    "text_status": "review",
+    "ocr": {
+      "title": "asset_sources/pliki_robocze/card_import/ocr/podstawka/piony_postaci/r03_c05/title_clean.json"
+    },
+    "image": "catalog_export/75a5c14ec84a3b3adfe9581f7fc7ad47fa712f4565a372d3cc5d3efe4d83eea7.png"
+  },
+  {
     "id": "podstawka.postacie_1.r01_c01",
     "set": "podstawka",
     "type": "postac",
@@ -146,6 +274,258 @@
     "pawn_id": "podstawka.piony_postaci.r01_c02",
     "image": "cards/podstawka/postacie/barbarzynca.png",
     "miecz": 5
+  },
+  {
+    "id": "podstawka.postacie_1.r02_c01",
+    "set": "podstawka",
+    "type": "postac",
+    "face": "awers",
+    "name": "Czarodziej",
+    "text": "1. Rozpoczynasz grę z 2 zaklęciami.\n2. Po rzuceniu przedostatniego zaklęcia możesz natychmiast dobrać następne.\n3. Możesz ignorować dobrane karty Spotkań i Nieznajomych. Możesz także ignorować Uroczą Diablicę.",
+    "source": {
+      "file": "asset_sources/skany/podstawka/postacie_1.pdf",
+      "sha256": "97d897b555a914001fcf13f1cde8d9b3544bf35491b305ed36d6c863a9c5b3af",
+      "page": 1,
+      "row": 2,
+      "column": 1,
+      "box": [
+        59,
+        1040,
+        790,
+        980
+      ],
+      "size": [
+        2480,
+        3505
+      ],
+      "dpi": 300
+    },
+    "back_id": "wspolne.postac.rewers",
+    "text_status": "review",
+    "ocr": {
+      "title": "asset_sources/pliki_robocze/card_import/ocr/podstawka/postacie_1/r02_c01/title_clean.json",
+      "body": "asset_sources/pliki_robocze/card_import/ocr/podstawka/postacie_1/r02_c01/body_clean.json",
+      "character_info": "asset_sources/pliki_robocze/card_import/ocr/podstawka/postacie_1/r02_c01/character_info.json",
+      "sword": "asset_sources/pliki_robocze/card_import/ocr/podstawka/postacie_1/r02_c01/sword.json",
+      "magic": "asset_sources/pliki_robocze/card_import/ocr/podstawka/postacie_1/r02_c01/magic.json"
+    },
+    "natura": "dobra",
+    "mgr_field_id": "podstawka.studnia_wiecznosci",
+    "miecz": 2,
+    "magia": 4,
+    "review_status": "approved",
+    "pawn_id": "podstawka.piony_postaci.r01_c04",
+    "image": "cards/podstawka/postacie/czarodziej.png"
+  },
+  {
+    "id": "podstawka.postacie_1.r02_c02",
+    "set": "podstawka",
+    "type": "postac",
+    "face": "awers",
+    "name": "Demon",
+    "text": "1. Rozpoczynasz grę z 1 zaklęciem.\n2. Ignorujesz napotkane Demony.\n3. Możesz spróbować zignorować skierowane do ciebie zaklęcie. Udaje się przy wyniku 1–2.\n4. Jeśli wygrasz magiczną walkę z inną Postacią i odbierzesz jej 1 punkt Życia, możesz dodać go sobie.",
+    "source": {
+      "file": "asset_sources/skany/podstawka/postacie_1.pdf",
+      "sha256": "97d897b555a914001fcf13f1cde8d9b3544bf35491b305ed36d6c863a9c5b3af",
+      "page": 1,
+      "row": 2,
+      "column": 2,
+      "box": [
+        849,
+        1040,
+        790,
+        980
+      ],
+      "size": [
+        2480,
+        3505
+      ],
+      "dpi": 300
+    },
+    "back_id": "wspolne.postac.rewers",
+    "text_status": "review",
+    "ocr": {
+      "title": "asset_sources/pliki_robocze/card_import/ocr/podstawka/postacie_1/r02_c02/title_clean.json",
+      "body": "asset_sources/pliki_robocze/card_import/ocr/podstawka/postacie_1/r02_c02/body_clean.json",
+      "character_info": "asset_sources/pliki_robocze/card_import/ocr/podstawka/postacie_1/r02_c02/character_info.json",
+      "sword": "asset_sources/pliki_robocze/card_import/ocr/podstawka/postacie_1/r02_c02/sword.json",
+      "magic": "asset_sources/pliki_robocze/card_import/ocr/podstawka/postacie_1/r02_c02/magic.json"
+    },
+    "natura": "zla",
+    "mgr_field_id": "podstawka.czarci_mlyn",
+    "miecz": 2,
+    "magia": 4,
+    "review_status": "approved",
+    "pawn_id": "podstawka.piony_postaci.r01_c05",
+    "image": "cards/podstawka/postacie/demon.png"
+  },
+  {
+    "id": "podstawka.postacie_2.r01_c01",
+    "set": "podstawka",
+    "type": "postac",
+    "face": "awers",
+    "name": "Kapłan",
+    "text": "1. Rozpoczynasz grę z 1 zaklęciem.\n2. Podczas modlitwy możesz powtórzyć rzut i musisz przyjąć drugi wynik.\n3. Zamiast walczyć z Demonem możesz spróbować egzorcyzmu. Przy 1–3 wygrywasz, a przy 4–6 toczysz zwykłe dla tego wroga starcie.",
+    "source": {
+      "file": "asset_sources/skany/podstawka/postacie_2.pdf",
+      "sha256": "27f579cedfd83b2c9b6bc6a8e4c95341c41ad6f7a4bfbc3db270163f23d16ac3",
+      "page": 1,
+      "row": 1,
+      "column": 1,
+      "box": [
+        59,
+        59,
+        790,
+        981
+      ],
+      "size": [
+        2480,
+        3505
+      ],
+      "dpi": 300
+    },
+    "back_id": "wspolne.postac.rewers",
+    "text_status": "review",
+    "ocr": {
+      "title": "asset_sources/pliki_robocze/card_import/ocr/podstawka/postacie_2/r01_c01/title_clean.json",
+      "body": "asset_sources/pliki_robocze/card_import/ocr/podstawka/postacie_2/r01_c01/body_clean.json",
+      "character_info": "asset_sources/pliki_robocze/card_import/ocr/podstawka/postacie_2/r01_c01/character_info.json",
+      "sword": "asset_sources/pliki_robocze/card_import/ocr/podstawka/postacie_2/r01_c01/sword.json",
+      "magic": "asset_sources/pliki_robocze/card_import/ocr/podstawka/postacie_2/r01_c01/magic.json"
+    },
+    "natura": "chaotyczna",
+    "mgr_field_id": "podstawka.krag_mocy",
+    "miecz": 2,
+    "magia": 4,
+    "review_status": "approved",
+    "pawn_id": "podstawka.piony_postaci.r02_c05",
+    "image": "cards/podstawka/postacie/kaplan.png"
+  },
+  {
+    "id": "podstawka.postacie_2.r02_c03",
+    "set": "podstawka",
+    "type": "postac",
+    "face": "awers",
+    "name": "Książę",
+    "text": "1. Rozpoczynasz grę z 5 sztukami złota, Hełmem i Mieczem. Utracone wyposażenie możesz odzyskać w Zamku.\n2. Możesz pominąć badanie pola. Jeżeli pole wymaga dobrania kart Zdarzeń, dociągasz je i zostawiasz zakryte.",
+    "source": {
+      "file": "asset_sources/skany/podstawka/postacie_2.pdf",
+      "sha256": "27f579cedfd83b2c9b6bc6a8e4c95341c41ad6f7a4bfbc3db270163f23d16ac3",
+      "page": 1,
+      "row": 2,
+      "column": 3,
+      "box": [
+        1639,
+        1040,
+        791,
+        980
+      ],
+      "size": [
+        2480,
+        3505
+      ],
+      "dpi": 300
+    },
+    "back_id": "wspolne.postac.rewers",
+    "text_status": "review",
+    "ocr": {
+      "title": "asset_sources/pliki_robocze/card_import/ocr/podstawka/postacie_2/r02_c03/title_clean.json",
+      "body": "asset_sources/pliki_robocze/card_import/ocr/podstawka/postacie_2/r02_c03/body_clean.json",
+      "character_info": "asset_sources/pliki_robocze/card_import/ocr/podstawka/postacie_2/r02_c03/character_info.json",
+      "sword": "asset_sources/pliki_robocze/card_import/ocr/podstawka/postacie_2/r02_c03/sword.json",
+      "magic": "asset_sources/pliki_robocze/card_import/ocr/podstawka/postacie_2/r02_c03/magic.json"
+    },
+    "natura": "chaotyczna",
+    "mgr_field_id": "podstawka.grod",
+    "miecz": 4,
+    "magia": 3,
+    "review_status": "approved",
+    "pawn_id": "podstawka.piony_postaci.r03_c05",
+    "image": "cards/podstawka/postacie/ksiaze.png"
+  },
+  {
+    "id": "podstawka.postacie_3.r03_c01",
+    "set": "podstawka",
+    "type": "postac",
+    "face": "awers",
+    "name": "Troll",
+    "text": "1. Możesz pominąć rzut w Kręgu Mocy i na Kurhanie.\n2. Po wymierzeniu kary pokonanej Postaci możesz ją przepędzić. Rzuć kością i przesuń ją o tyle pól w wybranym kierunku. Na Kamiennym Moście ta zdolność jest niedostępna.",
+    "source": {
+      "file": "asset_sources/skany/podstawka/postacie_3.pdf",
+      "sha256": "2eb2c33c4e5e149f18c19e75af4b3de51de5ad0022d481d99f90cfa08fa5845b",
+      "page": 1,
+      "row": 3,
+      "column": 1,
+      "box": [
+        59,
+        2020,
+        790,
+        980
+      ],
+      "size": [
+        2480,
+        3505
+      ],
+      "dpi": 300
+    },
+    "back_id": "wspolne.postac.rewers",
+    "text_status": "review",
+    "ocr": {
+      "title": "asset_sources/pliki_robocze/card_import/ocr/podstawka/postacie_3/r03_c01/title_clean.json",
+      "body": "asset_sources/pliki_robocze/card_import/ocr/podstawka/postacie_3/r03_c01/body_clean.json",
+      "character_info": "asset_sources/pliki_robocze/card_import/ocr/podstawka/postacie_3/r03_c01/character_info.json",
+      "sword": "asset_sources/pliki_robocze/card_import/ocr/podstawka/postacie_3/r03_c01/sword.json",
+      "magic": "asset_sources/pliki_robocze/card_import/ocr/podstawka/postacie_3/r03_c01/magic.json"
+    },
+    "natura": "chaotyczna",
+    "mgr_field_id": "podstawka.mrozne_pustkowie",
+    "miecz": 6,
+    "magia": 1,
+    "review_status": "approved",
+    "pawn_id": "podstawka.zdarzenia_9_dobry_zly_kamien_piony.r04_c03",
+    "image": "cards/podstawka/postacie/troll.png"
+  },
+  {
+    "id": "podstawka.postacie_3.r03_c03",
+    "set": "podstawka",
+    "type": "postac",
+    "face": "awers",
+    "name": "Zdobywca",
+    "text": "1. Rozpoczynasz grę z Mieczem i Tarczą.\n2. Możesz wymienić kartę Przyjaciela na 1 punkt Życia.\n3. Po wygraniu zwykłej walki możesz odebrać pokonanej Postaci 2 punkty Życia.",
+    "source": {
+      "file": "asset_sources/skany/podstawka/postacie_3.pdf",
+      "sha256": "2eb2c33c4e5e149f18c19e75af4b3de51de5ad0022d481d99f90cfa08fa5845b",
+      "page": 1,
+      "row": 3,
+      "column": 3,
+      "box": [
+        1639,
+        2020,
+        791,
+        980
+      ],
+      "size": [
+        2480,
+        3505
+      ],
+      "dpi": 300
+    },
+    "back_id": "wspolne.postac.rewers",
+    "text_status": "review",
+    "ocr": {
+      "title": "asset_sources/pliki_robocze/card_import/ocr/podstawka/postacie_3/r03_c03/title_clean.json",
+      "body": "asset_sources/pliki_robocze/card_import/ocr/podstawka/postacie_3/r03_c03/body_clean.json",
+      "character_info": "asset_sources/pliki_robocze/card_import/ocr/podstawka/postacie_3/r03_c03/character_info.json",
+      "sword": "asset_sources/pliki_robocze/card_import/ocr/podstawka/postacie_3/r03_c03/sword.json",
+      "magic": "asset_sources/pliki_robocze/card_import/ocr/podstawka/postacie_3/r03_c03/magic.json"
+    },
+    "natura": "chaotyczna",
+    "mgr_field_id": "podstawka.osada",
+    "miecz": 4,
+    "magia": 3,
+    "review_status": "approved",
+    "pawn_id": "podstawka.zdarzenia_9_dobry_zly_kamien_piony.r04_c05",
+    "image": "cards/podstawka/postacie/zdobywca.png"
   },
   {
     "id": "podstawka.wyposazenie.r01_c01",
@@ -274,6 +654,204 @@
     "image": "cards/podstawka/wyposazenie/kij_i_sznur.png"
   },
   {
+    "id": "podstawka.wyposazenie.r03_c04",
+    "set": "podstawka",
+    "type": "wyposazenie",
+    "face": "awers",
+    "name": "Miecz",
+    "text": "Miecz podczas walki dodaje\nwłaścicielowi 1 punkt Miecza.",
+    "source": {
+      "file": "asset_sources/skany/podstawka/wyposazenie.pdf",
+      "sha256": "4460f41b753538b813355218e58afea783b25d5fb01cc0e7ff0e4efe8018b594",
+      "page": 1,
+      "row": 3,
+      "column": 4,
+      "box": [
+        1476,
+        1617,
+        473,
+        779
+      ],
+      "size": [
+        2480,
+        3505
+      ],
+      "dpi": 300
+    },
+    "back_id": "wspolne.wyposazenie.rewers",
+    "text_status": "review",
+    "ocr": {
+      "title": "asset_sources/pliki_robocze/card_import/ocr/podstawka/wyposazenie/r03_c04/title.json",
+      "body": "asset_sources/pliki_robocze/card_import/ocr/podstawka/wyposazenie/r03_c04/body.json"
+    },
+    "copies": [
+      {
+        "file": "asset_sources/skany/podstawka/wyposazenie.pdf",
+        "sha256": "4460f41b753538b813355218e58afea783b25d5fb01cc0e7ff0e4efe8018b594",
+        "page": 1,
+        "row": 3,
+        "column": 5,
+        "box": [
+          1949,
+          1617,
+          472,
+          779
+        ],
+        "size": [
+          2480,
+          3505
+        ],
+        "dpi": 300
+      },
+      {
+        "file": "asset_sources/skany/podstawka/wyposazenie.pdf",
+        "sha256": "4460f41b753538b813355218e58afea783b25d5fb01cc0e7ff0e4efe8018b594",
+        "page": 1,
+        "row": 4,
+        "column": 1,
+        "box": [
+          59,
+          2396,
+          473,
+          779
+        ],
+        "size": [
+          2480,
+          3505
+        ],
+        "dpi": 300
+      }
+    ],
+    "review_status": "approved",
+    "image": "cards/podstawka/wyposazenie/miecz.png"
+  },
+  {
+    "id": "podstawka.wyposazenie.r04_c05",
+    "set": "podstawka",
+    "type": "wyposazenie",
+    "face": "awers",
+    "name": "Sztylet",
+    "text": "Sztylet podczas walki dodaje\nwłaścicielowi 1 punkt Miecza.",
+    "source": {
+      "file": "asset_sources/skany/podstawka/wyposazenie.pdf",
+      "sha256": "4460f41b753538b813355218e58afea783b25d5fb01cc0e7ff0e4efe8018b594",
+      "page": 1,
+      "row": 4,
+      "column": 5,
+      "box": [
+        1949,
+        2396,
+        472,
+        779
+      ],
+      "size": [
+        2480,
+        3505
+      ],
+      "dpi": 300
+    },
+    "back_id": "wspolne.wyposazenie.rewers",
+    "text_status": "review",
+    "ocr": {
+      "title": "asset_sources/pliki_robocze/card_import/ocr/podstawka/wyposazenie/r04_c05/title.json",
+      "body": "asset_sources/pliki_robocze/card_import/ocr/podstawka/wyposazenie/r04_c05/body.json"
+    },
+    "copies": [
+      {
+        "file": "asset_sources/skany/podstawka/wyposazenie_i_zaklecia.pdf",
+        "sha256": "ab72a4556e98da78df269c1ddc7db226ef3f2b4ed5f2a145b90cd7ead08f88ee",
+        "page": 1,
+        "row": 1,
+        "column": 1,
+        "box": [
+          59,
+          59,
+          473,
+          780
+        ],
+        "size": [
+          2480,
+          3505
+        ],
+        "dpi": 300
+      },
+      {
+        "file": "asset_sources/skany/podstawka/wyposazenie_i_zaklecia.pdf",
+        "sha256": "ab72a4556e98da78df269c1ddc7db226ef3f2b4ed5f2a145b90cd7ead08f88ee",
+        "page": 1,
+        "row": 1,
+        "column": 2,
+        "box": [
+          532,
+          59,
+          472,
+          780
+        ],
+        "size": [
+          2480,
+          3505
+        ],
+        "dpi": 300
+      }
+    ],
+    "review_status": "approved",
+    "image": "cards/podstawka/wyposazenie/sztylet.png"
+  },
+  {
+    "id": "podstawka.wyposazenie_i_zaklecia.r01_c03",
+    "set": "podstawka",
+    "type": "wyposazenie",
+    "face": "awers",
+    "name": "Tarcza",
+    "text": "Posiadacz Tarczy, który utracił\npodczas walki 1 punkt Życia ma\nprawo wykonać rzut kostką: wynik\nrówny 1 lub 2 oznacza, że zdołał\nzasłonić się Tarczą. Nie traci punktu\nŻycia, aczkolwiek przegrał walkę.",
+    "source": {
+      "file": "asset_sources/skany/podstawka/wyposazenie_i_zaklecia.pdf",
+      "sha256": "ab72a4556e98da78df269c1ddc7db226ef3f2b4ed5f2a145b90cd7ead08f88ee",
+      "page": 1,
+      "row": 1,
+      "column": 3,
+      "box": [
+        1004,
+        59,
+        472,
+        780
+      ],
+      "size": [
+        2480,
+        3505
+      ],
+      "dpi": 300
+    },
+    "back_id": "wspolne.wyposazenie.rewers",
+    "text_status": "review",
+    "ocr": {
+      "title": "asset_sources/pliki_robocze/card_import/ocr/podstawka/wyposazenie_i_zaklecia/r01_c03/title.json",
+      "body": "asset_sources/pliki_robocze/card_import/ocr/podstawka/wyposazenie_i_zaklecia/r01_c03/body.json"
+    },
+    "copies": [
+      {
+        "file": "asset_sources/skany/podstawka/wyposazenie_i_zaklecia.pdf",
+        "sha256": "ab72a4556e98da78df269c1ddc7db226ef3f2b4ed5f2a145b90cd7ead08f88ee",
+        "page": 1,
+        "row": 1,
+        "column": 4,
+        "box": [
+          1476,
+          59,
+          473,
+          780
+        ],
+        "size": [
+          2480,
+          3505
+        ],
+        "dpi": 300
+      }
+    ],
+    "review_status": "approved",
+    "image": "cards/podstawka/wyposazenie/tarcza.png"
+  },
+  {
     "id": "podstawka.wyposazenie_i_zaklecia.r03_c01",
     "set": "podstawka",
     "type": "zaklecie",
@@ -360,6 +938,74 @@
     },
     "review_status": "approved",
     "image": "cards/podstawka/zaklecia/wladca_zdarzen.png"
+  },
+  {
+    "id": "podstawka.zaklecia.r02_c03",
+    "set": "podstawka",
+    "type": "zaklecie",
+    "face": "awers",
+    "name": "Odrodzenie",
+    "text": "Zaklęcie może być rzucone w\ndowolnym momencie, na jego\nwłaściciela | lub — inną Postać.\nOdrodzenie przywraca punkty Życia\nz początku rozgrywki (czyli\n4 punkty).",
+    "source": {
+      "file": "asset_sources/skany/podstawka/zaklecia.pdf",
+      "sha256": "29d681775481646115b431a35cef22a9496d65e70e9cb6838a8e6ac979dd8715",
+      "page": 1,
+      "row": 2,
+      "column": 3,
+      "box": [
+        1004,
+        839,
+        472,
+        778
+      ],
+      "size": [
+        2480,
+        3505
+      ],
+      "dpi": 300
+    },
+    "back_id": "wspolne.zaklecie.rewers",
+    "text_status": "review",
+    "ocr": {
+      "title": "asset_sources/pliki_robocze/card_import/ocr/podstawka/zaklecia/r02_c03/title.json",
+      "body": "asset_sources/pliki_robocze/card_import/ocr/podstawka/zaklecia/r02_c03/body.json"
+    },
+    "review_status": "approved",
+    "image": "cards/podstawka/zaklecia/odrodzenie.png"
+  },
+  {
+    "id": "podstawka.zaklecia.r04_c01",
+    "set": "podstawka",
+    "type": "zaklecie",
+    "face": "awers",
+    "name": "Siewca Spustoszenia",
+    "text": "Możesz wypowiedzieć Zaklęcie na\npoczątku swojej tury lub po\nzakończeniu ruchu. Dzięki jego\ndziałaniu będziesz mógł zdjąć z\nplanszy jedną odkrytą Kartę Zdarzeń.",
+    "source": {
+      "file": "asset_sources/skany/podstawka/zaklecia.pdf",
+      "sha256": "29d681775481646115b431a35cef22a9496d65e70e9cb6838a8e6ac979dd8715",
+      "page": 1,
+      "row": 4,
+      "column": 1,
+      "box": [
+        59,
+        2396,
+        473,
+        779
+      ],
+      "size": [
+        2480,
+        3505
+      ],
+      "dpi": 300
+    },
+    "back_id": "wspolne.zaklecie.rewers",
+    "text_status": "review",
+    "ocr": {
+      "title": "asset_sources/pliki_robocze/card_import/ocr/podstawka/zaklecia/r04_c01/title.json",
+      "body": "asset_sources/pliki_robocze/card_import/ocr/podstawka/zaklecia/r04_c01/body.json"
+    },
+    "review_status": "approved",
+    "image": "cards/podstawka/zaklecia/siewca_spustoszenia.png"
   },
   {
     "id": "podstawka.zdarzenia_1.r01_c01",
@@ -772,6 +1418,44 @@
     "resolution_order_source": "ocr",
     "review_status": "approved",
     "image": "cards/podstawka/zdarzenia/nieznajomy/czarodziej.png"
+  },
+  {
+    "id": "podstawka.zdarzenia_4.r01_c05",
+    "set": "podstawka",
+    "type": "zdarzenie",
+    "face": "awers",
+    "name": "Urocza Diablica",
+    "text": "Urocza Diablica będzie mieszkać na\ntym Obszarze do końca rozgrywki.\nJeżeli do niej trafisz, będziesz musiał\nrzucić kostką: 1. Zyskasz 1 Zaklęcie,\n2. Zyskasz 1 punkt Magii, 3. Zyskasz\npunkt Miecza, 4. Stracisz\n1 Przedmiot, 5. Stracisz 1 Życie,\n6. Zostaniesz zamieniony w Kamień.",
+    "source": {
+      "file": "asset_sources/skany/podstawka/zdarzenia_4.pdf",
+      "sha256": "44541e4e7315c6423d014f559d78970b0d731f1820382e09fd513de604d79d8a",
+      "page": 1,
+      "row": 1,
+      "column": 5,
+      "box": [
+        1949,
+        59,
+        472,
+        780
+      ],
+      "size": [
+        2480,
+        3505
+      ],
+      "dpi": 300
+    },
+    "subtype": "nieznajomy",
+    "back_id": "wspolne.zdarzenie.rewers",
+    "text_status": "review",
+    "ocr": {
+      "title": "asset_sources/pliki_robocze/card_import/ocr/podstawka/zdarzenia_4/r01_c05/title.json",
+      "body": "asset_sources/pliki_robocze/card_import/ocr/podstawka/zdarzenia_4/r01_c05/body.json",
+      "order": "asset_sources/pliki_robocze/card_import/ocr/podstawka/zdarzenia_4/r01_c05/order.json"
+    },
+    "resolution_order": 4,
+    "resolution_order_source": "ocr",
+    "review_status": "approved",
+    "image": "cards/podstawka/zdarzenia/nieznajomy/urocza_diablica.png"
   },
   {
     "id": "podstawka.zdarzenia_4.r02_c05",
@@ -1218,6 +1902,44 @@
     "image": "cards/podstawka/zdarzenia/przedmiot_magiczny/czarodziejska_kosc.png"
   },
   {
+    "id": "podstawka.zdarzenia_7.r01_c01",
+    "set": "podstawka",
+    "type": "zdarzenie",
+    "face": "awers",
+    "name": "Relikwiarz",
+    "text": "Jeżeli właściciel Relikwiarza jest\nDobry, nie traci punktu Życia w\nCzarcim Młynie, jeśli jest Zły - nie\ntraci punktu Życia przy Studni\nWieczności. Postać mająca\nRelikwiarz pokonuje wszystkie\nDemony, bez konieczności walki\nz nimi.",
+    "source": {
+      "file": "asset_sources/skany/podstawka/zdarzenia_7.pdf",
+      "sha256": "8742d7d8d87e0385282556148887c1c02c939b74d74f4ce7321a5966c250d0b5",
+      "page": 1,
+      "row": 1,
+      "column": 1,
+      "box": [
+        59,
+        59,
+        473,
+        780
+      ],
+      "size": [
+        2480,
+        3505
+      ],
+      "dpi": 300
+    },
+    "subtype": "przedmiot_magiczny",
+    "back_id": "wspolne.zdarzenie.rewers",
+    "text_status": "review",
+    "ocr": {
+      "title": "asset_sources/pliki_robocze/card_import/ocr/podstawka/zdarzenia_7/r01_c01/title.json",
+      "body": "asset_sources/pliki_robocze/card_import/ocr/podstawka/zdarzenia_7/r01_c01/body.json",
+      "order": "asset_sources/pliki_robocze/card_import/ocr/podstawka/zdarzenia_7/r01_c01/order.json"
+    },
+    "resolution_order": 5,
+    "resolution_order_source": "ocr",
+    "review_status": "approved",
+    "image": "cards/podstawka/zdarzenia/przedmiot_magiczny/relikwiarz.png"
+  },
+  {
     "id": "podstawka.zdarzenia_7.r03_c03",
     "set": "podstawka",
     "type": "zdarzenie",
@@ -1549,6 +2271,70 @@
     "image": "cards/podstawka/charaktery/charakter.png"
   },
   {
+    "id": "podstawka.zdarzenia_9_dobry_zly_kamien_piony.r04_c03",
+    "set": "podstawka",
+    "type": "pion",
+    "face": "awers",
+    "name": "Troll",
+    "text": null,
+    "source": {
+      "file": "asset_sources/skany/podstawka/zdarzenia_9_dobry_zly_kamien_piony.pdf",
+      "sha256": "2de4946227b0a8878685db1a7959ecc5ae97ec3706a5bf073bdb59e0f9c27b38",
+      "page": 1,
+      "row": 4,
+      "column": 3,
+      "box": [
+        1004,
+        2396,
+        472,
+        779
+      ],
+      "size": [
+        2480,
+        3505
+      ],
+      "dpi": 300
+    },
+    "back_id": "podstawka.zdarzenia_9_dobry_zly_kamien_piony_tyly.r04_c03",
+    "text_status": "review",
+    "ocr": {
+      "title": "asset_sources/pliki_robocze/card_import/ocr/podstawka/zdarzenia_9_dobry_zly_kamien_piony/r04_c03/title_clean.json"
+    },
+    "image": "catalog_export/47ab264b97ffd49abb52fdd524ef65878bd015739ed389674fef5b5cc0422159.png"
+  },
+  {
+    "id": "podstawka.zdarzenia_9_dobry_zly_kamien_piony.r04_c05",
+    "set": "podstawka",
+    "type": "pion",
+    "face": "awers",
+    "name": "Zdobywca",
+    "text": null,
+    "source": {
+      "file": "asset_sources/skany/podstawka/zdarzenia_9_dobry_zly_kamien_piony.pdf",
+      "sha256": "2de4946227b0a8878685db1a7959ecc5ae97ec3706a5bf073bdb59e0f9c27b38",
+      "page": 1,
+      "row": 4,
+      "column": 5,
+      "box": [
+        1949,
+        2396,
+        472,
+        779
+      ],
+      "size": [
+        2480,
+        3505
+      ],
+      "dpi": 300
+    },
+    "back_id": "podstawka.zdarzenia_9_dobry_zly_kamien_piony_tyly.r04_c01",
+    "text_status": "review",
+    "ocr": {
+      "title": "asset_sources/pliki_robocze/card_import/ocr/podstawka/zdarzenia_9_dobry_zly_kamien_piony/r04_c05/title_clean.json"
+    },
+    "image": "catalog_export/cd747fd53792ad97aa1b1da4d5515ac3d76a306f9feb19818a0ea358aefbe10c.png"
+  },
+  {
     "id": "wspolne.postac.rewers",
     "set": "rewersy",
     "type": "postac",
@@ -1761,5 +2547,167 @@
       "dpi": 300
     },
     "image": "catalog_export/fb4b4b2fe4b1255737be4c68d1dae04991a8e94f8b54c9f6e44612e87a5bd461.png"
+  },
+  {
+    "id": "podstawka.piony_postaci_tyly.r01_c02",
+    "set": "podstawka",
+    "type": "pion",
+    "face": "rewers",
+    "name": "Czarodziej · rewers",
+    "text": null,
+    "source": {
+      "file": "asset_sources/skany/podstawka/piony_postaci_tyly.pdf",
+      "sha256": "e4141c5cdadfde9056785f959b95302969dfb65a2e75a676030b928dda03f963",
+      "page": 1,
+      "row": 1,
+      "column": 2,
+      "box": [
+        532,
+        59,
+        472,
+        780
+      ],
+      "size": [
+        2480,
+        3505
+      ],
+      "dpi": 300
+    },
+    "image": "catalog_export/a32edc4b171a3a89eb0697e9455b03b0f00342d7353eb610f8f944e6ef9eff6d.png"
+  },
+  {
+    "id": "podstawka.piony_postaci_tyly.r01_c01",
+    "set": "podstawka",
+    "type": "pion",
+    "face": "rewers",
+    "name": "Demon · rewers",
+    "text": null,
+    "source": {
+      "file": "asset_sources/skany/podstawka/piony_postaci_tyly.pdf",
+      "sha256": "e4141c5cdadfde9056785f959b95302969dfb65a2e75a676030b928dda03f963",
+      "page": 1,
+      "row": 1,
+      "column": 1,
+      "box": [
+        59,
+        59,
+        473,
+        780
+      ],
+      "size": [
+        2480,
+        3505
+      ],
+      "dpi": 300
+    },
+    "image": "catalog_export/d31f0e7808c6f547a5f0230436d382902efa5fcfeb422531809d522abe697d6c.png"
+  },
+  {
+    "id": "podstawka.piony_postaci_tyly.r02_c01",
+    "set": "podstawka",
+    "type": "pion",
+    "face": "rewers",
+    "name": "Kapłan · rewers",
+    "text": null,
+    "source": {
+      "file": "asset_sources/skany/podstawka/piony_postaci_tyly.pdf",
+      "sha256": "e4141c5cdadfde9056785f959b95302969dfb65a2e75a676030b928dda03f963",
+      "page": 1,
+      "row": 2,
+      "column": 1,
+      "box": [
+        59,
+        839,
+        473,
+        778
+      ],
+      "size": [
+        2480,
+        3505
+      ],
+      "dpi": 300
+    },
+    "image": "catalog_export/08645c7c959bca3eaf07a607d231b19f67824234ed46f5aeafae6b304b8d2914.png"
+  },
+  {
+    "id": "podstawka.piony_postaci_tyly.r03_c01",
+    "set": "podstawka",
+    "type": "pion",
+    "face": "rewers",
+    "name": "Książę · rewers",
+    "text": null,
+    "source": {
+      "file": "asset_sources/skany/podstawka/piony_postaci_tyly.pdf",
+      "sha256": "e4141c5cdadfde9056785f959b95302969dfb65a2e75a676030b928dda03f963",
+      "page": 1,
+      "row": 3,
+      "column": 1,
+      "box": [
+        59,
+        1617,
+        473,
+        779
+      ],
+      "size": [
+        2480,
+        3505
+      ],
+      "dpi": 300
+    },
+    "image": "catalog_export/e8a30d61974ad735cf6041b5926380c0be535bf0904dbd6797ba1046fc5a370c.png"
+  },
+  {
+    "id": "podstawka.zdarzenia_9_dobry_zly_kamien_piony_tyly.r04_c03",
+    "set": "podstawka",
+    "type": "pion",
+    "face": "rewers",
+    "name": "Troll · rewers",
+    "text": null,
+    "source": {
+      "file": "asset_sources/skany/podstawka/zdarzenia_9_dobry_zly_kamien_piony_tyly.pdf",
+      "sha256": "e0b72b3c25545bb1bfe1842ebb6cde06bda099f1670b987cd5491d8d4662c098",
+      "page": 1,
+      "row": 4,
+      "column": 3,
+      "box": [
+        1004,
+        2396,
+        472,
+        779
+      ],
+      "size": [
+        2480,
+        3505
+      ],
+      "dpi": 300
+    },
+    "image": "catalog_export/6b1f41265c7a4d0b63822b3d195839e97b7b3b38b3a92b9da5dcba4c139e78ca.png"
+  },
+  {
+    "id": "podstawka.zdarzenia_9_dobry_zly_kamien_piony_tyly.r04_c01",
+    "set": "podstawka",
+    "type": "pion",
+    "face": "rewers",
+    "name": "Zdobywca · rewers",
+    "text": null,
+    "source": {
+      "file": "asset_sources/skany/podstawka/zdarzenia_9_dobry_zly_kamien_piony_tyly.pdf",
+      "sha256": "e0b72b3c25545bb1bfe1842ebb6cde06bda099f1670b987cd5491d8d4662c098",
+      "page": 1,
+      "row": 4,
+      "column": 1,
+      "box": [
+        59,
+        2396,
+        473,
+        779
+      ],
+      "size": [
+        2480,
+        3505
+      ],
+      "dpi": 300
+    },
+    "image": "catalog_export/9ead8fd9a76473ae547303a70ed4c2b079af18780093b33d09e4aeb8ef9a7376.png"
   }
 ]

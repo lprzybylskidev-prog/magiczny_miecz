@@ -14,6 +14,8 @@ Obowiązujące ustalenia o materiałach wejściowych, grafikach i katalogu danyc
 
 Projekt Godot jest w `game/`. Po zatwierdzeniu wyniku potrzebny plik trafia do `game/assets/`. Godot może lokalnie odtworzyć pliki `.import`, które Git pomija w tym katalogu.
 
+Paczka wykonawcza `game/assets/match_catalog.json` zawiera wersję formatu, rewizję katalogu, dane startowe, pola, trasy, karty, talie i diagnostykę. Ścieżki grafik są względne wobec `game/assets/`. Zwykły eksport może kopiować grafiki do `catalog_export/`. Do eksportu Godota trzeba jawnie dołączyć JSON oraz importowane grafiki wskazywane przez paczkę. Dane dawnych scenariuszy są w `tests/LocalMatchChecks/fixtures/`. [Publikacja i filtry](NARZEDZIA.md#publikacja-danych-partii-5a3)
+
 Nazwy plików i katalogów zasobów stosują `snake_case`. Używamy małych liter ASCII, cyfr i podkreśleń. Kropka oddziela rozszerzenie, np. `karty_grodu_1.pdf` albo `ksiazecy_edykt.png`. Nazwy widoczne dla gracza zachowują polskie znaki.
 
 Grafiki katalogu początkowego w `asset_sources/katalog/cards/` układamy według zestawu, kategorii i dostępnego podtypu. Przykładowe ścieżki to `grod/zdarzenia/spotkanie/ksiazecy_edykt.png` i `podstawka/postacie/awanturnik.png`. Obie strony pionka leżą w `postacie/pionki/` danego zestawu. Wspólne rewersy leżą w `wspolne/` w katalogach odpowiednich kategorii.
@@ -126,3 +128,5 @@ Edycja obrysu zapisuje `polygon` i `pawn` z oznaczeniem `geometry_edited`. Pole 
 Pole może mieć odwołania `rules` do dalszego opisu, m.in. do tabel Jaskini lub opisu Kamiennego Mostu. Opisy zawierają odczyt OCR lub uporządkowany zapis z tego odczytu. Surowy wynik, wycinek i metadane modelu pozostają w katalogu roboczym. Status `edited` oznacza korektę zapisaną w przeglądarce. Korekta i status przeglądu są przypisane do otwartej wersji. [Procedura importu plansz](NARZEDZIA.md#ponowny-import-plansz)
 
 Fanowska plansza korzysta z tego samego formatu. Rozszerzenie dostarcza grafikę planszy, definicje pól i ich połączenia oraz odwołania do mechanik silnika.
+
+Przy wycofywaniu scenariuszy zachowujemy istniejące grafiki planszy, kart i pionków, powiązania awersów i rewersów, obrysy `polygon`, punkty `pawn` oraz pochodzenie danych. Audyt ma wskazać, które zasoby są osiągalne ze standardowego eksportu i które wymagają zabezpieczenia przed wycofaniem dotychczasowych ścieżek. Dane geometryczne pozostają dostępne dla przyszłego widoku planszy. [Plan refaktoryzacji](PLAN.md#5a-refaktoryzacja-architektury-gry-lokalnej)

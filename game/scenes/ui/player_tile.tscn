@@ -1,0 +1,74 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/UI/PlayerTile.cs" id="script"]
+
+[ext_resource type="PackedScene" path="res://scenes/ui/card_preview.tscn" id="card"]
+
+[node name="PlayerTile" type="PanelContainer"]
+script = ExtResource("script")
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Body" type="VBoxContainer" parent="."]
+layout_mode = 2
+
+[node name="PlayerName" type="LineEdit" parent="Body"]
+unique_name_in_owner = true
+placeholder_text = "Nazwa gracza"
+layout_mode = 2
+
+[node name="NameError" type="Label" parent="Body"]
+unique_name_in_owner = true
+text = ""
+layout_mode = 2
+visible = false
+autowrap_mode = 3
+theme_type_variation = "ErrorText"
+
+[node name="Summary" type="HBoxContainer" parent="Body"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 60)
+
+[node name="Portrait" parent="Body/Summary" instance=ExtResource("card")]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(64, 60)
+visible = false
+theme_type_variation = "PortraitPanel"
+
+[node name="Text" type="VBoxContainer" parent="Body/Summary"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="Kind" type="Label" parent="Body/Summary/Text"]
+text = "Człowiek"
+layout_mode = 2
+theme_type_variation = "MutedText"
+
+[node name="Character" type="Label" parent="Body/Summary/Text"]
+unique_name_in_owner = true
+text = "Nie wybrano postaci"
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="Pick" type="Button" parent="Body"]
+unique_name_in_owner = true
+text = "Wybierz postać"
+layout_mode = 2
+theme_type_variation = "PrimaryButton"
+
+[node name="Actions" type="HBoxContainer" parent="Body"]
+layout_mode = 2
+
+[node name="Draw" type="Button" parent="Body/Actions"]
+unique_name_in_owner = true
+text = "Losowa postać"
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Remove" type="Button" parent="Body/Actions"]
+unique_name_in_owner = true
+text = "Usuń"
+layout_mode = 2
+theme_type_variation = "DangerButton"

@@ -1037,7 +1037,7 @@
           "direction": "forward"
         }
       ],
-      "description": "Dobra Postać może odzyskać Życie do wartości z początku gry albo rzucić kostką. 1–3: woda nie wywołuje skutku. 4: zyskujesz 1 Życie. 5: zyskujesz 1 zaklęcie. 6: zyskujesz dodatkowy ruch.\nW tym teście instrukcja pola służy do podglądu.",
+      "description": "Dobra Postać wybiera: odzyskuje utracone punkty Życia do wartości początkowej albo rzuca kostką. 1–3: nic się nie dzieje. 4: zyskuje 1 punkt Życia. 5: zyskuje 1 Zaklęcie. 6: zyskuje dodatkowy ruch. Chaotyczna Postać nie rozpatruje żadnego efektu. Zła Postać traci 1 punkt Życia, chyba że posiada Relikwiarz.\nW tym teście instrukcja pola służy do podglądu.",
       "isFinish": true,
       "area": "dolny_krag",
       "pawn": {
@@ -2373,25 +2373,5 @@
     }
   ],
   "description": "Cel testowy: zbadaj dwa pola z dobieraniem i zakończ turę przy Studni Wieczności. Wyposażenie startowe i Władca Zdarzeń na ręce Awanturnika służą do testów kart.",
-  "testPresets": [
-    {
-      "name": "Górny Krąg · Bagna i Urwisko",
-      "starts": [
-        "podstawka.dolina_czaszek",
-        "podstawka.ruchome_skaly_polnoc"
-      ],
-      "finish": "podstawka.rownina_traw",
-      "swapEquipment": true
-    },
-    {
-      "name": "Kamienny Most · Czarodziejska Kość",
-      "starts": [
-        "podstawka.wejscie_zachod",
-        "podstawka.wejscie_wschod"
-      ],
-      "finish": "podstawka.zamek_bestii",
-      "extraItem": "podstawka.zdarzenia_6.r02_c04"
-    }
-  ],
   "boardImage": "boards/podstawka.jpg"
 }

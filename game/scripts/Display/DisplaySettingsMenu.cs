@@ -29,32 +29,23 @@ public partial class DisplaySettingsMenu : VBoxContainer
     public override void _Ready()
     {
         _settings = GetNode<DisplaySettingsService>("/root/DisplaySettings");
-        AddThemeConstantOverride("separation", 12);
-        var scroll = new ScrollContainer
-        {
-            SizeFlagsVertical = SizeFlags.ExpandFill,
-            HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled,
-            FollowFocus = true
-        };
-        AddChild(scroll);
-        var fields = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ShrinkBegin };
-        fields.AddThemeConstantOverride("separation", 10);
-        scroll.AddChild(fields);
+        var scroll = GetNode<ScrollContainer>("%FieldsScroll");
+        var fields = GetNode<VBoxContainer>("%Fields");
         scroll.Resized += () => fields.CustomMinimumSize = new Vector2(Mathf.Clamp(scroll.Size.X - 20, 0, 860), 0);
 
-        _mode = AddOption(fields, "Tryb wyświetlania", "Mode");
-        _mode.AddItem(Windowed);
-        _mode.AddItem(Fullscreen);
-        _mode.AddItem(Borderless);
-        _mode.SetItemDisabled((int)DisplayMode.Fullscreen, !_settings.HasExclusiveFullscreen);
+        _mode = GetNode<OptionButton>("%Mode");
+        _mode.AddItem(Windowed, (int)DisplayMode.Windowed);
+        if (_settings.HasExclusiveFullscreen)
+            _mode.AddItem(Fullscreen, (int)DisplayMode.Fullscreen);
+        _mode.AddItem(_settings.HasExclusiveFullscreen ? Borderless : Fullscreen, (int)DisplayMode.Borderless);
         _mode.Disabled = !_settings.CanChooseMode;
         _mode.ItemSelected += index =>
         {
-            _draft = _draft with { Mode = (DisplayMode)index };
+            _draft = _draft with { Mode = (DisplayMode)_mode.GetItemId((int)index) };
             FillResolutions();
         };
 
-        _monitor = AddOption(fields, "Monitor", "Monitor");
+        _monitor = GetNode<OptionButton>("%Monitor");
         _monitor.Disabled = !_settings.CanChooseMonitor;
         _monitor.ItemSelected += index =>
         {
@@ -62,40 +53,43 @@ public partial class DisplaySettingsMenu : VBoxContainer
             FillResolutions();
         };
 
-        _resolution = AddOption(fields, "Rozdzielczość", "Resolution");
+        _resolution = GetNode<OptionButton>("%Resolution");
         _resolution.ItemSelected += index => _draft = _draft with { WindowSize = _sizes[(int)index] };
 
-        _scale = AddOption(fields, "Skala interfejsu", "UiScale");
+        _scale = GetNode<OptionButton>("%UiScale");
         foreach (var scale in DisplayPreferences.Scales)
             _scale.AddItem($"{scale}%", scale);
         _scale.ItemSelected += index => _draft = _draft with { UiScale = _scale.GetItemId((int)index) };
-        _scaleNote = AddLabel(fields, "");
+        _scaleNote = GetNode<Label>("%ScaleNote");
 
-        _vsync = AddOption(fields, "VSync", "VSync");
+        _vsync = GetNode<OptionButton>("%VSync");
         _vsync.AddItem("Włączony");
         _vsync.AddItem("Wyłączony");
         _vsync.ItemSelected += index => _draft = _draft with { VSync = index == 0 };
-        _vsyncNote = AddLabel(fields, "Sterownik nie zastosował wybranego ustawienia VSync.");
+        _vsyncNote = GetNode<Label>("%VSyncNote");
 
-        _fps = AddOption(fields, "Limit FPS", "FpsLimit");
+        _fps = GetNode<OptionButton>("%FpsLimit");
         _fps.TooltipText = "Przy włączonym VSync częstotliwość monitora może dodatkowo ograniczać liczbę klatek.";
         foreach (var limit in DisplayPreferences.Limits)
             _fps.AddItem(limit == 0 ? "Bez limitu" : $"{limit}", limit);
         _fps.ItemSelected += index => _draft = _draft with { FpsLimit = _fps.GetItemId((int)index) };
 
-        _status = AddLabel(fields, "");
+        _status = GetNode<Label>("%Status");
+        var platformNote = GetNode<Label>("%PlatformNote");
+        platformNote.Text = (!_settings.CanChooseMode, !_settings.CanChooseMonitor) switch
+        {
+            (true, _) => "Gra jest osadzona w Godocie. Aby użyć pełnego ekranu, w edytorze otwórz zakładkę Game, " +
+                "wyłącz „Embed Game on Next Play” i uruchom grę ponownie (F5).",
+            (_, true) => "Monitor wybiera system. Przenieś grę przy użyciu narzędzi pulpitu.",
+            _ => ""
+        };
+        platformNote.Visible = platformNote.Text.Length > 0;
         if (!_settings.CanChooseMode)
-            AddLabel(fields, "Rozmiar i tryb okna kontroluje edytor Godota.");
-        else if (!_settings.CanChooseMonitor)
-            AddLabel(fields, "Monitor wybiera system. Przenieś grę przy użyciu narzędzi pulpitu.");
+            fields.MoveChild(platformNote, 0);
 
-        var buttons = new HFlowContainer();
-        buttons.AddThemeConstantOverride("h_separation", 8);
-        buttons.AddThemeConstantOverride("v_separation", 8);
-        AddChild(buttons);
-        AddButton(buttons, "Zastosuj", () => _settings.Request(_draft));
-        AddButton(buttons, "Cofnij zmiany", () => Load(_settings.Snapshot()));
-        AddButton(buttons, "Przywróć ustawienia domyślne", () => Load(_settings.Defaults()));
+        GetNode<Button>("%Apply").Pressed += () => _settings.Request(_draft);
+        GetNode<Button>("%Discard").Pressed += () => Load(_settings.Snapshot());
+        GetNode<Button>("%Defaults").Pressed += () => Load(_settings.Defaults());
 
         _settings.Changed += Refresh;
         _settings.PreviewEnded += OnPreviewEnded;
@@ -110,7 +104,16 @@ public partial class DisplaySettingsMenu : VBoxContainer
     public void Open()
     {
         Load(_settings.Snapshot());
-        (_mode.Disabled ? _scale : _mode).GrabFocus();
+        var focus = _mode.Disabled ? _scale : _mode;
+        focus.GrabFocus();
+        var scroll = GetNode<ScrollContainer>("%FieldsScroll");
+        Callable.From(() =>
+        {
+            if (!GodotObject.IsInstanceValid(scroll) || !scroll.IsInsideTree() || !focus.HasFocus())
+                return;
+
+            scroll.ScrollVertical = 0;
+        }).CallDeferred();
     }
 
     private void OnPreviewEnded(string message)
@@ -124,7 +127,7 @@ public partial class DisplaySettingsMenu : VBoxContainer
         _draft = value;
         _status.Text = message;
         _status.Visible = message.Length > 0;
-        _mode.Select((int)value.Mode);
+        _mode.Select(_mode.GetItemIndex((int)value.Mode));
         _scale.Select(_scale.GetItemIndex(value.UiScale));
         _vsync.Select(value.VSync ? 0 : 1);
         _fps.Select(_fps.GetItemIndex(value.FpsLimit));
@@ -169,38 +172,5 @@ public partial class DisplaySettingsMenu : VBoxContainer
         _scaleNote.Visible = scale != _settings.Current.UiScale;
         _scaleNote.Text = $"Bieżąca skala w tym oknie: {scale}%";
         _vsyncNote.Visible = !_settings.IsVSyncApplied;
-    }
-
-    private static OptionButton AddOption(BoxContainer parent, string label, string name)
-    {
-        var row = new HBoxContainer();
-        row.AddThemeConstantOverride("separation", 8);
-        parent.AddChild(row);
-        var caption = AddLabel(row, label);
-        caption.VerticalAlignment = VerticalAlignment.Center;
-        caption.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-        var value = new OptionButton
-        {
-            Name = name,
-            FitToLongestItem = false,
-            TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis,
-            CustomMinimumSize = new Vector2(220, 36)
-        };
-        row.AddChild(value);
-        return value;
-    }
-
-    private static Label AddLabel(Control parent, string text)
-    {
-        var label = new Label { Text = text, AutowrapMode = TextServer.AutowrapMode.WordSmart };
-        parent.AddChild(label);
-        return label;
-    }
-
-    private static void AddButton(Container parent, string text, Action action)
-    {
-        var button = new Button { Text = text, CustomMinimumSize = new Vector2(0, 36) };
-        button.Pressed += action;
-        parent.AddChild(button);
     }
 }

@@ -2,8 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Text.Json;
-using System.Text.Json.Serialization;
 using MagicznyMiecz.Gameplay;
 
 internal static class RosterChecks
@@ -14,16 +12,67 @@ internal static class RosterChecks
         new("power", "Power", 3), new("magic", "Magic", 3), new("health", "Health", 4), new("gold", "Gold", 1)
     };
 
-    public static void Run(MatchSetup setup)
+    public static void Run(MatchSetup setup, Func<NewGameDraft, LocalMatch>? createMatch = null)
     {
         var pool = setup.CharacterPool ?? throw new InvalidOperationException("Missing roster");
         Check(pool.Count == 8 && pool.Select(player => player.CharacterCard).Distinct().Count() == 8,
             "eight characters have independent card IDs");
         Check(pool.All(player => setup.Spaces.Any(space => space.Id == player.StartSpace)),
             "all characters begin within the active ring");
+        var draft = new NewGameDraft(setup);
+        Check(!draft.Ready && draft.Slots.Count == 2 && !draft.CanRemoveSlot && draft.Capacity == 6,
+            "the draft begins with two unassigned slots and supports up to six");
+        var firstId = draft.Slots[0].Id;
+        var secondId = draft.Slots[1].Id;
+        draft.SelectCharacter(firstId, pool[0]);
+        Check(draft.IsAvailable(firstId, pool[0]) && !draft.IsAvailable(secondId, pool[0]) && !draft.Ready,
+            "a selected character is only available in their own slot");
+        draft.SelectCharacter(secondId, pool[1]);
+        Check(draft.Ready, "a full draft is ready");
+
+        Check(draft.Rename(firstId, "  E\u0301wa 🧙‍♀️  ") is null && draft.Slot(firstId).Name == "Éwa 🧙‍♀️",
+            "names are trimmed and normalized");
+        Check(draft.Rename(secondId, "éWA 🧙‍♀️") is not null && draft.Rename(secondId, "  ") is not null &&
+            draft.Slot(secondId).Name == "Gracz 2", "duplicates and blank names leave the previous name intact");
+        var longName = string.Concat(Enumerable.Repeat("👩‍🚀", 24));
+        Check(draft.Rename(secondId, longName) is null && draft.Rename(secondId, longName + "a") is not null,
+            "the 24-character limit uses graphemes");
+        Check(draft.Rename(secondId, " Gracz 3 ") is null, "manual names may use a free default name");
+        var added = draft.AddSlot();
+        Check(added.Name == "Gracz 1" && !draft.Ready, "reuse the first free default name");
+        var random = new Random(131);
+        var drawn = draft.DrawCharacter(added.Id, pool[2], random);
+        Check(drawn is not null && drawn != pool[2] && drawn != pool[0] && drawn != pool[1] &&
+            draft.Slot(added.Id).Character is null, "a draw excludes occupied cards and the preview without committing");
+        draft.SelectCharacter(added.Id, pool[2]);
+        draft.SelectCharacter(added.Id, drawn!);
+        Check(draft.AssignedSlot(pool[2]) is null && draft.AssignedSlot(drawn!)?.Id == added.Id,
+            "committing releases the previous character");
+
+        draft.RemoveSlot(firstId);
+        Check(!draft.CanDrawCharacter(firstId) && draft.DrawCharacter(firstId, null, random) is null,
+            "a removed slot cannot draw");
+        var players = draft.CreateSetup().Players;
+        Check(draft.Ready && draft.AssignedSlot(pool[0]) is null &&
+            draft.Slots.Select(slot => slot.Id).SequenceEqual(new[] { secondId, added.Id }) &&
+            players.Select(player => player.Name).SequenceEqual(new[] { "Gracz 3", "Gracz 1" }) &&
+            players.Select(player => player.CharacterCard).SequenceEqual(new[] { pool[1].CharacterCard, drawn!.CharacterCard }),
+            "removal releases the character and preserves the surviving IDs, names and order");
+        Check(draft.AddSlot().Id > added.Id, "removed identifiers are never reused");
+
         for (var first = 0; first < pool.Count; first++)
         for (var second = first + 1; second < pool.Count; second++)
-            _ = Match(setup with { Players = pool.Where((_, index) => index != first && index != second).ToArray() });
+        {
+            var lineup = new NewGameDraft(setup);
+            while (lineup.CanAddSlot)
+                lineup.AddSlot();
+            var selected = pool.Where((_, index) => index != first && index != second).ToArray();
+            for (var slot = 0; slot < selected.Length; slot++)
+                lineup.SelectCharacter(lineup.Slots[slot].Id, selected[slot]);
+            var match = createMatch?.Invoke(lineup) ?? Match(lineup.CreateSetup());
+            Check(match.Players.Select(player => player.SpaceId).SequenceEqual(selected.Select(character => character.StartSpace)),
+                "a completed draft starts every player on their configured field");
+        }
 
         var six = pool.Where((_, index) => index >= 2).ToArray();
         var party = Match(setup with
@@ -66,11 +115,7 @@ internal static class RosterChecks
 
     public static void CheckEditedDisplacement(string path)
     {
-        var setup = JsonSerializer.Deserialize<MatchSetup>(File.ReadAllText(path), new JsonSerializerOptions(JsonSerializerDefaults.Web)
-        {
-            AllowOutOfOrderMetadataProperties = true,
-            UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow
-        }) ?? throw new InvalidOperationException("Missing scenario");
+        var setup = MatchSetupJson.Read(File.ReadAllText(path));
         var rule = setup.CharacterPool!.Single(character => character.DisplaceDefeated is not null).DisplaceDefeated;
         Check(rule is { Sides: 8 }, "updated scenario contains the new die size");
 

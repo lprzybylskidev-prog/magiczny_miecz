@@ -8,7 +8,7 @@ description: Uruchamiaj i diagnozuj devcontainer Magicznego Miecza, Docker Compo
 1. Wykonaj polecenia z [instrukcji środowiska](../../../docs/SRODOWISKO.md#pierwsze-uruchomienie) z katalogu głównego repozytorium. Budowę obrazu i polecenia Compose uruchamiaj na hoście.
 2. Po zmianie obrazu porównaj wynik `godot --version` na hoście i w `dev`. Jeśli most nie odczytuje sesji edytora, porównaj też `id -u` na hoście i w kontenerze oraz sprawdź `network_mode` i `pid` w rozwiniętej konfiguracji Compose.
 3. W działającym kontenerze uruchom `bash scripts/check-game.sh`. Sprawdzenie buduje tymczasową kopię gry z zablokowanymi wersjami pakietów, importuje projekt i oczekuje `BOOTSTRAP_READY`. Dzięki osobnej kopii edytor na hoście zachowuje własny cache.
-4. Przy zmianach w konfiguracji MCP otwórz na hoście scenę startową i wykonaj `python3 scripts/check-mcp.py`. Wynik ma zawierać `backend=editor`.
+4. Przy zmianach scen i podczas odbioru otwórz na hoście scenę startową i wykonaj `python3 scripts/check-mcp.py`. Wynik ma zawierać `backend=editor`.
 5. Po zmianie listy rozszerzeń przebuduj kontener z VS Code i sprawdź w widoku Rozszerzenia, czy nowe pozycje są zainstalowane w devcontainerze. [Pierwsze uruchomienie](../../../docs/SRODOWISKO.md#pierwsze-uruchomienie)
 6. Po dodaniu usługi narzędziowej dopisz ją do `runServices` i sprawdź start środowiska przez Dev Containers CLI. Z `dev` wykonaj rzeczywistą operację w nowej usłudze, aby zweryfikować jej gotowość, komunikację i uprawnienia do wyniku.
 7. Po zmianie terminala sprawdź domyślny profil przez Dev Containers CLI (`read-configuration --workspace-folder "$PWD"`). W interaktywnym `docker compose exec dev zsh` sprawdź gałąź Gita, uzupełnianie przez `Tab`, przyjęcie podpowiedzi strzałką w prawo oraz wyszukiwanie polecenia przez `Ctrl+R`. Po odtworzeniu `dev` z zachowaniem wolumenu sprawdź, czy polecenie nadal jest w historii. [Terminal devcontainera](../../../docs/SRODOWISKO.md#terminal-devcontainera)
@@ -17,8 +17,6 @@ description: Uruchamiaj i diagnozuj devcontainer Magicznego Miecza, Docker Compo
 ## Sprawdzenie lokalnej rozgrywki
 
 Uruchom `dotnet run --project tests/LocalMatchChecks` i sprawdź `LOCAL_MATCH_CHECKS_OK`. Scenariusz używa syntetycznych danych i ustalonej kolejności rzutów. Obejmuje przekazanie tury, ukrywanie rąk, dopełnianie pól, efekty, decyzję o odrzuceniu karty oraz wynik. Następnie wykonaj `bash scripts/check-game.sh`, żeby sprawdzić integrację kodu z Godotem. [Format scenariusza](../../../docs/ROZGRYWKA.md#uruchomienie-scenariusza-technicznego)
-
-Scenariusz techniczny uruchom poleceniem `godot --path game -- --local-match ŚCIEŻKA.json`. Sprawdź wynik oraz powrót do menu. Uruchomienie z błędną ścieżką powinno wyświetlić komunikat w menu.
 
 ## Bank mechanik
 
@@ -42,12 +40,17 @@ Scenariusz techniczny uruchom poleceniem `godot --path game -- --local-match ŚC
 
 ## Partia testowa z katalogu
 
-Po zapisaniu przypisań wykonaj `python3 -m tools local-test --version 1`. Sprawdź `dotnet run --project tests/LocalMatchChecks -- game/assets/scenarios/stage5_base.json` i komunikat `STAGE5_CATALOG_CHECKS_OK`. Przy zmianie reguły na kopii bazy sprawdź, czy po ponownym eksporcie ten sam rzut daje wynik zgodny z nowym przypisaniem. [Partia testowa](../../../docs/ROZGRYWKA.md#karty-testowe-podstawki)
+1. Po zmianie przypisań użyj przycisku „Eksportuj do Godota” w edytorze otwartym dla wybranej wersji. Sprawdź komunikat eksportu, listę „Diagnostyka partii” i wynik `game/assets/match_catalog.json`. Przy eksporcie PCK dołącz ten JSON do filtra plików.
+2. W devcontainerze wykonaj `PYTHONPATH=. python3 tests/check_catalog_export.py .cache/checks/nowa_proba`, wskazując nowy katalog docelowy. Próba na kopii bazy sprawdza podmianę, cofnięcie zatwierdzenia, diagnostykę, grafikę i przywrócenie wyników po awarii. Oczekuj `CATALOG_EXPORT_CHECKS_OK`.
+3. Uruchom `dotnet run --project tests/LocalMatchChecks -- --catalog .cache/checks/nowa_proba/initial.json .cache/checks/nowa_proba/edited.json .cache/checks/nowa_proba/retired.json .cache/checks/nowa_proba/unsupported.json`. Oczekuj `MATCH_CATALOG_CHECKS_OK` i `LOCAL_MATCH_CHECKS_OK`. Próba sprawdza tury, ruch, dobieranie, walkę i efekt zmiany katalogu. Potem wykonaj `bash scripts/check-game.sh`.
+4. W skompilowanej i zaimportowanej kopii gry uruchom `godot --headless --path KOPIA_GRY --script "$PWD/tests/MenuChecks/roster.gd"`. Oczekuj `ROSTER_MENU_OK`. Próba sprawdza zatwierdzoną pulę Dolnego Kręgu oraz nawigację, podgląd, zajętą kartę, nazwy i losowanie. Wariant z sześcioma miejscami opisano w [skillu Godota](../magiczny-miecz-godot/SKILL.md#sprawdzenie-menu-i-składu). [Inicjalizacja gry](../../../docs/ROZGRYWKA.md#inicjalizacja-z-katalogu-po-5a3)
 
-## Nowa gra w Dolnym Kręgu
+## Regresje historycznych konfiguracji
 
-1. Dane Dolnego Kręgu odtwórz poleceniem `python3 -m tools local-test --new-game --version 1`.
-2. Uruchom `dotnet run --project tests/LocalMatchChecks -- --lower-ring game/assets/scenarios/dolny_krag.json`. Oczekuj `LOWER_RING_CHECKS_OK`. Test obejmuje wszystkie pola i rzuty Czarownicy. Po zmianie ceny Hełmu na 2 i wyłączeniu powtórzeń wyboru Płatnerza na kopii wersji dopisz ścieżkę do zmienionego eksportu. Test sprawdzi koszt i zakończenie wyboru w silniku.
-3. W oknie Godota otwórz „Nowa gra”. Sprawdź dwa puste miejsca, blokadę startu, osobny podgląd, anulowanie i zajętą kartę. Dodaj do sześciu graczy, usuń miejsce i uzupełnij skład. Rozpocznij partię, przejmij turę i wykonaj rzut. Sprawdź pola MGR i kolejkę. Test silnika wypisuje dodatkowo `ROSTER_CHECKS_OK`. [Zasady nowej gry](../../../docs/ROZGRYWKA.md#nowa-gra-w-dolnym-kręgu)
+Dane prób przechowujemy w `tests/LocalMatchChecks/fixtures/`. Uruchom `dotnet run --project tests/LocalMatchChecks -- tests/LocalMatchChecks/fixtures/stage5_base.json` i sprawdź `STAGE5_CATALOG_CHECKS_OK`. Dla prób wszystkich pól i konfiguracji sześciu graczy użyj `dotnet run --project tests/LocalMatchChecks -- --lower-ring tests/LocalMatchChecks/fixtures/dolny_krag.json`. Oczekuj `LOWER_RING_CHECKS_OK` i `ROSTER_CHECKS_OK`.
 
-Na kopii katalogu ustaw osiem ścian kości w akcji „Przepędź pokonaną postać”. Wykonaj `python3 -m tools local-test --new-game --version 1 --database KOPIA.sqlite3 --output ZMIENIONY.json`. Uruchom `dotnet run --project tests/LocalMatchChecks -- --edited-displacement ZMIENIONY.json` i sprawdź `EDITED_DISPLACEMENT_OK`.
+## Sprawdzenie wydania
+
+1. W osobnej kopii projektu użyj `dotnet build KOPIA_GRY/MagicznyMiecz.csproj -r linux-x64` i `dotnet build KOPIA_GRY/MagicznyMiecz.csproj -r win-x64`. Zapisz wyniki rozdzielnie.
+2. Zainstaluj szablony eksportu Godot .NET w wersji zgodnej z edytorem. W kopii przygotuj presety „Linux” i „Windows Desktop” dla x86-64 z filtrem dołączającym `assets/match_catalog.json` oraz importowane zasoby. Z tego katalogu wyeksportuj oba wydania poleceniami `godot --headless --path KOPIA_GRY --export-release Linux ABSOLUTNA_ŚCIEŻKA/game.x86_64` i `godot --headless --path KOPIA_GRY --export-release 'Windows Desktop' ABSOLUTNA_ŚCIEŻKA/game.exe`. Katalogi docelowe muszą istnieć.
+3. Sprawdź wynik eksportu, obecność pliku wykonywalnego, PCK i bibliotek wydania. Sprawdź migawkę i wskazane tekstury w PCK. Uruchom każde wydanie na systemie docelowym i oczekuj `BOOTSTRAP_READY`. Zapisz osobno kompilację, eksport, start oraz próby okna i urządzeń. [Platformy docelowe](../../../docs/SRODOWISKO.md#kompilacja-i-platformy-docelowe)

@@ -158,3 +158,38 @@ Eksport wcześniej kopiował całą wybraną wersję z grafikami. Właściciel u
 ## 27 listopada 2026 — wycofanie eksportu scenariuszy z edytora
 
 Edytor udostępniał osobny eksport Dolnego Kręgu aktualizujący pulę „Nowej gry”. Właściciel polecił usunąć tę funkcję z edytora i odłożył przebudowę gry. Docelowo „Nowa gra” pobiera zawartość Dolnego Kręgu z zatwierdzonego katalogu. [Plan etapu 5](PLAN.md#5-pierwsza-grywalna-partia-lokalna)
+
+## 27 listopada 2026 — refaktoryzacja przed dalszym rozwojem gry
+
+Dotychczasowa „Nowa gra” używa scenariusza przygotowanego z myślą o sprawdzeniu reguł. Właściciel wyznaczył etap refaktoryzacji przed dalszą rozbudową, aby kolejne fragmenty rozwijały tę samą grę na istniejącym silniku i zatwierdzonych danych edytora. Produkcyjna inicjalizacja będzie korzystać ze standardowego eksportu. Dotychczasowe scenariusze służą jako punkt odniesienia do zabezpieczenia danych i zachowań, a kontrolowane przebiegi pozostają w testach. Silnik ma zachować przygotowane reguły i egzekwować dostępność zawartości. Zakres można poszerzać przez zatwierdzanie zawartości korzystającej z obsługiwanych mechanik.
+
+Po zabezpieczeniu użytecznej logiki dotychczasowy ekran partii zostanie usunięty. W tym etapie pozostają menu, konfiguracja, wybór postaci i opcje oparte na scenach, wspólnym Theme i komponentach. Konfiguracja zyska własne nazwy i losowy wybór postaci. „Rozpocznij grę” będzie czasowo nieaktywne, a odbiór silnika odbędzie się bez GUI. Docelową scenę partii, planszę i HUD odłożono do osobnego zadania. Wybór sposobu adaptacji danych i inne decyzje techniczne pozostają otwarte do audytu. [Etap 5A i zadania następcze](PLAN.md#5a-refaktoryzacja-architektury-gry-lokalnej)
+
+## 27 listopada 2026 — wyjścia z Dolnego Kręgu
+
+**Decyzja.** Właściciel potwierdził, że przejście z Uroczyska i przeniesienie z Karczmy do Świątyni Nemed mają być zapisane w edytorze i czasowo niedostępne podczas partii ograniczonej do Dolnego Kręgu. Zewnętrzne cele pozostają w zwykłym eksporcie jako parametry przypisań. Regułę Studni Wieczności rozstrzygnie właściciel. [Bieżące ustalenia](NARZEDZIA.md#gotowość-pól-dolnego-kręgu)
+
+## 27 listopada 2026 — Studnia Wieczności i Relikwiarz
+
+**Zmiana.** Poprzednia konfiguracja uruchamiała tę samą tabelę Studni dla złej i chaotycznej postaci. Właściciel rozstrzygnął rozbieżność między nadrukiem planszy i ochroną opisaną na Relikwiarzu. Dobra postać wybiera uleczenie lub dotychczasowy rzut, chaotyczna pomija efekt, a zła traci 1 Życie, chyba że posiada Relikwiarz. Zmieniono opis w edytorze z zachowaniem oryginalnej grafiki. Relikwiarz otrzymał wszystkie trzy przypisania wynikające z awersu. [Zasady i pochodzenie korekty](ZASADY_ZRODLOWE.md#uroczysko-i-studnia-wieczności) · [Dyskusja społeczności](https://forum.magiaimiecz.eu/viewtopic.php?t=1079)
+
+## 27 listopada 2026 — inicjalizacja partii ze standardowego eksportu
+
+W prototypie osobne generatory budowały scenariusze z ręcznie dobranymi kartami i odczytywały także rekordy oczekujące na przegląd. Od 5A.3 standardowy eksport edytora przelicza zatwierdzoną migawkę na dane wykonywalne. Menu i silnik odczytują tę samą paczkę. Scenariusze zachowano w katalogu prób wraz z testami wcześniejszych zachowań.
+
+Umieszczenie konwersji w publikacji pozwala wykorzystać walidację banku, obrazy i zapis jednej rewizji. Uruchomiona partia przechowuje własny stan, a kolejne otwarcie „Nowej gry” odczytuje opublikowaną rewizję. [Publikacja i diagnostyka](NARZEDZIA.md#publikacja-danych-partii-5a3) · [Wejście silnika](ROZGRYWKA.md#inicjalizacja-z-katalogu-po-5a3)
+
+
+## 27 listopada 2026 — nazwy i zachowanie konfiguracji 5A.4
+
+Domyślna nazwa korzystała wcześniej z pozycji na liście, więc zmieniała się po usunięciu sąsiada. Model nadaje teraz rosnący identyfikator niezależny od kolejności i przydziela najniższy wolny numer nazwy domyślnej. Zapis nazwy używa NFC, porównania bez rozróżniania wielkości liter i limitu 24 widocznych znaków. Taki limit obejmuje m.in. znaki złożone i sekwencje emoji.
+
+Wcześniej powrót do menu porzucał skład. Obecnie skład przeżywa odtworzenie sceny w ramach bieżącej sesji, dopóki paczka katalogu jest identyczna. Zmieniona paczka rozpoczyna nową konfigurację, żeby wybory odzwierciedlały aktualnie opublikowaną dostępność postaci. [Obsługa składu](OPRAWA.md#nazwy-i-wybór-postaci) · [Nawigacja](OPRAWA.md#sceny-i-nawigacja)
+
+## 27 listopada 2026 — przywrócenie puli postaci podstawki
+
+Standardowy eksport podczas odbioru 5A udostępniał dwie zatwierdzone postacie. Sześć kolejnych miało już pola MGR i zdolności używane w demonstracji, a ich status oczekiwał na przegląd. Właściciel wskazał Czarodzieja, Demona i Zdobywcę oraz poprosił o co najmniej siedem dostępnych postaci wyłącznie z podstawki. Po przeglądzie opublikowano wszystkie osiem. Uzupełniono standardową pulę o Tarczę Zdobywcy, Uroczą Diablicę pomijaną przez Czarodzieja i dwa zaklęcia do obsłużenia startowych rąk. [Aktualna pula i zdolności](ROZGRYWKA.md#postacie-dostępne-w-nowej-grze)
+
+## 27 listopada 2026 — potwierdzenie pełnego ekranu
+
+Dotąd odliczanie zaczynało się w chwili wysłania żądania, a naciśnięcie „Zachowaj ustawienia” wymagało natychmiastowej zgodności trybu i rozmiaru. Właściciel zgłosił cofnięcie pełnego ekranu i potwierdził wymóg X11, natywnego Waylanda i Windowsa przed odbiorem. Gra czeka na odpowiedź systemu przed włączeniem zapisu i rozpoczęciem odliczania. Na Waylandzie wcześniejszą pozycję „Okno bez ramek” opisuje teraz „Pełny ekran”, z zachowaniem zapisanej wartości trybu. [Aktualne zachowanie](OPRAWA.md#ustawienia-wyświetlania)

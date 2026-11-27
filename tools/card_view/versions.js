@@ -4,6 +4,7 @@ const main = $("catalog-main");
 const remove = $("catalog-delete");
 const publish = $("catalog-export");
 const message = $("catalog-message");
+const diagnostics = $("catalog-diagnostics");
 const locationParams = new URLSearchParams(location.search);
 const date = new Intl.DateTimeFormat("pl", {dateStyle: "short", timeStyle: "medium"});
 let versions = [];
@@ -99,8 +100,17 @@ remove.addEventListener("click", () => {
   });
 });
 publish.addEventListener("click", () => {
+  diagnostics.hidden = true;
   void update("/api/catalog-export", {}, (result) => {
     message.textContent = `Eksport wersji #${result.id} · karty i postacie: ${result.cards} · pola: ${result.fields} · plansze: ${result.boards}.`;
+    const entries = result.diagnostics ?? [];
+    diagnostics.querySelector("ul").replaceChildren(...entries.map((entry) => {
+      const item = document.createElement("li");
+      const category = entry.blocking ? "Blokada startu" : "Ograniczenie";
+      item.textContent = `${category} · ${entry.record} · ${entry.assignment} · ${entry.message}`;
+      return item;
+    }));
+    diagnostics.hidden = entries.length === 0;
   });
 });
 try {

@@ -14,6 +14,8 @@ Projekt znajduje się w `game/`. Na hoście i w kontenerze używamy Godota **4.7
 
 Rozwijamy jeden projekt Godot .NET dla Linuksa i Windowsa. Kod platformowy pozostaje za wspólnym interfejsem. Wersje dystrybucyjne będą korzystać z osobnych ustawień eksportu i szablonów Godot .NET zgodnych z wersją edytora. Weryfikacja kompilacji .NET dla `linux-x64` i `win-x64` obejmuje kod zarządzany. Eksport i zachowanie aplikacji sprawdzamy na systemie docelowym. [Instrukcje projektu](../AGENTS.md#środowisko-i-lokalne-narzędzia) · [Eksport projektów Godota](https://docs.godotengine.org/en/stable/tutorials/export/exporting_projects.html)
 
+Do prób wydania przygotuj osobną kopię projektu i presety Godota „Linux” i „Windows Desktop” dla x86-64. Dołącz `assets/match_catalog.json` przez filtr plików i grafiki przez eksport zasobów. Użyj szablonów .NET 4.7.2, a dodatek MCP zachowaj w środowisku edytora. Szczegółowe polecenia są w skillu środowiska. [Szablony Godota](https://godotengine.org/download/archive/4.7.2-stable/) · [Próby wydania](../.agents/skills/magiczny-miecz-environment/SKILL.md#sprawdzenie-wydania)
+
 ## Terminal devcontainera
 
 Nowe terminale VS Code w devcontainerze otwierają Zsh. Znak zachęty pokazuje katalog i bieżącą gałąź Gita. `Tab` uzupełnia polecenia i ścieżki, strzałka w prawo przyjmuje podpowiedź z historii, a `Ctrl+R` otwiera wyszukiwanie historii przez `fzf`. Powłoka koloruje wpisywane polecenia. Profil `bash` jest dostępny z menu terminala.
