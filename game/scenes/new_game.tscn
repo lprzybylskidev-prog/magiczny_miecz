@@ -94,6 +94,7 @@ size_flags_horizontal = 3
 mouse_filter = 2
 
 [node name="Start" type="Button" parent="Margin/Layout/Actions"]
+unique_name_in_owner = true
 text = "Rozpocznij grę"
 layout_mode = 2
 disabled = true

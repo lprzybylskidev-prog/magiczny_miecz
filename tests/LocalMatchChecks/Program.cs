@@ -73,6 +73,7 @@ const string fixture = """
 """;
 
 ComponentChecks.Run();
+MatchPerspectiveChecks.Run();
 var setup = MatchSetupJson.Read(fixture);
 var rolls = new Queue<int>(new[] { 1, 2, 2, 1, 5, 1 });
 var match = new LocalMatch(setup, rolls.Dequeue);

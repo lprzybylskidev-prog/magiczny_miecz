@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from .assignment_tree import extract_choice_captions, migrate_choice_branches, migrate_linear_groups
-from .board_catalog import validate_board_snapshot
+from .board_catalog import add_default_rings, validate_board_snapshot
 from .board_routes import migrate_legacy_movement
 from .catalog import CATALOG_SOURCE
 from .files import copy_asset, file_sha256
@@ -39,7 +39,7 @@ class CatalogVersions:
         self.seed_assets = seed_assets.resolve()
         self.database.parent.mkdir(parents=True, exist_ok=True)
         with self.write() as connection:
-            if connection.execute("PRAGMA user_version").fetchone()[0] > 9:
+            if connection.execute("PRAGMA user_version").fetchone()[0] > 10:
                 raise ValueError("Katalog pochodzi z nowszej wersji edytora.")
             connection.execute("""
                 CREATE TABLE IF NOT EXISTS versions (
@@ -112,6 +112,14 @@ class CatalogVersions:
                         connection.execute("UPDATE versions SET assignments=?, choice_captions=? WHERE id=?",
                                            (encode(assignments), encode(captions), row["id"]))
                 connection.execute("PRAGMA user_version=9")
+
+            if connection.execute("PRAGMA user_version").fetchone()[0] < 10:
+                for row in connection.execute("SELECT id, boards FROM versions").fetchall():
+                    boards = json.loads(row["boards"])
+                    if add_default_rings(boards):
+                        connection.execute("UPDATE versions SET boards=?, revision=revision+1 WHERE id=?",
+                                           (encode(boards), row["id"]))
+                connection.execute("PRAGMA user_version=10")
 
     @staticmethod
     def remove_card_rule_links(connection) -> None:

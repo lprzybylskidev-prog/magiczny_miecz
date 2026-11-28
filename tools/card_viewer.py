@@ -262,6 +262,7 @@ class ViewerHandler(BaseHTTPRequestHandler):
                 "/api/cards": self.library.update_details, "/api/review": self.library.update_review,
                 "/api/fields": self.boards.update, "/api/field-review": self.boards.update_review,
                 "/api/field-geometry": self.boards.update_geometry, "/api/field-links": self.boards.update_links,
+                "/api/board-rings": self.boards.update_rings,
                 "/api/mechanics": self.update_mechanics, "/api/opponent-groups": self.update_groups,
             }
             if route.path not in updates and route.path not in ("/api/card-art", "/api/card-bulk-back"):

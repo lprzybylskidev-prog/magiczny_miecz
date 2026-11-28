@@ -303,3 +303,15 @@ Silnik ocenia dostępność wyposażenia przed rzutem. Sprawdza parametr starcia
 Przy zaklęciu odrzucającym albo przenoszącym kartę zdarzenia opcjonalność wyboru wynika z przypisania danego momentu. W przeniesieniu karty ta sama zasada obejmuje wskazanie zdarzenia i pola docelowego. Pole musi leżeć na tej samej planszy i w tym samym obszarze. Odmowa pozostawia kartę w ręce i zachowuje fazę tury. Wybranie wszystkich celów rozpoczyna reakcję na zaklęcie.
 
 Stan na określoną liczbę tur można nałożyć na rozpatrywaną postać, wskazaną postać, uczestników obszaru lub wszystkich graczy. Ograniczenia pochodzą z przypisań karty stanu. Silnik odlicza tury adresata oraz przechowuje identyfikator stanu i kartę osobno dla każdego gracza. [Próby odbioru](AUDYT_EDYTORA_PRZED_5B.md#odbiór-końcowy-przed-5b)
+
+## Widok partii i planowanie w 5B
+
+`LocalMatch` udostępnia widok `MatchPerspective` z numerem rundy, adresatem decyzji oraz dozwolonymi intencjami i celami. `LocalMatchSession` tworzy widok po przekazaniu kontroli. Akceptuje tylko obiekt akcji z bieżącego widoku, po czym odświeża go jednym odczytem. Ruch zachowuje ścieżkę wybraną przez nawigację domenową i emituje ją w zdarzeniu. Obowiązkowe, jednoznaczne badanie silnik może wykonać automatycznie, kiedy sam jest gotów i nie udostępnia alternatywnej akcji.
+
+Widok otrzymuje awersy własnej ręki podczas własnej kontroli, a dla cudzej ręki wyłącznie rewersy. Zdarzenia prywatne dobierania, kradzieży zaklęć oraz kolejki są filtrowane według właściciela przed wyświetleniem. Zdarzenie rozegranego, jawnego zaklęcia może wskazać jego kartę. Jawność jest sprawdzana w `MatchPerspectiveChecks`, który czyta dane bez Godota.
+
+Plan opcjonalnej zdolności spotkania wskazuje przypisanie bieżącej postaci. Czeka na pierwszą sytuację, w której zwykła reguła zaoferowałaby tę zdolność. Wtedy rozstrzyga jej przyjęcie i korzysta z istniejącego wykonania. Pozostałe decyzje zachowują kolejność wynikającą z mechanik. Do tego momentu właściciel może usunąć plan z prywatnej kolejki. [Próby na różnych źródłach](ETAP_5B.md#planowanie-zdolności-postaci)
+
+`MatchPerspective` przekazuje identyfikator egzemplarza jawnej karty w ekwipunku oraz własnej odkrytej ręce. Panel wykorzystuje go do odtworzenia zaznaczenia po zmianie indeksu karty. Powiadomienia odczytują nowe zdarzenia publiczne i nieodebrane zdarzenia prywatne bieżącej perspektywy. Po ruchu kolejka animacji nadal korzysta z bieżącego pakietu zdarzeń. [Próby w Godocie](ETAP_5B.md#ekwipunek-i-powiadomienia)
+
+`MatchPlans` zachowuje właściciela, źródłowy egzemplarz karty, operację, cel i oczekiwane okno. Aktualne możliwości obejmują zaklęcie w otwarciu własnej tury, legalną wymianę z ekwipunku i kontrę na zaklęcie wskazanego gracza. W momencie wykonania silnik sprawdza źródło, fazę, warunek i cel przy użyciu reguł bieżącej akcji. Anulowanie na żądanie oraz anulowanie po ponownej walidacji usuwają akcję i zapisują prywatne zdarzenie z przyczyną. [Weryfikacja i granice](ETAP_5B.md)

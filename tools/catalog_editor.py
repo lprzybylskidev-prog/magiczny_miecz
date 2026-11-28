@@ -3,7 +3,7 @@ from pathlib import Path
 from threading import Lock
 
 from .assignment_tree import walk_actions
-from .board_catalog import validate_field_placement, validate_geometry, validate_links, validate_text
+from .board_catalog import validate_field_placement, validate_geometry, validate_links, validate_rings, validate_text
 from .card_art import UPLOAD_LIMIT, ArtworkConflict, upload_artwork
 from .card_fields import apply_details, editable_values, validate_play_details
 from .catalog import CatalogEntry, REVIEW_STATUSES, review_status
@@ -220,6 +220,19 @@ class BoardLibrary(Library):
             return saved
 
         return self.change_entry(data["id"], edit)
+
+    def update_rings(self, data: dict) -> dict:
+        identifier = data["id"]
+        rings = data["rings"]
+
+        def edit(board: dict) -> dict:
+            if board.get("rings", []) != data["previous_rings"]:
+                raise EditConflict("Kręgi zostały zmienione. Odśwież widok przed zapisem.")
+            validate_rings(rings, board["areas"], identifier)
+            return dict(board, rings=rings)
+
+        saved = self.change_board(identifier, edit)
+        return {"rings": saved["rings"]}
 
     def update_links(self, data: dict) -> dict:
         identifier = data["id"]

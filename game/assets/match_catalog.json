@@ -1,7 +1,7 @@
 {
   "formatVersion": 2,
   "catalogVersion": 1,
-  "revision": 43,
+  "revision": 48,
   "diagnostics": [
     {
       "record": "podstawka.uroczysko",
@@ -122,6 +122,12 @@
       "assignment": "combat",
       "message": "Przeciwnik podstawka.zdarzenia_2.r04_c05 poza talią. Starcie użyje wartości z przypisania.",
       "blocking": false
+    },
+    {
+      "record": "podstawka.zdarzenia_6.r02_c03",
+      "assignment": "3 (bonus_stat)",
+      "message": "Niedostępny wróg podstawka.zdarzenia_2.r04_c05. Filtr nie dopasuje karty w talii.",
+      "blocking": false
     }
   ],
   "setup": {
@@ -153,6 +159,25 @@
           "x": 0.24661366313309777,
           "y": 0.3012416039079992
         },
+        "polygon": [
+          {
+            "x": 0.1974381625441696,
+            "y": 0.2729493181355587
+          },
+          {
+            "x": 0.2957891637220259,
+            "y": 0.2729493181355587
+          },
+          {
+            "x": 0.2957891637220259,
+            "y": 0.3295338896804397
+          },
+          {
+            "x": 0.1974381625441696,
+            "y": 0.3295338896804397
+          }
+        ],
+        "previewRotation": 180,
         "draw": {
           "deck": "encounters",
           "slots": 1
@@ -185,26 +210,57 @@
           "x": 0.3408421672555948,
           "y": 0.3439853450030531
         },
+        "polygon": [
+          {
+            "x": 0.2957891637220259,
+            "y": 0.2729493181355587
+          },
+          {
+            "x": 0.38589517078916374,
+            "y": 0.2729493181355587
+          },
+          {
+            "x": 0.38589517078916374,
+            "y": 0.4148178302462854
+          },
+          {
+            "x": 0.2957891637220259,
+            "y": 0.4148178302462854
+          }
+        ],
+        "previewRotation": 180,
         "effects": [
           {
-            "type": "conditional",
-            "requirements": [],
-            "onMatch": [
+            "type": "conditionSet",
+            "tests": [
+              {
+                "requirements": [],
+                "alignments": [
+                  "good"
+                ]
+              }
+            ],
+            "any": false,
+            "effects": [
               {
                 "type": "changeStat",
                 "stat": "health",
                 "amount": -1
               }
-            ],
-            "otherwise": [],
-            "alignments": [
-              "good"
             ]
           },
           {
-            "type": "conditional",
-            "requirements": [],
-            "onMatch": [
+            "type": "conditionSet",
+            "tests": [
+              {
+                "requirements": [],
+                "alignments": [
+                  "neutral"
+                ]
+              }
+            ],
+            "any": false,
+            "effects": [
               {
                 "type": "rollTable",
                 "count": 1,
@@ -234,16 +290,20 @@
                   }
                 ]
               }
-            ],
-            "otherwise": [],
-            "alignments": [
-              "neutral"
             ]
           },
           {
-            "type": "conditional",
-            "requirements": [],
-            "onMatch": [
+            "type": "conditionSet",
+            "tests": [
+              {
+                "requirements": [],
+                "alignments": [
+                  "evil"
+                ]
+              }
+            ],
+            "any": false,
+            "effects": [
               {
                 "type": "choose",
                 "kind": "optionalAction",
@@ -331,10 +391,6 @@
                   }
                 ]
               }
-            ],
-            "otherwise": [],
-            "alignments": [
-              "evil"
             ]
           }
         ]
@@ -365,6 +421,25 @@
           "x": 0.4387514723203769,
           "y": 0.3439853450030531
         },
+        "polygon": [
+          {
+            "x": 0.38589517078916374,
+            "y": 0.2729493181355587
+          },
+          {
+            "x": 0.4916077738515901,
+            "y": 0.2729493181355587
+          },
+          {
+            "x": 0.4916077738515901,
+            "y": 0.4148178302462854
+          },
+          {
+            "x": 0.38589517078916374,
+            "y": 0.4148178302462854
+          }
+        ],
+        "previewRotation": 180,
         "effects": [
           {
             "type": "rollTable",
@@ -450,11 +525,38 @@
           "x": 0.5446113074204947,
           "y": 0.3439853450030531
         },
+        "polygon": [
+          {
+            "x": 0.4916077738515901,
+            "y": 0.2729493181355587
+          },
+          {
+            "x": 0.5974676089517079,
+            "y": 0.2729493181355587
+          },
+          {
+            "x": 0.5974676089517079,
+            "y": 0.4148178302462854
+          },
+          {
+            "x": 0.4916077738515901,
+            "y": 0.4148178302462854
+          }
+        ],
+        "previewRotation": 180,
         "effects": [
           {
-            "type": "conditional",
-            "requirements": [],
-            "onMatch": [
+            "type": "conditionSet",
+            "tests": [
+              {
+                "requirements": [],
+                "alignments": [
+                  "good"
+                ]
+              }
+            ],
+            "any": false,
+            "effects": [
               {
                 "type": "choose",
                 "kind": "action",
@@ -523,25 +625,25 @@
                   }
                 ]
               }
-            ],
-            "otherwise": [],
-            "alignments": [
-              "good"
             ]
           },
           {
-            "type": "conditional",
-            "requirements": [],
-            "onMatch": [
+            "type": "conditionSet",
+            "tests": [
+              {
+                "requirements": [],
+                "alignments": [
+                  "evil"
+                ]
+              }
+            ],
+            "any": false,
+            "effects": [
               {
                 "type": "changeStat",
                 "stat": "health",
                 "amount": -1
               }
-            ],
-            "otherwise": [],
-            "alignments": [
-              "evil"
             ]
           }
         ]
@@ -572,6 +674,25 @@
           "x": 0.6466431095406361,
           "y": 0.3439853450030531
         },
+        "polygon": [
+          {
+            "x": 0.5974676089517079,
+            "y": 0.2729493181355587
+          },
+          {
+            "x": 0.6958186101295641,
+            "y": 0.2729493181355587
+          },
+          {
+            "x": 0.6958186101295641,
+            "y": 0.4148178302462854
+          },
+          {
+            "x": 0.5974676089517079,
+            "y": 0.4148178302462854
+          }
+        ],
+        "previewRotation": 180,
         "draw": {
           "deck": "encounters",
           "slots": 2
@@ -604,6 +725,25 @@
           "x": 0.7545641931684335,
           "y": 0.30938326887848566
         },
+        "polygon": [
+          {
+            "x": 0.6958186101295641,
+            "y": 0.2729493181355587
+          },
+          {
+            "x": 0.8133097762073027,
+            "y": 0.2729493181355587
+          },
+          {
+            "x": 0.8133097762073027,
+            "y": 0.3456136779971504
+          },
+          {
+            "x": 0.6958186101295641,
+            "y": 0.3456136779971504
+          }
+        ],
+        "previewRotation": 180,
         "effects": [
           {
             "type": "choose",
@@ -643,6 +783,7 @@
                               {
                                 "type": "timedStatus",
                                 "marker": "podstawka.zdarzenia_9_dobry_zly_kamien_piony.r02_c01",
+                                "status": "petrified",
                                 "turns": 3,
                                 "restrictions": [
                                   "own_companions",
@@ -687,17 +828,21 @@
                             "scope": "once",
                             "effects": [
                               {
-                                "type": "conditional",
-                                "requirements": [],
-                                "onMatch": [
+                                "type": "conditionSet",
+                                "tests": [
+                                  {
+                                    "requirements": [],
+                                    "alignments": [
+                                      "evil"
+                                    ]
+                                  }
+                                ],
+                                "any": false,
+                                "effects": [
                                   {
                                     "type": "setAlignment",
                                     "alignment": "good"
                                   }
-                                ],
-                                "otherwise": [],
-                                "alignments": [
-                                  "evil"
                                 ]
                               }
                             ]
@@ -707,17 +852,21 @@
                             "scope": "once",
                             "effects": [
                               {
-                                "type": "conditional",
-                                "requirements": [],
-                                "onMatch": [
+                                "type": "conditionSet",
+                                "tests": [
+                                  {
+                                    "requirements": [],
+                                    "alignments": [
+                                      "neutral"
+                                    ]
+                                  }
+                                ],
+                                "any": false,
+                                "effects": [
                                   {
                                     "type": "setAlignment",
                                     "alignment": "evil"
                                   }
-                                ],
-                                "otherwise": [],
-                                "alignments": [
-                                  "neutral"
                                 ]
                               }
                             ]
@@ -741,7 +890,8 @@
                     "resource": "item",
                     "stat": "gold",
                     "amount": 1,
-                    "repeat": true
+                    "repeat": true,
+                    "optional": false
                   }
                 ]
               }
@@ -775,6 +925,25 @@
           "x": 0.25544758539458184,
           "y": 0.6446163240382659
         },
+        "polygon": [
+          {
+            "x": 0.19169611307420495,
+            "y": 0.5668634235701201
+          },
+          {
+            "x": 0.31919905771495877,
+            "y": 0.5668634235701201
+          },
+          {
+            "x": 0.31919905771495877,
+            "y": 0.7223692245064116
+          },
+          {
+            "x": 0.19169611307420495,
+            "y": 0.7223692245064116
+          }
+        ],
+        "previewRotation": 0,
         "effects": [
           {
             "type": "choose",
@@ -939,7 +1108,8 @@
                     "receive": "health",
                     "receiveAmount": 1,
                     "repeat": true,
-                    "limitReceiveToInitial": true
+                    "limitReceiveToInitial": true,
+                    "requireFirstExchange": true
                   }
                 ]
               }
@@ -973,6 +1143,25 @@
           "x": 0.3624852767962309,
           "y": 0.6446163240382659
         },
+        "polygon": [
+          {
+            "x": 0.31919905771495877,
+            "y": 0.5668634235701201
+          },
+          {
+            "x": 0.40577149587750294,
+            "y": 0.5668634235701201
+          },
+          {
+            "x": 0.40577149587750294,
+            "y": 0.7223692245064116
+          },
+          {
+            "x": 0.31919905771495877,
+            "y": 0.7223692245064116
+          }
+        ],
+        "previewRotation": 0,
         "effects": [
           {
             "type": "rollTable",
@@ -1058,6 +1247,25 @@
           "x": 0.44920494699646646,
           "y": 0.6446163240382659
         },
+        "polygon": [
+          {
+            "x": 0.40577149587750294,
+            "y": 0.5668634235701201
+          },
+          {
+            "x": 0.4924911660777385,
+            "y": 0.5668634235701201
+          },
+          {
+            "x": 0.4924911660777385,
+            "y": 0.7223692245064116
+          },
+          {
+            "x": 0.40577149587750294,
+            "y": 0.7223692245064116
+          }
+        ],
+        "previewRotation": 0,
         "draw": {
           "deck": "encounters",
           "slots": 1
@@ -1090,6 +1298,25 @@
           "x": 0.539605418138987,
           "y": 0.6446163240382659
         },
+        "polygon": [
+          {
+            "x": 0.4924911660777385,
+            "y": 0.5668634235701201
+          },
+          {
+            "x": 0.5867196702002355,
+            "y": 0.5668634235701201
+          },
+          {
+            "x": 0.5867196702002355,
+            "y": 0.7223692245064116
+          },
+          {
+            "x": 0.4924911660777385,
+            "y": 0.7223692245064116
+          }
+        ],
+        "previewRotation": 0,
         "draw": {
           "deck": "encounters",
           "slots": 1
@@ -1122,6 +1349,25 @@
           "x": 0.6482626619552415,
           "y": 0.6446163240382659
         },
+        "polygon": [
+          {
+            "x": 0.5867196702002355,
+            "y": 0.5668634235701201
+          },
+          {
+            "x": 0.7099528857479388,
+            "y": 0.5668634235701201
+          },
+          {
+            "x": 0.7099528857479388,
+            "y": 0.7223692245064116
+          },
+          {
+            "x": 0.5867196702002355,
+            "y": 0.7223692245064116
+          }
+        ],
+        "previewRotation": 0,
         "draw": {
           "deck": "encounters",
           "slots": 1
@@ -1154,6 +1400,25 @@
           "x": 0.7550058892815077,
           "y": 0.6462446570323631
         },
+        "polygon": [
+          {
+            "x": 0.7099528857479388,
+            "y": 0.5668634235701201
+          },
+          {
+            "x": 0.8133097762073027,
+            "y": 0.5668634235701201
+          },
+          {
+            "x": 0.8133097762073027,
+            "y": 0.7223692245064116
+          },
+          {
+            "x": 0.7099528857479388,
+            "y": 0.7223692245064116
+          }
+        ],
+        "previewRotation": 310,
         "effects": [
           {
             "type": "rollTable",
@@ -1269,6 +1534,29 @@
           "x": 0.24749705535924618,
           "y": 0.4292692855688988
         },
+        "polygon": [
+          {
+            "x": 0.1974381625441696,
+            "y": 0.3295338896804397
+          },
+          {
+            "x": 0.2950530035335689,
+            "y": 0.3295338896804397
+          },
+          {
+            "x": 0.2950530035335689,
+            "y": 0.48381844087115816
+          },
+          {
+            "x": 0.25500588928150764,
+            "y": 0.5033584368003257
+          },
+          {
+            "x": 0.19493521790341578,
+            "y": 0.4998982291878689
+          }
+        ],
+        "previewRotation": 90,
         "draw": {
           "deck": "encounters",
           "slots": 1
@@ -1301,6 +1589,29 @@
           "x": 0.7566254416961131,
           "y": 0.4274374109505394
         },
+        "polygon": [
+          {
+            "x": 0.6941990577149588,
+            "y": 0.3456136779971504
+          },
+          {
+            "x": 0.8133097762073027,
+            "y": 0.3456136779971504
+          },
+          {
+            "x": 0.8133097762073027,
+            "y": 0.49073885609607165
+          },
+          {
+            "x": 0.7725265017667845,
+            "y": 0.513739059637696
+          },
+          {
+            "x": 0.6933156654888104,
+            "y": 0.5080398941583554
+          }
+        ],
+        "previewRotation": 270,
         "draw": {
           "deck": "encounters",
           "slots": 1
@@ -1523,6 +1834,8 @@
         "name": "Awanturnik",
         "description": "natura: chaotyczna\nMGR: Karczma\n\n1. Zamiast atakować spotkaną Postać możesz – jeśli pozwalają ci na to posiadane punkty Magii – zabrać jej 1 Zaklęcie. Nie możesz oglądać jej Zaklęć – wybierasz 1 losowo.\n2. W czasie walki możesz rzucać kostką dwa razy i użyć wyższego wyniku do określenia twojej całkowitej liczby punktów Miecza.",
         "image": "cards/podstawka/postacie/awanturnik.png",
+        "category": "postac",
+        "subtype": null,
         "backImage": "catalog_export/0720ea6df0a1badf49dfb91d64a5cfb0d185ea8196d00a5880115ef149224de7.png",
         "pawnImage": "catalog_export/a6f3368a8923473a935dcb1e8ad2b2160713a8c21faaac77040d6efda2b4db7a.png",
         "pawnBackImage": "catalog_export/6efaaeca431877744811b6a7d5f925b1b1a9a763fe81c6e2f2785cc3e12bb42b.png"
@@ -1532,6 +1845,8 @@
         "name": "Barbarzyńca",
         "description": "natura: chaotyczna\nMGR: Kurhan\n\n1. Nie musisz rzucać kostką na Urwisku i w Wilczym Parowie (jesteś tam bezpieczny).\n2. Na Bagnach nie stracisz Przedmiotu ani Przyjaciela, jeśli rzucając kostką uzyskasz 1 lub 2 oczka.\n3. Jeżeli zaatakujesz inną Postać (lecz nie w sytuacji, gdy sam zostałeś zaatakowany) i zwyciężysz nie zabierając jej 1 punktu Życia, możesz natychmiast w tej samej turze zaatakować ją po raz drugi.",
         "image": "cards/podstawka/postacie/barbarzynca.png",
+        "category": "postac",
+        "subtype": null,
         "backImage": "catalog_export/0720ea6df0a1badf49dfb91d64a5cfb0d185ea8196d00a5880115ef149224de7.png",
         "pawnImage": "catalog_export/2e505edf0cab2e667b8a748b8c411a0433e9b787b6481a389f03cd7a5876aba8.png",
         "pawnBackImage": "catalog_export/fb4b4b2fe4b1255737be4c68d1dae04991a8e94f8b54c9f6e44612e87a5bd461.png"
@@ -1541,6 +1856,8 @@
         "name": "Czarodziej",
         "description": "1. Rozpoczynasz grę z 2 zaklęciami.\n2. Po rzuceniu przedostatniego zaklęcia możesz natychmiast dobrać następne.\n3. Możesz ignorować dobrane karty Spotkań i Nieznajomych. Możesz także ignorować Uroczą Diablicę.",
         "image": "cards/podstawka/postacie/czarodziej.png",
+        "category": "postac",
+        "subtype": null,
         "backImage": "catalog_export/0720ea6df0a1badf49dfb91d64a5cfb0d185ea8196d00a5880115ef149224de7.png",
         "pawnImage": "catalog_export/0aa849bc387da3753669930a075b6ecd7071fa9053247f4a93304bb7bd229dfc.png",
         "pawnBackImage": "catalog_export/a32edc4b171a3a89eb0697e9455b03b0f00342d7353eb610f8f944e6ef9eff6d.png"
@@ -1550,6 +1867,8 @@
         "name": "Demon",
         "description": "1. Rozpoczynasz grę z 1 zaklęciem.\n2. Ignorujesz napotkane Demony.\n3. Możesz spróbować zignorować skierowane do ciebie zaklęcie. Udaje się przy wyniku 1–2.\n4. Jeśli wygrasz magiczną walkę z inną Postacią i odbierzesz jej 1 punkt Życia, możesz dodać go sobie.",
         "image": "cards/podstawka/postacie/demon.png",
+        "category": "postac",
+        "subtype": null,
         "backImage": "catalog_export/0720ea6df0a1badf49dfb91d64a5cfb0d185ea8196d00a5880115ef149224de7.png",
         "pawnImage": "catalog_export/b3374553c92c286fc780e8a1c2f457e2a83ae6ad854ba5934ff665568e1c2e1e.png",
         "pawnBackImage": "catalog_export/d31f0e7808c6f547a5f0230436d382902efa5fcfeb422531809d522abe697d6c.png"
@@ -1559,6 +1878,8 @@
         "name": "Kapłan",
         "description": "1. Rozpoczynasz grę z 1 zaklęciem.\n2. Podczas modlitwy możesz powtórzyć rzut i musisz przyjąć drugi wynik.\n3. Zamiast walczyć z Demonem możesz spróbować egzorcyzmu. Przy 1–3 wygrywasz, a przy 4–6 toczysz zwykłe dla tego wroga starcie.",
         "image": "cards/podstawka/postacie/kaplan.png",
+        "category": "postac",
+        "subtype": null,
         "backImage": "catalog_export/0720ea6df0a1badf49dfb91d64a5cfb0d185ea8196d00a5880115ef149224de7.png",
         "pawnImage": "catalog_export/17739d0ca3e31dbcfcab01627fdaeed59363ee2b1e147f97f4db87f29a3c51b4.png",
         "pawnBackImage": "catalog_export/08645c7c959bca3eaf07a607d231b19f67824234ed46f5aeafae6b304b8d2914.png"
@@ -1568,6 +1889,8 @@
         "name": "Książę",
         "description": "1. Rozpoczynasz grę z 5 sztukami złota, Hełmem i Mieczem. Utracone wyposażenie możesz odzyskać w Zamku.\n2. Możesz pominąć badanie pola. Jeżeli pole wymaga dobrania kart Zdarzeń, dociągasz je i zostawiasz zakryte.",
         "image": "cards/podstawka/postacie/ksiaze.png",
+        "category": "postac",
+        "subtype": null,
         "backImage": "catalog_export/0720ea6df0a1badf49dfb91d64a5cfb0d185ea8196d00a5880115ef149224de7.png",
         "pawnImage": "catalog_export/75a5c14ec84a3b3adfe9581f7fc7ad47fa712f4565a372d3cc5d3efe4d83eea7.png",
         "pawnBackImage": "catalog_export/e8a30d61974ad735cf6041b5926380c0be535bf0904dbd6797ba1046fc5a370c.png"
@@ -1577,6 +1900,8 @@
         "name": "Troll",
         "description": "1. Możesz pominąć rzut w Kręgu Mocy i na Kurhanie.\n2. Po wymierzeniu kary pokonanej Postaci możesz ją przepędzić. Rzuć kością i przesuń ją o tyle pól w wybranym kierunku. Na Kamiennym Moście ta zdolność jest niedostępna.",
         "image": "cards/podstawka/postacie/troll.png",
+        "category": "postac",
+        "subtype": null,
         "backImage": "catalog_export/0720ea6df0a1badf49dfb91d64a5cfb0d185ea8196d00a5880115ef149224de7.png",
         "pawnImage": "catalog_export/47ab264b97ffd49abb52fdd524ef65878bd015739ed389674fef5b5cc0422159.png",
         "pawnBackImage": "catalog_export/6b1f41265c7a4d0b63822b3d195839e97b7b3b38b3a92b9da5dcba4c139e78ca.png"
@@ -1586,6 +1911,8 @@
         "name": "Zdobywca",
         "description": "1. Rozpoczynasz grę z Mieczem i Tarczą.\n2. Możesz wymienić kartę Przyjaciela na 1 punkt Życia.\n3. Po wygraniu zwykłej walki możesz odebrać pokonanej Postaci 2 punkty Życia.",
         "image": "cards/podstawka/postacie/zdobywca.png",
+        "category": "postac",
+        "subtype": null,
         "backImage": "catalog_export/0720ea6df0a1badf49dfb91d64a5cfb0d185ea8196d00a5880115ef149224de7.png",
         "pawnImage": "catalog_export/cd747fd53792ad97aa1b1da4d5515ac3d76a306f9feb19818a0ea358aefbe10c.png",
         "pawnBackImage": "catalog_export/9ead8fd9a76473ae547303a70ed4c2b079af18780093b33d09e4aeb8ef9a7376.png"
@@ -1626,6 +1953,8 @@
         "collect": true,
         "canSell": true,
         "image": "cards/podstawka/wyposazenie/helm.png",
+        "category": "wyposazenie",
+        "subtype": null,
         "backImage": "catalog_export/85764fefc4ed76dbf3bc1b5a0fad8f16e6687c47bc22c5d1fe509edc1a0d1cd9.png",
         "pawnImage": null
       },
@@ -1637,6 +1966,8 @@
         "collect": true,
         "canSell": true,
         "image": "cards/podstawka/wyposazenie/kij_i_sznur.png",
+        "category": "wyposazenie",
+        "subtype": null,
         "backImage": "catalog_export/85764fefc4ed76dbf3bc1b5a0fad8f16e6687c47bc22c5d1fe509edc1a0d1cd9.png",
         "pawnImage": null
       },
@@ -1648,17 +1979,29 @@
           {
             "id": "bonus_1",
             "stat": "power",
+            "opponent": null,
             "bonuses": [
               {
                 "amount": 1,
-                "opponent": null
+                "optional": false
               }
-            ]
+            ],
+            "conditions": {
+              "tests": [
+                {
+                  "requirements": [],
+                  "inCombat": true
+                }
+              ],
+              "any": false
+            }
           }
         ],
         "collect": true,
         "canSell": true,
         "image": "cards/podstawka/wyposazenie/miecz.png",
+        "category": "wyposazenie",
+        "subtype": null,
         "backImage": "catalog_export/85764fefc4ed76dbf3bc1b5a0fad8f16e6687c47bc22c5d1fe509edc1a0d1cd9.png",
         "pawnImage": null
       },
@@ -1670,17 +2013,29 @@
           {
             "id": "bonus_1",
             "stat": "power",
+            "opponent": null,
             "bonuses": [
               {
                 "amount": 1,
-                "opponent": null
+                "optional": false
               }
-            ]
+            ],
+            "conditions": {
+              "tests": [
+                {
+                  "requirements": [],
+                  "inCombat": true
+                }
+              ],
+              "any": false
+            }
           }
         ],
         "collect": true,
         "canSell": true,
         "image": "cards/podstawka/wyposazenie/sztylet.png",
+        "category": "wyposazenie",
+        "subtype": null,
         "backImage": "catalog_export/85764fefc4ed76dbf3bc1b5a0fad8f16e6687c47bc22c5d1fe509edc1a0d1cd9.png",
         "pawnImage": null
       },
@@ -1716,6 +2071,8 @@
         "collect": true,
         "canSell": true,
         "image": "cards/podstawka/wyposazenie/tarcza.png",
+        "category": "wyposazenie",
+        "subtype": null,
         "backImage": "catalog_export/85764fefc4ed76dbf3bc1b5a0fad8f16e6687c47bc22c5d1fe509edc1a0d1cd9.png",
         "pawnImage": null
       },
@@ -1725,6 +2082,8 @@
         "description": "Zaklęcie może być wykorzystane w dowolnej chwili. Neguje działanie każdego innego (bez wyjątku) Zaklęcia, rzuconego bezpośrednio przed nim.",
         "handTiming": "counterSpell",
         "image": "cards/podstawka/zaklecia/wladca_zaklec.png",
+        "category": "zaklecie",
+        "subtype": null,
         "backImage": "catalog_export/fb7339e118da4bae735ac82634fd23239ba7296fb2b682f46236c652d4aa4cc0.png",
         "pawnImage": null
       },
@@ -1738,6 +2097,8 @@
           "after_movement"
         ],
         "image": "cards/podstawka/zaklecia/wladca_zdarzen.png",
+        "category": "zaklecie",
+        "subtype": null,
         "backImage": "catalog_export/fb7339e118da4bae735ac82634fd23239ba7296fb2b682f46236c652d4aa4cc0.png",
         "pawnImage": null
       },
@@ -1746,7 +2107,10 @@
         "name": "Odrodzenie",
         "description": "Zaklęcie może być rzucone w\ndowolnym momencie, na jego\nwłaściciela | lub — inną Postać.\nOdrodzenie przywraca punkty Życia\nz początku rozgrywki (czyli\n4 punkty).",
         "handTiming": "restorePlayer",
+        "mayDeclineSpellTarget": false,
         "image": "cards/podstawka/zaklecia/odrodzenie.png",
+        "category": "zaklecie",
+        "subtype": null,
         "backImage": "catalog_export/fb7339e118da4bae735ac82634fd23239ba7296fb2b682f46236c652d4aa4cc0.png",
         "pawnImage": null
       },
@@ -1759,7 +2123,13 @@
           "turn_start",
           "after_movement"
         ],
+        "requiredSpellTargetTriggers": [
+          "turn_start",
+          "after_movement"
+        ],
         "image": "cards/podstawka/zaklecia/siewca_spustoszenia.png",
+        "category": "zaklecie",
+        "subtype": null,
         "backImage": "catalog_export/fb7339e118da4bae735ac82634fd23239ba7296fb2b682f46236c652d4aa4cc0.png",
         "pawnImage": null
       },
@@ -1779,6 +2149,8 @@
         ],
         "encounterKind": "meetings",
         "image": "cards/podstawka/zdarzenia/spotkanie/burza_siedmiu_slonc.png",
+        "category": "zdarzenie",
+        "subtype": "spotkanie",
         "backImage": "catalog_export/7f2e217376151bf46e8ebd0872faad18658bc094a6bb10cf9a6d3e850f5fe3f1.png",
         "pawnImage": null
       },
@@ -1804,15 +2176,20 @@
                     "alignment": "good",
                     "effects": [
                       {
-                        "type": "conditional",
-                        "requirements": [
+                        "type": "conditionSet",
+                        "tests": [
                           {
-                            "stat": "gold",
-                            "minimum": 1
+                            "requirements": [
+                              {
+                                "stat": "gold",
+                                "minimum": 1
+                              }
+                            ],
+                            "negated": true
                           }
                         ],
-                        "onMatch": [],
-                        "otherwise": [
+                        "any": false,
+                        "effects": [
                           {
                             "type": "changeStat",
                             "stat": "health",
@@ -1821,21 +2198,25 @@
                         ]
                       },
                       {
-                        "type": "conditional",
-                        "requirements": [
+                        "type": "conditionSet",
+                        "tests": [
                           {
-                            "stat": "gold",
-                            "minimum": 1
+                            "requirements": [
+                              {
+                                "stat": "gold",
+                                "minimum": 1
+                              }
+                            ]
                           }
                         ],
-                        "onMatch": [
+                        "any": false,
+                        "effects": [
                           {
                             "type": "changeStat",
                             "stat": "gold",
                             "amount": -1
                           }
-                        ],
-                        "otherwise": []
+                        ]
                       }
                     ]
                   }
@@ -1851,15 +2232,20 @@
                     "alignment": "neutral",
                     "effects": [
                       {
-                        "type": "conditional",
-                        "requirements": [
+                        "type": "conditionSet",
+                        "tests": [
                           {
-                            "stat": "gold",
-                            "minimum": 1
+                            "requirements": [
+                              {
+                                "stat": "gold",
+                                "minimum": 1
+                              }
+                            ],
+                            "negated": true
                           }
                         ],
-                        "onMatch": [],
-                        "otherwise": [
+                        "any": false,
+                        "effects": [
                           {
                             "type": "changeStat",
                             "stat": "health",
@@ -1868,21 +2254,25 @@
                         ]
                       },
                       {
-                        "type": "conditional",
-                        "requirements": [
+                        "type": "conditionSet",
+                        "tests": [
                           {
-                            "stat": "gold",
-                            "minimum": 1
+                            "requirements": [
+                              {
+                                "stat": "gold",
+                                "minimum": 1
+                              }
+                            ]
                           }
                         ],
-                        "onMatch": [
+                        "any": false,
+                        "effects": [
                           {
                             "type": "changeStat",
                             "stat": "gold",
                             "amount": -1
                           }
-                        ],
-                        "otherwise": []
+                        ]
                       }
                     ]
                   }
@@ -1898,15 +2288,20 @@
                     "alignment": "evil",
                     "effects": [
                       {
-                        "type": "conditional",
-                        "requirements": [
+                        "type": "conditionSet",
+                        "tests": [
                           {
-                            "stat": "gold",
-                            "minimum": 1
+                            "requirements": [
+                              {
+                                "stat": "gold",
+                                "minimum": 1
+                              }
+                            ],
+                            "negated": true
                           }
                         ],
-                        "onMatch": [],
-                        "otherwise": [
+                        "any": false,
+                        "effects": [
                           {
                             "type": "changeStat",
                             "stat": "health",
@@ -1915,21 +2310,25 @@
                         ]
                       },
                       {
-                        "type": "conditional",
-                        "requirements": [
+                        "type": "conditionSet",
+                        "tests": [
                           {
-                            "stat": "gold",
-                            "minimum": 1
+                            "requirements": [
+                              {
+                                "stat": "gold",
+                                "minimum": 1
+                              }
+                            ]
                           }
                         ],
-                        "onMatch": [
+                        "any": false,
+                        "effects": [
                           {
                             "type": "changeStat",
                             "stat": "gold",
                             "amount": -1
                           }
-                        ],
-                        "otherwise": []
+                        ]
                       }
                     ]
                   }
@@ -1945,15 +2344,20 @@
                     "ring": "dolny_krag",
                     "effects": [
                       {
-                        "type": "conditional",
-                        "requirements": [
+                        "type": "conditionSet",
+                        "tests": [
                           {
-                            "stat": "gold",
-                            "minimum": 1
+                            "requirements": [
+                              {
+                                "stat": "gold",
+                                "minimum": 1
+                              }
+                            ],
+                            "negated": true
                           }
                         ],
-                        "onMatch": [],
-                        "otherwise": [
+                        "any": false,
+                        "effects": [
                           {
                             "type": "changeStat",
                             "stat": "health",
@@ -1962,21 +2366,25 @@
                         ]
                       },
                       {
-                        "type": "conditional",
-                        "requirements": [
+                        "type": "conditionSet",
+                        "tests": [
                           {
-                            "stat": "gold",
-                            "minimum": 1
+                            "requirements": [
+                              {
+                                "stat": "gold",
+                                "minimum": 1
+                              }
+                            ]
                           }
                         ],
-                        "onMatch": [
+                        "any": false,
+                        "effects": [
                           {
                             "type": "changeStat",
                             "stat": "gold",
                             "amount": -1
                           }
-                        ],
-                        "otherwise": []
+                        ]
                       }
                     ]
                   }
@@ -1992,15 +2400,20 @@
                     "ring": "srodkowy_krag",
                     "effects": [
                       {
-                        "type": "conditional",
-                        "requirements": [
+                        "type": "conditionSet",
+                        "tests": [
                           {
-                            "stat": "gold",
-                            "minimum": 1
+                            "requirements": [
+                              {
+                                "stat": "gold",
+                                "minimum": 1
+                              }
+                            ],
+                            "negated": true
                           }
                         ],
-                        "onMatch": [],
-                        "otherwise": [
+                        "any": false,
+                        "effects": [
                           {
                             "type": "changeStat",
                             "stat": "health",
@@ -2009,21 +2422,25 @@
                         ]
                       },
                       {
-                        "type": "conditional",
-                        "requirements": [
+                        "type": "conditionSet",
+                        "tests": [
                           {
-                            "stat": "gold",
-                            "minimum": 1
+                            "requirements": [
+                              {
+                                "stat": "gold",
+                                "minimum": 1
+                              }
+                            ]
                           }
                         ],
-                        "onMatch": [
+                        "any": false,
+                        "effects": [
                           {
                             "type": "changeStat",
                             "stat": "gold",
                             "amount": -1
                           }
-                        ],
-                        "otherwise": []
+                        ]
                       }
                     ]
                   }
@@ -2039,15 +2456,20 @@
                     "ring": "gorny_krag",
                     "effects": [
                       {
-                        "type": "conditional",
-                        "requirements": [
+                        "type": "conditionSet",
+                        "tests": [
                           {
-                            "stat": "gold",
-                            "minimum": 1
+                            "requirements": [
+                              {
+                                "stat": "gold",
+                                "minimum": 1
+                              }
+                            ],
+                            "negated": true
                           }
                         ],
-                        "onMatch": [],
-                        "otherwise": [
+                        "any": false,
+                        "effects": [
                           {
                             "type": "changeStat",
                             "stat": "health",
@@ -2056,21 +2478,25 @@
                         ]
                       },
                       {
-                        "type": "conditional",
-                        "requirements": [
+                        "type": "conditionSet",
+                        "tests": [
                           {
-                            "stat": "gold",
-                            "minimum": 1
+                            "requirements": [
+                              {
+                                "stat": "gold",
+                                "minimum": 1
+                              }
+                            ]
                           }
                         ],
-                        "onMatch": [
+                        "any": false,
+                        "effects": [
                           {
                             "type": "changeStat",
                             "stat": "gold",
                             "amount": -1
                           }
-                        ],
-                        "otherwise": []
+                        ]
                       }
                     ]
                   }
@@ -2081,6 +2507,8 @@
         ],
         "encounterKind": "meetings",
         "image": "cards/podstawka/zdarzenia/spotkanie/danina.png",
+        "category": "zdarzenie",
+        "subtype": "spotkanie",
         "backImage": "catalog_export/7f2e217376151bf46e8ebd0872faad18658bc094a6bb10cf9a6d3e850f5fe3f1.png",
         "pawnImage": null
       },
@@ -2109,6 +2537,8 @@
         ],
         "encounterKind": "enemies",
         "image": "cards/podstawka/zdarzenia/wrog/cyklop.png",
+        "category": "zdarzenie",
+        "subtype": "wrog",
         "backImage": "catalog_export/7f2e217376151bf46e8ebd0872faad18658bc094a6bb10cf9a6d3e850f5fe3f1.png",
         "pawnImage": null
       },
@@ -2137,6 +2567,8 @@
         ],
         "encounterKind": "beasts",
         "image": "cards/podstawka/zdarzenia/wrog_bestia/czarna_hybryda.png",
+        "category": "zdarzenie",
+        "subtype": "wrog_bestia",
         "backImage": "catalog_export/7f2e217376151bf46e8ebd0872faad18658bc094a6bb10cf9a6d3e850f5fe3f1.png",
         "pawnImage": null
       },
@@ -2165,6 +2597,8 @@
         ],
         "encounterKind": "beasts",
         "image": "cards/podstawka/zdarzenia/wrog_bestia/czerwona_hybryda.png",
+        "category": "zdarzenie",
+        "subtype": "wrog_bestia",
         "backImage": "catalog_export/7f2e217376151bf46e8ebd0872faad18658bc094a6bb10cf9a6d3e850f5fe3f1.png",
         "pawnImage": null
       },
@@ -2193,6 +2627,8 @@
         ],
         "encounterKind": "enemies",
         "image": "cards/podstawka/zdarzenia/wrog/nobbin.png",
+        "category": "zdarzenie",
+        "subtype": "wrog",
         "backImage": "catalog_export/7f2e217376151bf46e8ebd0872faad18658bc094a6bb10cf9a6d3e850f5fe3f1.png",
         "pawnImage": null
       },
@@ -2221,6 +2657,8 @@
         ],
         "encounterKind": "demons",
         "image": "cards/podstawka/zdarzenia/wrog_demon/duch_ciemnosci.png",
+        "category": "zdarzenie",
+        "subtype": "wrog_demon",
         "backImage": "catalog_export/7f2e217376151bf46e8ebd0872faad18658bc094a6bb10cf9a6d3e850f5fe3f1.png",
         "pawnImage": null
       },
@@ -2249,6 +2687,8 @@
         ],
         "encounterKind": "demons",
         "image": "cards/podstawka/zdarzenia/wrog_demon/duch_zaglady.png",
+        "category": "zdarzenie",
+        "subtype": "wrog_demon",
         "backImage": "catalog_export/7f2e217376151bf46e8ebd0872faad18658bc094a6bb10cf9a6d3e850f5fe3f1.png",
         "pawnImage": null
       },
@@ -2266,6 +2706,8 @@
         ],
         "encounterKind": "strangers",
         "image": "cards/podstawka/zdarzenia/nieznajomy/cudotworca.png",
+        "category": "zdarzenie",
+        "subtype": "nieznajomy",
         "backImage": "catalog_export/7f2e217376151bf46e8ebd0872faad18658bc094a6bb10cf9a6d3e850f5fe3f1.png",
         "pawnImage": null
       },
@@ -2277,24 +2719,30 @@
         "remainOnField": true,
         "effects": [
           {
-            "type": "conditional",
-            "requirements": [],
-            "onMatch": [
+            "type": "conditionSet",
+            "tests": [
+              {
+                "requirements": [],
+                "alignments": [
+                  "good"
+                ]
+              }
+            ],
+            "any": false,
+            "effects": [
               {
                 "type": "offerSpell",
                 "deck": "spells",
                 "alignment": "any",
                 "count": 1
               }
-            ],
-            "otherwise": [],
-            "alignments": [
-              "good"
             ]
           }
         ],
         "encounterKind": "strangers",
         "image": "cards/podstawka/zdarzenia/nieznajomy/czarodziej.png",
+        "category": "zdarzenie",
+        "subtype": "nieznajomy",
         "backImage": "catalog_export/7f2e217376151bf46e8ebd0872faad18658bc094a6bb10cf9a6d3e850f5fe3f1.png",
         "pawnImage": null
       },
@@ -2376,6 +2824,7 @@
                       {
                         "type": "timedStatus",
                         "marker": "podstawka.zdarzenia_9_dobry_zly_kamien_piony.r02_c01",
+                        "status": "petrified",
                         "turns": 3,
                         "restrictions": [
                           "own_companions",
@@ -2416,6 +2865,8 @@
         ],
         "encounterKind": "strangers",
         "image": "cards/podstawka/zdarzenia/nieznajomy/urocza_diablica.png",
+        "category": "zdarzenie",
+        "subtype": "nieznajomy",
         "backImage": "catalog_export/7f2e217376151bf46e8ebd0872faad18658bc094a6bb10cf9a6d3e850f5fe3f1.png",
         "pawnImage": null
       },
@@ -2433,6 +2884,8 @@
           }
         ],
         "image": "cards/podstawka/zdarzenia/przedmiot/1_sztuka_zlota.png",
+        "category": "zdarzenie",
+        "subtype": "przedmiot",
         "backImage": "catalog_export/7f2e217376151bf46e8ebd0872faad18658bc094a6bb10cf9a6d3e850f5fe3f1.png",
         "pawnImage": null
       },
@@ -2450,6 +2903,8 @@
           }
         ],
         "image": "cards/podstawka/zdarzenia/przedmiot/2_sztuki_zlota.png",
+        "category": "zdarzenie",
+        "subtype": "przedmiot",
         "backImage": "catalog_export/7f2e217376151bf46e8ebd0872faad18658bc094a6bb10cf9a6d3e850f5fe3f1.png",
         "pawnImage": null
       },
@@ -2470,13 +2925,24 @@
                 "amount": 1,
                 "opponent": "podstawka.zdarzenia_2.r04_c05"
               }
-            ]
+            ],
+            "conditions": {
+              "tests": [
+                {
+                  "requirements": [],
+                  "combatStat": "power"
+                }
+              ],
+              "any": false
+            }
           }
         ],
         "resolutionOrder": 5,
         "collect": true,
         "canSell": true,
         "image": "cards/podstawka/zdarzenia/przedmiot_magiczny/arondight.png",
+        "category": "zdarzenie",
+        "subtype": "przedmiot_magiczny",
         "backImage": "catalog_export/7f2e217376151bf46e8ebd0872faad18658bc094a6bb10cf9a6d3e850f5fe3f1.png",
         "pawnImage": null
       },
@@ -2489,6 +2955,8 @@
         "collect": true,
         "canSell": true,
         "image": "cards/podstawka/zdarzenia/przedmiot_magiczny/czarodziejska_kosc.png",
+        "category": "zdarzenie",
+        "subtype": "przedmiot_magiczny",
         "backImage": "catalog_export/7f2e217376151bf46e8ebd0872faad18658bc094a6bb10cf9a6d3e850f5fe3f1.png",
         "pawnImage": null
       },
@@ -2525,6 +2993,8 @@
         "collect": true,
         "canSell": true,
         "image": "cards/podstawka/zdarzenia/przedmiot_magiczny/relikwiarz.png",
+        "category": "zdarzenie",
+        "subtype": "przedmiot_magiczny",
         "backImage": "catalog_export/7f2e217376151bf46e8ebd0872faad18658bc094a6bb10cf9a6d3e850f5fe3f1.png",
         "pawnImage": null
       },
@@ -2546,6 +3016,8 @@
         "isCompanion": true,
         "effects": [],
         "image": "cards/podstawka/zdarzenia/przyjaciel/alchemik.png",
+        "category": "zdarzenie",
+        "subtype": "przyjaciel",
         "backImage": "catalog_export/7f2e217376151bf46e8ebd0872faad18658bc094a6bb10cf9a6d3e850f5fe3f1.png",
         "pawnImage": null
       },
@@ -2582,6 +3054,8 @@
           }
         ],
         "image": "cards/podstawka/zdarzenia/przyjaciel/chochlik.png",
+        "category": "zdarzenie",
+        "subtype": "przyjaciel",
         "backImage": "catalog_export/7f2e217376151bf46e8ebd0872faad18658bc094a6bb10cf9a6d3e850f5fe3f1.png",
         "pawnImage": null
       },
@@ -2614,6 +3088,8 @@
           }
         ],
         "image": "cards/podstawka/zdarzenia/miejsce/drzewo_zycia.png",
+        "category": "zdarzenie",
+        "subtype": "miejsce",
         "backImage": "catalog_export/7f2e217376151bf46e8ebd0872faad18658bc094a6bb10cf9a6d3e850f5fe3f1.png",
         "pawnImage": null
       },
@@ -2733,6 +3209,8 @@
           }
         ],
         "image": "cards/podstawka/zdarzenia/miejsce/grota.png",
+        "category": "zdarzenie",
+        "subtype": "miejsce",
         "backImage": "catalog_export/7f2e217376151bf46e8ebd0872faad18658bc094a6bb10cf9a6d3e850f5fe3f1.png",
         "pawnImage": null
       },
@@ -2741,6 +3219,8 @@
         "name": "Zaklęty w Kamień",
         "description": "Postać zostaje Zaklęta w Kamień na 3 tury. Przez ten czas nie może poruszać się, nie działają na nią Zaklęcia (nie może też używać swoich Zaklęć), nie może posiadać Przyjaciół (odłóż ich Karty na stos zużytych), Przedmiotów i Przedmiotów Magicznych oraz złota.",
         "image": "cards/podstawka/zakleci_w_kamien/zaklety_w_kamien.png",
+        "category": "kamien",
+        "subtype": null,
         "backImage": "catalog_export/5337bf4ddc91223819446666030c28c083a9c0899356a0101c9c9a5c7eb979e9.png",
         "pawnImage": null
       },
@@ -2750,6 +3230,8 @@
         "description": "",
         "goodAlignmentSide": "reverse",
         "image": "cards/podstawka/charaktery/charakter.png",
+        "category": "charakter",
+        "subtype": null,
         "backImage": "catalog_export/35e07f19fc4107c031faf2ca676044cb3f0bac84b690bce15edd6186c7404ac5.png",
         "pawnImage": null
       }
@@ -2796,6 +3278,9 @@
           "podstawka.zdarzenia_8.r03_c03",
           "podstawka.zdarzenia_8.r03_c04"
         ],
+        "name": "Zdarzenia",
+        "category": "zdarzenie",
+        "backImage": "catalog_export/7f2e217376151bf46e8ebd0872faad18658bc094a6bb10cf9a6d3e850f5fe3f1.png",
         "shuffle": true
       },
       {
@@ -2807,6 +3292,9 @@
           "podstawka.zaklecia.r02_c03",
           "podstawka.zaklecia.r04_c01"
         ],
+        "name": "Zaklęcia",
+        "category": "zaklecie",
+        "backImage": "catalog_export/fb7339e118da4bae735ac82634fd23239ba7296fb2b682f46236c652d4aa4cc0.png",
         "shuffle": true,
         "isPrivate": true,
         "recycleDiscarded": true
@@ -2828,11 +3316,26 @@
           "podstawka.wyposazenie_i_zaklecia.r01_c03",
           "podstawka.wyposazenie_i_zaklecia.r01_c03"
         ],
+        "name": "Wyposażenie",
+        "category": "wyposazenie",
+        "backImage": "catalog_export/85764fefc4ed76dbf3bc1b5a0fad8f16e6687c47bc22c5d1fe509edc1a0d1cd9.png",
         "returnDiscarded": true
       }
     ],
     "spellDeck": "spells",
     "alignmentMarker": "podstawka.zdarzenia_9_dobry_zly_kamien_piony.r02_c05",
+    "boards": [
+      {
+        "id": "podstawka",
+        "name": "Magiczny Miecz",
+        "image": "boards/podstawka.jpg",
+        "width": 6792,
+        "height": 4913,
+        "rings": [
+          "dolny_krag"
+        ]
+      }
+    ],
     "boardImage": "boards/podstawka.jpg",
     "cardsBeforeFieldEffects": true,
     "playerContest": {

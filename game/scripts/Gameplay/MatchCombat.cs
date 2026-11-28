@@ -11,11 +11,22 @@ internal sealed record ApplyCombatBonusesEffect(ChallengeEffect Challenge, IRead
 
 internal sealed class MatchCombat(MatchPlayers _participants, IReadOnlyDictionary<string, CardSetup> _cards,
     IReadOnlyList<LocalPlayer> _playerDefinitions, MatchDice _dice, PlayerContestSetup? _playerContest,
-    OpponentGroups _opponents)
+    OpponentGroups _opponents, Func<int, EncounterAbility, bool> usePlannedAbility)
 {
     private IReadOnlyList<PlayerState> _players => _participants.States;
     private bool? _combatLossCancelled;
-    public ChallengeResult? LastResult { get; set; }
+    public event Action<ChallengeResult>? Resolved;
+    private ChallengeResult? _lastResult;
+    public ChallengeResult? LastResult
+    {
+        get => _lastResult;
+        set
+        {
+            _lastResult = value;
+            if (value is not null)
+                Resolved?.Invoke(value);
+        }
+    }
 
     public EffectStep Execute(EffectFrame frame, EffectSequence effects, int active, int other, string space, bool canDisplace,
         Func<EffectPredicate, EffectTarget, IReadOnlyDictionary<string, int>, bool> matches)
@@ -96,7 +107,7 @@ internal sealed class MatchCombat(MatchPlayers _participants, IReadOnlyDictionar
                     return EffectStep.Suspend;
                 break;
             case ResolveOpposedRollEffect opposed:
-                ResolveChallengeTotals(effects, target, active, opposed.Challenge, opposed.Roll, opposed.OpposingRoll);
+                ResolveChallengeTotals(effects, target, active, other, opposed.Challenge, opposed.Roll, opposed.OpposingRoll);
                 break;
             case PlayerSpoilsEffect spoils:
                 OfferPlayerSpoils(effects, target, active, other, spoils);
@@ -128,7 +139,7 @@ internal sealed class MatchCombat(MatchPlayers _participants, IReadOnlyDictionar
         if (ability is null)
             return false;
         var attempt = new TryCombatVictoryEffect(challenge, ability.VictoryRoll!);
-        if (!ability.Optional)
+        if (!ability.Optional || usePlannedAbility(player, ability))
         {
             effects.Push(attempt, target);
             return true;
@@ -229,7 +240,7 @@ internal sealed class MatchCombat(MatchPlayers _participants, IReadOnlyDictionar
     {
         if (!challenge.RollAgainst)
         {
-            ResolveChallengeTotals(effects, target, active, challenge, roll, null);
+            ResolveChallengeTotals(effects, target, active, other, challenge, roll, null);
             return;
         }
         var opposed = Enumerable.Range(0, challenge.OpponentRollCount).Select(_ => _dice.RollDie()).ToArray();
@@ -240,10 +251,10 @@ internal sealed class MatchCombat(MatchPlayers _participants, IReadOnlyDictionar
                 Kind: DecisionKind.CombatRoll, Player: other), target);
             return;
         }
-        ResolveChallengeTotals(effects, target, active, challenge, roll, challenge.OpponentRollChoice == "lowest" ? opposed.Min() : opposed.Max());
+        ResolveChallengeTotals(effects, target, active, other, challenge, roll, challenge.OpponentRollChoice == "lowest" ? opposed.Min() : opposed.Max());
     }
 
-    private void ResolveChallengeTotals(EffectSequence effects, EffectTarget target, int active, ChallengeEffect challenge, int roll, int? opponentRoll)
+    private void ResolveChallengeTotals(EffectSequence effects, EffectTarget target, int active, int other, ChallengeEffect challenge, int roll, int? opponentRoll)
     {
         var total = (long)_players[active].Stats[challenge.Stat] + challenge.WeaponBonus + roll;
         var threshold = (challenge.CombinedTarget ?? challenge.Target) + challenge.OpponentWeaponBonus + (opponentRoll ?? 0);
@@ -251,7 +262,14 @@ internal sealed class MatchCombat(MatchPlayers _participants, IReadOnlyDictionar
         if (opponentRoll is not null && total == threshold)
             outcome = ChallengeOutcome.Tie;
 
-        LastResult = new ChallengeResult(challenge.Stat, roll, total, opponentRoll, threshold, outcome);
+        LastResult = new ChallengeResult(challenge.Stat, roll, total, opponentRoll, threshold, outcome)
+        {
+            OpponentPlayer = challenge.PlayerOpponent ? other : null,
+            OpponentCards = new[] { target.Card?.Id ?? challenge.Opponent }.OfType<string>()
+                .Concat(challenge.AdditionalOpponents ?? Array.Empty<string>()).ToArray(),
+            Bonus = challenge.WeaponBonus,
+            OpponentBonus = challenge.OpponentWeaponBonus
+        };
         var effectsTarget = challenge.IsCombat && (outcome == ChallengeOutcome.Failure || challenge.PlayerOpponent)
             ? target with { Combat = challenge, CombatLossHandled = challenge.PlayerOpponent }
             : target;

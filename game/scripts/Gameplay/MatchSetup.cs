@@ -49,11 +49,14 @@ public sealed record CardSetup(
     bool OptionalSpellSelection = false,
     IReadOnlyList<string>? OptionalVictories = null,
     bool MayDeclineSpellTarget = true,
-    IReadOnlyList<string>? RequiredSpellTargetTriggers = null
+    IReadOnlyList<string>? RequiredSpellTargetTriggers = null,
+    string? Category = null,
+    string? Subtype = null
 );
 
 public sealed record DeckSetup(string Id, IReadOnlyList<string> Cards, bool IsPrivate = false, bool Shuffle = false,
-    bool ReturnDiscarded = false, bool RecycleDiscarded = false);
+    bool ReturnDiscarded = false, bool RecycleDiscarded = false, string? Name = null,
+    string? Category = null, string? BackImage = null);
 public sealed record FieldDraw(string Deck, int Slots);
 public sealed record PlayerContestSetup(
     string Stat,
@@ -108,6 +111,7 @@ public sealed record DiceRange(int Minimum, int Maximum, string? Opponent = null
 public sealed record DiceTrial(int Count, int Sides, IReadOnlyList<DiceRange>? Success = null);
 
 public sealed record BoardPoint(float X, float Y);
+public sealed record BoardSetup(string Id, string Name, string Image, int Width, int Height, IReadOnlyList<string> Rings);
 
 public sealed record BoardLink(
     string Destination,
@@ -136,7 +140,9 @@ public sealed record BoardSpace(
     string? Image = null,
     string? AreaName = null,
     int? StayRoll = null,
-    int? ChoiceRoll = null
+    int? ChoiceRoll = null,
+    IReadOnlyList<BoardPoint>? Polygon = null,
+    float PreviewRotation = 0
 );
 
 public sealed record MatchSetup(
@@ -155,7 +161,8 @@ public sealed record MatchSetup(
     bool CardsBeforeFieldEffects = false,
     IReadOnlyList<LocalPlayer>? CharacterPool = null,
     string? SpellDeck = null,
-    IReadOnlyDictionary<string, IReadOnlyList<string>>? OpponentGroups = null
+    IReadOnlyDictionary<string, IReadOnlyList<string>>? OpponentGroups = null,
+    IReadOnlyList<BoardSetup>? Boards = null
 )
 {
     internal const int MinimumPlayers = 2;

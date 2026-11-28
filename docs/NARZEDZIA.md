@@ -279,3 +279,9 @@ Przy imporcie jednego rodzaju danych drugi rodzaj jest pobierany z najnowszego i
 ## Migracja kompozycji banku
 
 Edytor zapisuje kolejne grupy czynności oraz czynności po dotarciu w tych samych wersjonowanych przypisaniach co zakresy i wybory. Przy otwarciu dotychczasowej bazy migrator przegląda wszystkie wersje w jednej transakcji. Podnosi rewizję zmienionych wersji i utrwala numer schematu. Nazwy, oznaczenie wersji głównej, grafiki i oceny pozostają w swoich rekordach. Brakujący odpowiednik karty złota wymaga uzupełnienia w edytorze. Zwykły eksport publikuje format wykonawczy 2. Starszą pochodną migawkę odtwarza się przez eksport z jej wersji katalogu. [Odbiór banku](BANK_MECHANIK.md)
+
+### Dane planszy i HUD-u w etapie 5B
+
+W zakładce **Plansze** przycisk **Kręgi planszy** edytuje listę obszarów używanych przez kamerę do szybkiego wyboru kręgu. Schemat SQLite 10 uzupełnia tę listę w istniejących wersjach na podstawie konfiguracji importu, zachowując pozostałe dane. Zapis wykrywa konflikt edycji i odrzuca obszary spoza planszy. Publikacja pomija krąg, którego pola są jeszcze w szkicu lub zostały wycofane.
+
+Ta sama paczka `match_catalog.json` zawiera `setup.boards` z nazwą, grafiką, wymiarami i kręgami oraz `setup.spaces` z opisem, punktem pionka, obrysem w jednostkach od 0 do 1 i kątem orientacji podglądu. Kompilator publikuje kategorię i podtyp karty oraz nazwę i rewers talii. Gra sprawdza powiązania plansz, współrzędne i przynależność pionka do obrysu. Starsze paczki pozostają czytelne dla silnika i wyboru postaci. Uruchomienie ekranu partii potrzebuje eksportu zawierającego geometrię. [Sprawdzenie 5B](ETAP_5B.md)

@@ -7,7 +7,7 @@ using System.Linq;
 namespace MagicznyMiecz.Gameplay;
 
 internal sealed class FieldEncounters(IEnumerable<string> spaces, IReadOnlyDictionary<string, CardSetup> _cards,
-    IReadOnlyDictionary<string, MatchDeck> _decks, MatchPlayers _participants, OpponentGroups _opponents)
+    IReadOnlyDictionary<string, MatchDeck> _decks, MatchPlayers _participants, OpponentGroups _opponents, MatchEvents? events = null, Func<int>? actor = null)
 {
     private readonly Dictionary<string, List<DrawnCard>> _fieldCards =
         spaces.ToDictionary(space => space, _ => new List<DrawnCard>(), StringComparer.Ordinal);
@@ -17,6 +17,9 @@ internal sealed class FieldEncounters(IEnumerable<string> spaces, IReadOnlyDicti
     public int Count => _encounter.Count;
     public DrawnCard Next => _encounter.Peek();
     public IEnumerable<CardView> OtherCards => _encounter.Skip(1).Select(drawn => MatchPlayers.ToCardView(drawn.Card));
+    public IReadOnlyDictionary<string, IReadOnlyList<MatchCardFace>> VisibleStacks() =>
+        _fieldCards.Where(entry => entry.Value.Count > 0).ToDictionary(entry => entry.Key,
+            entry => (IReadOnlyList<MatchCardFace>)entry.Value.Select(MatchCardFace.Face).ToArray());
     public bool HasCards(string space) => _fieldCards[space].Count > 0;
     public IEnumerable<EncounterAbility> AbilitiesFor(DrawnCard drawn, LocalPlayer player) =>
         (player.EncounterAbilities ?? Array.Empty<EncounterAbility>()).Where(rule =>
@@ -82,7 +85,10 @@ internal sealed class FieldEncounters(IEnumerable<string> spaces, IReadOnlyDicti
         var cards = _fieldCards[space.Id];
         var previousCount = cards.Count;
         _decks[draw.Deck].DrawInto(cards, draw.Slots - previousCount, revealed);
-        _drawnThisEncounter.UnionWith(cards.Skip(previousCount));
+        var drawn = cards.Skip(previousCount).ToArray();
+        _drawnThisEncounter.UnionWith(drawn);
+        if (drawn.Length > 0 && actor is not null)
+            events?.Add(new(MatchEventKind.DrewCards, actor(), space.Id, Cards: drawn.Select(MatchCardFace.Face).ToArray()));
     }
 
     public bool Open(BoardSpace space)

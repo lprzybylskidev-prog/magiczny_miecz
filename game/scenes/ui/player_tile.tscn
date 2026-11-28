@@ -72,3 +72,8 @@ unique_name_in_owner = true
 text = "Usuń"
 layout_mode = 2
 theme_type_variation = "DangerButton"
+
+[node name="Colour" type="OptionButton" parent="Body"]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Kolor gracza"

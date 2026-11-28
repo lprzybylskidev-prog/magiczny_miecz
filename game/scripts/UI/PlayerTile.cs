@@ -11,9 +11,11 @@ public partial class PlayerTile : PanelContainer
     private Label _error = null!;
     private Button _draw = null!;
     private Button _remove = null!;
+    private OptionButton _colour = null!;
     private CardPreview _portrait = null!;
 
     internal Button PickButton { get; private set; } = null!;
+    public event Action<int>? ColourSelected;
     public event Action<string>? NameSubmitted;
     public event Action? PickRequested;
     public event Action? DrawRequested;
@@ -21,6 +23,10 @@ public partial class PlayerTile : PanelContainer
 
     public override void _Ready()
     {
+        _colour = GetNode<OptionButton>("%Colour");
+        for (var index = 0; index < PlayerColours.Names.Length; index++)
+            _colour.AddItem(PlayerColours.Names[index], index);
+        _colour.ItemSelected += index => ColourSelected?.Invoke((int)index);
         _name = GetNode<LineEdit>("%PlayerName");
         _error = GetNode<Label>("%NameError");
         _draw = GetNode<Button>("%Draw");
@@ -40,6 +46,13 @@ public partial class PlayerTile : PanelContainer
     {
         if (IsInsideTree() && value != _name.TooltipText)
             NameSubmitted?.Invoke(value);
+    }
+
+    internal void ShowColours(int selected, Func<int, bool> available)
+    {
+        for (var index = 0; index < _colour.ItemCount; index++)
+            _colour.SetItemDisabled(index, !available(index));
+        _colour.Select(selected);
     }
 
     internal void EditName(string name)

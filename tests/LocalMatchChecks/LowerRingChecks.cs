@@ -155,7 +155,7 @@ internal sealed class LowerRingChecks(
                 purchase.ActivePlayer.Stats["power"] == 3, "the workshop sells the weapon at its listed price");
 
             var fight = Visit(setup, Id("krag_mocy"), new[] { 1, 1, 2, 1 }, initialCard: weapon.Id);
-            Pick(fight, $"{name} · Rzuć raz");
+            Pick(fight, $"Rzut ×1 · {name}");
             Check(fight.LastChallenge?.Outcome == ChallengeOutcome.Tie && fight.ActivePlayer.Stats["power"] == 3,
                 "equipping the purchased weapon adds one power for the fight");
         }

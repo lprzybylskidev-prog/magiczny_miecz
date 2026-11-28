@@ -53,6 +53,11 @@ class MatchCatalog:
         package = dict(formatVersion=2, catalogVersion=version, revision=revision, diagnostics=self.diagnostics, setup=dict(
             players=[], spaces=spaces, progressGoal=1, characterPool=characters,
             cards=cards, decks=decks, spellDeck=SPELLS, alignmentMarker=next(iter(markers), None),
+            boards=[dict(id=board["id"], name=board["name"], image=board["image"],
+                         width=board["size"][0], height=board["size"][1],
+                         rings=[area for area in board.get("rings", [])
+                                if any(field["area"] == area for field in board["fields"])])
+                    for board in self.boards if board["fields"]],
             boardImage=self.boards[0]["image"] if len(self.boards) == 1 else None,
             cardsBeforeFieldEffects=True, playerContest=dict(stat="power", chooseSpoils=True),
             handLimit=dict(stat="magic", bands=[
@@ -125,6 +130,7 @@ class MatchCatalog:
         for key, card in self.cards.items():
             try:
                 compiled = dict(self.card_setup(card), image=card["image"],
+                                category=card["type"], subtype=card.get("subtype"),
                                 backImage=self.related_image(card.get("back_id")),
                                 pawnImage=self.related_image(card.get("pawn_id")))
                 if pawn := self.catalog_cards.get(card.get("pawn_id")):
@@ -137,13 +143,15 @@ class MatchCatalog:
 
     def compile_decks(self):
         decks = []
-        for kind, deck, options in (
-            ("zdarzenie", ENCOUNTERS, dict(shuffle=True)),
-            ("zaklecie", SPELLS, dict(shuffle=True, isPrivate=True, recycleDiscarded=True)),
-            ("wyposazenie", EQUIPMENT, dict(returnDiscarded=True)),
+        for kind, deck, name, options in (
+            ("zdarzenie", ENCOUNTERS, "Zdarzenia", dict(shuffle=True)),
+            ("zaklecie", SPELLS, "Zaklęcia", dict(shuffle=True, isPrivate=True, recycleDiscarded=True)),
+            ("wyposazenie", EQUIPMENT, "Wyposażenie", dict(returnDiscarded=True)),
         ):
             ids = [key for key in self.ids_by_type(kind) for _ in range(1 + len(self.cards[key].get("copies", [])))]
-            decks.append(dict(id=deck, cards=ids, **options))
+            back = next((self.cards[key].get("back_id") for key in ids if self.cards[key].get("back_id")), None)
+            decks.append(dict(id=deck, cards=ids, name=name, category=kind,
+                              backImage=self.related_image(back), **options))
         return decks
 
     def related_image(self, key):

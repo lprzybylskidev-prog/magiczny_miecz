@@ -22,13 +22,12 @@ public sealed record DisplayPreferences(
 
 internal sealed class DisplayPreferencesStore
 {
-    private const string Path = "user://settings.cfg";
     private const string Section = "display";
 
     public DisplayPreferences Load()
     {
         using var file = new ConfigFile();
-        var error = file.Load(Path);
+        var error = file.Load(UserSettingsFile.Path);
         if (error != Error.Ok)
         {
             if (error != Error.FileNotFound)
@@ -61,7 +60,7 @@ internal sealed class DisplayPreferencesStore
     public Error Save(DisplayPreferences settings)
     {
         using var file = new ConfigFile();
-        if (file.Load(Path) != Error.Ok)
+        if (file.Load(UserSettingsFile.Path) != Error.Ok)
             file.Clear();
         file.SetValue(Section, "mode", (int)settings.Mode);
         file.SetValue(Section, "monitor", settings.Monitor);
@@ -71,10 +70,6 @@ internal sealed class DisplayPreferencesStore
         file.SetValue(Section, "fps_limit", settings.FpsLimit);
         file.SetValue(Section, "last_fullscreen", (int)settings.LastFullscreen);
 
-        var temporary = Path + ".tmp";
-        var error = file.Save(temporary);
-        return error == Error.Ok
-            ? DirAccess.RenameAbsolute(ProjectSettings.GlobalizePath(temporary), ProjectSettings.GlobalizePath(Path))
-            : error;
+        return UserSettingsFile.Save(file);
     }
 }

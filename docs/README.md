@@ -6,6 +6,7 @@
 | [Macierz banku przed 5B](MACIERZ_BANKU_PRZED_5B.md) | Kontrakty parametrów, warunków i ścieżki kompilacji. |
 | [Audyt banku mechanik](BANK_MECHANIK.md) | Kompozycja, migracja SQLite, granice wykonania i testy przed 5B. |
 | [Odbiór refaktoryzacji 5A](ODBIOR_5A.md) | Zakres, wyniki prób, platformy, inwentarz plików i przekazanie do 5B. |
+| [Etap 5B](ETAP_5B.md) | Plan implementacji i prób ekranu partii. |
 | [Plan prac](PLAN.md) | Kolejność etapów, checklista refaktoryzacji gry lokalnej i sprawdzenia końcowe. |
 | [Środowisko pracy i lokalne AI](SRODOWISKO.md) | Godot, devcontainer, usługi lokalne i skille. |
 | [Zasoby i dane gry](ZASOBY.md) | Audyt, formaty grafik, rekordy JSON oraz definicje plansz i pól. |
@@ -18,4 +19,4 @@
 
 Bieżący stan projektu wynika z planu i dokumentów tematycznych. Rejestr decyzji zachowuje kontekst wcześniejszych koncepcji, a dziennik dokumentuje wykonanie prac. [Zasady aktualizacji dokumentacji](../AGENTS.md)
 
-Wybór postaci i silnik korzystają ze [standardowego eksportu](NARZEDZIA.md#publikacja-danych-partii-5a3). Zamknięto [odbiór refaktoryzacji](ODBIOR_5A.md). Po przebudowie banku zweryfikowano [podział odpowiedzialności w silniku i narzędziach](DZIENNIK.md#28-listopada-2026--podział-odpowiedzialności-przed-5b). Przed [docelowym ekranem rozgrywki lokalnej](PLAN.md#5b-docelowy-ekran-rozgrywki-lokalnej) trwa [porządkowanie edytora i wykonania mechanik](PLAN.md#edytor-zawartości-i-wykonanie-mechanik-przed-5b).
+Wybór postaci i silnik korzystają ze [standardowego eksportu](NARZEDZIA.md#publikacja-danych-partii-5a3). Zamknięto [odbiór refaktoryzacji](ODBIOR_5A.md). Po przebudowie banku zweryfikowano [podział odpowiedzialności w silniku i narzędziach](DZIENNIK.md#28-listopada-2026--podział-odpowiedzialności-przed-5b). [Odbiór edytora i wykonania mechanik](AUDYT_EDYTORA_PRZED_5B.md#odbiór-końcowy-przed-5b) zamknięto przed rozpoczęciem [etapu 5B](ETAP_5B.md).

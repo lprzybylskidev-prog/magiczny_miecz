@@ -7,11 +7,16 @@ using System.Linq;
 namespace MagicznyMiecz.Gameplay;
 
 public sealed record DeckStatus(string Id, int Remaining, int Discarded);
-public sealed record CardView(string Id, string Name, string Description);
+public sealed record CardView(string Id, string Name, string Description)
+{
+    internal long? Instance { get; init; }
+}
 public sealed record HandCardView(string Id, string Name, string Description, bool CanPlay);
 
 internal sealed class DrawnCard(MatchDeck? deck, CardSetup card)
 {
+    private static long _nextInstance;
+    public long Instance { get; } = System.Threading.Interlocked.Increment(ref _nextInstance);
     public MatchDeck? Deck { get; } = deck;
     public CardSetup Card { get; } = card;
     public int Stock { get; set; } = card.Stock;
@@ -31,6 +36,8 @@ internal sealed class MatchDeck
     public MatchDeck(DeckSetup setup, CardSetup[] cards, Random random)
     {
         Id = setup.Id;
+        BackImage = setup.BackImage;
+        Category = setup.Category;
         IsPrivate = setup.IsPrivate;
         _returnDiscarded = setup.ReturnDiscarded;
         _recycleDiscarded = setup.RecycleDiscarded;
@@ -43,6 +50,10 @@ internal sealed class MatchDeck
 
     public string Id { get; }
     public bool IsPrivate { get; }
+    public string? BackImage { get; }
+    public string? Category { get; }
+    public IReadOnlyList<MatchCardFace> DiscardFaces => _discarded.Select(card => IsPrivate
+        ? MatchCardFace.Back(card.BackImage ?? BackImage, Category) : MatchCardFace.Front(card)).ToArray();
     public bool IsEquipmentStock => _returnDiscarded;
     public DeckStatus Status => new(Id, _available.Count, _discarded.Count);
     public static MatchDeck? SourceOf(IEnumerable<MatchDeck> decks, CardSetup card) =>

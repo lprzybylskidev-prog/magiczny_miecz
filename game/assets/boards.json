@@ -762,6 +762,11 @@
         "two_way": true,
         "kind": "path"
       }
+    ],
+    "rings": [
+      "gorny_krag",
+      "srodkowy_krag",
+      "dolny_krag"
     ]
   }
 ]

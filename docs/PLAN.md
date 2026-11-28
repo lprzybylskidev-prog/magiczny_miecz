@@ -9,7 +9,7 @@
 - [x] [Przebudowa banku mechanik](#przebudowa-banku-mechanik)
 - [x] [Podział odpowiedzialności przed 5B](#podział-odpowiedzialności-przed-5b)
 - [x] [Edytor zawartości i wykonanie mechanik przed 5B](#edytor-zawartości-i-wykonanie-mechanik-przed-5b)
-- [ ] 5B. [Docelowy ekran rozgrywki lokalnej](#5b-docelowy-ekran-rozgrywki-lokalnej)
+- [x] 5B. [Docelowy ekran rozgrywki lokalnej](#5b-docelowy-ekran-rozgrywki-lokalnej)
 - [ ] 6. [Tryb deweloperski](#6-tryb-deweloperski)
 - [ ] 7. [Zapis i wznawianie partii](#7-zapis-i-wznawianie-partii)
 - [ ] 8. [Rozbudowa zawartości i mechanik](#8-rozbudowa-zawartości-i-mechanik)
@@ -391,7 +391,33 @@ Zakończono odbiór edytora i silnika dla istniejących mechanik. Próby obejmuj
 
 Podstawą etapu jest zakończony odbiór edytora i silnika. [Odbiór przed 5B](AUDYT_EDYTORA_PRZED_5B.md#odbiór-końcowy-przed-5b) · [API partii](ROZGRYWKA.md#api-dla-przyszłego-ekranu-partii)
 
-- [ ] Ustalić zakres widoku planszy, prezentacji stanu, HUD-u i podłączenia „Rozpocznij grę”. Sprawdzić wejście do partii z konfiguracji oraz rozegranie tur na opublikowanym katalogu. [Oprawa planszy](OPRAWA.md#rzut-planszy-rama-i-pionki)
+Za zgodą właściciela zamknięto prace etapu po poprawieniu usterek ujawnionych podczas krótkiego przeglądu interfejsu. Dalsze korekty wyglądu właściciel sprawdzi z użyciem [trybu deweloperskiego z etapu 6](#6-tryb-deweloperski).
+
+- [x] Potwierdzić odbiór przygotowań i rozpisać implementację oraz próby. [Plan szczegółowy](ETAP_5B.md)
+- [x] Rozszerzyć standardową publikację i odczyt geometrii, kręgów, grafiki i klasyfikacji. Potwierdzić zgodność po edycji i eksporcie kopii. [Próby 5B](ETAP_5B.md#odtworzenie-prób)
+- [x] Podłączyć start, perspektywę, kontrakt decyzji, zasłonę i wynik. Sprawdzić adresata reakcji, legalność i ochronę przed ponownym wysłaniem. [Próby](ETAP_5B.md#przekazanie-sterowanie-i-prezentacja)
+  - [x] Przejść dwa kolejne wybory adresata w zagnieżdżonej grupie, sprawdzić niezależne potwierdzenia oraz statystyki obu odbiorców. [Próby](ETAP_5B.md#kontynuacja-odbioru)
+  - [x] Potwierdzić wybór pola klawiaturą i sprawdzić przeniesienie fokusu do potwierdzenia. [Próby](ETAP_5B.md#ekwipunek-i-powiadomienia)
+- [x] Zbudować planszę, kamerę, HUD oraz panele graczy, ekwipunku, szczegółów, stosów i talii. Sprawdzić kontrakt wielu plansz oraz interakcje w oknie.
+  - [x] Zachować ręczny kadr każdej planszy podczas automatycznego podążania. Sprawdzić powrót do obu kadrów oraz fokus zakładek w próbie dwóch plansz. [Próby](ETAP_5B.md#kontynuacja-odbioru)
+  - [x] Sprawdzić wybór każdego z sześciu pionków na wspólnym polu oraz niezależne otwieranie i przewijanie stosu w tym samym miejscu. [Próby](ETAP_5B.md#kontynuacja-odbioru)
+  - [x] Sprawdzić długi ekwipunek klawiaturą przy 640 × 480 i w układzie z bocznym panelem. Zweryfikować fokus, przewijanie, zmianę kategorii, utratę karty i dostęp do zakrytych kart przeciwnika. [Próby](ETAP_5B.md#ekwipunek-i-powiadomienia)
+  - [x] Podłączyć cztery autorskie ikony statystyk i sprawdzić podpowiedzi oraz czytelność w oknie.
+  - [x] Sprawdzić wizualnie zasłonę przekazania, menu, wynik i panele partii w małym oraz szerszym oknie. Zweryfikować czytelność tekstu i dostępność przycisków po korekcie. [Dziennik](DZIENNIK.md#28-listopada-2026--poprawki-układu-i-zamknięcie-prac-5b)
+- [x] Dodać domenowe zdarzenia, dziennik, powiadomienia, prezentację walki, dobrania i ruchu. Porównać przebieg przy wszystkich prędkościach. [Próby](ETAP_5B.md#przekazanie-sterowanie-i-prezentacja)
+  - [x] Sprawdzić przewijanie powyżej stu zdarzeń, rozwijanie starszych wpisów, fokus klawiatury oraz przejście z dziennika do pola. [Próby](ETAP_5B.md#kontynuacja-odbioru)
+  - [x] Sprawdzić prezentację dwóch połączonych przeciwników i zachowanie poprzedniego zaznaczenia po rozstrzygnięciu. [Próby](ETAP_5B.md#kontynuacja-odbioru)
+  - [x] Sprawdzić serię powiadomień z pojedynczego rozstrzygnięcia, trwały komunikat decyzji i jawność przy przekazaniu kontroli. [Próby](ETAP_5B.md#ekwipunek-i-powiadomienia)
+  - [x] Powtórzyć syntetyczną próbę ekranu wyniku w oknie przy ×1, ×2, ×4 i w trybie natychmiastowym. [Próby](ETAP_5B.md#planowanie-zdolności-postaci)
+  - [x] Porównać kolejność ruchu, doboru i walki w tym samym scenariuszu przy czterech prędkościach. Sprawdzić przebieg prezentacji oraz dziennik.
+- [x] Dodać planowanie, walidację w momencie wykonania oraz prywatną kolejkę. Sprawdzić różne źródła akcji, odmowę i zmianę dostępności. [Próby](ETAP_5B.md#planowanie-zdolności-postaci)
+  - [x] Sprawdzić zaplanowanie zaklęcia z ekwipunku, ręczne anulowanie, ukrycie kolejki przed innym graczem i automatyczne wykonanie przy następnym otwarciu tury. [Próby](ETAP_5B.md#ekwipunek-i-powiadomienia)
+  - [x] Udostępnić planowanie opcjonalnych zdolności spotkania z karty postaci. Sprawdzić pominięcie niepasującego spotkania, zachowanie kolejności decyzji, wykonanie przy zgodnym celu oraz ręczne anulowanie w oknie gry.
+  - [x] Sprawdzić zaklęcie z celem, który staje się niedostępny. Potwierdzić anulowanie planu z uzasadnieniem i zachowanie zaklęcia w ręce.
+- [x] Dodać zapisywane preferencje, zmapowane sterowanie i menu partii. Sprawdzić fokus, konflikty, reset, rozmiary i tryby. [Próby](ETAP_5B.md#przekazanie-sterowanie-i-prezentacja)
+  - [x] Sprawdzić ponowne uruchomienie gry po zmianie zwinięcia paneli, prędkości prezentacji i skrótu kamery. [Próby](ETAP_5B.md#kontynuacja-odbioru)
+- [ ] Udokumentować wynik każdego wymagania, przebiegi automatyczne i zrzuty z rzeczywistej rozgrywki.
+  - Końcowy przegląd manualny i dokumentacja odbioru 5B należą do właściciela.
 
 ## 6. Tryb deweloperski
 
@@ -420,6 +446,7 @@ Zakres panelu oraz kontrolowanej losowości w narzędziach deweloperskich do dop
   - [ ] Uzupełnić brakujące operacje i reakcje, ich możliwości wykonawcze oraz integrację z istniejącą infrastrukturą. Potwierdzić je kompozycjami z katalogu i danymi syntetycznymi. [Pozostały zakres](AUDYT_EDYTORA_PRZED_5B.md#pozostały-zakres)
 - [ ] Zweryfikować odwołania między zestawami, przejścia między planszami i współdziałanie rozszerzeń.
 - [ ] Sprawdzić pokrycie zaplanowanej zawartości oraz przejść pełne partie z dodatkami i po wczytaniu zapisu.
+- [ ] Przejść zwykłą partię do wyniku po publikacji przejść i finału z etapu 8. [Decyzja o przeniesieniu próby](DECYZJE.md#28-listopada-2026--przeniesienie-próby-zwykłej-partii-do-etapu-8)
 
 ## 9. Historia, osiągnięcia i mody
 

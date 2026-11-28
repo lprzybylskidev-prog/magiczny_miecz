@@ -15,6 +15,7 @@ public partial class NewGameScreen : Control
     private ScrollContainer _scroll = null!;
     private readonly Dictionary<int, PlayerTile> _tiles = new();
 
+    public event Action? StartRequested;
     public event Action? BackRequested;
     public event Action? OptionsRequested;
     public event Action<int>? PickerRequested;
@@ -26,6 +27,7 @@ public partial class NewGameScreen : Control
         _slots = GetNode<GridContainer>("%Slots");
         _scroll = GetNode<ScrollContainer>("%Scroll");
         _scroll.Resized += FitSlots;
+        GetNode<Button>("%Start").Pressed += () => StartRequested?.Invoke();
         GetNode<Button>("%Back").Pressed += () => BackRequested?.Invoke();
         GetNode<Button>("%Options").Pressed += () => OptionsRequested?.Invoke();
         GetNode<Button>("%Add").Pressed += AddSlot;
@@ -40,14 +42,19 @@ public partial class NewGameScreen : Control
     internal void RefreshCharacters()
     {
         foreach (var slot in _draft.Slots)
+        {
+            _tiles[slot.Id].ShowColours(slot.Colour, colour => _draft.CanUseColour(slot.Id, colour));
             _tiles[slot.Id].ShowCharacter(slot.Character?.Name, CharacterPicker.FindCard(_draft.Setup, slot.Character)?.Image,
                 _draft.CanDrawCharacter(slot.Id), _draft.CanRemoveSlot);
+        }
 
         GetNode<Button>("%Add").Visible = _draft.CanAddSlot;
         GetNode<Label>("%Count").Text = $"Gracze  {_draft.Slots.Count} / {_draft.Capacity}";
-        GetNode<Label>("%Status").Text = _draft.Ready
-            ? "Ekran rozgrywki jest w przygotowaniu." : "Wybierz postać dla każdego gracza.";
+        GetNode<Button>("%Start").Disabled = !_draft.Ready;
+        ShowError(_draft.Ready ? "" : "Wybierz postać dla każdego gracza.");
     }
+
+    internal void ShowError(string message) => GetNode<Label>("%Status").Text = message;
 
     private void AddSlot()
     {
@@ -81,6 +88,11 @@ public partial class NewGameScreen : Control
             if (error is null)
                 tile.EditName(_draft.Slot(slot.Id).Name);
             tile.ShowNameError(error);
+        };
+        tile.ColourSelected += colour =>
+        {
+            _draft.SetColour(slot.Id, colour);
+            RefreshCharacters();
         };
         tile.PickRequested += () => PickerRequested?.Invoke(slot.Id);
         tile.DrawRequested += () =>

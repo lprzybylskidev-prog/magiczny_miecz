@@ -149,3 +149,28 @@ Obsługę audio uwzględnimy od początku prac nad grą, a nagrania przygotujemy
 Gra zgłasza zdarzenia, takie jak rzut kością, dobranie karty, ruch pionka i wejście na planszę. Warstwa audio odczytuje z konfiguracji pule nagrań dla zdarzeń i plansz. Pusta pula oznacza ciszę. Dodanie audio sprowadza się do dodania plików i przypisania ich w konfiguracji.
 
 Dla każdego zdarzenia można zdefiniować kilka wariantów dźwięku, a dla każdej planszy kilka utworów. Przy zdarzeniu odtwarzamy losowy wariant. Utwór losujemy po zakończeniu poprzedniego lub przy zmianie planszy. Audio ma własne losowanie, niezależne od wyników rzutów i kolejności kart.
+
+## Ekran partii lokalnej w 5B
+
+**Rozpocznij grę** jest dostępne po obsadzeniu miejsc w konfiguracji. Każde miejsce ma wyłączny kolor. Nawigacja otwiera scenę `local_match.tscn`, która korzysta ze wspólnego Theme, CardPreview i ConfirmationModal. Zasłona **Gotowy** przejmuje fokus i poprzedza odczyt perspektywy kolejnego uczestnika. Potwierdzone opuszczenie partii i wynik prowadzą do menu głównego.
+
+| Komponent | Odpowiedzialność |
+| --- | --- |
+| [Plansza](../game/scripts/UI/Match/MatchBoard.cs) | Stałe nachylenie, wspólne odwzorowanie grafiki i obrysów, kamera zapamiętywana osobno dla każdej planszy, pionki i stosy. Wybór celu korzysta z akcji silnika. |
+| [Ekran](../game/scripts/UI/Match/MatchScreen.cs) | Wiązanie węzłów sceny, zaznaczenie, kontekst ekwipunku, przekazanie kontroli, menu i wynik. |
+| [Panele](../game/scripts/UI/Match/MatchSidePanels.cs) | Listy graczy i kart, dziennik, talie oraz opis i wywołanie intencji. |
+| [Powiadomienia](../game/scripts/UI/Match/MatchNotices.cs) | Przewija widoczne zdarzenia w kolejności i utrzymuje opis oczekującej decyzji nad planszą. |
+| [Szczegóły](../game/scripts/UI/Match/MatchDetailsPanel.cs) | Wyświetla dane zaznaczonego pola, postaci, karty lub talii. Ponowne odwzorowanie kadru pola korzysta z geometrii planszy. |
+| [Podgląd](../game/scripts/UI/CardPreview.cs) | Obrazy kart i rewersów oraz obracane podglądy wycinków planszy. |
+| [Prezentacja zdarzeń](../game/scripts/UI/Match/MatchPlayback.cs) | Kolejność wyświetlenia kości, kart i starć, czas prezentacji, grafiki uczestników i decyzje bojowe. |
+| [Sterowanie](../game/scripts/UI/Match/ControlsOptions.cs) | Zakładka **Sterowanie**, InputMap i ustawienia czułości. Sekcja `match` we wspólnym pliku `settings.cfg` zapisuje skróty, ustawienia kamery, prędkość oraz zwinięcie paneli. |
+
+Skróty domyślne obejmują Home, spację, F, strzałki, plus i minus oraz cyfry kręgów. Kółko przybliża przy kursorze, prawy przycisk przeciąga, środkowy centruje pole. Ręczna zmiana widoku wstrzymuje podążanie. Przycisk **Podążaj** przywraca kamerę i kontekst szczegółów. W trybie lokalnym kolejne przekazanie kasuje poprzednie zaznaczenie, otwarty stos, ekwipunek, podgląd i kolejkę wyświetlanych zdarzeń. [Plan i próby](ETAP_5B.md)
+
+Każda zakładka przywraca ręczne położenie i przybliżenie swojej planszy. Podążanie zmienia bieżący kadr kamery. Wspólne pole mieści do trzech pionków w rzędzie, a znacznik stosu jest nad nimi. Otwarcie stosu ustawia fokus na przycisku zamknięcia. Lista dopasowuje wysokość do planszy, a wybór karty zachowuje fokus i przewinięcie, dopóki zawartość stosu jest ta sama. Dziennik dopisuje starsze wpisy pod bieżącymi i kieruje fokus na pierwsze dostępne odwołanie z nowej partii wpisów. [Próby w oknie](ETAP_5B.md#kontynuacja-odbioru)
+
+Ekwipunek rozwija się przy graczu w wąskim oknie i przechodzi do osobnej kolumny w szerszym układzie. Strzałki zmieniają kategorię po ustawieniu fokusu na zakładkach, a Tab przewija listę do kolejnej karty. Przebudowa listy odszukuje zaznaczony egzemplarz odkrytej karty, także po zmianie jego miejsca. Po utracie tej karty fokus wraca do zakładek, a panel szczegółów pokazuje postać. Zamknięcie ekwipunku przywraca fokus do gracza.
+
+Powiadomienia informacyjne znikają kolejno. Zmiana prędkości wpływa na czas ich wyświetlania. Tryb natychmiastowy zachowuje czas na przeczytanie komunikatu. Opis decyzji pozostaje widoczny do rozstrzygnięcia. Przekazanie kontroli czyści komunikaty poprzedniej perspektywy. [Próby w oknie](ETAP_5B.md#ekwipunek-i-powiadomienia)
+
+Po zaznaczeniu własnej postaci panel **Akcje** pokazuje dostępne plany jej opcjonalnych zdolności spotkania. Podpowiedź podaje źródło, rodzaj spotkania i moment wykonania. Dodanie planu klawiaturą przenosi fokus do przycisku anulowania w panelu **Zaplanowane**. Przy zwiniętej kolejce fokus pozostaje w panelu akcji. [Próby 5B](ETAP_5B.md#planowanie-zdolności-postaci)

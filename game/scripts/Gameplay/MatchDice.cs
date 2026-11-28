@@ -9,7 +9,18 @@ namespace MagicznyMiecz.Gameplay;
 internal sealed class MatchDice(Func<int> rollDie, Func<int, int> rollCustomDie,
     IReadOnlyDictionary<string, CardSetup> _cards)
 {
-    public int? LastTableRoll { get; set; }
+    public event Action<int>? TableResolved;
+    private int? _lastTableRoll;
+    public int? LastTableRoll
+    {
+        get => _lastTableRoll;
+        set
+        {
+            _lastTableRoll = value;
+            if (value is { } result)
+                TableResolved?.Invoke(result);
+        }
+    }
 
     public EffectStep Execute(EffectFrame frame, EffectSequence effects, PlayerState active, PlayerState subject,
         LocalPlayer definition, string space, bool inventoryLossPending)

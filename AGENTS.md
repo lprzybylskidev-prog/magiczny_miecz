@@ -9,6 +9,7 @@
 
 ## Zakres i odbiór
 
+- Końcowy przegląd manualny całego punktu planu i dokumentację tego odbioru prowadzi właściciel. Agent zajmuje się nimi tylko na jego wyraźną prośbę. W pozostałych przypadkach informuje, że przegląd manualny pozostaje do wykonania, i pozostawia jego pozycję w planie właścicielowi. Sprawdzenia techniczne własnej zmiany nadal należą do agenta.
 - Agent nie może samodzielnie ograniczać uzgodnionego zakresu ani przenosić otwartych wymagań do kolejnych etapów bez wyraźnej zgody właściciela. Zgoda dotyczy wyłącznie wskazanego wymagania.
 - Działanie bieżącego katalogu testowego oraz samo istnienie kodu, dokumentacji lub testu nie dowodzą kompletności. Oznacz zadanie jako zakończone dopiero po sprawdzeniu wszystkich obowiązujących kryteriów odbioru. Jeżeli którekolwiek pozostaje niespełnione, oznacz zadanie jednoznacznie jako nieukończone.
 - Nowe funkcje edytora muszą zachować spójność wizualną, nawigacyjną i funkcjonalną z istniejącym interfejsem. Korzystaj z istniejących komponentów i układu. Unikaj prowizorycznych formularzy, przypadkowego rozmieszczenia akcji oraz odstających stylistycznie kontrolek.

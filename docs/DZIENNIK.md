@@ -487,3 +487,38 @@ Próby i zrzuty są w `.cache/checks/pre5b/`. LlvmPipe zgłosił `VSYNC_DRIVER_L
 - Wspólną walidację geometrii rozszerzono na zapis, zatwierdzenie i publikację. Edytor sprawdza zmianę roli wyposażenia używanego przez sklep lub postać. Próby na kopii zachowały poprzednią paczkę po odrzuceniu niepoprawnych danych.
 - Warunki premii bojowych i wariantów są zapisane w migawce i oceniane przed rzutem. Wybór celu zaklęcia uwzględnia moment przypisania i zachowuje kartę po odmowie. Stan na czas określony udostępnia swój identyfikator i wygasa u adresata. Potwierdzono te zachowania przez odczyt zapisu, publikację i wykonanie.
 - Przeszły końcowe próby edytora, eksportu, silnika, kompozycji, etapu 5 i Dolnego Kręgu. Godot przeszedł kompilację, import, menu i regresję ustawień X11. Most MCP zwrócił scenę z edytora. Przeszły kompilacje dla obu platform docelowych. Zamknięto checklistę przygotowań, a prace nad brakującymi mechanikami mają pozycje w etapie 8. [Raport odbioru](AUDYT_EDYTORA_PRZED_5B.md#odbiór-końcowy-przed-5b)
+
+## 28 listopada 2026 — ekran partii 5B i pierwsze próby odbioru
+
+- Po potwierdzeniu odbioru przygotowań podłączono lokalną partię do konfiguracji, standardowej paczki i nawigacji. Plansza wykorzystuje opublikowany obrys i punkt pionka. Schemat SQLite 10 zachowuje kręgi, a próba Chromium zapisała zmianę i sprawdziła zgodność opublikowanej geometrii. Bieżąca paczka z kopii głównej wersji zawiera 39 kart i 14 pól. [Publikacja 5B](NARZEDZIA.md#dane-planszy-i-hud-u-w-etapie-5b)
+- Dodano akcje i zdarzenia według perspektywy, kolejkę z ponowną walidacją, przejęcie kontroli i prezentację ruchu oraz walki. Testy silnika potwierdziły prywatność, utratę źródła planu, skuteczną wymianę i kontrę. Godot potwierdził realne kliknięcia pola, podążanie po zmianie planszy, przekazanie reakcji i wynik scenariusza próbnego.
+- Kompilacja, import i start przeszły z `BOOTSTRAP_READY`, a MCP odczytał nową scenę z `backend=editor`. W X11 sprawdzono małe i duże okno, zwiększoną skalę UI, tryby pełnoekranowe oraz sześć miejsc. Etap pozostaje otwarty. Brakuje produkcyjnego przebiegu do finału, a dalsze kryteria odbioru wypisano w raporcie. [Odbiór 5B](ETAP_5B.md#wynik-odbioru)
+
+## 28 listopada 2026 — dalszy odbiór ekranu partii 5B
+
+- Oddzielono ręczne kadry od podążania i zachowano fokus zakładek plansz. Kopia opublikowana przez edytor potwierdziła oba kadry oraz relokację. Dziennik z ponad setką zdarzeń przewija się do starszych wpisów i zachowuje nawigację klawiaturą.
+- Na wspólnym polu w oknie 640 × 480 sprawdzono osobny wybór sześciu pionków i znacznika stosu. Ograniczono rozmiar okna stosu do planszy. Wybranie dwunastej karty zachowało fokus i przewinięcie, a stos odrzucony pokazał trzynastą kartę.
+- Próby okienkowe potwierdziły dwa kolejne wybory adresata w zagnieżdżonej grupie, walkę z dwoma przeciwnikami wraz z zachowaniem kontekstu i przekazanie reakcji. Ponowny start odczytał stan sześciu paneli, prędkość i skrót. Przeszły regresje silnika, eksport, uruchomienie Godota, odczyt scen przez MCP oraz kompilacja Windows.
+- Produkcyjna rewizja 47 ma 14 pól i nie zawiera finału. Właściciel potwierdził kolejność prac. Próba zwykłej partii czeka na zależności etapu 8. Nadal otwarte są ikony statystyk, część prób ekwipunku i powiadomień oraz odbiór całego etapu. [Wyniki i logi](ETAP_5B.md#kontynuacja-odbioru) · [Decyzja](DECYZJE.md#28-listopada-2026--kolejność-prac-nad-finałem-partii)
+
+## 28 listopada 2026 — ekwipunek, powiadomienia i kolejka 5B
+
+- Utrwalono wybór egzemplarza karty po zmianie miejsca w ekwipunku. W oknie 640 × 480 i 1200 × 760 sprawdzono zakładki, Tab, Enter, przewijanie, zmianę rozmiaru, utratę zaznaczonej karty i zakryte karty przeciwnika. Klawiaturowy wybór legalnego celu przenosi fokus do potwierdzenia.
+- Nad planszą wyświetlają się kolejne zdarzenia i treść oczekującej decyzji. Sprawdzono statystyki różnych adresatów, powiadomienia prywatne i publiczne oraz wyczyszczenie widoku przy zasłonie. Partia próbna potwierdziła prywatne anulowanie planu i ponowne zaplanowanie zaklęcia z wykonaniem w następnej turze.
+- Przeszły test startu Godota, odczyt MCP, regresje eksportu i silnika oraz kompilacja `win-x64`. Zrzuty obejmują małe okno i szerszy układ z bocznym ekwipunkiem. Pozostają osobne ikony statystyk, dalszy odbiór planowania i próba produkcyjna do finału zależna od etapu 8. [Próby i status](ETAP_5B.md#ekwipunek-i-powiadomienia)
+
+## 28 listopada 2026 — zmiana zakresu odbioru 5B
+
+- Na polecenie właściciela przeniesiono próbę zwykłej partii do wyniku na koniec etapu 8. Checklista i raport 5B opisują próbę ekranu wyniku na danych syntetycznych. [Plan](PLAN.md#8-rozbudowa-zawartości-i-mechanik) · [Decyzja](DECYZJE.md#28-listopada-2026--przeniesienie-próby-zwykłej-partii-do-etapu-8)
+
+## 28 listopada 2026 — planowanie zdolności spotkania w 5B
+
+- Dodano prywatne plany opcjonalnych zdolności spotkania dostępne po zaznaczeniu własnej postaci. Zgodne spotkanie zużywa plan w miejscu zwykłej decyzji. Wcześniejsza opcja zachowuje pierwszeństwo. Próby silnika sprawdziły odfiltrowanie spotkania, odrzucenie powtórnego planu, wznowienie grupy po próbie zwycięstwa oraz anulowanie zaklęcia po objęciu celu statusem ochronnym. [Reguły i API](ROZGRYWKA.md#api-dla-przyszłego-ekranu-partii)
+- Godot potwierdził odczyt zwykłej paczki oraz dodawanie i anulowanie klawiaturą w 640 × 480 i 1200 × 760. Sprawdzono przewinięcie do anulowania i powrót fokusu. Syntetyczny wynik przeszedł w X11 dla czterech prędkości. Przeszły regresje katalogu, architektury i silnika, kompilacja Windows, import i start Godota oraz odczyt MCP z edytora. [Próby i logi](ETAP_5B.md#planowanie-zdolności-postaci)
+- Porównano ruch, dobór i walkę przy czterech prędkościach, sprawdzono jednoliniowy nagłówek doboru przy 640 × 480 i jednorazowe wykonanie starego potwierdzenia. Powtórzono próbę reakcji, sterowania, ponownego odczytu preferencji i trybów okna. [Wyniki](ETAP_5B.md#przekazanie-sterowanie-i-prezentacja)
+- Odbiór planowania jest zakończony. W 5B pozostają ikony HUD-u i otwarte kryteria odbioru całego ekranu. [Checklista](PLAN.md#5b-docelowy-ekran-rozgrywki-lokalnej)
+
+## 28 listopada 2026 — poprawki układu i zamknięcie prac 5B
+
+- Odtworzono zwężanie zasłony przekazania i menu partii. Wspólny panel zachowuje teraz szerokość potrzebną do odczytania nazw i przycisków. Panel doboru dopasowuje się po ustaleniu wymiarów planszy. Opcje walki pokazują liczbę rzutów na początku podpisu, a boczne panele wykorzystują dodatkową szerokość dużego okna.
+- Próby X11 sprawdziły nazwę 24-znakową i Enter przy 520 × 380, skład sześciu graczy i wynik próbny przy 640 × 480, reakcję oraz ekwipunek przy 1200 × 760 i zwykłą partię przy 1500 × 880. Przeszły także kompilacja, import, start i odczyt sceny z edytora. Za zgodą właściciela zamknięto prace 5B. [Plan](PLAN.md#5b-docelowy-ekran-rozgrywki-lokalnej)

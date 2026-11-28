@@ -31,9 +31,9 @@ def snapshot_bytes(output):
 
 def verify_routes(work):
     def field(key):
-        return dict(id=key, name=key, area="grid", text="", pawn=[10, 20])
+        return dict(id=key, name=key, area="grid", text="", pawn=[10, 20], polygon=[[0, 0], [20, 0], [20, 40], [0, 40]])
 
-    board = dict(id="grid-board", image="board.png", size=[40, 40], areas={"grid": "Grid"},
+    board = dict(id="grid-board", name="Grid", image="board.png", size=[40, 40], areas={"grid": "Grid"},
                  fields=[field(key) for key in ("a", "b", "c")],
                  links=[dict(start="a", end="b", two_way=True, kind="wrap", roll=1, direction="north"),
                         dict(start="a", end="c", two_way=False, kind="path", roll=2, direction="west")])

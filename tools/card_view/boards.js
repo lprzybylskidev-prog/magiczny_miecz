@@ -294,3 +294,45 @@ $("field-editor").addEventListener("submit", async (event) => {
     renderReview();
   }
 });
+
+
+const ringsDialog = $("board-rings-dialog");
+$("board-rings").addEventListener("click", () => {
+  const board = state.board;
+  if (!board) return;
+  const ordered = new Set([...(board.rings ?? []), ...Object.keys(board.areas)]);
+  $("board-rings-options").replaceChildren(...Array.from(ordered, (id) => {
+    const row = document.createElement("p");
+    const label = document.createElement("label");
+    const box = document.createElement("input");
+    box.type = "checkbox";
+    box.value = id;
+    box.checked = (board.rings ?? []).includes(id);
+    label.append(box, " ", board.areas[id]);
+    row.append(label);
+    return row;
+  }));
+  $("board-rings-message").textContent = "";
+  ringsDialog.showModal();
+});
+$("board-rings-cancel").addEventListener("click", () => ringsDialog.close());
+ringsDialog.addEventListener("close", () => $("board-rings").focus());
+$("board-rings-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const board = state.board;
+  const save = $("board-rings-save");
+  save.disabled = true;
+  try {
+    const rings = Array.from($("board-rings-options").querySelectorAll("input:checked"), (box) => box.value);
+    const response = await request("/api/board-rings", {
+      method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({id: board.id, rings, previous_rings: board.rings ?? []}),
+    });
+    board.rings = response.rings;
+    ringsDialog.close();
+  } catch (error) {
+    $("board-rings-message").textContent = error.message;
+  } finally {
+    save.disabled = false;
+  }
+});

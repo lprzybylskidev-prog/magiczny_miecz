@@ -224,3 +224,11 @@ Grupy otwierały się w dialogu z paska wersji i korzystały z wielokrotnego pol
 ## 28 listopada 2026 — próby końcowe przed 5B
 
 Właściciel polecił zakończyć otwarte zadania na podstawie aktualnego kodu, używając klas równoważności, wartości granicznych i reprezentatywnych scenariuszy. Zastępuje to wcześniejsze wymaganie powtarzania prób dla wszystkich kombinacji ustawień. Atomowość pozostaje właściwością pojedynczych operacji rozliczających koszt i skutek. Decyzje oraz reakcje przechowują kontekst wznowienia sekwencji. Zakres mechanik przewidzianych dla etapu 8 wynika z wcześniejszej decyzji. [Wynik odbioru](AUDYT_EDYTORA_PRZED_5B.md#odbiór-końcowy-przed-5b)
+
+## 28 listopada 2026 — kolejność prac nad finałem partii
+
+Właściciel wybrał zachowanie kolejności etapów po potwierdzeniu, że produkcyjna paczka Dolnego Kręgu nie ma drogi do finału. Przejścia między kręgami i reguły finału z Bestią pozostają zakresem etapu 8. Przebieg zwykłej partii do wyniku jest otwartym kryterium 5B zależnym od tej publikacji. Próba syntetyczna potwierdza obsługę wyniku w interfejsie. [Odbiór 5B](ETAP_5B.md#wynik-odbioru) · [Zakres etapu 8](PLAN.md#8-rozbudowa-zawartości-i-mechanik)
+
+## 28 listopada 2026 — przeniesienie próby zwykłej partii do etapu 8
+
+Właściciel przeniósł próbę zwykłej partii do wyniku z odbioru 5B na koniec etapu 8, kiedy będą opublikowane przejścia i finał. W 5B ekran wyniku jest sprawdzany w scenariuszu syntetycznym. [Checklista etapu 8](PLAN.md#8-rozbudowa-zawartości-i-mechanik) · [Odbiór 5B](ETAP_5B.md#wynik-odbioru)

@@ -20,6 +20,10 @@ public sealed record ChallengeResult(
     string Stat, int Roll, long Total, int? OpponentRoll, long Target, ChallengeOutcome Outcome)
 {
     public bool Automatic { get; init; }
+    public int? OpponentPlayer { get; init; }
+    public IReadOnlyList<string>? OpponentCards { get; init; }
+    public long Bonus { get; init; }
+    public long OpponentBonus { get; init; }
 }
 public sealed record CardOption(int Index, string CardId);
 public enum CardSide { Front, Reverse }
@@ -56,12 +60,26 @@ public sealed class LocalMatch
     private readonly OpponentGroups _opponents;
     private readonly MatchInventory _inventory;
     private TurnPhase _spellReturnPhase;
-    private HashSet<string> _destinations = new(StringComparer.Ordinal);
+    private Dictionary<string, IReadOnlyList<string>> _destinations = new(StringComparer.Ordinal);
     private readonly HashSet<string> _relocationTrail = new(StringComparer.Ordinal);
     private RelocateToEffect? _arrival;
     private BoardSpace? _arrivalOrigin;
     private Action? _afterFieldCards;
     private long _extraMoves;
+    internal MatchEvents Events { get; } = new();
+    private readonly MatchPlans _plans;
+    private long _turnNumber;
+    private bool _openingPlans;
+    private readonly int _firstPlayer;
+    private readonly IReadOnlyList<BoardSetup> _boardDefinitions;
+    private readonly IReadOnlyList<DeckSetup> _deckDefinitions;
+    internal int Round { get; private set; } = 1;
+    internal int Controller => Phase == TurnPhase.SpellReaction ? _spells.ReactionPlayer :
+        MustDiscard ? ActivePlayerIndex : Choice is not null ? ChoosingPlayer : ActivePlayerIndex;
+    internal IReadOnlyList<BoardSetup> BoardDefinitions => _boardDefinitions;
+    internal IEnumerable<MatchFieldView> Fields => _spaces.Values.Select(space => new MatchFieldView(
+        space.Id, space.Name, space.Description, space.Area, space.AreaName, space.Board ?? "",
+        space.Pawn, space.Polygon ?? Array.Empty<BoardPoint>(), space.PreviewRotation));
 
     public LocalMatch(MatchSetup setup, Func<int> rollDie, Random? deckRandom = null, Func<int, int>? rollCustomDie = null)
     {
@@ -69,6 +87,7 @@ public sealed class LocalMatch
         ArgumentNullException.ThrowIfNull(rollDie);
         var random = deckRandom ?? Random.Shared;
         var prepared = MatchInitialization.Prepare(setup, random);
+        _plans = new MatchPlans(Events);
         _rules = prepared.Rules;
         _spaces = prepared.Spaces;
         _navigation = new BoardNavigation(_spaces);
@@ -80,16 +99,24 @@ public sealed class LocalMatch
         _cardsBeforeFieldEffects = setup.CardsBeforeFieldEffects;
         _dice = new MatchDice(rollDie, rollCustomDie ?? (sides => Random.Shared.Next(1, sides + 1)), _cards);
         _skippedTurns = new long[_playerDefinitions.Length];
-        _participants = new MatchPlayers(_playerDefinitions, prepared.InitialStats, _cards, _rules);
+        _participants = new MatchPlayers(_playerDefinitions, prepared.InitialStats, _cards, _rules, Events);
         _opponents = prepared.Opponents;
-        _combat = new MatchCombat(_participants, _cards, _playerDefinitions, _dice, _playerContest, prepared.Opponents);
+        _combat = new MatchCombat(_participants, _cards, _playerDefinitions, _dice, _playerContest, prepared.Opponents,
+            _plans.UseEncounterAbility);
+        _combat.Resolved += result => Events.Add(new(MatchEventKind.Challenge, ActivePlayerIndex,
+            CurrentSpace.Id, Challenge: result, Cards: result.OpponentCards?.Where(_cards.ContainsKey)
+                .Select(id => MatchCardFace.Front(_cards[id])).ToArray()));
         _inventory = new MatchInventory(_participants, _cards, _decks, _playerDefinitions);
-        _encounters = new FieldEncounters(_spaces.Keys, _cards, _decks, _participants, prepared.Opponents);
-        _spells = new MatchSpells(_participants, _playerDefinitions, _rules, _cards, _decks, _dice, random);
+        _encounters = new FieldEncounters(_spaces.Keys, _cards, _decks, _participants, prepared.Opponents, Events, () => ActivePlayerIndex);
+        _spells = new MatchSpells(_participants, _playerDefinitions, _rules, _cards, _decks, _dice, random, Events);
+        _dice.TableResolved += result => Events.Add(new(MatchEventKind.TrialResolved,
+            Phase == TurnPhase.SpellReaction ? _spells.ReactionPlayer : ActivePlayerIndex, Value: result));
         prepared.InitializeCharacters(setup.SpellDeck, _spells);
         _started = new bool[_players.Count];
         ProgressGoal = setup.ProgressGoal;
-        ActivePlayerIndex = setup.FirstPlayer;
+        ActivePlayerIndex = _firstPlayer = setup.FirstPlayer;
+        _boardDefinitions = prepared.Boards;
+        _deckDefinitions = _rules.Decks.ToArray();
     }
 
     public IReadOnlyList<PlayerState> Players => _players;
@@ -155,7 +182,8 @@ public sealed class LocalMatch
 
     public string StatName(string id) => _rules.StatName(id);
     public string SpaceName(string id) => _spaces[id].Name;
-    public string RecordName(string id) => _cards.TryGetValue(id, out var card) ? card.Name : SpaceName(id);
+    public string RecordName(string id) => _cards.TryGetValue(id, out var card) ? card.Name :
+        _spaces.TryGetValue(id, out var space) ? space.Name : id;
     public AlignmentMarkerState? AlignmentMarker(int index)
     {
         var alignment = _players[index].Alignment;
@@ -168,7 +196,7 @@ public sealed class LocalMatch
     }
 
     public IEnumerable<BoardSpace> Destinations =>
-        _destinations.Select(id => _spaces[id]).OrderBy(space => space.Id, StringComparer.Ordinal);
+        _destinations.Keys.Select(id => _spaces[id]).OrderBy(space => space.Id, StringComparer.Ordinal);
 
     public void AcceptTurn()
     {
@@ -178,13 +206,18 @@ public sealed class LocalMatch
             ? player.TurnStartEffects!
             : player.SetupEffects!.Concat(player.TurnStartEffects!).ToArray();
         _started[ActivePlayerIndex] = true;
+        _turnNumber++;
+        _openingPlans = true;
+        Events.Add(new(MatchEventKind.TurnStarted, ActivePlayerIndex, ActivePlayer.SpaceId));
         if (_participants.Restricted(ActivePlayerIndex, "take_turn"))
         {
             Phase = TurnPhase.End;
+            RunPlans();
             return;
         }
         Phase = TurnPhase.Roll;
         BeginEffects(effects);
+        RunPlans();
     }
 
     public void RollForMovement()
@@ -192,18 +225,19 @@ public sealed class LocalMatch
         RequirePhase(TurnPhase.Roll);
         var roll = CurrentSpace.FixedMovement ?? _dice.RollDie();
 
-        _destinations = _navigation.FindDestinations(ActivePlayer, roll);
+        _destinations = _navigation.FindRoutes(ActivePlayer, roll);
         LastRoll = roll;
+        Events.Add(new(MatchEventKind.Rolled, ActivePlayerIndex, Value: roll));
         Phase = _destinations.Count > 0 ? TurnPhase.Move : TurnPhase.End;
     }
 
     public void MoveTo(string destination)
     {
         RequirePhase(TurnPhase.Move);
-        if (!_destinations.Contains(destination))
+        if (!_destinations.TryGetValue(destination, out var path))
             throw new ArgumentException("The destination is outside the available routes.", nameof(destination));
 
-        PlacePlayer(ActivePlayerIndex, destination);
+        PlacePlayer(ActivePlayerIndex, destination, path);
         _relocationTrail.Clear();
         _relocationTrail.Add(destination);
         _destinations.Clear();
@@ -211,11 +245,11 @@ public sealed class LocalMatch
         Phase = TurnPhase.Resolve;
     }
 
-    private void PlacePlayer(int player, string destination)
+    private void PlacePlayer(int player, string destination, IReadOnlyList<string>? path = null)
     {
         if (!_spaces.ContainsKey(destination))
             throw new InvalidOperationException($"The destination '{destination}' is unavailable.");
-        _participants.Place(player, destination);
+        _participants.Place(player, destination, path);
     }
 
     public void ResolveSpace()
@@ -335,7 +369,7 @@ public sealed class LocalMatch
         if (ability is null)
             return false;
 
-        if (!ability.Optional)
+        if (!ability.Optional || _plans.UseEncounterAbility(ActivePlayerIndex, ability))
             UseEncounterAbility(drawn, ability);
         else
         {
@@ -402,6 +436,7 @@ public sealed class LocalMatch
             BeginEffects(new[] { cast });
             return;
         }
+        Events.Add(new(MatchEventKind.Played, ActivePlayerIndex, Cards: [MatchCardFace.Front(drawn.Card)]));
         _spells.DiscardAndRefill(ActivePlayerIndex, index, drawn);
         BeginEffects(drawn.Card.Effects!);
     }
@@ -412,16 +447,17 @@ public sealed class LocalMatch
         _spells.AcceptReaction();
         if (_spells.MustResist)
             ResolveSpellReaction(counter: false, resist: true);
+        RunPlans();
     }
 
     public void ResolveSpellReaction(bool counter) => ResolveSpellReaction(counter, resist: false);
 
     public void TryResistSpell() => ResolveSpellReaction(counter: false, resist: true);
 
-    private void ResolveSpellReaction(bool counter, bool resist)
+    private void ResolveSpellReaction(bool counter, bool resist, DrawnCard? selectedCounter = null)
     {
         RequirePhase(TurnPhase.SpellReaction);
-        if (!_spells.ResolveReaction(ActivePlayerIndex, counter, resist, out var outcome))
+        if (!_spells.ResolveReaction(ActivePlayerIndex, counter, resist, out var outcome, selectedCounter))
             return;
         Phase = _spellReturnPhase;
         if (outcome is not null)
@@ -496,14 +532,18 @@ public sealed class LocalMatch
     public void EndTurn()
     {
         RequirePhase(TurnPhase.End);
+        Events.Add(new(MatchEventKind.TurnEnded, ActivePlayerIndex));
         _participants.TickStatuses(ActivePlayerIndex);
         _participants.EndStatusActivationWindow();
         do
         {
-            ActivePlayerIndex = (ActivePlayerIndex + 1) % _players.Count;
+            ActivePlayerIndex = NextPlayer(ActivePlayerIndex);
+            if (ActivePlayerIndex == _firstPlayer)
+                Round++;
             if (_skippedTurns[ActivePlayerIndex] == 0)
                 break;
             _skippedTurns[ActivePlayerIndex]--;
+            _plans.ExpireOpening(ActivePlayerIndex, _turnNumber + 1);
             _participants.TickStatuses(ActivePlayerIndex);
         } while (true);
         _encounteredPlayer = null;
@@ -515,6 +555,212 @@ public sealed class LocalMatch
         _afterFieldCards = null;
         _relocationTrail.Clear();
         Phase = TurnPhase.Handoff;
+    }
+
+    internal string CharacterName(int player) => _playerDefinitions[player].CharacterCard is { } card
+        ? _cards[card].Name : _players[player].Name;
+
+    internal MatchPerspective ViewFor(int viewer)
+    {
+        if (viewer < 0 || viewer >= _players.Count)
+            throw new ArgumentOutOfRangeException(nameof(viewer));
+
+        var playing = Phase is not (TurnPhase.Handoff or TurnPhase.Finished) &&
+            (Phase != TurnPhase.SpellReaction || HasAcceptedReaction);
+        var ownHand = playing && viewer == Controller;
+        var players = _players.Select((state, player) => new MatchPlayerView(state,
+            _playerDefinitions[player].CharacterCard is { } character ? MatchCardFace.Front(_cards[character]) : null,
+            state.Inventory.Select(_participants.InventoryFace).ToArray(),
+            _spells.Faces(player, ownHand && player == viewer))).ToArray();
+        var decks = _deckDefinitions.Select(deck => new MatchDeckView(_decks[deck.Id].Status, deck.Name ?? deck.Id,
+            deck.BackImage, !deck.ReturnDiscarded, _decks[deck.Id].DiscardFaces)).ToArray();
+        return new MatchPerspective(viewer, ActivePlayerIndex, Controller, Round, Phase, players, decks,
+            _encounters.VisibleStacks(), playing && viewer == Controller && !MustDiscard ? Decision : null,
+            playing && viewer == Controller ? AvailableActions() : Array.Empty<MatchAction>(),
+            NextEncounter is { } encounter ? MatchCardFace.Front(_cards[encounter.Id]) : null,
+            LastChallenge, LastRoll, Winner is null ? null : ActivePlayerIndex,
+            ownHand ? PlanOffers(viewer).Select(entry => entry.Offer).ToArray() : [],
+            ownHand ? _plans.For(viewer).Select(plan => (plan.Id, plan.Offer)).ToArray() : []);
+    }
+
+    private IEnumerable<(PlanOffer Offer, object Source, InventoryTradeEffect? Trade)> PlanOffers(int owner)
+    {
+        var definition = _playerDefinitions[owner];
+        if (definition is { CharacterCard: { } character, EncounterAbilities: { } abilities })
+            for (var index = 0; index < abilities.Count; index++)
+            {
+                var ability = abilities[index];
+                if (ability.Optional)
+                    yield return (new(PlanOperation.EncounterAbility, PlanWindow.Encounter, MatchCardFace.Front(_cards[character]),
+                        new(), index, Ability: ability), ability, null);
+            }
+        for (var slot = 0; slot < _spells.Count(owner); slot++)
+        {
+            var drawn = _spells.GetCard(owner, slot);
+            var source = MatchCardFace.Front(drawn.Card);
+            switch (drawn.Card.HandTiming)
+            {
+                case HandTiming.BeforeRoll or HandTiming.OpeningSpell:
+                    yield return (new(PlanOperation.PlaySpell, PlanWindow.TurnOpening, source, new(), slot), drawn, null);
+                    break;
+                case HandTiming.RestorePlayer:
+                    foreach (var player in Enumerable.Range(0, _players.Count).Where(player =>
+                        !_participants.Restricted(player, "targeted_spell")))
+                        yield return (new(PlanOperation.PlaySpell, PlanWindow.TurnOpening, source, new(Player: player), slot), drawn, null);
+                    break;
+                case HandTiming.CounterSpell:
+                    foreach (var player in Enumerable.Range(0, _players.Count).Where(player => player != owner))
+                        yield return (new(PlanOperation.Counter, PlanWindow.CounterSpell, source, new(Player: player), slot), drawn, null);
+                    break;
+            }
+        }
+        foreach (var trade in _inventory.AvailableTrades(owner, includeEquipment: true))
+            foreach (var option in _inventory.TradeOptions(owner, trade))
+                yield return (new(PlanOperation.Trade, PlanWindow.TurnOpening, MatchCardFace.Front(_cards[option.CardId]),
+                    new(), option.Index, trade.Stat, trade.Amount), _players[owner].Inventory[option.Index], trade);
+    }
+
+    internal bool AddPlan(int owner, PlanOffer offer)
+    {
+        if (owner != Controller || Phase is TurnPhase.Handoff or TurnPhase.Finished ||
+            Phase == TurnPhase.SpellReaction && !HasAcceptedReaction)
+            return false;
+        foreach (var candidate in PlanOffers(owner))
+            if (candidate.Offer == offer)
+                return _plans.Add(owner, offer, candidate.Source, offer.Window == PlanWindow.TurnOpening ? _turnNumber + 1 : _turnNumber,
+                    candidate.Trade);
+        return false;
+    }
+
+    internal void CancelPlan(int viewer, long id)
+    {
+        if (viewer == Controller && Phase is not (TurnPhase.Handoff or TurnPhase.Finished))
+            _plans.Cancel(viewer, id);
+    }
+
+    internal void Execute(MatchAction action)
+    {
+        action.Execute();
+        RunPlans();
+        AdvanceAutomatic();
+    }
+
+    internal void AdvanceAutomatic()
+    {
+        while (Choice is null && !MustDiscard && Phase is TurnPhase.Resolve or TurnPhase.Encounter)
+        {
+            var actions = AvailableActions();
+            if (actions is not [{ Kind: MatchIntent.Explore or MatchIntent.Encounter } only])
+                return;
+            only.Execute();
+            RunPlans();
+        }
+    }
+
+    private void RunPlans()
+    {
+        if (Phase == TurnPhase.SpellReaction && HasAcceptedReaction && !_spells.MustResist)
+        {
+            var owner = _spells.ReactionPlayer;
+            _plans.Run(owner, _turnNumber, PlanWindow.CounterSpell,
+                plan => plan.Offer.Target.Player == ActivePlayerIndex,
+                plan => _spells.MayCounter && _spells.IndexOf(owner, (DrawnCard)plan.Source) >= 0,
+                plan => ResolveSpellReaction(counter: true, resist: false, (DrawnCard)plan.Source),
+                () => Phase == TurnPhase.SpellReaction && HasAcceptedReaction && _spells.ReactionPlayer == owner);
+        }
+        if (!_openingPlans || Choice is not null || MustDiscard || Phase == TurnPhase.SpellReaction)
+            return;
+        _openingPlans = false;
+        var player = ActivePlayerIndex;
+        _plans.Run(player, _turnNumber, PlanWindow.TurnOpening, _ => true, Available, Apply,
+            () => Phase == TurnPhase.Roll && Choice is null && !MustDiscard);
+
+        int ItemSlot(PlannedAction plan) => Enumerable.Range(0, ActivePlayer.Inventory.Count)
+            .FirstOrDefault(index => ReferenceEquals(ActivePlayer.Inventory[index], plan.Source), -1);
+        bool Available(PlannedAction plan) => plan.Trade is { } trade
+            ? AvailableInventoryTrades.Contains(trade) && _inventory.TradeOptions(player, trade).Any(card => card.Index == ItemSlot(plan))
+            : _spells.IndexOf(player, (DrawnCard)plan.Source) >= 0 && CanPlay(((DrawnCard)plan.Source).Card) &&
+                (plan.Offer.Target.Player is not { } target || !_participants.Restricted(target, "targeted_spell"));
+        void Apply(PlannedAction plan)
+        {
+            if (plan.Trade is { } trade)
+                ExchangeInventory(ItemSlot(plan), trade);
+            else
+            {
+                PlayHandCard(_spells.IndexOf(player, (DrawnCard)plan.Source));
+                if (plan.Offer.Target.Player is { } target && Decision is { } choice &&
+                    choice.Options.SingleOrDefault(option => option.Target?.Player == target) is { } option)
+                    ChooseOption(option.Id);
+            }
+        }
+    }
+
+    private IReadOnlyList<MatchAction> AvailableActions()
+    {
+        var actions = new List<MatchAction>();
+        void Add(MatchIntent kind, Action execute, DecisionTarget? target = null, string? option = null,
+            string? stat = null, int? amount = null) => actions.Add(new(kind, execute, target, option, stat, amount));
+
+        if (MustDiscard)
+        {
+            foreach (var (card, index) in VisibleHand.Select((card, index) => (card, index)))
+                Add(MatchIntent.Discard, () => DiscardExcessCard(index), new(Card: card.Id, Slot: index));
+            return actions;
+        }
+        if (Decision is { } decision)
+        {
+            foreach (var option in decision.Options)
+                Add(MatchIntent.Choose, () => ChooseOption(option.Id), option.Target, option.Id);
+            if (decision.Optional)
+                Add(MatchIntent.Skip, SkipChoice);
+            return actions;
+        }
+
+        switch (Phase)
+        {
+            case TurnPhase.Roll:
+                Add(MatchIntent.Roll, RollForMovement);
+                break;
+            case TurnPhase.Move:
+                foreach (var destination in Destinations)
+                    Add(MatchIntent.Move, () => MoveTo(destination.Id), new(Field: destination.Id));
+                break;
+            case TurnPhase.Resolve:
+                Add(MatchIntent.Explore, ResolveSpace);
+                foreach (var player in EncounterPlayers)
+                {
+                    Add(MatchIntent.Meet, () => MeetOtherPlayer(player), new(Player: player));
+                    if (CanStealSpellFrom(player))
+                        Add(MatchIntent.Steal, () => StealSpell(player), new(Player: player));
+                }
+                if (CanSkipFieldFaceDown)
+                    Add(MatchIntent.Choose, SkipFieldFaceDown, option: null);
+                break;
+            case TurnPhase.Encounter:
+                Add(MatchIntent.Encounter, ResolveEncounter);
+                break;
+            case TurnPhase.End:
+                Add(MatchIntent.End, EndTurn);
+                break;
+            case TurnPhase.SpellReaction:
+                if (MayCounter)
+                    Add(MatchIntent.Counter, () => ResolveSpellReaction(true));
+                if (MayResistSpell)
+                    Add(MatchIntent.Resist, TryResistSpell);
+                Add(MatchIntent.PassReaction, () => ResolveSpellReaction(false));
+                break;
+        }
+
+        foreach (var (card, index) in VisibleHand.Select((card, index) => (card, index)))
+            if (card.CanPlay)
+                Add(MatchIntent.Play, () => PlayHandCard(index), new(Card: card.Id, Slot: index));
+        foreach (var trade in AvailableInventoryTrades)
+            foreach (var card in _inventory.TradeOptions(ActivePlayerIndex, trade))
+                Add(MatchIntent.Trade, () => ExchangeInventory(card.Index, trade),
+                    new(Card: card.CardId, Slot: card.Index), stat: trade.Stat, amount: trade.Amount);
+        foreach (var card in EquipmentRecoveryOptions)
+            Add(MatchIntent.Recover, () => RecoverEquipment(card.Index), new(Card: card.CardId, Slot: card.Index));
+        return actions;
     }
 
     private void RequirePhase(TurnPhase expected)

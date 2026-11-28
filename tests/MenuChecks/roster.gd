@@ -67,6 +67,14 @@ func capture(label: String) -> void:
 	expect(root.get_texture().get_image().save_png(output.path_join(label + ".png")) == OK, "Screenshot: " + label)
 
 
+func wait_for_notice(notice: Label, text: String) -> String:
+	var deadline := Time.get_ticks_msec() + 5000
+	while not notice.text.contains(text) and Time.get_ticks_msec() < deadline:
+		await process_frame
+	expect(notice.text.contains(text), "Missing notice: " + text)
+	return notice.text
+
+
 func test_six(scene: Control) -> void:
 	var check_layout := DisplayServer.get_name() != "headless"
 	await create_timer(0.2).timeout
@@ -79,7 +87,7 @@ func test_six(scene: Control) -> void:
 	for index in range(6):
 		press(scene, "Losowa postać", index)
 	edit.grab_focus()
-	expect(has_label(scene, "Ekran rozgrywki jest w przygotowaniu."), "Six separate characters can be drawn")
+	expect(not button(scene, "Rozpocznij grę").disabled, "Six separate characters can be drawn")
 	await process_frame
 	if check_layout:
 		expect(root.get_visible_rect().grow(1).encloses(button(scene, "Rozpocznij grę").get_global_rect()),
@@ -204,13 +212,9 @@ func test_menu() -> void:
 	expect(not button(scene, "Awanturnik · Łucja").button_pressed, "Random preview skips the occupied card")
 	press(scene, "Anuluj")
 	press(scene, "Losowa postać", 1)
-	expect(button(scene, "Rozpocznij grę").disabled and has_label(scene, "Ekran rozgrywki jest w przygotowaniu."),
-		"Two complete players cannot start a match")
+	expect(not button(scene, "Rozpocznij grę").disabled, "Two complete players can start a match")
 	expect(not button(scene, "+ Dodaj gracza").disabled, "The approved roster allows more seats")
 	var start := button(scene, "Rozpocznij grę")
-	start.pressed.emit()
-	expect(start.is_visible_in_tree() and has_label(scene, "Gracze  2 / 6"),
-		"The start button has no route to a match")
 	for index in range(3):
 		press(scene, "Opcje")
 		var options := scene.find_child("DisplayOptions", true, false)
@@ -224,7 +228,7 @@ func test_menu() -> void:
 	await process_frame
 	expect(not is_instance_valid(setup), "Roster view is freed after leaving")
 	press(scene, "Nowa gra")
-	expect(has_label(scene, "Ekran rozgrywki jest w przygotowaniu.") and
+	expect(not button(scene, "Rozpocznij grę").disabled and
 		scene.find_children("PlayerName", "LineEdit", true, false)[0].text == "Łucja", "Re-entering restores the draft")
 	press(scene, "Zmień postać", 1)
 	press(scene, "Barbarzyńca")
@@ -236,7 +240,7 @@ func test_menu() -> void:
 		press(scene, "Wybierz postać")
 		press(scene, character)
 		press(scene, "Zatwierdź postać")
-	expect(has_label(scene, "Ekran rozgrywki jest w przygotowaniu."), "All six seats accept published characters")
+	expect(not button(scene, "Rozpocznij grę").disabled, "All six seats accept published characters")
 	scene.queue_free()
 	await process_frame
 	finish()

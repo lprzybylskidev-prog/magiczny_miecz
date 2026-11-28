@@ -1,0 +1,273 @@
+[gd_scene format=3 uid="uid://wyppu252bok6"]
+
+[ext_resource type="Script" uid="uid://cbgiewtb1771q" path="res://scripts/UI/Match/MatchBoard.cs" id="board"]
+[ext_resource type="PackedScene" path="res://scenes/ui/confirmation_modal.tscn" id="modal"]
+[ext_resource type="Script" uid="uid://bac5yc0acjbyh" path="res://scripts/UI/Match/MatchScreen.cs" id="screen"]
+
+[node name="MatchScreen" type="Control" unique_id=674122934]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("screen")
+
+[node name="Layout" type="VBoxContainer" parent="." unique_id=306616721]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 8.0
+offset_top = 6.0
+offset_right = -8.0
+offset_bottom = -6.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Header" type="HBoxContainer" parent="Layout" unique_id=2080830698]
+layout_mode = 2
+
+[node name="Status" type="Label" parent="Layout/Header" unique_id=1089006126]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text_overrun_behavior = 3
+
+[node name="Menu" type="Button" parent="Layout/Header" unique_id=503158347]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Menu"
+
+[node name="Body" type="HBoxContainer" parent="Layout" unique_id=167496900]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Left" type="VBoxContainer" parent="Layout/Body" unique_id=1377355637]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="PlayersToggle" type="Button" parent="Layout/Body/Left" unique_id=1629466431]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Gracze"
+
+[node name="PlayersScroll" type="ScrollContainer" parent="Layout/Body/Left" unique_id=613364650]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(144, 0)
+layout_mode = 2
+size_flags_vertical = 3
+follow_focus = true
+horizontal_scroll_mode = 0
+
+[node name="Players" type="VBoxContainer" parent="Layout/Body/Left/PlayersScroll" unique_id=1565334753]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="HistoryToggle" type="Button" parent="Layout/Body/Left" unique_id=921854345]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Dziennik"
+
+[node name="HistoryScroll" type="ScrollContainer" parent="Layout/Body/Left" unique_id=91932185]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(144, 0)
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="History" type="VBoxContainer" parent="Layout/Body/Left/HistoryScroll" unique_id=2001566700]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="InventoryDock" type="ScrollContainer" parent="Layout/Body" unique_id=299066203]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(182, 0)
+layout_mode = 2
+follow_focus = true
+horizontal_scroll_mode = 0
+
+[node name="Inventory" type="VBoxContainer" parent="Layout/Body/InventoryDock" unique_id=2006076629]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Center" type="VBoxContainer" parent="Layout/Body" unique_id=984500497]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Tabs" type="ScrollContainer" parent="Layout/Body/Center" unique_id=1392358965]
+unique_name_in_owner = true
+layout_mode = 2
+vertical_scroll_mode = 0
+
+[node name="BoardTabs" type="HBoxContainer" parent="Layout/Body/Center/Tabs" unique_id=946927455]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="MatchBoard" type="Control" parent="Layout/Body/Center" unique_id=1622365881]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+script = ExtResource("board")
+
+[node name="Notice" type="Label" parent="Layout/Body/Center/MatchBoard" unique_id=1598449229]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 8.0
+offset_top = 4.0
+offset_right = -8.0
+theme_type_variation = &"MatchNotice"
+autowrap_mode = 3
+
+[node name="Tools" type="HFlowContainer" parent="Layout/Body/Center" unique_id=1347053250]
+layout_mode = 2
+
+[node name="Fit" type="Button" parent="Layout/Body/Center/Tools" unique_id=713189592]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Całość"
+
+[node name="CenterPlayer" type="Button" parent="Layout/Body/Center/Tools" unique_id=1299218155]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Postać"
+
+[node name="Follow" type="Button" parent="Layout/Body/Center/Tools" unique_id=579913195]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Podążaj"
+
+[node name="ZoomIn" type="Button" parent="Layout/Body/Center/Tools" unique_id=1412715868]
+unique_name_in_owner = true
+layout_mode = 2
+text = "+"
+
+[node name="ZoomOut" type="Button" parent="Layout/Body/Center/Tools" unique_id=1210193250]
+unique_name_in_owner = true
+layout_mode = 2
+text = "−"
+
+[node name="RingList" type="OptionButton" parent="Layout/Body/Center/Tools" unique_id=1440198532]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(100, 0)
+layout_mode = 2
+clip_text = true
+fit_to_longest_item = false
+
+[node name="Speed" type="OptionButton" parent="Layout/Body/Center/Tools" unique_id=620424873]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(76, 0)
+layout_mode = 2
+tooltip_text = "Prędkość animacji"
+clip_text = true
+fit_to_longest_item = false
+
+[node name="DetailsToggle" type="Button" parent="Layout/Body/Center" unique_id=379314582]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Szczegóły"
+
+[node name="DetailsScroll" type="ScrollContainer" parent="Layout/Body/Center" unique_id=380987680]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 100)
+layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="Details" type="HBoxContainer" parent="Layout/Body/Center/DetailsScroll" unique_id=199220782]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Right" type="VBoxContainer" parent="Layout/Body" unique_id=2003247187]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="ActionsToggle" type="Button" parent="Layout/Body/Right" unique_id=458838173]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Akcje"
+
+[node name="ActionsScroll" type="ScrollContainer" parent="Layout/Body/Right" unique_id=245076020]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(152, 0)
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="Actions" type="VBoxContainer" parent="Layout/Body/Right/ActionsScroll" unique_id=946440374]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="PlansToggle" type="Button" parent="Layout/Body/Right" unique_id=274296859]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Zaplanowane"
+
+[node name="PlansScroll" type="ScrollContainer" parent="Layout/Body/Right" unique_id=1563900196]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(152, 0)
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="Plans" type="VBoxContainer" parent="Layout/Body/Right/PlansScroll" unique_id=966018588]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="DecksToggle" type="Button" parent="Layout/Body/Right" unique_id=958661194]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Talie"
+
+[node name="DecksScroll" type="ScrollContainer" parent="Layout/Body/Right" unique_id=1007880866]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(152, 0)
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="Decks" type="VBoxContainer" parent="Layout/Body/Right/DecksScroll" unique_id=259761542]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Overlay" type="ColorRect" parent="." unique_id=1331142924]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.071, 0.091, 0.12, 1)
+
+[node name="OverlayCenter" type="CenterContainer" parent="Overlay" unique_id=2125695144]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="OverlayPanel" type="PanelContainer" parent="Overlay/OverlayCenter" unique_id=2138241544]
+custom_minimum_size = Vector2(400, 0)
+layout_mode = 2
+theme_type_variation = &"RaisedPanel"
+
+[node name="OverlayContent" type="VBoxContainer" parent="Overlay/OverlayCenter/OverlayPanel" unique_id=92437236]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="ConfirmLeave" parent="." unique_id=1838252816 instance=ExtResource("modal")]
+unique_name_in_owner = true

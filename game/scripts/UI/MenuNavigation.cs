@@ -3,9 +3,11 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Text.Json;
 using Godot;
 using MagicznyMiecz.Gameplay;
+using MagicznyMiecz.Presentation;
 
 namespace MagicznyMiecz;
 
@@ -18,9 +20,11 @@ internal sealed partial class MenuNavigation : Control
     private MainMenu _main = null!;
     private string? _catalogJson;
     private NewGameDraft? _draft;
+    private LocalMatchCatalog? _catalog;
 
     public override void _Ready()
     {
+        MatchInput.Apply(new MatchPreferences());
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         _main = Load<MainMenu>("main_menu");
         _main.NewGameRequested += OpenNewGame;
@@ -33,7 +37,7 @@ internal sealed partial class MenuNavigation : Control
 
     public override void _UnhandledInput(InputEvent input)
     {
-        if (_history.Count == 0 || !input.IsActionPressed("ui_cancel", allowEcho: false, exactMatch: true))
+        if (_history.Count == 0 || _current is MatchScreen || !input.IsActionPressed("ui_cancel", allowEcho: false, exactMatch: true))
             return;
 
         GetViewport().SetInputAsHandled();
@@ -51,7 +55,9 @@ internal sealed partial class MenuNavigation : Control
             var json = file.GetAsText();
             if (_draft is null || json != _catalogJson)
             {
-                _draft = LocalMatchCatalog.Read(json).CreateDraft();
+                var catalog = LocalMatchCatalog.Read(json);
+                _draft = catalog.CreateDraft();
+                _catalog = catalog;
                 _catalogJson = json;
             }
         }
@@ -64,11 +70,36 @@ internal sealed partial class MenuNavigation : Control
         _main.ShowError("");
         var setup = Load<NewGameScreen>("new_game");
         setup.Initialize(_draft);
+        setup.StartRequested += () => StartMatch(setup);
         setup.BackRequested += Back;
         setup.OptionsRequested += OpenOptions;
         setup.PickerRequested += id => OpenPicker(setup, id);
         Push(setup);
         setup.FocusSlot(_draft.Slots[0].Id);
+    }
+
+    private void StartMatch(NewGameScreen setup)
+    {
+        if (_draft is not { Ready: true } draft || _catalog is null || _catalogJson is null)
+            return;
+        try
+        {
+            var match = _catalog.CreateMatch(draft);
+            if (match.BoardDefinitions.Count == 0)
+                throw new ArgumentException("Opublikuj katalog z geometrią planszy w edytorze.");
+            var screen = Load<MatchScreen>("local_match");
+            screen.Initialize(new LocalMatchSession(match, draft.Slots.Select(slot => slot.Colour).ToArray(), _catalogJson));
+            screen.LeaveRequested += () =>
+            {
+                while (_history.Count > 0)
+                    Back();
+            };
+            Push(screen);
+        }
+        catch (Exception error) when (error is ArgumentException or InvalidOperationException or JsonException)
+        {
+            setup.ShowError(error.Message);
+        }
     }
 
     private void OpenPicker(NewGameScreen setup, int id)

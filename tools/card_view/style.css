@@ -748,3 +748,15 @@ button.icon-button:not(:disabled):hover { box-shadow: inset 0 0 0 1px currentCol
 #group-usage-list li { padding: .5rem .6rem; border: 1px solid var(--line); border-radius: .38rem; overflow-wrap: anywhere; }
 #group-usage-list a { font-weight: 650; }
 #group-usage-list small { display: block; margin-top: .15rem; color: var(--muted); }
+
+#board-rings-dialog {
+  width: min(30rem, calc(100vw - 2rem));
+  max-height: min(80vh, 34rem);
+  overflow: auto;
+  background: var(--surface);
+  color: inherit;
+  border: 1px solid var(--line);
+  border-radius: .65rem;
+  padding: 1.25rem;
+}
+#board-rings-dialog::backdrop { background: rgb(12 18 26 / 70%); }

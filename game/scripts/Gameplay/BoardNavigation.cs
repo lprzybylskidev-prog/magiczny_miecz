@@ -8,31 +8,40 @@ namespace MagicznyMiecz.Gameplay;
 
 internal sealed class BoardNavigation(IReadOnlyDictionary<string, BoardSpace> _spaces)
 {
-    public HashSet<string> FindDestinations(PlayerState player, int roll)
+    public HashSet<string> FindDestinations(PlayerState player, int roll) =>
+        FindRoutes(player, roll).Keys.ToHashSet(StringComparer.Ordinal);
+
+    public Dictionary<string, IReadOnlyList<string>> FindRoutes(PlayerState player, int roll)
     {
         var origin = _spaces[player.SpaceId];
+        var routes = new Dictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal);
         if (roll == origin.StayRoll)
-            return new HashSet<string>(StringComparer.Ordinal) { origin.Id };
-
-        var rolledDestinations = AvailableLinks(origin, player)
-            .Where(link => link.Roll.HasValue && (link.Roll == roll || roll == origin.ChoiceRoll))
-            .Select(link => link.Destination)
-            .ToHashSet(StringComparer.Ordinal);
-
-        var steps = AvailableLinks(origin, player).Where(link => !link.Roll.HasValue)
-            .Select(link => (link.Destination, Direction: link.ContinueAs ?? link.Direction))
-            .ToHashSet();
-        for (var step = 1; step < roll && steps.Count > 0; step++)
         {
-            steps = steps
-                .SelectMany(previous => AvailableLinks(_spaces[previous.Destination], player)
-                    .Where(link => link.Roll is null && link.Direction == previous.Direction))
-                .Select(link => (link.Destination, Direction: link.ContinueAs ?? link.Direction))
-                .ToHashSet();
+            routes.Add(origin.Id, [origin.Id]);
+            return routes;
         }
 
-        rolledDestinations.UnionWith(steps.Select(step => step.Destination));
-        return rolledDestinations;
+        var links = AvailableLinks(origin, player).ToArray();
+        foreach (var link in links.Where(link => link.Roll.HasValue && (link.Roll == roll || roll == origin.ChoiceRoll)))
+            routes.TryAdd(link.Destination, [link.Destination]);
+
+        var steps = new Dictionary<(string Destination, string Direction), string[]>();
+        foreach (var link in links.Where(link => link.Roll is null))
+            steps.TryAdd((link.Destination, link.ContinueAs ?? link.Direction), [link.Destination]);
+
+        for (var step = 1; step < roll && steps.Count > 0; step++)
+        {
+            var next = new Dictionary<(string Destination, string Direction), string[]>();
+            foreach (var (previous, path) in steps)
+                foreach (var link in AvailableLinks(_spaces[previous.Destination], player)
+                    .Where(link => link.Roll is null && link.Direction == previous.Direction))
+                    next.TryAdd((link.Destination, link.ContinueAs ?? link.Direction), [.. path, link.Destination]);
+            steps = next;
+        }
+
+        foreach (var (destination, path) in steps)
+            routes.TryAdd(destination.Destination, Array.AsReadOnly(path));
+        return routes;
     }
 
     private IEnumerable<BoardLink> AvailableLinks(BoardSpace space, PlayerState player) =>

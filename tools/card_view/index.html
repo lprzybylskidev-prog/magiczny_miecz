@@ -152,8 +152,20 @@
     <div id="board-controls" class="board-controls">
       <label>Plansza <select id="board-choice"></select></label>
       <label>Pole <select id="field-choice"></select></label>
+      <button id="board-rings" type="button">Kręgi planszy</button>
       <a id="board-source" target="_blank" rel="noopener">Skan planszy ↗</a>
     </div>
+    <dialog id="board-rings-dialog" aria-labelledby="board-rings-title">
+      <form id="board-rings-form">
+        <h2 id="board-rings-title">Kręgi planszy</h2>
+        <div id="board-rings-options"></div>
+        <p id="board-rings-message" role="status"></p>
+        <div class="review-actions">
+          <button id="board-rings-cancel" type="button">Anuluj</button>
+          <button id="board-rings-save" type="submit">Zapisz kręgi</button>
+        </div>
+      </form>
+    </dialog>
     <p id="board-message" role="status"></p>
     <div id="board-content" class="board-grid" hidden>
       <div class="board-surface">

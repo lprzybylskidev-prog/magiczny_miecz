@@ -8,7 +8,7 @@ namespace MagicznyMiecz.Gameplay;
 
 internal sealed class MatchSpells(MatchPlayers participants, IReadOnlyList<LocalPlayer> _playerDefinitions,
     MatchRules _rules, IReadOnlyDictionary<string, CardSetup> _cards,
-    IReadOnlyDictionary<string, MatchDeck> _decks, MatchDice _dice, Random _random)
+    IReadOnlyDictionary<string, MatchDeck> _decks, MatchDice _dice, Random _random, MatchEvents? events = null)
 {
     private IReadOnlyList<PlayerState> _players => participants.States;
     private readonly List<DrawnCard>[] _hands = _playerDefinitions.Select(_ => new List<DrawnCard>()).ToArray();
@@ -24,6 +24,7 @@ internal sealed class MatchSpells(MatchPlayers participants, IReadOnlyList<Local
         _playerDefinitions[_reactionPlayer].SpellDefense is not null;
     public bool MustResist => MayResist && !_playerDefinitions[_reactionPlayer].OptionalSpellDefense;
     public int? SpellDefenseRoll => _triedSpellDefense ? _dice.LastTableRoll : null;
+    public int IndexOf(int player, DrawnCard card) => _hands[player].IndexOf(card);
     public int Count(int player) => _hands[player].Count;
     public bool HasSpace(int player) => Space(player) > 0;
     private int NextPlayer(int player) => (player + 1) % _players.Count;
@@ -31,6 +32,10 @@ internal sealed class MatchSpells(MatchPlayers participants, IReadOnlyList<Local
 
     public IReadOnlyList<HandCardView> View(int player, Func<CardSetup, bool> canPlay) =>
         _hands[player].Select(drawn => new HandCardView(drawn.Card.Id, drawn.Card.Name, drawn.Card.Description, canPlay(drawn.Card))).ToArray();
+
+    public IReadOnlyList<MatchCardFace> Faces(int player, bool reveal) =>
+        _hands[player].Select(drawn => reveal ? MatchCardFace.Front(drawn.Card) with { Instance = drawn.Instance } :
+            MatchCardFace.Back(drawn.Card.BackImage ?? drawn.Deck?.BackImage, drawn.Deck?.Category)).ToArray();
 
     public void AcceptReaction() => HasAcceptedReaction = true;
 
@@ -67,6 +72,7 @@ internal sealed class MatchSpells(MatchPlayers participants, IReadOnlyList<Local
     {
         _hands[active].Remove(spell.Spell);
         _pendingSpell = spell;
+        events?.Add(new(MatchEventKind.Played, active, Cards: [MatchCardFace.Front(spell.Spell.Card)]));
         _triedSpellDefense = false;
         _reactionPlayer = NextPlayer(active);
     }
@@ -78,7 +84,9 @@ internal sealed class MatchSpells(MatchPlayers participants, IReadOnlyList<Local
         while (amount-- > 0 && otherHand.Count > 0 && HasSpace(active))
         {
             var cardIndex = _random.Next(otherHand.Count);
-            _hands[active].Add(otherHand[cardIndex]);
+            var stolen = otherHand[cardIndex];
+            _hands[active].Add(stolen);
+            events?.Add(new(MatchEventKind.Collected, active, Cards: [MatchCardFace.Front(stolen.Card)], PrivateTo: active));
             otherHand.RemoveAt(cardIndex);
         }
         RefillSpellReserve(other);
@@ -125,7 +133,7 @@ internal sealed class MatchSpells(MatchPlayers participants, IReadOnlyList<Local
         RefillSpellReserve(player);
     }
 
-    public bool ResolveReaction(int active, bool counter, bool resist, out MatchEffect? outcome)
+    public bool ResolveReaction(int active, bool counter, bool resist, out MatchEffect? outcome, DrawnCard? selectedCounter = null)
     {
         outcome = null;
         if (!HasAcceptedReaction || _pendingSpell is not { } spell || counter && !MayCounter || resist && !MayResist)
@@ -143,9 +151,10 @@ internal sealed class MatchSpells(MatchPlayers participants, IReadOnlyList<Local
         {
             counterPlayer = _reactionPlayer;
             var hand = _hands[_reactionPlayer];
-            var reaction = hand.First(card => card.Card.HandTiming == HandTiming.CounterSpell);
+            var reaction = selectedCounter ?? hand.First(card => card.Card.HandTiming == HandTiming.CounterSpell);
             reaction.Deck!.Discard(reaction.Card);
             hand.Remove(reaction);
+            events?.Add(new(MatchEventKind.Played, _reactionPlayer, Cards: [MatchCardFace.Front(reaction.Card)]));
         }
         else if (!resisted && NextPlayer(_reactionPlayer) != active)
         {
@@ -181,7 +190,8 @@ internal sealed class MatchSpells(MatchPlayers participants, IReadOnlyList<Local
     public void DrawStartingSpells(int player)
     {
         var capacity = _rules.HandCapacity(_players[player].Stats) ?? int.MaxValue;
-        _spellDeck?.DrawInto(_hands[player], Math.Min(_playerDefinitions[player].StartingSpells, capacity));
+        if (_spellDeck is { } deck)
+            DrawToHand(player, deck, Math.Min(_playerDefinitions[player].StartingSpells, capacity));
     }
 
     public void RefillSpellReserve(int player)
@@ -190,7 +200,7 @@ internal sealed class MatchSpells(MatchPlayers participants, IReadOnlyList<Local
             return;
         var capacity = _rules.HandCapacity(_players[player].Stats) ?? int.MaxValue;
         var reserve = Math.Min(_playerDefinitions[player].SpellReserve, capacity);
-        deck.DrawInto(_hands[player], reserve - _hands[player].Count);
+        DrawToHand(player, deck, reserve - _hands[player].Count);
     }
 
     private void DrawSpells(EffectSequence effects, EffectTarget target, int active, MatchDeck deck, int count)
@@ -201,7 +211,7 @@ internal sealed class MatchSpells(MatchPlayers participants, IReadOnlyList<Local
             .FirstOrDefault();
         if (count != 1 || selection is null)
         {
-            deck.DrawInto(_hands[active], count);
+            DrawToHand(active, deck, count);
             return;
         }
 
@@ -217,10 +227,25 @@ internal sealed class MatchSpells(MatchPlayers participants, IReadOnlyList<Local
             DrawSpellCandidates(effects, target, active, deck, selection.SpellChoiceCount);
     }
 
+    private void DrawToHand(int player, MatchDeck deck, int count)
+    {
+        var previous = _hands[player].Count;
+        deck.DrawInto(_hands[player], count);
+        ReportDraw(player, _hands[player].Skip(previous).ToArray());
+    }
+
+    private void ReportDraw(int player, IReadOnlyList<DrawnCard> cards)
+    {
+        if (cards.Count > 0)
+            events?.Add(new(MatchEventKind.DrewCards, player,
+                Cards: cards.Select(card => MatchCardFace.Front(card.Card)).ToArray(), PrivateTo: player));
+    }
+
     private void DrawSpellCandidates(EffectSequence effects, EffectTarget target, int active, MatchDeck deck, int count)
     {
         var candidates = new List<DrawnCard>();
         deck.DrawInto(candidates, count);
+        ReportDraw(active, candidates);
         if (candidates.Count > 1)
         {
             effects.Offer(new ChooseEffect(candidates.Select(card =>

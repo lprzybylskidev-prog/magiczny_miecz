@@ -12,11 +12,13 @@ internal sealed class MatchPlayers
     private readonly IReadOnlyDictionary<string, int>[] _initialStats;
     private readonly IReadOnlyDictionary<string, CardSetup> _cards;
     private readonly MatchRules _rules;
+    private readonly MatchEvents? _events;
     private readonly Dictionary<string, TimedStatusEffect>[] _statuses;
     private readonly HashSet<(int Player, string Marker)> _activatedThisTurn = new();
+    private long _nextInventoryInstance;
 
     public MatchPlayers(IReadOnlyList<LocalPlayer> players, IReadOnlyDictionary<string, int>[] initialStats,
-        IReadOnlyDictionary<string, CardSetup> cards, MatchRules rules)
+        IReadOnlyDictionary<string, CardSetup> cards, MatchRules rules, MatchEvents? events = null)
     {
         _initialStats = initialStats;
         _cards = cards;
@@ -24,28 +26,46 @@ internal sealed class MatchPlayers
         _statuses = players.Select(_ => new Dictionary<string, TimedStatusEffect>()).ToArray();
         _players = players.Select((player, index) =>
             new PlayerState(player.Name, player.StartSpace, 0, _initialStats[index],
-                Array.AsReadOnly(player.InitialCards!.Select(id => ToCardView(_cards[id])).ToArray()),
+                Array.AsReadOnly(player.InitialCards!.Select(id => InventoryCard(_cards[id])).ToArray()),
                 player.Alignment)).ToArray();
         for (var player = 0; player < _players.Length; player++)
             foreach (var card in _players[player].Inventory)
                 ApplyOwnedBonuses(player, _cards[card.Id], 1);
         States = Array.AsReadOnly(_players);
+        _events = events;
     }
 
     public IReadOnlyList<PlayerState> States { get; }
     public IReadOnlyDictionary<string, int> InitialStats(int player) => _initialStats[player];
 
-    public void Place(int player, string space) => _players[player] = _players[player] with { SpaceId = space };
+    public void Place(int player, string space, IReadOnlyList<string>? path = null)
+    {
+        var previous = _players[player].SpaceId;
+        _players[player] = _players[player] with { SpaceId = space };
+        if (previous != space || path is { Count: > 1 })
+            _events?.Add(new(MatchEventKind.Moved, player, space, PreviousField: previous, Route: path));
+    }
     public void SetProgress(int player, int progress) => _players[player] = _players[player] with { Progress = progress };
     public void SetAlignment(int player, string alignment) => _players[player] = _players[player] with { Alignment = alignment };
-    public void SetStats(int player, IReadOnlyDictionary<string, int> stats) => _players[player] = _players[player] with { Stats = stats };
+    public void SetStats(int player, IReadOnlyDictionary<string, int> stats)
+    {
+        foreach (var (key, value) in stats)
+        {
+            var change = (long)value - _players[player].Stats[key];
+            if (change != 0)
+                _events?.Add(new(MatchEventKind.StatChanged, player, Stat: key, Value: change));
+        }
+        _players[player] = _players[player] with { Stats = stats };
+    }
 
     public void Collect(int player, CardSetup card)
     {
+        var item = InventoryCard(card);
         _players[player] = _players[player] with
         {
-            Inventory = Array.AsReadOnly(_players[player].Inventory.Append(ToCardView(card)).ToArray())
+            Inventory = Array.AsReadOnly(_players[player].Inventory.Append(item).ToArray())
         };
+        _events?.Add(new(MatchEventKind.Collected, player, Cards: [InventoryFace(item)]));
         ApplyOwnedBonuses(player, card, 1);
     }
 
@@ -83,13 +103,8 @@ internal sealed class MatchPlayers
             ? stats
             : _rules.ChangeStat(stats, _initialStats[player], stat, amount);
 
-    public void ChangeStat(int player, string stat, long amount)
-    {
-        _players[player] = _players[player] with
-        {
-            Stats = ChangedStats(player, _players[player].Stats, stat, amount)
-        };
-    }
+    public void ChangeStat(int player, string stat, long amount) =>
+        SetStats(player, ChangedStats(player, _players[player].Stats, stat, amount));
 
     public int HealPlayer(int player, int amount)
     {
@@ -108,11 +123,13 @@ internal sealed class MatchPlayers
     public CardSetup RemoveInventory(int playerIndex, int index)
     {
         var player = _players[playerIndex];
-        var item = _cards[player.Inventory[index].Id];
+        var entry = player.Inventory[index];
+        var item = _cards[entry.Id];
         _players[playerIndex] = player with
         {
             Inventory = Array.AsReadOnly(player.Inventory.Where((_, slot) => slot != index).ToArray())
         };
+        _events?.Add(new(MatchEventKind.Lost, playerIndex, Cards: [InventoryFace(entry)]));
         ApplyOwnedBonuses(playerIndex, item, -1);
         return item;
     }
@@ -136,6 +153,11 @@ internal sealed class MatchPlayers
             ? visible : statuses.Values.LastOrDefault();
         _players[player] = _players[player] with { StatusCardId = current?.Marker, Status = current?.Status };
     }
+
+    public MatchCardFace InventoryFace(CardView entry) =>
+        MatchCardFace.Front(_cards[entry.Id]) with { Instance = entry.Instance };
+
+    private CardView InventoryCard(CardSetup card) => ToCardView(card) with { Instance = ++_nextInventoryInstance };
 
     public static CardView ToCardView(CardSetup card) => new(card.Id, card.Name, card.Description);
 }

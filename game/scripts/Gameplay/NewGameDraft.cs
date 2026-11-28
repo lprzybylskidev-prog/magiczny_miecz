@@ -8,7 +8,7 @@ using System.Text;
 
 namespace MagicznyMiecz.Gameplay;
 
-internal sealed record PlayerSlot(int Id, string Name, LocalPlayer? Character = null);
+internal sealed record PlayerSlot(int Id, string Name, LocalPlayer? Character = null, int Colour = 0);
 
 internal sealed class NewGameDraft
 {
@@ -33,6 +33,17 @@ internal sealed class NewGameDraft
     public IReadOnlyList<LocalPlayer> Characters => Setup.CharacterPool ?? Setup.Players;
     public IReadOnlyList<PlayerSlot> Slots { get; }
     public int Capacity => Math.Min(MatchSetup.MaximumPlayers, Characters.Count);
+    public bool CanUseColour(int id, int colour) => colour >= 0 && colour < MatchSetup.MaximumPlayers &&
+        !_slots.Exists(slot => slot.Id != id && slot.Colour == colour);
+
+    public void SetColour(int id, int colour)
+    {
+        if (!CanUseColour(id, colour))
+            throw new ArgumentException("Kolor jest zajęty.", nameof(colour));
+        var index = SlotIndex(id);
+        _slots[index] = _slots[index] with { Colour = colour };
+    }
+
     public bool Ready => Slots.All(slot => slot.Character is not null);
     public bool CanAddSlot => Slots.Count < Capacity;
     public bool CanRemoveSlot => Slots.Count > MatchSetup.MinimumPlayers;
@@ -54,7 +65,9 @@ internal sealed class NewGameDraft
         var number = 1;
         while (NameInUse($"Gracz {number}"))
             number++;
-        var slot = new PlayerSlot(_nextId++, $"Gracz {number}");
+        var slot = new PlayerSlot(_nextId, $"Gracz {number}", Colour: Enumerable.Range(0, MatchSetup.MaximumPlayers)
+            .First(colour => CanUseColour(_nextId, colour)));
+        _nextId++;
         _slots.Add(slot);
         return slot;
     }

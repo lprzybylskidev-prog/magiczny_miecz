@@ -133,6 +133,7 @@
       {"start": "wejscie_wschod", "end": "magiczna_pulapka", "two_way": false, "kind": "path"},
       {"start": "straznik_magicznych_wrot", "end": "magiczne_wrota", "two_way": false, "kind": "path"}
     ],
+    "rings": ["gorny_krag", "srodkowy_krag", "dolny_krag"],
     "areas": {"gorny_krag": "Górny Krąg", "srodkowy_krag": "Środkowy Krąg", "dolny_krag": "Dolny Krąg", "kamienny_most": "Kamienny Most"}
   },
   {

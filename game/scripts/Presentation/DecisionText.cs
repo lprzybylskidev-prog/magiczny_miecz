@@ -63,9 +63,9 @@ internal sealed class DecisionText(
             var name = mode.Card is { } card
                 ? Caption(card, mode.Mode) ?? recordName(card) : "Bez broni";
             if (!mode.UseRollAbility)
-                return $"{name} · Rzuć raz";
+                return $"Rzut ×1 · {name}";
             var keep = mode.Keep switch { "lowest" => "najniższy", "chosen" => "wybrany", _ => "najwyższy" };
-            return $"{name} · Rzuty: {mode.Rolls}, zachowaj {keep} wynik";
+            return $"Rzut ×{mode.Rolls} · {name} · zachowaj {keep} wynik";
         }
         return choice.Kind switch
         {

@@ -18,7 +18,9 @@ class BoardCompiler:
                 x, y = record["pawn"]
                 space = dict(id=key, name=record["name"], links=[], description=record["text"] or "",
                              area=record["area"], areaName=board["areas"][record["area"]], board=board["id"],
-                             image=board["image"], pawn=dict(x=x / width, y=y / height))
+                             image=board["image"], pawn=dict(x=x / width, y=y / height),
+                             polygon=[dict(x=x / width, y=y / height) for x, y in record["polygon"]],
+                             previewRotation=record.get("source", {}).get("ocr_rotation", 0))
                 try:
                     space.update(self.compile_field_rules(record))
                 except (KeyError, ValueError) as error:

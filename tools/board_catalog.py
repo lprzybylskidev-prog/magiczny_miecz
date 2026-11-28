@@ -1,5 +1,6 @@
 import re
 from collections import Counter
+from pathlib import Path
 
 from PIL import Image
 
@@ -9,8 +10,25 @@ from .catalog import REVIEW_STATUSES
 from .files import file_sha256, write_json
 from .ocr_service import PROJECT, SCANS, shared_path
 
+BOARD_DEFINITIONS = Path(__file__).parent / "data/boards.json"
 CODE = re.compile(r"[a-z0-9_]+")
 LINK_KINDS = {"path", "wrap"}
+
+
+def add_default_rings(boards):
+    defaults = {item["id"]: item.get("rings", []) for item in load(BOARD_DEFINITIONS)}
+    changed = False
+    for board in boards:
+        if "rings" not in board:
+            board["rings"] = [area for area in defaults.get(board["id"], []) if area in board["areas"]]
+            changed = True
+    return changed
+
+
+def validate_rings(rings, areas, identifier):
+    if (not isinstance(rings, list) or any(not isinstance(ring, str) or ring not in areas for ring in rings)
+            or len(set(rings)) != len(rings)):
+        raise ValueError(f"Plansza {identifier} zawiera nieprawidłową listę kręgów.")
 
 
 def validate_text(name: str, text: str) -> None:
@@ -217,6 +235,7 @@ def validate_board_snapshot(boards) -> None:
         if any(not isinstance(key, str) or not CODE.fullmatch(key) or not isinstance(name, str) or not name.strip()
                for key, name in areas.items()):
             raise ValueError(f"Plansza {identifier} zawiera nieprawidłowy obszar.")
+        validate_rings(board.get("rings", []), areas, identifier)
         for field in fields:
             if (not isinstance(field, dict) or not isinstance(field.get("id"), str) or not field["id"].strip()
                     or field["id"] in field_ids or not isinstance(field.get("area"), str) or field["area"] not in areas

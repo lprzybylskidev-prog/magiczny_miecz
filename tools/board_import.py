@@ -135,7 +135,7 @@ class BoardLayout:
                 "image_sha256": render["image_sha256"], "renderer": render["renderer"], "pillow": render["pillow"],
             },
             **({"movement": self.data["movement"]} if "movement" in self.data else {}),
-            "areas": self.data["areas"], "fields": fields, "links": links,
+            "areas": self.data["areas"], "rings": self.data.get("rings", []), "fields": fields, "links": links,
         }
 
     def field_id(self, identifier: str) -> str:

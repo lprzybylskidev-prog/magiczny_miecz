@@ -9,7 +9,7 @@ namespace MagicznyMiecz.Gameplay;
 internal sealed record MatchInitialization(
     MatchRules Rules, Dictionary<string, BoardSpace> Spaces, Dictionary<string, CardSetup> Cards,
     Dictionary<string, MatchDeck> Decks, LocalPlayer[] Players, IReadOnlyDictionary<string, int>[] InitialStats,
-    PlayerContestSetup? PlayerContest, CardSetup? AlignmentMarker, OpponentGroups Opponents)
+    PlayerContestSetup? PlayerContest, CardSetup? AlignmentMarker, OpponentGroups Opponents, IReadOnlyList<BoardSetup> Boards)
 {
     public static MatchInitialization Prepare(MatchSetup setup, Random random)
     {
@@ -28,7 +28,7 @@ internal sealed record MatchInitialization(
         var players = FreezePlayers(setup, cards, spaces, effects);
         var initialStats = players.Select(player => rules.GetInitialStats(player.InitialStats)).ToArray();
         ValidatePlayers(setup, rules, cards, spaces, players, opponents);
-        return new MatchInitialization(rules, spaces, cards, decks, players, initialStats, playerContest, markerCard, opponents);
+        return new MatchInitialization(rules, spaces, cards, decks, players, initialStats, playerContest, markerCard, opponents, MatchBoardGeometry.Freeze(setup.Boards, spaces.Values));
     }
 
     internal static void ValidateCatalog(MatchSetup setup)
@@ -36,6 +36,7 @@ internal sealed record MatchInitialization(
         if (setup.ProgressGoal < 1)
             throw new ArgumentException("The catalog needs a positive goal.", nameof(setup));
         var (rules, spaces, cards, effects, _, _, opponents) = FreezeDefinitions(setup);
+        MatchBoardGeometry.Freeze(setup.Boards, spaces.Values);
         foreach (var deck in rules.Decks)
             foreach (var id in deck.Cards)
                 GetDeckCard(cards, deck, id);
@@ -237,6 +238,9 @@ internal sealed record MatchInitialization(
 
             if (space.Pawn is { } pawn && (!(pawn.X >= 0 && pawn.X <= 1) || !(pawn.Y >= 0 && pawn.Y <= 1)))
                 throw new ArgumentException($"Invalid pawn coordinates at {space.Id}.", nameof(setup));
+            if (!float.IsFinite(space.PreviewRotation) || space.Polygon is { } outline &&
+                (outline.Count < 3 || outline.Distinct().Count() != outline.Count || outline.Any(point => !MatchBoardGeometry.InBounds(point))))
+                throw new ArgumentException($"Invalid outline at '{space.Id}'.", nameof(setup));
             if (space.Draw is { } draw)
             {
                 if (draw.Slots < 1)
@@ -246,6 +250,7 @@ internal sealed record MatchInitialization(
 
             spaces.Add(space.Id, space with
             {
+                Polygon = space.Polygon is { } points ? Array.AsReadOnly(points.ToArray()) : null,
                 Links = Array.AsReadOnly(space.Links.Select(link =>
                 {
                     if (link is null)
