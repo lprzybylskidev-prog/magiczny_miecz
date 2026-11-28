@@ -13,15 +13,15 @@ from urllib.parse import parse_qs, urlsplit
 from PIL import Image
 
 from .card_art import UPLOAD_LIMIT, ArtworkConflict
-from .card_fields import ENEMIES
 from .catalog_editor import BoardLibrary, EditConflict, Library
 from .catalog_previews import sheet_preview
 from .catalog_versions import CatalogVersions
 from .mechanic_catalog import (
     BANK, TRIGGERS, AssignmentConflict, MechanicBank, catalog_entries, rule_issues,
-    usable_card,
+    usable_card, validate_status_dependencies,
 )
-from .opponent_groups import enemy_cards, group_references, validate_groups
+from .match_catalog import MatchCatalog
+from .opponent_groups import OPPONENT_FILTERS, enemy_cards, group_references, validate_groups
 from .ocr_service import PROJECT, SCANS, shared_path
 
 
@@ -47,6 +47,9 @@ class ViewerHandler(BaseHTTPRequestHandler):
         self.versions.set_main(self.version, data["is_main"])
         return {"ok": True}
 
+    def copy_version(self, _data: dict) -> dict:
+        return {"id": self.versions.copy(self.version)}
+
     def delete_version(self, _data: dict) -> dict:
         self.versions.delete(self.version)
         return {"ok": True}
@@ -65,18 +68,33 @@ class ViewerHandler(BaseHTTPRequestHandler):
 
     def group_details(self) -> dict:
         snapshot = self.versions.snapshot(self.version)
-        return self.group_payload(snapshot["opponent_groups"], snapshot["cards"])
+        return self.group_payload(snapshot["opponent_groups"], snapshot["cards"],
+                                  snapshot["boards"], snapshot["assignments"])
 
     @staticmethod
-    def group_payload(groups, cards):
+    def group_payload(groups, cards, boards, assignments):
+        names = {
+            "cards": {card["id"]: card["name"] for card in cards},
+            "fields": {field["id"]: field["name"] for board in boards for field in board["fields"]},
+        }
+        characters = {card["id"] for card in cards if card.get("type") == "postac"}
+        usage = {group: [] for group in groups}
+        for scope, records in assignments.items():
+            for group, record, assignment in group_references({scope: records}):
+                if group in usage:
+                    entry = dict(scope=scope, record=record, name=names[scope].get(record, record),
+                                 character=scope == "cards" and record in characters, assignment=assignment)
+                    if entry not in usage[group]:
+                        usage[group].append(entry)
         return {
             "groups": groups,
             "cards": {key: card["name"] for key, card in enemy_cards(cards).items()},
+            "usage": usage,
         }
 
     def update_groups(self, data: dict) -> dict:
-        with self.versions.edit(self.version, "opponent_groups", related=("cards", "assignments")) as state:
-            groups, cards, assignments = state
+        with self.versions.edit(self.version, "opponent_groups", related=("cards", "boards", "assignments")) as state:
+            groups, cards, boards, assignments = state
             if groups != data["previous"]:
                 raise EditConflict("Grupy zostały zmienione. Odśwież formularz przed zapisem.")
             updated = data["groups"]
@@ -87,7 +105,7 @@ class ViewerHandler(BaseHTTPRequestHandler):
                     raise ValueError(f"Grupa {groups[group]['name']} jest używana: {record} · {assignment}.")
             groups.clear()
             groups.update(updated)
-            return self.group_payload(groups, cards)
+            return self.group_payload(groups, cards, boards, assignments)
 
     def mechanic_details(self, scope: str, identifier: str) -> dict:
         self.mechanic_entry(scope, identifier)
@@ -96,18 +114,26 @@ class ViewerHandler(BaseHTTPRequestHandler):
         cards = snapshot["cards"]
         bank = MechanicBank.load(self.mechanic_directory, catalog_entries(cards, snapshot["boards"], groups))
         assigned = snapshot["assignments"][scope].get(identifier, [])
-        opponents = {card["id"]: {"name": card["name"], "subtype": card.get("subtype"), "set": card["set"]}
-                     for card in cards if usable_card(card)}
-        bank.check_assignments(assigned, set(ENEMIES) | opponents.keys() | groups.keys())
+        opponents = {key: {"name": card["name"], "subtype": card["subtype"], "set": card["set"]}
+                     for key, card in enemy_cards(cards).items()}
+        bank.check_assignments(assigned, OPPONENT_FILTERS.keys() | opponents.keys() | groups.keys())
         return {
             "definitions": bank.definitions,
             "conditions": bank.conditions,
             "triggers": TRIGGERS,
             "opponents": opponents,
+            "opponent_filters": OPPONENT_FILTERS,
             "opponent_groups": {key: group["name"] for key, group in groups.items()},
             "assignments": assigned,
-            "issues": rule_issues(assigned) if assigned else ["Brak przypisań"],
+            "issues": self.mechanic_issues(snapshot, scope, identifier),
         }
+
+    @staticmethod
+    def mechanic_issues(snapshot, scope, identifier):
+        assigned = snapshot["assignments"][scope].get(identifier, [])
+        if not assigned:
+            return ["Brak przypisań"]
+        return rule_issues(assigned) or MatchCatalog(snapshot).check_record(scope, identifier)
 
     def update_mechanics(self, data: dict) -> list | dict:
         scope = data["scope"]
@@ -120,11 +146,14 @@ class ViewerHandler(BaseHTTPRequestHandler):
             if assignments[scope].get(identifier, []) != data["previous"]:
                 raise AssignmentConflict("Przypisania zostały zmienione. Odśwież widok przed zapisem.")
             catalogs = catalog_entries(cards, boards, groups)
-            allowed = set(ENEMIES) | {card["id"] for card in catalogs["cards"]} | groups.keys()
+            allowed = OPPONENT_FILTERS.keys() | {card["id"] for card in catalogs["enemy_cards"]} | groups.keys()
             MechanicBank.load(self.mechanic_directory, catalogs).check_assignments(saved, allowed, writing=True)
             assignments[scope][identifier] = saved
-        if data.get("include_issues"):
-            return {"assignments": saved, "issues": rule_issues(saved) if saved else ["Brak przypisań"]}
+            if scope == "cards":
+                validate_status_dependencies(assignments)
+            if data.get("include_issues"):
+                snapshot = dict(assignments=assignments, cards=cards, boards=boards, opponent_groups=groups)
+                return {"assignments": saved, "issues": self.mechanic_issues(snapshot, scope, identifier)}
         return saved
 
     def send_payload(self, status: HTTPStatus, payload: bytes, content_type: str) -> None:
@@ -228,8 +257,9 @@ class ViewerHandler(BaseHTTPRequestHandler):
             self.select_version(route.query)
             updates = {
                 "/api/catalog-main": self.set_main, "/api/catalog-delete": self.delete_version,
+                "/api/catalog-copy": self.copy_version,
                 "/api/catalog-export": self.export_version,
-                "/api/cards": lambda data: self.library.update_details(data, self.boards), "/api/review": self.library.update_review,
+                "/api/cards": self.library.update_details, "/api/review": self.library.update_review,
                 "/api/fields": self.boards.update, "/api/field-review": self.boards.update_review,
                 "/api/field-geometry": self.boards.update_geometry, "/api/field-links": self.boards.update_links,
                 "/api/mechanics": self.update_mechanics, "/api/opponent-groups": self.update_groups,
@@ -240,7 +270,7 @@ class ViewerHandler(BaseHTTPRequestHandler):
             origin = self.headers.get("Origin")
             if origin and origin != f'http://{self.headers["Host"]}':
                 raise PermissionError("Zapis jest dostępny z lokalnego podglądu.")
-            limit = int(self.headers["Content-Length"])
+            limit = int(self.headers.get("Content-Length", "0"))
             if route.path == "/api/card-bulk-back":
                 if self.headers.get_content_type() != "multipart/form-data" or not 0 < limit <= UPLOAD_LIMIT + 524288:
                     raise ValueError("Wybierz grafikę o rozmiarze do 16 MB.")
@@ -263,14 +293,19 @@ class ViewerHandler(BaseHTTPRequestHandler):
                 return
             if self.headers.get_content_type() != "application/json" or not 0 < limit <= 131072:
                 raise ValueError("Nieprawidłowy format zapisu.")
-            self.send_json(updates[route.path](json.loads(self.rfile.read(limit))))
+            data = json.loads(self.rfile.read(limit))
+            if not isinstance(data, dict):
+                raise ValueError("Zapis wymaga obiektu JSON.")
+            if route.path in ("/api/catalog-copy", "/api/catalog-delete", "/api/catalog-export") and data:
+                raise ValueError("Ta operacja nie przyjmuje dodatkowych danych.")
+            self.send_json(updates[route.path](data))
         except PermissionError as error:
             self.send_json({"error": str(error)}, HTTPStatus.FORBIDDEN)
         except (EditConflict, ArtworkConflict, AssignmentConflict) as error:
             self.send_json({"error": str(error)}, HTTPStatus.CONFLICT)
         except FileNotFoundError as error:
             self.send_json({"error": str(error)}, HTTPStatus.NOT_FOUND)
-        except (TypeError, ValueError, OSError, KeyError, sqlite3.Error) as error:
+        except (TypeError, ValueError, OSError, KeyError, RecursionError, sqlite3.Error) as error:
             self.send_json({"error": str(error)}, HTTPStatus.BAD_REQUEST)
 
 

@@ -6,7 +6,9 @@ from pathlib import Path
 from tempfile import TemporaryDirectory, gettempdir
 
 from .assignment_tree import walk_actions
-from .catalog import review_status
+from .catalog import review_status, validate_entries
+from .card_fields import validate_play_details
+from .board_catalog import validate_geometry, validate_text
 from .files import copy_asset, file_sha256, write_json
 from .match_catalog import MatchCatalog, RUNTIME_CATALOG
 from .mechanic_catalog import read_json, require_approved_actions, usable_card
@@ -36,6 +38,8 @@ class CatalogPublication:
     def publish(self, snapshot: dict, identifier: int, revision: int) -> dict:
         source_card_ids = {card["id"] for card in snapshot["cards"]}
         snapshot, counts = self.ready_entries(snapshot)
+        if snapshot["cards"]:
+            validate_entries(snapshot["cards"], self.assets)
         self.game_assets.mkdir(parents=True, exist_ok=True)
         with TemporaryDirectory(dir=self.game_assets, prefix=".catalog-export-") as directory:
             staged = Path(directory)
@@ -50,7 +54,7 @@ class CatalogPublication:
                     entry["image"] = images[entry["id"]]
                 artwork.update(images.values())
             runtime = MatchCatalog(snapshot, source_card_ids=source_card_ids).compile(identifier, revision)
-            runtime["choiceCaptions"] = self.choice_captions(snapshot["assignments"])
+            runtime["choiceCaptions"] = self.choice_captions(snapshot["assignments"], snapshot["choice_captions"])
             exports = {filename: snapshot[key] for key, filename in CATALOG_FILES.items()}
             exports[RUNTIME_CATALOG] = runtime
             for filename, value in exports.items():
@@ -62,14 +66,15 @@ class CatalogPublication:
         return {"id": identifier, **counts, "diagnostics": runtime["diagnostics"]}
 
     @staticmethod
-    def choice_captions(assignments):
+    def choice_captions(assignments, stored):
         captions = {}
         for records in assignments.values():
             for record, actions in records.items():
                 for action in walk_actions(actions):
                     for branch in action.get("branches", []):
-                        if "presentation" in branch:
-                            captions.setdefault(record, {})[branch["id"]] = branch["presentation"]["caption"]
+                        identifier = branch.get("id")
+                        if identifier in stored.get(record, {}):
+                            captions.setdefault(record, {})[identifier] = stored[record][identifier]
         return captions
 
     def commit(self, staged, backups, artwork, old_artwork):
@@ -105,6 +110,9 @@ class CatalogPublication:
     @staticmethod
     def ready_entries(snapshot: dict) -> tuple[dict, dict]:
         fronts = [card for card in snapshot["cards"] if usable_card(card) and review_status(card) == "approved"]
+        all_fields = {field["id"] for board in snapshot["boards"] for field in board["fields"]}
+        for card in fronts:
+            validate_play_details(card, all_fields, complete=True)
         card_ids = {card["id"] for card in fronts}
         related = {record[key] for record in fronts for key in ("back_id", "pawn_id") if record.get(key)}
         pawn_backs = {card["back_id"] for card in snapshot["cards"]
@@ -117,6 +125,12 @@ class CatalogPublication:
         for board in snapshot["boards"]:
             approved = [field for field in board["fields"] if field.get("review_status") == "approved"]
             if approved:
+                for field in approved:
+                    try:
+                        validate_text(field["name"], field["text"])
+                        validate_geometry(field, board["size"])
+                    except ValueError as error:
+                        raise ValueError(f"{field['id']} · {error}") from error
                 field_ids = {field["id"] for field in approved}
                 links = [link for link in board["links"] if {link["start"], link["end"]} <= field_ids]
                 boards.append(dict(board, fields=approved, links=links))
@@ -131,7 +145,8 @@ class CatalogPublication:
                 if identifier in stored:
                     assignments[scope][identifier] = stored[identifier]
         return dict(cards=cards, boards=boards, assignments=assignments,
-                    opponent_groups=snapshot.get("opponent_groups", {})), dict(
+                    opponent_groups=snapshot.get("opponent_groups", {}),
+                    choice_captions=snapshot.get("choice_captions", {})), dict(
             cards=len(fronts), boards=len(boards), fields=len(fields),
         )
 

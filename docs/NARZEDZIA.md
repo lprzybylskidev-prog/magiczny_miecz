@@ -48,7 +48,7 @@ W terminalu devcontainera uruchom `python3 -m tools browse` i otwórz lokalny ad
 
 ### Wersje katalogu i eksport do Godota
 
-Przy pierwszym otwarciu edytora lub imporcie narzędzia tworzą wersję „Katalog początkowy” z pełnych danych w `asset_sources/katalog/` i oznaczają ją jako główną. Edytor zapisuje dane w `asset_sources/pliki_robocze/catalog/versions.sqlite3`. Katalog `versions.sqlite3.assets/` obok bazy zawiera grafiki i kopie surowych wyników OCR według sum SHA-256. Do przeniesienia całego katalogu potrzebna jest baza wraz z tym katalogiem.
+Przy pierwszym otwarciu edytora lub imporcie narzędzia tworzą wersję „Katalog początkowy” z pełnych danych w `asset_sources/katalog/` i oznaczają ją jako główną. Edytor zapisuje dane w `asset_sources/pliki_robocze/catalog/versions.sqlite3`. Katalog `versions.sqlite3.assets/` obok bazy zawiera grafiki i kopie surowych wyników OCR według sum SHA-256. Do przeniesienia całego katalogu potrzebna jest baza wraz z tym katalogiem. Akcja „Skopiuj wersję” tworzy odrębny katalog z tymi samymi przypisaniami, grupami, podpisami, odwołaniami do grafik i OCR. Kopia może mieć własne poprawki, status główny i publikację. Automatyczny import nadal korzysta z ostatniej wersji źródłowej właściwego rodzaju.
 
 W górnym pasku wybierz wersję. Każdą można edytować. Przycisk odświeżania listy pokazuje nowo zakończone importy. Ikona gwiazdki ustawia oznaczenie „Wersja główna” i chroni wersję przed usunięciem. Możesz oznaczyć kilka wersji. Po usunięciu wersji pozostałe zachowują współdzielone grafiki i odczyty OCR.
 
@@ -56,7 +56,7 @@ W górnym pasku wybierz wersję. Każdą można edytować. Przycisk odświeżani
 
 Do prób używaj osobnej bazy z opcją `--database`. W `browse` opcja `--game-assets` wskazuje osobny katalog docelowy eksportu.
 
-Warianty wywoływane przez `choose_action` zawierają stabilne ID i kolejność czynności. Formularz opisuje je na podstawie przypisań. Migracja SQLite do schematu 7 zachowuje dawne podpisy wariantów jako metadane prezentacji. Edytor pokazuje odzyskane podpisy w nagłówkach. Eksport umieszcza je w `choiceCaptions` migawki, a reguły wyboru i tryby walki wskazują warianty po ID. Dla nowych wariantów opis wynika ze skutków albo pozycji wariantu w decyzji. [Odbiór decyzji](AUDYT_EDYTORA_PRZED_5B.md#decyzje-i-podpisy)
+Warianty `choose_action` zawierają stabilne ID i kolejność czynności. Formularz opisuje je na podstawie przypisań. SQLite w schemacie 9 przenosi zachowane podpisy do `choice_captions` każdej wersji. Standardowy eksport zapisuje podpisy w sekcji `choiceCaptions` poza `setup` i wybiera podpisy po identyfikatorach opublikowanych wariantów. Warstwa prezentacji dobiera podpis albo opis skutków. [Decyzje i podpisy](AUDYT_EDYTORA_PRZED_5B.md#decyzje-i-podpisy)
 
 ### Eksport w refaktoryzacji
 
@@ -72,13 +72,17 @@ Eksporty do jednego katalogu zapisują się kolejno. Dane wykonawcze trafiają n
 
 ### Grupy przeciwników
 
-W nagłówku edytora wybierz **Grupy przeciwników**, podaj nazwę i zaznacz karty należące do grupy. Karta może należeć do kilku grup. Grupę można zachować pustą, na przykład gdy członkostwo dotyczy tylko generowanych starć. **Zapisz grupę** zapisuje zmiany w wybranej wersji SQLite. Nazwę i listę kart można zmienić przy zachowaniu ID. Usunięcie używanej grupy wskazuje rekord i przypisanie, które trzeba wcześniej zmienić. Zapis odrzuca brakującą kartę i zmianę klasyfikacji członka na kartę inną niż wróg.
+Zakładka **Grupy przeciwników** znajduje się obok Kart, Plansz i Rewersów. Po lewej wybierz grupę albo utwórz nową. W galerii awersów szukaj po nazwie lub identyfikatorze karty i filtruj według zestawu, podtypu albo członkostwa. Zaznaczenie zachowuje się po zmianie filtrów. Prawy panel zawiera nazwę, liczbę kart i odwołania do grupy z mechanik kart i pól, także zagnieżdżonych. Odwołanie wskazuje przypisanie i otwiera używający go rekord w tej samej wersji.
+
+Karta może należeć do kilku grup. Grupę można zachować pustą, na przykład dla generowanych starć. **Zapisz grupę** zapisuje nazwę i członkostwo w wybranej wersji SQLite przy zachowaniu ID. Z zakładek można wrócić do niezapisanego szkicu podczas tej samej sesji strony. **Odrzuć zmiany** przywraca zapisane wartości. Usunięcie używanej grupy wymaga uprzedniego odpięcia odwołań. Zapis odrzuca brakującą kartę i zmianę klasyfikacji członka na kartę inną niż wróg.
 
 W premii bojowej wybierz grupę w polu **Tylko przeciwko**. W automatycznej wygranej użyj parametru **Przeciwnik**. W **Rozegraj starcie** można wskazać kilka grup generowanego przeciwnika. Przy starciu z rozpatrywaną kartą członkostwo pochodzi z definicji grup. Standardowy eksport zapisuje członkostwa w `setup.opponentGroups` migawki partii. Wycofana karta znika z członkostwa wykonawczego, a edytor pokazuje diagnostykę przy przypisaniach korzystających z grupy. [Próby zapisu i publikacji](AUDYT_EDYTORA_PRZED_5B.md#grupy-przeciwników)
 
 Po eksporcie edytor pokazuje **Diagnostykę partii**. Każdy wpis wskazuje rekord, mechanikę lub pozycję w przypisaniach i przyczynę. Rekord postaci bez dostępnego MGR albo z nieobsługiwaną zdolnością wypada z puli. Zdolność pomijania konkretnej karty spotkania jest pomijana z informacją o brakującym celu, jeśli karta nie została opublikowana. Brak minimalnej zawartości, niewykonywalna instrukcja dostępnego pola lub nieobsługiwana mechanika karty z talii mogą uniemożliwić rozpoczęcie partii. Ograniczenia dotyczące pól poza paczką są zgłaszane oddzielnie. [Inicjalizacja i dostępność](ROZGRYWKA.md#inicjalizacja-z-katalogu-po-5a3)
 
 Wersja główna 1 w rewizji 43 publikuje 39 kart i 14 pól z podstawki. Osiem kart postaci zawiera powiązania z pionkami i rewersami. Cztery rekordy dołączono razem z sześcioma postaciami. Tarcza jest wyposażeniem startowym Zdobywcy, Czarodziej może pominąć Uroczą Diablicę, a Odrodzenie i Siewca Spustoszenia powiększają talię zaklęć do pięciu egzemplarzy. [Aktualna pula](ROZGRYWKA.md#postacie-dostępne-w-nowej-grze)
+
+Panel przypisań pokazuje nieuzupełnione parametry i wynik próbnej kompilacji wybranego rekordu na danych aktualnej wersji. Szkic można zachować także wtedy, gdy kompilator zgłasza brak wykonania. Standardowy eksport sprawdza dostępność zależności w zatwierdzonej paczce. Filtr przeciwnika wskazuje awers wroga, grupę albo rodzaj przeciwnika. Parametr karty stanu wskazuje awers karty stanu. Przy zmianie klasyfikacji edytor sprawdza użycia w tej samej wersji. [Próby przed 5B](AUDYT_EDYTORA_PRZED_5B.md#kontynuacja-odbioru)
 
 #### Podział odpowiedzialności w edycji i publikacji
 
@@ -116,7 +120,7 @@ W rewizji 12 wszystkie 166 pól miało status `pending`. `CatalogVersions.ready_
 | `mechanics.js`, `/api/mechanics` | Interfejs składa uporządkowane akcje, parametry, momenty, opcjonalność, `all` i `any`, wybory i zakresy rzutów. `MechanicBank` sprawdza typy i odwołania oraz rekurencyjnie waliduje gałęzie. Zapis porównuje poprzednie przypisania. Raport `review_catalog` wykrywa m.in. nierozstrzygnięte wartości i niepełne tabele. Osobny `mechanics --runtime` wybiera strukturalnie gotowe wpisy i usuwa oceny akcji. |
 | „Eksportuj do Godota”, `/api/catalog-export` | `CatalogVersions.export` odczytuje jedną migawkę w transakcji, sprawdza bank, filtruje zaakceptowane rekordy i dołącza rewersy oraz pionki. Publikuje trzy JSON-y i grafiki, usuwa wycofane pliki `catalog_export/` wraz z ich `.import` oraz przywraca wcześniejszą paczkę przy błędzie instalacji. Podmiana odbywa się plik po pliku. Czytelnik równoległy w grze będzie wymagał gwarancji spójnej migawki. |
 
-Warto odróżnić trzy kontrole przy wdrażaniu odczytu. Ocena decyduje o publikacji, `rule_issues` wykrywa braki strukturalne, a wykonanie zależy od obsługi konkretnego przypisania i dostępności jego odwołań. Eksport wywołuje walidację banku i bramkę ocen, lecz nie odrzuca wpisu wyłącznie na podstawie listy `rule_issues` ani nie domyka zależności takich jak MGR, wyposażenie startowe, cel przeniesienia czy cel przypisania. W próbie `mechanics` stwierdzono 86 definicji i 293 strukturalnie gotowe wpisy kart oraz 113 pól. Liczby obejmują wpisy oczekujące na zatwierdzenie.
+Bank sprawdza typy, domenę wartości, zależności i odwołania niezależnie od formularza. Przy zatwierdzaniu i publikacji sprawdzana jest gotowość przypisań w całym drzewie. Diagnostyka migawki opisuje odwołania do znanej zawartości poza opublikowaną pulą oraz przypisania bez ścieżki wykonania. Przed rozpoczęciem partii silnik sprawdza definicje z migawki i buduje stan dla wybranego składu. Pełne pokrycie formularzy, zależności i diagnostyki pozostaje w audycie przed 5B. [Zakres walidacji](AUDYT_EDYTORA_PRZED_5B.md#ponowna-kontrola-po-9aa2734)
 
 #### Dolny Krąg i zależności pól
 
@@ -243,6 +247,8 @@ Panel „Grafika rewersu” pokazuje liczbę zaznaczonych kart. Jeśli mają ten
 ### Edycja obrysu i tras
 
 Wybierz pole w zakładce „Plansze” i otwórz „Edytuj obrys” w nagłówku wycinka. Pasek ikon pokazuje nazwę narzędzia po najechaniu lub przejściu na nie klawiaturą. Narzędzie „Przesuń obrys” przesuwa cały kształt z punktem pionka. Kółko myszy nad obrysem oraz przyciski „−” i „+” w sekcji „Rozmiar obrysu” zmieniają rozmiar wokół środka. Uchwyty pozwalają przesuwać wierzchołki, a osobne narzędzia dodają je lub usuwają. Nowy wielokąt zamkniesz kliknięciem pierwszego punktu lub przyciskiem „Zamknij wielokąt”. Prostokąt i elipsę rysujesz przeciągnięciem po przekątnej. Przytrzymanie Shift daje kwadrat lub koło. Narzędzie „Punkt pionka” pozwala ustawić miejsce pionka wewnątrz obrysu.
+
+Zapis, zatwierdzenie pola i publikacja sprawdzają, czy obrys zawiera punkt własnego pionka oraz czy nie zasłania punktów pionków innych pól. Zmiana kategorii wyposażenia używanego w sklepie lub w doborze wyposażenia postaci wymaga wcześniejszej korekty wskazanego przypisania. Komunikat podaje rekord zawierający odwołanie. Silnik po wczytaniu migawki sprawdza współrzędne pionków i zależności wykonywane w partii. [Próby odbioru](AUDYT_EDYTORA_PRZED_5B.md#odbiór-końcowy-przed-5b)
 
 Otwórz „Edytuj trasy” przy nagłówku „Następne pola ruchu” i kliknij drugie pole na planszy lub wybierz je z listy. Wybierz kierunek przyciskiem ze strzałką i dodaj trasę do szkicu. Kliknięcie wiersza pozwala edytować trasę, a ikona kosza ją usuwa. Najechanie na wiersz lub przejście na niego klawiaturą podświetla wskazane pole i rysuje strzałkę zarówno w podglądzie, jak i w edytorze tras. Na szerokim ekranie mapa pozostaje widoczna podczas przewijania szczegółów. Na każdej planszy można podać wynik K6 i kierunek, zaznaczyć przejście przez brzeg oraz wybrać pole w innym obszarze tej planszy. Trasa dwukierunkowa ma osobne ustawienia wyniku i kierunku dla powrotu. Pusty wynik oznacza odcinek ruchu krokowego. Osobne ustawienia planszy określają wyniki ponownego badania pola i wyboru dostępnej trasy na polach z trasami zależnymi od rzutu. W Krypcie są to odpowiednio 5 i 6.
 

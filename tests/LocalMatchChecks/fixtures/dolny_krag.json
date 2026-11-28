@@ -137,11 +137,9 @@
           "onMatch": [
             {
               "type": "choose",
-              "prompt": "Czarci Młyn",
               "optional": true,
               "options": [
                 {
-                  "label": "Wykonaj",
                   "effects": [
                     {
                       "type": "rollTable",
@@ -217,9 +215,12 @@
                         }
                       ]
                     }
-                  ]
+                  ],
+                  "id": "32a3050326f4be54cb3005eb6131124c"
                 }
-              ]
+              ],
+              "kind": "action",
+              "source": "podstawka.czarci_mlyn"
             }
           ]
         }
@@ -332,19 +333,17 @@
           "onMatch": [
             {
               "type": "choose",
-              "prompt": "Studnia Wieczności",
               "options": [
                 {
-                  "label": "Odzyskaj początkowe Życie",
                   "effects": [
                     {
                       "type": "heal",
                       "amount": 2147483647
                     }
-                  ]
+                  ],
+                  "id": "1a457f72877593eac5270f84d4b2a3d3"
                 },
                 {
-                  "label": "Napij się wody i rzuć kością",
                   "effects": [
                     {
                       "type": "rollTable",
@@ -391,11 +390,14 @@
                         }
                       ]
                     }
-                  ]
+                  ],
+                  "id": "3a28a1a96b216653025517961d3a4239"
                 }
               ],
               "optional": false,
-              "repeat": false
+              "repeat": false,
+              "kind": "action",
+              "source": "podstawka.studnia_wiecznosci"
             }
           ]
         },
@@ -461,10 +463,8 @@
       "effects": [
         {
           "type": "choose",
-          "prompt": "Gród",
           "options": [
             {
-              "label": "Wróżbita",
               "effects": [
                 {
                   "type": "rollTable",
@@ -581,10 +581,10 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "id": "c63b1498f0e08b95a9e68380a2d0a075"
             },
             {
-              "label": "Lichwiarz",
               "effects": [
                 {
                   "type": "inventoryTrade",
@@ -593,11 +593,14 @@
                   "stat": "gold",
                   "amount": 1
                 }
-              ]
+              ],
+              "id": "5d31f4d9c15493dbad6210501b64ec31"
             }
           ],
           "optional": true,
-          "repeat": false
+          "repeat": false,
+          "kind": "action",
+          "source": "podstawka.grod"
         }
       ]
     },
@@ -623,10 +626,8 @@
       "effects": [
         {
           "type": "choose",
-          "prompt": "Osada",
           "options": [
             {
-              "label": "Czarownica",
               "effects": [
                 {
                   "type": "rollTable",
@@ -639,31 +640,32 @@
                       "effects": [
                         {
                           "type": "choose",
-                          "prompt": "Osada",
                           "options": [
                             {
-                              "label": "Strać 1 Miecz",
                               "effects": [
                                 {
                                   "type": "changeStat",
                                   "stat": "power",
                                   "amount": -1
                                 }
-                              ]
+                              ],
+                              "id": "1a088061b3053579232e778ea6402521"
                             },
                             {
-                              "label": "Strać 1 Magię",
                               "effects": [
                                 {
                                   "type": "changeStat",
                                   "stat": "magic",
                                   "amount": -1
                                 }
-                              ]
+                              ],
+                              "id": "36a5abd9b7f2e16718087f04b1f3f049"
                             }
                           ],
                           "optional": false,
-                          "repeat": false
+                          "repeat": false,
+                          "kind": "action",
+                          "source": "podstawka.osada"
                         }
                       ]
                     },
@@ -673,31 +675,32 @@
                       "effects": [
                         {
                           "type": "choose",
-                          "prompt": "Osada",
                           "options": [
                             {
-                              "label": "Zyskaj 1 Miecz",
                               "effects": [
                                 {
                                   "type": "changeStat",
                                   "stat": "power",
                                   "amount": 1
                                 }
-                              ]
+                              ],
+                              "id": "93ec5935868405bafe8fd8099a80ef4d"
                             },
                             {
-                              "label": "Zyskaj 1 Magię",
                               "effects": [
                                 {
                                   "type": "changeStat",
                                   "stat": "magic",
                                   "amount": 1
                                 }
-                              ]
+                              ],
+                              "id": "164de209056410d7247d780c15654bab"
                             }
                           ],
                           "optional": false,
-                          "repeat": false
+                          "repeat": false,
+                          "kind": "action",
+                          "source": "podstawka.osada"
                         }
                       ]
                     },
@@ -720,17 +723,15 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "id": "ca631d4e2b1df07958853eab40e10e9b"
             },
             {
-              "label": "Płatnerz",
               "effects": [
                 {
                   "type": "choose",
-                  "prompt": "Osada",
                   "options": [
                     {
-                      "label": "Miecz · 2 złota",
                       "effects": [
                         {
                           "type": "shop",
@@ -738,10 +739,10 @@
                           "card": "podstawka.wyposazenie.r03_c04",
                           "price": 2
                         }
-                      ]
+                      ],
+                      "id": "e55edc0c8ff555b4699d419eb386a6ff"
                     },
                     {
-                      "label": "Sztylet · 3 złota",
                       "effects": [
                         {
                           "type": "shop",
@@ -749,10 +750,10 @@
                           "card": "podstawka.wyposazenie.r04_c05",
                           "price": 3
                         }
-                      ]
+                      ],
+                      "id": "95523ada88bee3fd4e4a60b213270a8a"
                     },
                     {
-                      "label": "Hełm · 1 złota",
                       "effects": [
                         {
                           "type": "shop",
@@ -760,16 +761,19 @@
                           "card": "podstawka.wyposazenie.r01_c01",
                           "price": 1
                         }
-                      ]
+                      ],
+                      "id": "398492ab972b9bb5bba6ab245431d4f0"
                     }
                   ],
                   "optional": true,
-                  "repeat": true
+                  "repeat": true,
+                  "kind": "action",
+                  "source": "podstawka.osada"
                 }
-              ]
+              ],
+              "id": "6c197df9787d2caf850d71d1fa58af25"
             },
             {
-              "label": "Medyk",
               "effects": [
                 {
                   "type": "trade",
@@ -780,11 +784,14 @@
                   "repeat": true,
                   "limitReceiveToInitial": true
                 }
-              ]
+              ],
+              "id": "d16cf49aae85c2e19e4a8673afd21190"
             }
           ],
           "optional": true,
-          "repeat": false
+          "repeat": false,
+          "kind": "action",
+          "source": "podstawka.osada"
         }
       ]
     },
@@ -1783,7 +1790,6 @@
       "image": "cards/podstawka/zdarzenia/przedmiot_magiczny/arondight.png",
       "combatOptions": [
         {
-          "label": "Arondight",
           "stat": "power",
           "bonuses": [
             {
@@ -1794,7 +1800,8 @@
               "amount": 1,
               "opponent": "podstawka.zdarzenia_2.r04_c05"
             }
-          ]
+          ],
+          "id": "mode_1"
         }
       ]
     },
@@ -1803,53 +1810,6 @@
       "name": "Czarodziejska Kość",
       "description": "Właściciel Kości ma prawo dodać sobie 1 punkt Miecza lub Magii w Pułapce albo Magicznej Pułapce. Może również dodać 1 do każdego wyniku rzutu w pozostałych Obszarach na Kamiennym Moście.",
       "resolutionOrder": 5,
-      "fieldBonuses": [
-        {
-          "field": "podstawka.pulapka",
-          "amount": 1,
-          "stat": "power"
-        },
-        {
-          "field": "podstawka.magiczna_pulapka",
-          "amount": 1,
-          "stat": "magic"
-        },
-        {
-          "field": "podstawka.wejscie_zachod",
-          "amount": 1,
-          "stat": null
-        },
-        {
-          "field": "podstawka.gra_ze_smiercia",
-          "amount": 1,
-          "stat": null
-        },
-        {
-          "field": "podstawka.demon_zaglady",
-          "amount": 1,
-          "stat": null
-        },
-        {
-          "field": "podstawka.zamek_bestii",
-          "amount": 1,
-          "stat": null
-        },
-        {
-          "field": "podstawka.monstrum",
-          "amount": 1,
-          "stat": null
-        },
-        {
-          "field": "podstawka.cerber",
-          "amount": 1,
-          "stat": null
-        },
-        {
-          "field": "podstawka.wejscie_wschod",
-          "amount": 1,
-          "stat": null
-        }
-      ],
       "collect": true,
       "canSell": true,
       "image": "cards/podstawka/zdarzenia/przedmiot_magiczny/czarodziejska_kosc.png",
@@ -1886,19 +1846,20 @@
       "effects": [
         {
           "type": "choose",
-          "prompt": "Chochlik · użyć efektu?",
           "optional": true,
           "options": [
             {
-              "label": "Użyj",
               "effects": [
                 {
                   "type": "recruitSource",
                   "healthCost": 1
                 }
-              ]
+              ],
+              "id": "ccce11083c12ebe31491638dd0a7f922"
             }
-          ]
+          ],
+          "kind": "action",
+          "source": "podstawka.zdarzenia_7.r03_c04"
         }
       ],
       "image": "cards/podstawka/zdarzenia/przyjaciel/chochlik.png"
@@ -1913,19 +1874,20 @@
       "effects": [
         {
           "type": "choose",
-          "prompt": "Drzewo Życia · użyć efektu?",
           "optional": true,
           "options": [
             {
-              "label": "Użyj",
               "effects": [
                 {
                   "type": "takeStock",
                   "amount": 1
                 }
-              ]
+              ],
+              "id": "ad114a495fd0794876d5757222ba599c"
             }
-          ]
+          ],
+          "kind": "action",
+          "source": "podstawka.zdarzenia_8.r03_c03"
         }
       ],
       "image": "cards/podstawka/zdarzenia/miejsce/drzewo_zycia.png"
@@ -1939,11 +1901,9 @@
       "effects": [
         {
           "type": "choose",
-          "prompt": "Grota · użyć efektu?",
           "optional": true,
           "options": [
             {
-              "label": "Użyj",
               "effects": [
                 {
                   "type": "rollTable",
@@ -2039,9 +1999,12 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "id": "b9187e0c2bde1727cb9d9aaf595417d6"
             }
-          ]
+          ],
+          "kind": "action",
+          "source": "podstawka.zdarzenia_8.r03_c04"
         }
       ],
       "image": "cards/podstawka/zdarzenia/miejsce/grota.png"
@@ -2299,14 +2262,14 @@
       "image": "cards/podstawka/wyposazenie/miecz.png",
       "combatOptions": [
         {
-          "label": "Miecz",
           "stat": "power",
           "bonuses": [
             {
               "amount": 1,
               "opponent": null
             }
-          ]
+          ],
+          "id": "mode_1"
         }
       ]
     },
@@ -2319,14 +2282,14 @@
       "image": "cards/podstawka/wyposazenie/sztylet.png",
       "combatOptions": [
         {
-          "label": "Sztylet",
           "stat": "power",
           "bonuses": [
             {
               "amount": 1,
               "opponent": null
             }
-          ]
+          ],
+          "id": "mode_1"
         }
       ]
     },
@@ -2602,18 +2565,19 @@
           "effects": [
             {
               "type": "choose",
-              "prompt": "Użyć zdolności na tym polu?",
               "optional": true,
               "options": [
                 {
-                  "label": "Użyj zdolności",
                   "effects": [
                     {
                       "type": "ignoreField"
                     }
-                  ]
+                  ],
+                  "id": "e7fafd094dbeed2519c3227e6236a9cd"
                 }
-              ]
+              ],
+              "kind": "action",
+              "source": "podstawka.postacie_3.r03_c01"
             }
           ],
           "minimumInventory": 0,
@@ -2655,5 +2619,51 @@
     }
   ],
   "spellDeck": "spells",
-  "boardImage": "boards/podstawka.jpg"
+  "boardImage": "boards/podstawka.jpg",
+  "choiceCaptions": {
+    "podstawka.czarci_mlyn": {
+      "32a3050326f4be54cb3005eb6131124c": "Wykonaj"
+    },
+    "podstawka.studnia_wiecznosci": {
+      "1a457f72877593eac5270f84d4b2a3d3": "Odzyskaj początkowe Życie",
+      "3a28a1a96b216653025517961d3a4239": "Napij się wody i rzuć kością"
+    },
+    "podstawka.grod": {
+      "c63b1498f0e08b95a9e68380a2d0a075": "Wróżbita",
+      "5d31f4d9c15493dbad6210501b64ec31": "Lichwiarz"
+    },
+    "podstawka.osada": {
+      "ca631d4e2b1df07958853eab40e10e9b": "Czarownica",
+      "6c197df9787d2caf850d71d1fa58af25": "Płatnerz",
+      "d16cf49aae85c2e19e4a8673afd21190": "Medyk",
+      "1a088061b3053579232e778ea6402521": "Strać 1 Miecz",
+      "36a5abd9b7f2e16718087f04b1f3f049": "Strać 1 Magię",
+      "93ec5935868405bafe8fd8099a80ef4d": "Zyskaj 1 Miecz",
+      "164de209056410d7247d780c15654bab": "Zyskaj 1 Magię",
+      "e55edc0c8ff555b4699d419eb386a6ff": "Miecz · 2 złota",
+      "95523ada88bee3fd4e4a60b213270a8a": "Sztylet · 3 złota",
+      "398492ab972b9bb5bba6ab245431d4f0": "Hełm · 1 złota"
+    },
+    "podstawka.zdarzenia_6.r02_c03": {
+      "mode_1": "Arondight"
+    },
+    "podstawka.zdarzenia_7.r03_c04": {
+      "ccce11083c12ebe31491638dd0a7f922": "Użyj"
+    },
+    "podstawka.zdarzenia_8.r03_c03": {
+      "ad114a495fd0794876d5757222ba599c": "Użyj"
+    },
+    "podstawka.zdarzenia_8.r03_c04": {
+      "b9187e0c2bde1727cb9d9aaf595417d6": "Użyj"
+    },
+    "podstawka.wyposazenie.r03_c04": {
+      "mode_1": "Miecz"
+    },
+    "podstawka.wyposazenie.r04_c05": {
+      "mode_1": "Sztylet"
+    },
+    "podstawka.postacie_3.r03_c01": {
+      "e7fafd094dbeed2519c3227e6236a9cd": "Użyj zdolności"
+    }
+  }
 }

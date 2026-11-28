@@ -2,13 +2,13 @@ import json
 import re
 from collections import Counter
 from dataclasses import dataclass
+from graphlib import CycleError, TopologicalSorter
 from pathlib import Path
 
 from .assignment_tree import action_lists
-from .card_fields import ENEMIES
-from .catalog import CATALOG_SOURCE, REVIEW_STATUSES
+from .catalog import CATALOG_SOURCE, INT_MAX, INT_MIN, REVIEW_STATUSES
+from .opponent_groups import OPPONENT_FILTERS, enemy_cards
 from .ocr_service import PROJECT
-from .opponent_groups import GROUP_PREFIX
 from .roll_tables import roll_table_errors, roll_table_gaps
 
 
@@ -30,6 +30,8 @@ TRIGGERS = {
 }
 ID = re.compile(r"[a-z][a-z0-9_]*")
 PARAMETER_TYPES = {"integer", "boolean", "enum", "symbols", "symbol"}
+PARAMETER_FIELDS = {"type", "label", "default", "required", "options", "catalog", "min", "max", "when",
+                    "include_opponent_groups"}
 class AssignmentConflict(ValueError):
     pass
 
@@ -46,7 +48,7 @@ def check_parameter(name: str, spec: dict, value) -> None:
                    all(isinstance(tag, str) and len(tag) <= 80 and ID.fullmatch(tag) and
                        ("options" not in spec or tag in spec["options"]) for tag in value) and
                    len(value) == len(set(value)),
-        "integer": type(value) is int and abs(value) <= 2**53 - 1,
+        "integer": type(value) is int and INT_MIN <= value <= INT_MAX,
         "boolean": type(value) is bool,
         "enum": isinstance(value, str) and value in spec.get("options", {}),
     }[kind]
@@ -76,11 +78,14 @@ class MechanicBank:
             for scope, rows in catalogs.items()
         }
         conditions = read_json(directory.parent / "mechanic_conditions.json")
-        for condition in conditions.values():
-            for name, spec in condition["parameters"].items():
-                cls.check_definition(name, spec)
-                if "catalog" in spec:
-                    spec["options"].update(references[spec["catalog"]])
+        if not isinstance(conditions, dict) or not conditions:
+            raise ValueError("Podaj definicje warunków mechanik.")
+        for identifier, condition in conditions.items():
+            if (not ID.fullmatch(identifier) or not isinstance(condition, dict) or
+                    condition.keys() != {"name", "parameters"} or
+                    not isinstance(condition["name"], str) or not condition["name"].strip()):
+                raise ValueError(f"Nieprawidłowa definicja warunku {identifier}.")
+            cls.prepare_parameters(condition["parameters"], references)
         for path in sorted(directory.glob("*.json")):
             definition = read_json(path)
             identifier = path.stem
@@ -89,35 +94,52 @@ class MechanicBank:
             for name in ("name", "description"):
                 if not isinstance(definition.get(name), str) or not definition[name].strip():
                     raise ValueError(f"Brakuje tytułu lub opisu mechaniki. {path}")
-            parameters = definition.get("parameters")
-            if not isinstance(parameters, dict):
-                raise ValueError(f"Brakuje definicji parametrów. {path}")
-            for name, parameter in parameters.items():
-                cls.check_definition(name, parameter)
-                if "catalog" in parameter:
-                    parameter.setdefault("options", {}).update(references[parameter["catalog"]])
-                if parameter.get("include_opponent_groups"):
-                    parameter["options"].update(references["opponent_groups"])
-                for parent, value in parameter.get("when", {}).items():
-                    if parent == name or parent not in parameters or "when" in parameters[parent]:
-                        raise ValueError(f"Błędna zależność parametru {name}.")
-                    for match in value if isinstance(value, list) else [value]:
-                        check_parameter(parent, parameters[parent], match)
+            cls.prepare_parameters(definition.get("parameters"), references)
             definitions[identifier] = definition
         if not definitions:
             raise ValueError(f"Bank mechanik jest pusty. {directory}")
         return cls(definitions, conditions)
 
+    @classmethod
+    def prepare_parameters(cls, parameters, references):
+        if not isinstance(parameters, dict):
+            raise ValueError("Podaj obiekt definicji parametrów.")
+        for name, parameter in parameters.items():
+            cls.check_definition(name, parameter)
+        for name, parameter in parameters.items():
+            if (catalog := parameter.get("catalog")) is not None:
+                if not isinstance(catalog, str) or catalog not in references:
+                    raise ValueError(f"Nieznane źródło opcji parametru {name}.")
+                parameter.setdefault("options", {}).update(references[catalog])
+            if parameter.get("include_opponent_groups"):
+                parameter["options"].update(references["opponent_groups"])
+            for parent, value in parameter.get("when", {}).items():
+                if parent == name or parent not in parameters or "when" in parameters[parent]:
+                    raise ValueError(f"Błędna zależność parametru {name}.")
+                matches = value if isinstance(value, list) else [value]
+                if not matches:
+                    raise ValueError(f"Pusta zależność parametru {name}.")
+                for match in matches:
+                    check_parameter(parent, parameters[parent], match)
+
     @staticmethod
     def check_definition(name: str, spec: dict) -> None:
         if (
             not ID.fullmatch(name) or not isinstance(spec, dict)
-            or not isinstance(spec.get("type"), str) or spec["type"] not in PARAMETER_TYPES
+            or spec.keys() - PARAMETER_FIELDS or not isinstance(spec.get("type"), str) or spec["type"] not in PARAMETER_TYPES
         ):
             raise ValueError(f"Nieprawidłowa definicja parametru {name}.")
         if not isinstance(spec.get("label"), str) or not spec["label"].strip() or "default" not in spec:
             raise ValueError(f"Brakuje etykiety lub wartości domyślnej parametru {name}.")
-        if spec["type"] == "enum":
+        kind = spec["type"]
+        if any(type(spec[key]) is not bool for key in ("required", "include_opponent_groups") if key in spec):
+            raise ValueError(f"Nieprawidłowa flaga parametru {name}.")
+        if "when" in spec and (not isinstance(spec["when"], dict) or not spec["when"]):
+            raise ValueError(f"Nieprawidłowa zależność parametru {name}.")
+        if (("catalog" in spec or "options" in spec) and kind not in {"enum", "symbols"} or
+                spec.get("include_opponent_groups", False) and kind != "enum"):
+            raise ValueError(f"Typ parametru {name} nie obsługuje opcji katalogowych.")
+        if kind == "enum" or "options" in spec:
             options = spec.get("options")
             if not isinstance(options, dict) or not options or not all(
                 ID.fullmatch(key) and isinstance(value, str) and value.strip() for key, value in options.items()
@@ -125,7 +147,7 @@ class MechanicBank:
                 raise ValueError(f"Nieprawidłowe opcje parametru {name}.")
         for bound in ("min", "max"):
             if bound in spec and (
-                spec["type"] != "integer" or type(spec[bound]) is not int or abs(spec[bound]) > 2**53 - 1
+                spec["type"] != "integer" or type(spec[bound]) is not int or not INT_MIN <= spec[bound] <= INT_MAX
             ):
                 raise ValueError(f"Nieprawidłowe ograniczenie parametru {name}.")
         check_parameter(name, spec, spec["default"])
@@ -204,9 +226,6 @@ class MechanicBank:
             if entry["mechanic_id"] == "lose_item_or_companion" and entry["parameters"].get("resource") == "selected" and not inventory_target:
                 raise ValueError("Wybór bieżącej karty wymaga grupy powtarzanej dla ekwipunku.")
             mechanic = entry["mechanic_id"]
-            if (entry.get("opponent", "").startswith(GROUP_PREFIX) and
-                    (mechanic != "bonus_stat" or entry["trigger"] not in {"while_active", "in_branch"})):
-                raise ValueError("Filtr grupy wymaga premii bojowej.")
             if (mechanic == "combat" and entry["parameters"].get("opponent_groups") and
                     entry["parameters"]["opponent"] == "source_card"):
                 raise ValueError("Przypisz grupy rozpatrywanej karty w ustawieniach grup przeciwników.")
@@ -236,18 +255,12 @@ class MechanicBank:
                 ranges = []
                 for branch in branches:
                     if choice:
-                        if not isinstance(branch, dict) or branch.keys() - {"presentation"} != {"id", "actions"}:
+                        if not isinstance(branch, dict) or branch.keys() != {"id", "actions"}:
                             raise ValueError("Wariant wyboru wymaga identyfikatora oraz listy działań.")
                         identifier = branch["id"]
                         if not isinstance(identifier, str) or not re.fullmatch(r"[0-9a-f]{32}", identifier) or identifier in choice_ids:
                             raise ValueError("Nieprawidłowy lub powtórzony identyfikator wariantu wyboru.")
                         choice_ids.add(identifier)
-                        if "presentation" in branch:
-                            presentation = branch["presentation"]
-                            if (not isinstance(presentation, dict) or presentation.keys() != {"caption"}
-                                    or not isinstance(presentation["caption"], str)
-                                    or not 0 < len(presentation["caption"].strip()) <= 120):
-                                raise ValueError("Nieprawidłowy podpis prezentacji wariantu.")
                         self.check_assignments(branch["actions"], opponents, depth + 1, trigger, child_target,
                                                after_arrival, writing=writing, choice_ids=choice_ids)
                         continue
@@ -261,11 +274,10 @@ class MechanicBank:
                     ranges.append((low, high))
                     self.check_assignments(branch["actions"], opponents, depth + 1, trigger, child_target,
                                            after_arrival, writing=writing, choice_ids=choice_ids)
-            if writing and entry["mechanic_id"] == "roll_dice":
-                rows = entry.get("branches", [])
-                errors = roll_table_errors(entry["parameters"], rows)
-                if entry["review_status"] == "approved" and not errors:
-                    errors = roll_table_gaps(entry["parameters"], rows)
+            if writing:
+                errors = (action_issues(entry) if entry["review_status"] == "approved" else
+                          roll_table_errors(entry["parameters"], entry.get("branches", []))
+                          if mechanic == "roll_dice" else [])
                 if errors:
                     raise ValueError(" ".join(errors))
 
@@ -282,8 +294,11 @@ def action_issues(entry: dict) -> list[str]:
     ):
         issues.append(f"{mechanic} — nieuzupełnione parametry lub moment uruchomienia")
     branches = entry.get("branches", [])
-    if mechanic == "choose_action" and (not branches or any(not b["actions"] for b in branches)):
-        issues.append(f"{mechanic} — uzupełnij akcje wariantów")
+    if mechanic == "choose_action":
+        if not branches or any(not b["actions"] for b in branches):
+            issues.append("choose_action — uzupełnij akcje wariantów")
+        if params.get("repeat") and not entry.get("optional"):
+            issues.append("choose_action — powtarzany wybór musi pozwalać na zakończenie")
     if mechanic == "run_actions" and not entry.get("actions"):
         issues.append("run_actions — uzupełnij czynności grupy")
     if mechanic == "combat" and params["strength"] == 0:
@@ -317,6 +332,23 @@ def unapproved_actions(actions: list) -> list[str]:
     return list(dict.fromkeys(issues))
 
 
+def validate_status_dependencies(assignments: dict) -> None:
+    def links(actions):
+        for action in actions:
+            if action["review_status"] == "approved":
+                if action["mechanic_id"] == "apply_status_card":
+                    yield action["parameters"]["card"]
+                for children in action_lists(action):
+                    yield from links(children)
+
+    graph = {card: set(links(actions)) for card, actions in assignments["cards"].items()}
+    try:
+        tuple(TopologicalSorter(graph).static_order())
+    except CycleError as error:
+        cycle = " → ".join(error.args[1])
+        raise ValueError(f"Cykl zależności kart stanu · {cycle}.") from error
+
+
 def require_approved_actions(entry: dict, actions: list) -> None:
     if issues := unapproved_actions(actions) + rule_issues(actions):
         raise ValueError(f"{entry['name']} — mechaniki wymagają weryfikacji: {', '.join(issues)}.")
@@ -348,6 +380,8 @@ def usable_card(card: dict) -> bool:
 def catalog_entries(cards: list, boards: list, groups=None) -> dict:
     return {
         "cards": [card for card in cards if usable_card(card)],
+        "status_cards": [card for card in cards if usable_card(card) and card["type"] == "kamien"],
+        "enemy_cards": list(enemy_cards(cards).values()),
         "opponent_groups": [dict(id=key, name=group["name"]) for key, group in (groups or {}).items()],
         "fields": [field for board in boards for field in board["fields"]],
         "boards": boards,
@@ -366,7 +400,7 @@ def action_count(actions: list) -> int:
 def review_catalog(bank: MechanicBank, stored: dict, catalogs: dict) -> dict:
     summary = {}
     entries = {}
-    opponents = set(ENEMIES) | {row["id"] for scope in ("cards", "opponent_groups") for row in catalogs[scope]}
+    opponents = OPPONENT_FILTERS.keys() | {row["id"] for scope in ("enemy_cards", "opponent_groups") for row in catalogs[scope]}
     for scope in ("cards", "fields"):
         records = catalogs[scope]
         unknown = stored[scope].keys() - {record["id"] for record in records}
@@ -409,8 +443,7 @@ def runtime_rules(report: dict) -> dict:
                 entry["actions"] = runtime_actions(entry["actions"])
             if "branches" in entry:
                 entry["branches"] = [
-                    {**{key: value for key, value in branch.items() if key != "presentation"},
-                     "actions": runtime_actions(branch["actions"])} for branch in entry["branches"]
+                    dict(branch, actions=runtime_actions(branch["actions"])) for branch in entry["branches"]
                 ]
             runtime.append(entry)
         return runtime

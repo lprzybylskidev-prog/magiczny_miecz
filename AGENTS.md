@@ -7,6 +7,12 @@
 - Zaakceptowane ustalenia dopisuj do właściwego dokumentu tematycznego. Po zmianie koncepcji zaktualizuj obowiązujący opis, a poprzednią decyzję i powód zmiany zachowaj w [rejestrze decyzji](docs/DECYZJE.md). Propozycje oczekujące na akceptację opisuj jako otwarte.
 - Po istotnym kroku dopisz do dziennika, co zrobiono, jak to sprawdzono i co zostało do wykonania. Utrzymuj rozdział między checklistą, bieżącymi ustaleniami, historią decyzji i historią prac. Odsyłaj linkami do istniejących opisów.
 
+## Zakres i odbiór
+
+- Agent nie może samodzielnie ograniczać uzgodnionego zakresu ani przenosić otwartych wymagań do kolejnych etapów bez wyraźnej zgody właściciela. Zgoda dotyczy wyłącznie wskazanego wymagania.
+- Działanie bieżącego katalogu testowego oraz samo istnienie kodu, dokumentacji lub testu nie dowodzą kompletności. Oznacz zadanie jako zakończone dopiero po sprawdzeniu wszystkich obowiązujących kryteriów odbioru. Jeżeli którekolwiek pozostaje niespełnione, oznacz zadanie jednoznacznie jako nieukończone.
+- Nowe funkcje edytora muszą zachować spójność wizualną, nawigacyjną i funkcjonalną z istniejącym interfejsem. Korzystaj z istniejących komponentów i układu. Unikaj prowizorycznych formularzy, przypadkowego rozmieszczenia akcji oraz odstających stylistycznie kontrolek.
+
 ## Reguły gry i edytor
 
 - Rozwijaj przyrostowo jeden projekt i jeden silnik gry. Edytor i wybrana wersja katalogu SQLite są źródłem konfiguracji. Publikuj zatwierdzone wpisy, poprawne przypisania i grafiki jednym poleceniem „Eksportuj do Godota”. Gra odczytuje pochodną migawkę `match_catalog.json`. Korekty wykonuj u źródła i ponawiaj eksport. [Obieg publikacji](docs/NARZEDZIA.md#publikacja-danych-partii-5a3)

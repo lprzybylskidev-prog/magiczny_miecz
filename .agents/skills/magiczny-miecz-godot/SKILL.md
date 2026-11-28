@@ -42,3 +42,8 @@ Zacznij od [podziału odpowiedzialności](../../../docs/ROZGRYWKA.md#odpowiedzia
 Konfigurację wyników ruchu pobieraj z planszy i tras. Sprawdź dobór dostępnych celów, kierunek powrotny, przejście przez brzeg i ponowne badanie. Po próbie Chromium uruchom `dotnet run --project tests/LocalMatchChecks -- --routes PLIK_KRYPTY PACZKA_Z_CHROMIUM`. Oczekuj `BOARD_ROUTES_AND_DICE_CHECKS_OK`. Próba ładuje eksport przeglądarki oraz syntetyczne dane ruchu z pól Krypty. W grze weryfikuje także rozstrzygnięcie dwóch kości, zagnieżdżone czynności i jawnie dozwoloną lukę w tabeli. [Procedura](../../../docs/AUDYT_EDYTORA_PRZED_5B.md#odtworzenie-prób)
 
 W widoku partii czytaj `LocalMatch.Decision` i przekazuj `ChooseOption(id)` z bieżącej decyzji. Nazwy historyczne odczytuje prezentacja według źródła i ID. Opisy nowych opcji twórz w prezentacji na podstawie rodzaju, celu, kosztu i skutków. [Kontrakt decyzji](../../../docs/ROZGRYWKA.md#api-dla-przyszłego-ekranu-partii)
+
+
+## Semantyczne decyzje partii
+
+Odczytuj `LocalMatch.Decision` i przekazuj `MatchDecisionOption.Id` do `ChooseOption`. Dla `Optional` wywołuj `SkipChoice`. Opisy generuje `DecisionText` z semantycznych danych oraz podpisów opublikowanych poza `setup`. Kontrola architektury wykrywa odwołania z silnika do prezentacji. W próbach sprawdź wznowienie po przyjęciu i odmowie, zwłaszcza gdy odmowa ma własną kontynuację. [API partii](../../../docs/ROZGRYWKA.md#api-dla-przyszłego-ekranu-partii)

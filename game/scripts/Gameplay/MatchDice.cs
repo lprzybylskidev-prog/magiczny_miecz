@@ -24,7 +24,7 @@ internal sealed class MatchDice(Func<int> rollDie, Func<int, int> rollCustomDie,
                 var bonus = FieldBonusFor(active, space, trial.AdjustmentStat);
                 if (bonus != 0)
                 {
-                    effects.Offer(new ChooseEffect(null, new[]
+                    effects.Offer(new ChooseEffect(new[]
                     {
                         EffectSequence.Option(new RollWithStatBonusEffect(trial, 0), "keep", value: 0),
                         EffectSequence.Option(new RollWithStatBonusEffect(trial, bonus), "apply", value: bonus)
@@ -64,11 +64,12 @@ internal sealed class MatchDice(Func<int> rollDie, Func<int, int> rollCustomDie,
     }
     public int SumDice(int count, int sides) => Enumerable.Range(0, count).Sum(_ => RollDie(sides));
 
-    public bool Succeeds(DiceTrial trial)
+    public bool Succeeds(DiceTrial trial, Func<DiceRange, bool>? eligible = null)
     {
         var result = SumDice(trial.Count, trial.Sides);
         LastTableRoll = result;
-        return trial.Success!.Any(range => result >= range.Minimum && result <= range.Maximum);
+        return trial.Success!.Any(range => result >= range.Minimum && result <= range.Maximum &&
+            (eligible is null || eligible(range)));
     }
 
     private int FieldBonusFor(PlayerState player, string space, string? stat) => player.Inventory.SelectMany(card =>
@@ -81,10 +82,11 @@ internal sealed class MatchDice(Func<int> rollDie, Func<int, int> rollCustomDie,
         var bonus = FieldBonusFor(player, space, null);
         if (bonus == 0)
             return false;
-        effects.Offer(new ChooseEffect(null, new[]
+        var adjusted = (int)Math.Clamp((long)roll + bonus, int.MinValue, int.MaxValue);
+        effects.Offer(new ChooseEffect(new[]
         {
             EffectSequence.Option(effect(roll), "keep", value: roll),
-            EffectSequence.Option(effect(roll + bonus), "apply", value: roll + bonus)
+            EffectSequence.Option(effect(adjusted), "apply", value: adjusted)
         }, Kind: DecisionKind.RollBonus, Source: space, Value: roll), target);
         return true;
     }
@@ -94,7 +96,7 @@ internal sealed class MatchDice(Func<int> rollDie, Func<int, int> rollCustomDie,
         if (table.Context is null || definition.FieldRollRetry is not { } retry ||
             retry.Context != table.Context)
             return false;
-        effects.Offer(new ChooseEffect(null, new[]
+        effects.Offer(new ChooseEffect(new[]
         {
             EffectSequence.Option(new ApplyRollResultEffect(table, roll), "keep", value: roll),
             EffectSequence.Option(new RetryTableEffect(table, (remaining ?? retry.Attempts) - 1), "retry")

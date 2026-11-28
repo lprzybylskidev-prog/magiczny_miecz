@@ -7,7 +7,8 @@ using System.Linq;
 
 namespace MagicznyMiecz.Gameplay;
 
-internal readonly record struct EffectTarget(CardView? Card, int? Player);
+internal readonly record struct EffectTarget(CardView? Card, int? Player,
+    ChallengeEffect? Combat = null, bool CombatLossHandled = false);
 internal readonly record struct EffectFrame(MatchEffect Effect, EffectTarget Target);
 internal enum EffectStep { Continue, Suspend, Win }
 
@@ -15,10 +16,10 @@ internal sealed class EffectSequence
 {
     private readonly Stack<EffectFrame> _pending = new();
     private Action<bool>? _complete;
-    private (ChooseEffect Choice, EffectTarget Target)? _decision;
+    private (ChooseEffect Choice, EffectTarget Target, MatchEffect? OnDecline)? _decision;
 
     public static EffectOption Option(MatchEffect effect, string? id = null, DecisionTarget? target = null, int? value = null) =>
-        new(null, Array.AsReadOnly(new[] { effect }), Id: id, Target: target, Value: value);
+        new(Array.AsReadOnly(new[] { effect }), Id: id, Target: target, Value: value);
 
     public ChooseEffect? Choice => _decision?.Choice;
     public EffectTarget ChoiceTarget => _decision?.Target ?? default;
@@ -39,7 +40,8 @@ internal sealed class EffectSequence
 
     public void Clear() => _pending.Clear();
 
-    public void Offer(ChooseEffect choice, EffectTarget target = default) => _decision = (choice, target);
+    public void Offer(ChooseEffect choice, EffectTarget target = default, MatchEffect? onDecline = null) =>
+        _decision = (choice, target, onDecline);
 
     public EffectStep OfferAvailable(ChooseEffect choice, EffectTarget target, Func<EffectOption, EffectTarget, bool> available)
     {
@@ -83,9 +85,11 @@ internal sealed class EffectSequence
 
     public void Skip()
     {
-        if (Choice is not { Optional: true })
+        if (_decision is not { Choice.Optional: true } decision)
             throw new InvalidOperationException("The choice cannot be skipped.");
         _decision = null;
+        if (decision.OnDecline is { } continuation)
+            Push(continuation, decision.Target);
     }
 
     public void Run(Func<EffectFrame, EffectStep> execute, Action<bool, Action<bool>?> finish)

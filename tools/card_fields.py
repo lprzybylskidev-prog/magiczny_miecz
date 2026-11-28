@@ -1,6 +1,6 @@
 """Editable card classification and game parameters."""
 
-from .catalog import require_string
+from .catalog import INT_MAX, require_string
 
 
 SETS = ("podstawka", "grod", "jaskinia", "labirynt_magow", "krypta_upiorow", "magia")
@@ -27,6 +27,8 @@ def editable_values(entry: dict) -> dict:
 
 
 def apply_details(entry: dict, values: dict, field_exists) -> None:
+    if not isinstance(values, dict) or values.keys() != set(EDITABLE):
+        raise ValueError("Podaj komplet pól formularza karty.")
     name = require_string(values, "name").strip()
     text = values["text"]
     if not isinstance(text, (str, type(None))):
@@ -81,10 +83,39 @@ def prune_inapplicable_details(entry: dict) -> None:
             entry.pop(key, None)
 
 
-def set_integer(entry: dict, values: dict, key: str, minimum: int, maximum: int | None = None) -> None:
+def set_integer(entry: dict, values: dict, key: str, minimum: int, maximum: int = INT_MAX) -> None:
     value = values[key]
     if value is None:
         return
-    if type(value) is not int or value < minimum or (maximum is not None and value > maximum):
-        raise ValueError("Wpisz liczbę całkowitą w dozwolonym zakresie.")
+    check_integer(key, value, minimum, maximum)
     entry[key] = value
+
+
+def check_integer(key: str, value, minimum: int, maximum: int = INT_MAX) -> None:
+    if value is not None and (type(value) is not int or not minimum <= value <= maximum):
+        raise ValueError(f"{key} · wpisz liczbę całkowitą od {minimum} do {maximum}.")
+
+
+def validate_play_details(entry: dict, fields: set[str], *, complete: bool) -> None:
+    kind = entry["type"]
+    required = []
+    if kind == "postac":
+        required = CHARACTER_FIELDS
+        for stat in STATS:
+            check_integer(stat, entry.get(stat), 0)
+        if entry.get("natura") not in (*NATURES, None):
+            raise ValueError("Wybierz naturę z listy.")
+        mgr = entry.get("mgr_field_id")
+        if mgr is not None and (not isinstance(mgr, str) or mgr not in fields):
+            raise ValueError("MGR musi wskazywać pole istniejące na planszy.")
+    elif kind in ENCOUNTERS and entry.get("subtype") in ENEMIES:
+        required = ENEMY_FIELDS + ("resolution_order",)
+        check_integer("combat_strength", entry.get("combat_strength"), 0)
+        if entry.get("combat_stat") not in (*STATS, None):
+            raise ValueError("Wybierz Miecz albo Magię jako parametr walki.")
+    if kind in ENCOUNTERS:
+        check_integer("resolution_order", entry.get("resolution_order"), 1, 6)
+    if complete:
+        missing = [key for key in required if entry.get(key) is None]
+        if missing:
+            raise ValueError(f"Uzupełnij dane karty {entry['name']} · {', '.join(missing)}.")

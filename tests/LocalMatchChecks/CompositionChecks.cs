@@ -9,7 +9,9 @@ internal static class CompositionChecks
     {
         foreach (var (path, changed) in new[] { (first, false), (second, true) })
         {
-            var setup = LocalMatchCatalog.Read(File.ReadAllText(path)).CreateDraft().Setup;
+            var json = File.ReadAllText(path);
+            _ = MagicznyMiecz.Presentation.DecisionText.ReadCaptions(json);
+            var setup = LocalMatchCatalog.Read(json).CreateDraft().Setup;
             foreach (var testCard in new[] { false, true })
             {
                 var target = testCard ? setup.Spaces.First(space => space.Draw?.Slots == 1) :

@@ -6,8 +6,8 @@ from contextlib import closing, contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 
-from .assignment_tree import migrate_choice_branches, migrate_linear_groups
-from .board_catalog import validate_links
+from .assignment_tree import extract_choice_captions, migrate_choice_branches, migrate_linear_groups
+from .board_catalog import validate_board_snapshot
 from .board_routes import migrate_legacy_movement
 from .catalog import CATALOG_SOURCE
 from .files import copy_asset, file_sha256
@@ -15,7 +15,7 @@ from .mechanic_migration import migrate_assignments
 from .catalog_publication import CATALOG_FILES, CatalogPublication, empty_assignments
 from .mechanic_catalog import (
     BANK, MechanicBank, catalog_entries, migrate_action_statuses, read_json,
-    review_catalog,
+    review_catalog, validate_status_dependencies,
 )
 from .opponent_groups import group_references, validate_groups
 from .ocr_service import PROJECT, WORK, shared_path
@@ -24,7 +24,7 @@ from .roll_tables import migrate_implicit_roll_outcomes
 DATABASE = WORK / "catalog" / "versions.sqlite3"
 GAME_ASSETS = PROJECT / "game/assets"
 LOGGER = logging.getLogger(__name__)
-CATALOG_KEYS = (*CATALOG_FILES, "opponent_groups")
+CATALOG_KEYS = (*CATALOG_FILES, "opponent_groups", "choice_captions")
 
 
 def encode(value) -> str:
@@ -39,6 +39,8 @@ class CatalogVersions:
         self.seed_assets = seed_assets.resolve()
         self.database.parent.mkdir(parents=True, exist_ok=True)
         with self.write() as connection:
+            if connection.execute("PRAGMA user_version").fetchone()[0] > 9:
+                raise ValueError("Katalog pochodzi z nowszej wersji edytora.")
             connection.execute("""
                 CREATE TABLE IF NOT EXISTS versions (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -51,13 +53,17 @@ class CatalogVersions:
                     boards TEXT NOT NULL,
                     assignments TEXT NOT NULL,
                     opponent_groups TEXT NOT NULL DEFAULT '{}',
+                    choice_captions TEXT NOT NULL DEFAULT '{}',
+                    copied_from INTEGER,
                     ocr TEXT NOT NULL
                 )
             """)
-            if connection.execute("PRAGMA user_version").fetchone()[0] < 8:
-                columns = {column["name"] for column in connection.execute("PRAGMA table_info(versions)")}
-                if "opponent_groups" not in columns:
-                    connection.execute("ALTER TABLE versions ADD COLUMN opponent_groups TEXT NOT NULL DEFAULT '{}'")
+            columns = {column["name"] for column in connection.execute("PRAGMA table_info(versions)")}
+            for column in ("opponent_groups", "choice_captions"):
+                if column not in columns:
+                    connection.execute(f"ALTER TABLE versions ADD COLUMN {column} TEXT NOT NULL DEFAULT '{{}}'")
+            if "copied_from" not in columns:
+                connection.execute("ALTER TABLE versions ADD COLUMN copied_from INTEGER")
             if not connection.execute("SELECT 1 FROM sqlite_sequence WHERE name = 'versions'").fetchone():
                 self.seed(connection)
             else:
@@ -99,8 +105,13 @@ class CatalogVersions:
                         connection.execute("UPDATE versions SET assignments=?, revision=revision+1 WHERE id=?",
                                            (encode(assignments), row["id"]))
                 connection.execute("PRAGMA user_version=7")
-            if connection.execute("PRAGMA user_version").fetchone()[0] < 8:
-                connection.execute("PRAGMA user_version=8")
+            if connection.execute("PRAGMA user_version").fetchone()[0] < 9:
+                for row in connection.execute("SELECT id, assignments FROM versions").fetchall():
+                    assignments = json.loads(row["assignments"])
+                    if captions := extract_choice_captions(assignments):
+                        connection.execute("UPDATE versions SET assignments=?, choice_captions=? WHERE id=?",
+                                           (encode(assignments), encode(captions), row["id"]))
+                connection.execute("PRAGMA user_version=9")
 
     @staticmethod
     def remove_card_rule_links(connection) -> None:
@@ -157,6 +168,7 @@ class CatalogVersions:
         migrate_implicit_roll_outcomes(snapshot["assignments"])
         migrate_linear_groups(snapshot["assignments"])
         migrate_choice_branches(snapshot["assignments"])
+        snapshot["choice_captions"] = extract_choice_captions(snapshot["assignments"])
         self.validate_rules(snapshot, BANK)
         archive = {}
         for kind in ("cards", "boards"):
@@ -193,8 +205,8 @@ class CatalogVersions:
     @staticmethod
     def insert(connection, name: str, kind: str, snapshot: dict, archive: dict, *, main: bool = False) -> int:
         result = connection.execute("""
-            INSERT INTO versions (name, created_at, kind, is_main, cards, boards, assignments, opponent_groups, ocr)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            INSERT INTO versions (name, created_at, kind, is_main, cards, boards, assignments, opponent_groups, choice_captions, ocr)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """, (name, datetime.now(timezone.utc).isoformat(), kind, main,
               *(encode(snapshot[key]) for key in CATALOG_KEYS), encode(archive)))
         return result.lastrowid
@@ -203,7 +215,7 @@ class CatalogVersions:
         with self.connect() as connection:
             row = connection.execute("""
                 SELECT id, cards, boards FROM versions
-                WHERE kind IN (?, 'initial') ORDER BY id DESC LIMIT 1
+                WHERE kind IN (?, 'initial') AND copied_from IS NULL ORDER BY id DESC LIMIT 1
             """, (kind,)).fetchone()
         return (json.loads(row[kind]), row["id"]) if row else ([], None)
 
@@ -216,7 +228,8 @@ class CatalogVersions:
             if any(not (self.assets / record["image"]).is_file() for record in companion_records):
                 raise ValueError("Grafiki katalogu powiązanego zmieniły się podczas importu. Ponów import.")
             records, ocr = self.archive(kind, entries, source_assets)
-            snapshot = {kind: records, other: companion_records, "assignments": empty_assignments(), "opponent_groups": {}}
+            snapshot = {kind: records, other: companion_records, "assignments": empty_assignments(),
+                        "opponent_groups": {}, "choice_captions": {}}
             return self.insert(connection, name, kind, snapshot, {kind: ocr, other: companion_ocr})
 
     def list(self) -> list[dict]:
@@ -225,6 +238,17 @@ class CatalogVersions:
                 SELECT id, name, created_at, kind, is_main FROM versions ORDER BY id DESC
             """)
             return [dict(row) for row in rows]
+
+    def copy(self, identifier: int) -> int:
+        with self.write() as connection:
+            self.row(connection, identifier)
+            copy = connection.execute("""
+                INSERT INTO versions (name, created_at, kind, is_main, cards, boards, assignments,
+                                      opponent_groups, choice_captions, ocr, copied_from)
+                SELECT 'Kopia · ' || name, ?, kind, 0, cards, boards, assignments,
+                       opponent_groups, choice_captions, ocr, id FROM versions WHERE id = ?
+            """, (datetime.now(timezone.utc).isoformat(), identifier))
+            return copy.lastrowid
 
     def set_main(self, identifier: int, main: bool) -> None:
         if type(main) is not bool:
@@ -295,8 +319,7 @@ class CatalogVersions:
 
     @staticmethod
     def validate_rules(snapshot: dict, mechanics: Path) -> dict:
-        for board in snapshot["boards"]:
-            validate_links(board["fields"], board["links"], board.get("movement", {}))
+        validate_board_snapshot(snapshot["boards"])
         groups = snapshot.get("opponent_groups", {})
         validate_groups(groups, snapshot["cards"])
         for group, record, assignment in group_references(snapshot["assignments"]):
@@ -304,7 +327,9 @@ class CatalogVersions:
                 raise ValueError(f"{record} · {assignment} · Nieznana grupa {group}.")
         catalogs = catalog_entries(snapshot["cards"], snapshot["boards"], groups)
         bank = MechanicBank.load(mechanics, catalogs)
-        return review_catalog(bank, snapshot["assignments"], catalogs)
+        report = review_catalog(bank, snapshot["assignments"], catalogs)
+        validate_status_dependencies(snapshot["assignments"])
+        return report
 
     def export(self, identifier: int, mechanics: Path) -> dict:
         publisher = CatalogPublication(self.game_assets, self.seed_assets, self.assets)

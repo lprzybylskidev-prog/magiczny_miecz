@@ -12,7 +12,10 @@ async function checkRollTable(page, base, field) {
   };
   const group = {
     mechanic_id: "run_actions", trigger: "in_branch", review_status: "approved",
-    parameters: {scope: "once"}, actions: [reward],
+    parameters: {scope: "once"}, actions: [reward, {
+      mechanic_id: "skip_turns", trigger: "in_branch", optional: true, review_status: "approved",
+      parameters: {turns: 1, includes_current: false, target: "one"},
+    }],
   };
   const table = {
     mechanic_id: "roll_dice", trigger: "on_enter", review_status: "approved",
@@ -44,8 +47,9 @@ async function checkRollTable(page, base, field) {
   assert.deepEqual(await read(), [table]);
 
   await page.reload();
-  await page.getByRole("button", {name: "Rozwiń wszystkie"}).click();
   const count = page.getByRole("spinbutton", {name: "Liczba kości", exact: true});
+  await count.waitFor();
+  await page.getByRole("button", {name: "Rozwiń wszystkie"}).click();
   const starts = page.getByRole("spinbutton", {name: "Wynik od"});
   const ends = page.getByRole("spinbutton", {name: "Wynik do"});
   assert.equal(await page.getByRole("combobox", {name: "Moment uruchomienia"}).count(), 1);
@@ -70,6 +74,8 @@ async function checkRollTable(page, base, field) {
   const reread = await read();
   assert.equal(reread[0].parameters.unmatched, "no_effect");
   assert.deepEqual(reread[0].branches[0].actions, [group]);
+  await page.getByRole("button", {name: "Rozwiń wszystkie"}).click();
+  assert.equal(await page.getByRole("combobox", {name: "Cel", exact: true}).last().inputValue(), "one");
   assert.equal(await page.getByRole("textbox", {name: "Nazwa wariantu"}).count(), 0);
   assert.equal(reread[0].branches[1].min, 8);
 }
@@ -86,6 +92,37 @@ async function check() {
     const crossArea = "podstawka.krypta_upiorow";
     const board = async () => (await (await page.request.get(base + "/api/boards?catalog=1")).json())[0];
     const url = base + "/?catalog=1&field=" + field;
+    const boardData = await board();
+    const geometry = boardData.fields.find(entry => entry.id === field);
+    const fieldEndpoint = base + "/api/fields?catalog=1";
+    for (const data of [[], "pole", {id: field, name: "x".repeat(301), text: geometry.text}]) {
+      assert.equal((await page.request.post(fieldEndpoint, {data})).status(), 400);
+    }
+    const edit = {
+      id: field, previous_name: geometry.name, previous_text: geometry.text, text: geometry.text,
+    };
+    const responses = await Promise.all(["Pole testowe A", "Pole testowe B"].map(name =>
+      page.request.post(fieldEndpoint, {data: {...edit, name}})));
+    assert.deepEqual(responses.map(response => response.status()).sort(), [200, 409]);
+    const changed = await responses.find(response => response.ok()).json();
+    assert.ok((await page.request.post(fieldEndpoint, {
+      data: {...edit, previous_name: changed.name, name: geometry.name},
+    })).ok());
+    const [width, height] = boardData.size;
+    const saveGeometry = change => page.request.post(base + "/api/field-geometry?catalog=1", {
+      data: {id: field, previous_polygon: geometry.polygon, previous_pawn: geometry.pawn,
+        polygon: geometry.polygon, pawn: geometry.pawn, ...change},
+    });
+    for (const change of [
+      {pawn: [width + 1, height]},
+      {pawn: [geometry.pawn[0] + 0.5, geometry.pawn[1]]},
+      {polygon: [geometry.polygon[0], geometry.polygon[0], geometry.polygon[1]]},
+    ]) {
+      const invalid = await saveGeometry(change);
+      assert.equal(invalid.status(), 400);
+    }
+    assert.equal((await saveGeometry({previous_pawn: [0, 0]})).status(), 409);
+    assert.ok((await saveGeometry({})).ok());
     await page.goto(url);
     await page.locator("#edit-routes").click();
     const target = page.locator("#route-target");

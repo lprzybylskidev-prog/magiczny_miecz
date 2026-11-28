@@ -97,8 +97,8 @@ internal static class RosterChecks
                 party.SkipFieldFaceDown();
             else
                 party.ResolveSpace();
-            while (party.ChoiceOptions.Any())
-                party.ChooseOption(party.ChoiceOptions.First().Index);
+            while (party.Decision is not null)
+                party.ChooseOption(party.Decision!.Options[0].Id);
             Check(party.Phase == TurnPhase.End, "test move resolves before handoff");
             party.EndTurn();
         }
@@ -115,7 +115,7 @@ internal static class RosterChecks
 
     public static void CheckEditedDisplacement(string path)
     {
-        var setup = MatchSetupJson.Read(File.ReadAllText(path));
+        var setup = MatchFixture.Read(path);
         var rule = setup.CharacterPool!.Single(character => character.DisplaceDefeated is not null).DisplaceDefeated;
         Check(rule is { Sides: 8 }, "updated scenario contains the new die size");
 
@@ -131,9 +131,9 @@ internal static class RosterChecks
         }, dice.Dequeue, rollCustomDie: sides => sides == 8 ? 1 : throw new InvalidOperationException("Expected eight sides"));
         Arrive(match);
         match.MeetOtherPlayer(1);
-        Pick(match, "Zabierz 1 złoto");
-        Pick(match, "Przepędź");
-        Pick(match, "Exit");
+        match.ChooseOption("gold");
+        match.ChooseOption("displace");
+        match.ChooseOption("exit");
         Check(match.Players[1].SpaceId == "exit" && match.LastTableRoll == 1, "the edited die actually controls displacement");
         Console.WriteLine("EDITED_DISPLACEMENT_OK");
     }
@@ -150,7 +150,7 @@ internal static class RosterChecks
         Arrive(match);
         Check(match.EncounterPlayers.SequenceEqual(new[] { 2, 3, 4, 5 }), "only same-field participants are valid targets");
         match.MeetOtherPlayer(4);
-        Pick(match, "Zabierz 1 złoto");
+        match.ChooseOption("gold");
         Check(match.Players[4].Stats["gold"] == 0 && match.Players[2].Stats["gold"] == 1 &&
             match.Players[0].Stats["gold"] == 2, "spoils only affect the chosen target");
     }
@@ -172,10 +172,10 @@ internal static class RosterChecks
             sides == 8 ? 3 : throw new InvalidOperationException("Changed resistance die type"));
         match.AcceptTurn();
         match.PlayHandCard(0);
-        Pick(match, "P5");
+        match.ChooseOption(match.Decision!.Options.Single(option => option.Target?.Player == 4).Id);
         for (var index = 1; index <= 4; index++)
         {
-            Check(match.ReactionPlayer == players[index].Name && match.VisibleHand.Count == 0, "reactions follow the table order");
+            Check(match.ReactionPlayer == index && match.VisibleHand.Count == 0, "reactions follow the table order");
             match.AcceptSpellReaction();
             if (index < 4)
                 match.ResolveSpellReaction(counter: false);
@@ -184,6 +184,32 @@ internal static class RosterChecks
         match.TryResistSpell();
         Check(match.Phase == TurnPhase.Roll && match.VisibleHand.Single().Name == reserve.Name,
             "successful resistance cancels the spell and the caster replenishes the reserve");
+        foreach (var roll in new[] { 3, 4 })
+        {
+            var used = 0;
+            var compulsory = new LocalMatch(setup with
+            {
+                Players = players.Select((player, index) => index == 4 ? player with { OptionalSpellDefense = false } : player).ToArray()
+            }, () => 1, rollCustomDie: sides =>
+            {
+                Check(sides == 8, "the compulsory defense rolls its configured die");
+                used++;
+                return roll;
+            });
+            compulsory.AcceptTurn();
+            compulsory.PlayHandCard(0);
+            compulsory.ChooseOption(compulsory.Decision!.Options.Single(option => option.Target?.Player == 4).Id);
+            for (var index = 1; index < 4; index++)
+            {
+                compulsory.AcceptSpellReaction();
+                compulsory.ResolveSpellReaction(counter: false);
+            }
+            Check(used == 0, "only the target attempts a defense");
+            compulsory.AcceptSpellReaction();
+            Check(used == 1 && !compulsory.MayResistSpell && compulsory.SpellDefenseRoll == roll &&
+                    compulsory.Phase == (roll == 3 ? TurnPhase.Roll : TurnPhase.SpellReaction),
+                "mandatory success cancels the spell and a failed mandatory roll leaves the normal response available");
+        }
     }
 
     private static void CheckEncounterAbilities()
@@ -201,14 +227,14 @@ internal static class RosterChecks
         Arrive(success);
         success.ResolveSpace();
         success.ResolveEncounter();
-        Pick(success, "Spróbuj pokonać rzutem");
+        success.ChooseOption(success.Decision!.Options.Single(option => option.Encounter == EncounterResponse.RollForVictory).Id);
         Check(success.Phase == TurnPhase.End && success.ActivePlayer.Stats["health"] == 4 &&
             success.Decks.Single().Discarded == 1, "successful trial defeats the card");
         var failure = Match(setup, 1, 1, 1, 6);
         Arrive(failure);
         failure.ResolveSpace();
         failure.ResolveEncounter();
-        Pick(failure, "Spróbuj pokonać rzutem");
+        failure.ChooseOption(failure.Decision!.Options.Single(option => option.Encounter == EncounterResponse.RollForVictory).Id);
         Check(failure.ActivePlayer.Stats["health"] == 3 && failure.Decks.Single().Discarded == 0,
             "failed trial continues to ordinary combat");
         players[0] = players[0] with { EncounterAbilities = new[] { new EncounterAbility("ghost") } };
@@ -246,7 +272,7 @@ internal static class RosterChecks
         match.ResolveSpace();
         Check(match.NextEncounter?.Id == eventCard.Id, "a subsequent player reveals the existing card");
         match.ResolveEncounter();
-        Check(match.ChoicePrompt is null && match.ActivePlayer.Stats["health"] == 3,
+        Check(match.Decision is null && match.ActivePlayer.Stats["health"] == 3,
             "a rule limited to newly drawn cards does not ignore an older one");
     }
 
@@ -264,9 +290,9 @@ internal static class RosterChecks
         var retry = Match(setup, 1, 1, 5);
         Arrive(retry);
         retry.ResolveSpace();
-        Pick(retry, "Powtórz rzut");
+        retry.ChooseOption("retry");
         Check(retry.ActivePlayer.Stats["health"] == 4 && retry.ActivePlayer.Stats["gold"] == 2 &&
-            retry.LastTableRoll == 5 && retry.ChoicePrompt is null, "the retry replaces the original result just once");
+            retry.LastTableRoll == 5 && retry.Decision is null, "the retry replaces the original result just once");
 
         var companion = new CardSetup("ally", "Ally", Collect: true, IsCompanion: true);
         players[0] = players[0] with { DisplaceDefeated = new DiceTrial(1, 6), CombatLifeReward = new LifeReward("power", 2),
@@ -285,10 +311,10 @@ internal static class RosterChecks
         spoils.RollForMovement();
         spoils.MoveTo("hall");
         spoils.MeetOtherPlayer(1);
-        Pick(spoils, "Odbierz 2 Życia");
+        spoils.ChooseOption("health/ability");
         Check(spoils.Players[1].Stats["health"] == 2, "the configured spoils remove two life");
-        Pick(spoils, "Przepędź");
-        Pick(spoils, "Exit");
+        spoils.ChooseOption("displace");
+        spoils.ChooseOption("exit");
         Check(spoils.Players[1].SpaceId == "exit" && spoils.ActivePlayer.SpaceId == "hall", "push moves the defeated player only");
 
         players[0] = players[0] with { CombatLifeReward = new LifeReward("magic", 1, Transfer: true), DisplaceDefeated = null };
@@ -297,7 +323,7 @@ internal static class RosterChecks
         transfer.RollForMovement();
         transfer.MoveTo("hall");
         transfer.MeetOtherPlayer(1);
-        Pick(transfer, "Odbierz i przejmij Życie");
+        transfer.ChooseOption("health/ability");
         Check(transfer.Players[1].Stats["health"] == 3 && transfer.Players[0].Stats["health"] == 5, "magical spoils transfer actual life");
     }
 
@@ -339,9 +365,6 @@ internal static class RosterChecks
         match.RollForMovement();
         match.MoveTo(match.Destinations.First().Id);
     }
-
-    private static void Pick(LocalMatch match, string label) =>
-        match.ChooseOption(match.ChoiceOptions.Single(choice => choice.Label == label).Index);
 
     private static void Check(bool condition, string message)
     {

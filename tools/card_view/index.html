@@ -18,6 +18,7 @@
       <button type="button" id="show-cards" data-symbol="cards" aria-controls="cards-view" aria-pressed="true">Karty</button>
       <button type="button" id="show-boards" data-symbol="boards" aria-controls="boards-view" aria-pressed="false">Plansze</button>
       <a id="show-backs" data-symbol="backs" href="/?view=rewersy" aria-controls="backs-view">Rewersy</a>
+      <a id="show-groups" data-symbol="groups" href="/?view=grupy" aria-controls="groups-view">Grupy przeciwników</a>
     </nav>
     <section class="catalog-versions" aria-label="Wersje katalogu">
       <div class="version-picker">
@@ -31,32 +32,17 @@
           <span data-symbol="star" aria-hidden="true"></span>
           <span class="visually-hidden">Wersja główna</span>
         </label>
+        <button type="button" id="catalog-copy" data-icon="copy" aria-label="Skopiuj wersję" disabled>Skopiuj</button>
         <button type="button" id="catalog-delete" data-icon="trash" aria-label="Usuń wersję" disabled>Usuń</button>
       </div>
-      <button type="button" id="catalog-groups" data-symbol="groups" aria-label="Grupy przeciwników"
-              data-tooltip="Grupy przeciwników" disabled><span>Grupy przeciwników</span></button>
       <button type="button" id="catalog-export" data-symbol="export" title="Eksportuj gotowe karty, postacie i pola wybranej wersji" disabled>Eksportuj do Godota</button>
       <span id="catalog-message" role="status"></span>
       <details id="catalog-diagnostics" hidden>
-        <summary>Diagnostyka partii</summary>
+        <summary data-symbol="warning" title="Diagnostyka partii"><span>Diagnostyka partii</span></summary>
         <ul></ul>
       </details>
     </section>
   </header>
-  <dialog id="opponent-groups" aria-labelledby="opponent-groups-title">
-    <form>
-      <h2 id="opponent-groups-title">Grupy przeciwników</h2>
-      <label>Grupa <select name="group"></select></label>
-      <label>Nazwa <input name="name" maxlength="120" required></label>
-      <label>Karty w grupie <select name="cards" multiple size="10"></select></label>
-      <p role="status"></p>
-      <div class="opponent-group-actions">
-        <button type="submit">Zapisz grupę</button>
-        <button type="button" data-remove>Usuń grupę</button>
-        <button type="button" data-close>Zamknij</button>
-      </div>
-    </form>
-  </dialog>
   <main>
   <section id="cards-view" class="layout" aria-label="Karty">
     <aside class="sidebar" aria-label="Przeglądaj karty">
@@ -128,8 +114,8 @@
               <fieldset id="character-fields" class="card-edit-group" hidden>
                 <legend>Postać</legend>
                 <div class="card-edit-grid">
-                  <label>Miecz <input id="edit-miecz" type="number" min="0" step="1"></label>
-                  <label>Magia <input id="edit-magia" type="number" min="0" step="1"></label>
+                  <label>Miecz <input id="edit-miecz" type="number" min="0" max="2147483647" step="1"></label>
+                  <label>Magia <input id="edit-magia" type="number" min="0" max="2147483647" step="1"></label>
                   <label>Natura <select id="edit-natura"></select></label>
                   <label>MGR · miejsce rozpoczęcia gry <select id="edit-mgr_field_id"></select></label>
                 </div>
@@ -141,8 +127,8 @@
                 <label>Kolejność <select id="edit-resolution_order"></select></label>
                 <small id="order-note" hidden>Numer uzupełniony według podtypu karty.</small>
                 <div id="enemy-fields" class="card-edit-grid" hidden>
-                  <label>Walka na <select id="edit-combat_stat"></select></label>
-                  <label>Siła wroga <input id="edit-combat_strength" type="number" min="0" step="1"></label>
+                  <label>Parametr walki z nadruku <select id="edit-combat_stat"></select></label>
+                  <label>Siła wroga z nadruku <input id="edit-combat_strength" type="number" min="0" max="2147483647" step="1"></label>
                 </div>
               </fieldset>
               <label id="description-row">Opis <textarea id="text" rows="9" spellcheck="false"></textarea></label>
@@ -346,23 +332,9 @@
               <button type="button" id="bulk-clear-selection" data-icon="clearSelection" disabled>Odznacz wszystkie</button>
             </div>
           </header>
-  <dialog id="opponent-groups" aria-labelledby="opponent-groups-title">
-    <form>
-      <h2 id="opponent-groups-title">Grupy przeciwników</h2>
-      <label>Grupa <select name="group"></select></label>
-      <label>Nazwa <input name="name" maxlength="120" required></label>
-      <label>Karty w grupie <select name="cards" multiple size="10"></select></label>
-      <p role="status"></p>
-      <div class="opponent-group-actions">
-        <button type="submit">Zapisz grupę</button>
-        <button type="button" data-remove>Usuń grupę</button>
-        <button type="button" data-close>Zamknij</button>
-      </div>
-    </form>
-  </dialog>
           <div class="bulk-gallery">
             <p id="bulk-empty" hidden>Brak kart pasujących do filtrów.</p>
-            <ul id="bulk-cards" aria-label="Wyniki filtrowania kart"></ul>
+            <ul id="bulk-cards" class="card-tile-grid" aria-label="Wyniki filtrowania kart"></ul>
           </div>
         </section>
         <section class="bulk-upload bulk-panel" aria-labelledby="bulk-upload-title">
@@ -370,20 +342,6 @@
             <h3 id="bulk-upload-title">Grafika rewersu</h3>
             <output id="bulk-count" aria-live="polite">Wybrano 0</output>
           </header>
-  <dialog id="opponent-groups" aria-labelledby="opponent-groups-title">
-    <form>
-      <h2 id="opponent-groups-title">Grupy przeciwników</h2>
-      <label>Grupa <select name="group"></select></label>
-      <label>Nazwa <input name="name" maxlength="120" required></label>
-      <label>Karty w grupie <select name="cards" multiple size="10"></select></label>
-      <p role="status"></p>
-      <div class="opponent-group-actions">
-        <button type="submit">Zapisz grupę</button>
-        <button type="button" data-remove>Usuń grupę</button>
-        <button type="button" data-close>Zamknij</button>
-      </div>
-    </form>
-  </dialog>
           <div class="bulk-upload-body">
             <div class="bulk-previews">
               <figure id="bulk-current">
@@ -417,6 +375,70 @@
         </section>
       </div>
     </form>
+  </section>
+  <section id="groups-view" class="layout" aria-label="Grupy przeciwników" hidden>
+    <aside class="sidebar" aria-label="Lista grup przeciwników">
+      <div class="filters group-list-filters">
+        <div class="group-list-actions">
+          <button type="button" id="group-new" data-symbol="add" disabled>Nowa grupa</button>
+          <button type="button" id="group-reload" data-icon="refresh" aria-label="Odśwież grupy" disabled>Odśwież grupy</button>
+        </div>
+        <label for="group-query">Szukaj grupy</label>
+        <input id="group-query" type="search" placeholder="Nazwa grupy">
+        <output id="group-list-count" class="filter-footer" aria-live="polite"></output>
+      </div>
+      <p id="group-list-message" class="group-empty" role="status"></p>
+      <ul id="group-list" aria-label="Grupy"></ul>
+    </aside>
+    <div class="groups-workspace">
+      <header class="record-heading">
+        <h2>Grupy przeciwników</h2>
+      </header>
+      <p id="group-start" class="group-empty" role="status">Wczytywanie grup…</p>
+      <div class="groups-grid" id="group-content" hidden>
+        <section class="bulk-panel group-gallery-panel" aria-labelledby="group-gallery-title">
+          <header class="bulk-panel-header">
+            <div>
+              <h3 id="group-gallery-title">Karty przeciwników</h3>
+              <output id="group-card-results" class="filter-footer" aria-live="polite"></output>
+            </div>
+            <label class="group-members-toggle"><input type="checkbox" id="group-members-only"> Tylko w grupie</label>
+          </header>
+          <fieldset class="bulk-filters group-card-filters" aria-label="Filtry przeciwników">
+            <label>Szukaj przeciwnika <input id="group-card-query" type="search" placeholder="Nazwa lub ID karty"></label>
+            <label>Zestaw <select id="group-card-set"><option value="">Wszystkie zestawy</option></select></label>
+            <label>Podtyp <select id="group-card-subtype"><option value="">Wszystkie podtypy</option></select></label>
+          </fieldset>
+          <div class="bulk-gallery" id="group-gallery">
+            <p id="group-card-empty" class="group-empty" hidden>Brak kart pasujących do filtrów.</p>
+            <ul id="group-cards" class="card-tile-grid" aria-label="Karty przeciwników"></ul>
+          </div>
+        </section>
+        <form id="group-form" class="bulk-panel group-details" aria-labelledby="group-details-title">
+          <header class="bulk-panel-header">
+            <h3 id="group-details-title">Nowa grupa</h3>
+            <output id="group-member-count" class="filter-footer" aria-live="polite"></output>
+          </header>
+          <div class="group-details-body">
+            <label for="group-name">Nazwa grupy</label>
+            <input id="group-name" maxlength="120" required>
+            <section class="group-usage" aria-labelledby="group-usage-title">
+              <h3 id="group-usage-title">Wykorzystanie grupy</h3>
+              <p id="group-unused"></p>
+              <ul id="group-usage-list"></ul>
+            </section>
+          </div>
+          <footer class="bulk-footer group-footer">
+            <p id="group-status" role="status"></p>
+            <button type="submit" id="group-save" class="group-save" disabled>Zapisz grupę</button>
+            <div class="group-secondary-actions">
+              <button type="button" id="group-discard" data-symbol="undo" disabled>Odrzuć zmiany</button>
+              <button type="button" id="group-delete" data-symbol="trash" disabled>Usuń grupę</button>
+            </div>
+          </footer>
+        </form>
+      </div>
+    </div>
   </section>
   </main>
   <template id="side-template">

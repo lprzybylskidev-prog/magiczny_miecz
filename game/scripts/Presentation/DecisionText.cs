@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json;
 using MagicznyMiecz.Gameplay;
 
 namespace MagicznyMiecz.Presentation;
@@ -11,16 +12,29 @@ internal sealed class DecisionText(
     IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>>? captions,
     Func<string, string> recordName, Func<string, string> statName, Func<int, string> playerName)
 {
-    public string Prompt(ChooseEffect choice, int player, string? targetCard) => choice.Kind switch
+    public static IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>>? ReadCaptions(string json)
+    {
+        using var document = JsonDocument.Parse(json, new JsonDocumentOptions { MaxDepth = MatchSetupJson.MaxCatalogDepth });
+        if (!document.RootElement.TryGetProperty("choiceCaptions", out var captions))
+            return null;
+        var items = captions.Deserialize<Dictionary<string, IReadOnlyDictionary<string, string>>>();
+        if (items is null || items.Values.Any(options => options is null ||
+                options.Values.Any(string.IsNullOrWhiteSpace)))
+            throw new JsonException("Nieprawidłowe podpisy wariantów.");
+        return items;
+    }
+
+    public string Prompt(MatchDecision choice) => choice.Kind switch
     {
         DecisionKind.OptionalAction => $"{recordName(choice.Source!)} · użyć efektu?",
         DecisionKind.Action => recordName(choice.Source!),
-        DecisionKind.CombatMode => $"{playerName(player)} · wybierz sposób walki",
-        DecisionKind.CombatReaction => $"{playerName(player)} · zastosować reakcję?",
-        DecisionKind.CombatSpoils => $"{playerName(player)} · wybierz skutek walki",
-        DecisionKind.CombatDisplace => $"{playerName(player)} · przepędzić pokonaną postać?",
+        DecisionKind.CombatMode => $"{playerName(choice.Player)} · wybierz sposób walki",
+        DecisionKind.CombatBonus => $"{recordName(choice.Source!)} · zastosować premię w walce?",
+        DecisionKind.CombatReaction => $"{playerName(choice.Player)} · zastosować reakcję?",
+        DecisionKind.CombatSpoils => $"{playerName(choice.Player)} · wybierz skutek walki",
+        DecisionKind.CombatDisplace => $"{playerName(choice.Player)} · przepędzić pokonaną postać?",
         DecisionKind.CombatRepeat => "Zaatakować drugi raz?",
-        DecisionKind.CombatRoll => $"{playerName(player)} · wybierz wynik rzutu",
+        DecisionKind.CombatRoll => $"{playerName(choice.Player)} · wybierz wynik rzutu",
         DecisionKind.StatBonus => "Premia do próby",
         DecisionKind.RollBonus => $"Premia do rzutu · wypadło {choice.Value}",
         DecisionKind.RollRetry => $"Rzut {choice.Value} · powtórzyć?",
@@ -33,19 +47,21 @@ internal sealed class DecisionText(
         DecisionKind.SpellKeep => "Wybierz jedno zaklęcie",
         DecisionKind.SpellEvent => "Wybierz odkrytą kartę Zdarzeń",
         DecisionKind.SpellEventDestination => "Na które pole przenieść kartę?",
-        DecisionKind.EncounterAbility => $"Zdolność postaci · {recordName(targetCard!)}",
+        DecisionKind.EncounterAbility => choice.TargetCard is { } target ? $"Zdolność postaci · {recordName(target)}" : "Zdolność postaci",
+        DecisionKind.AutomaticVictory => "Rozstrzygnąć starcie bez rzutu?",
+        DecisionKind.SkipTurnsTarget => "Wybierz postać, która utraci tury",
+        DecisionKind.EffectPlayerTarget => "Wybierz postać, którą obejmie skutek",
         DecisionKind.Displacement => $"Wybierz, dokąd przepędzić postać · rzut {choice.Value}",
         DecisionKind.Relocation => "Wybierz pole przeniesienia",
-        DecisionKind.Legacy => choice.Prompt!,
         _ => throw new ArgumentOutOfRangeException(nameof(choice))
     };
 
-    public string Label(ChooseEffect choice, MatchDecisionOption option, string? legacyLabel)
+    public string Label(MatchDecision choice, MatchDecisionOption option)
     {
         if (option.CombatMode is { } mode)
         {
             var name = mode.Card is { } card
-                ? Caption(card, mode.Mode) ?? legacyLabel ?? recordName(card) : "Bez broni";
+                ? Caption(card, mode.Mode) ?? recordName(card) : "Bez broni";
             if (!mode.UseRollAbility)
                 return $"{name} · Rzuć raz";
             var keep = mode.Keep switch { "lowest" => "najniższy", "chosen" => "wybrany", _ => "najwyższy" };
@@ -55,7 +71,8 @@ internal sealed class DecisionText(
         {
             DecisionKind.Action => Caption(choice.Source!, option.Id) ?? Summary(option.Effects, option.Index),
             DecisionKind.OptionalAction => "Użyj",
-            DecisionKind.CombatReaction => option.Id == "apply" ? "Zastosuj" : "Pomiń",
+            DecisionKind.CombatBonus => $"Zastosuj {option.Value:+0;-0;0}",
+            DecisionKind.CombatReaction => "Zastosuj",
             DecisionKind.CombatSpoils => SpoilsLabel(option.Spoils!, option),
             DecisionKind.CombatDisplace => "Przepędź",
             DecisionKind.CombatRepeat => "Zaatakuj ponownie",
@@ -66,18 +83,20 @@ internal sealed class DecisionText(
             DecisionKind.StatExchange => ExchangeLabel((TradeEffect)option.Effects[0]),
             DecisionKind.InventoryExchange => ExchangeLabel((InventoryTradeEffect)option.Effects[0], option.Target!.Card!),
             DecisionKind.InventoryLoss or DecisionKind.SpellKeep => recordName(option.Target!.Card!),
-            DecisionKind.SpellPlayer => playerName(option.Target!.Player!.Value),
+            DecisionKind.SpellPlayer or DecisionKind.SkipTurnsTarget or DecisionKind.EffectPlayerTarget =>
+                playerName(option.Target!.Player!.Value),
             DecisionKind.SpellDraw => option.Id == "draw" ? "Dobierz jedno zaklęcie" : "Wybierz spośród dobranych zaklęć",
             DecisionKind.SpellEvent => $"{recordName(option.Target!.Field!)} · {recordName(option.Target.Card!)}",
             DecisionKind.Relocation or DecisionKind.Displacement or DecisionKind.SpellRelocation or DecisionKind.SpellEventDestination
                 => recordName(option.Target!.Field!),
             DecisionKind.EncounterAbility => option.Encounter switch
             {
-                EncounterResponse.Continue => "Rozpatrz normalnie",
                 EncounterResponse.Ignore => "Pomiń kartę",
                 _ => "Spróbuj pokonać rzutem"
             },
-            DecisionKind.Legacy => legacyLabel!,
+            DecisionKind.AutomaticVictory => option.Source is { } equipment
+                ? $"{recordName(equipment)} · {recordName(option.Target!.Card!)}"
+                : $"Użyj {recordName(choice.Source!)}",
             _ => throw new ArgumentOutOfRangeException(nameof(choice))
         };
     }
@@ -104,16 +123,27 @@ internal sealed class DecisionText(
 
     private string Summary(IReadOnlyList<MatchEffect> effects, int index)
     {
-        var descriptions = effects.Select(effect => effect switch
-        {
-            ChangeStatEffect change => $"{statName(change.Stat)} {change.Amount:+0;-0;0}",
-            TradeEffect trade => $"{trade.GiveAmount} × {statName(trade.Give)} → {trade.ReceiveAmount} × {statName(trade.Receive)}",
-            RelocateEffect { Destination: "same_ring" } => "Przenieś się w obrębie kręgu",
-            RelocateEffect relocation => recordName(relocation.Destination),
-            ShopEffect shop => $"{recordName(shop.Card)} · {shop.Price} złota",
-            _ => null
-        }).OfType<string>().ToArray();
+        var descriptions = effects.Select(Describe).OfType<string>().ToArray();
         return descriptions.Length == effects.Count && descriptions.Length > 0
             ? string.Join(", ", descriptions) : $"Wariant {index + 1}";
     }
+
+    private string? Describe(MatchEffect effect) => effect switch
+    {
+        ChangeStatEffect change => $"{statName(change.Stat)} {change.Amount:+0;-0;0}",
+        TradeEffect trade => $"{trade.GiveAmount} × {statName(trade.Give)} → {trade.ReceiveAmount} × {statName(trade.Receive)}",
+        RelocateEffect { Destination: "same_ring" } => "Przenieś się w obrębie kręgu",
+        RelocateEffect relocation => recordName(relocation.Destination),
+        ShopEffect shop => $"{recordName(shop.Card)} · {shop.Price} złota",
+        HealEffect { Amount: int.MaxValue } => "Przywróć początkowe Życie",
+        HealEffect heal => $"Odnów do {heal.Amount} Życia",
+        OfferSpellEffect spell => $"Zaklęcia do dobrania · {spell.Count}",
+        PlayerTargetsEffect targeted when Describe(targeted.Effect) is { } action => targeted.Target switch
+        {
+            "area" => $"Postacie w obszarze · {action}",
+            "all" => $"Wszystkie postacie · {action}",
+            _ => $"Wybrana postać · {action}"
+        },
+        _ => null
+    };
 }

@@ -61,13 +61,13 @@ internal sealed class MatchRules
     }
 
     public IReadOnlyDictionary<string, int> ChangeStat(
-        IReadOnlyDictionary<string, int> current, IReadOnlyDictionary<string, int> initial, ChangeStatEffect effect)
+        IReadOnlyDictionary<string, int> current, IReadOnlyDictionary<string, int> initial, string id, long amount)
     {
-        var stat = _stats[effect.Stat];
-        var minimum = stat.UseInitialAsMinimum ? initial[effect.Stat] : stat.Minimum;
+        var stat = _stats[id];
+        var minimum = stat.UseInitialAsMinimum ? initial[id] : stat.Minimum;
         var next = new Dictionary<string, int>(current, StringComparer.Ordinal)
         {
-            [effect.Stat] = (int)Math.Clamp((long)current[effect.Stat] + effect.Amount, minimum, stat.Maximum)
+            [id] = (int)Math.Clamp(current[id] + amount, minimum, stat.Maximum)
         };
         return new ReadOnlyDictionary<string, int>(next);
     }

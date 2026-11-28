@@ -1,4 +1,5 @@
 from .assignment_tree import action_lists, walk_actions
+from .opponent_groups import runtime_selector
 from .roll_tables import roll_table_errors, roll_table_gaps
 
 
@@ -27,7 +28,7 @@ def inventory_trade(params):
 
 
 def combat(stat: str, strength: int, opponent: str, groups=()) -> dict:
-    effect = dict(type="challenge", stat=stat, target=strength, isCombat=True, opponent=opponent,
+    effect = dict(type="challenge", stat=stat, target=strength, isCombat=True, opponent=runtime_selector(opponent),
                   rollAgainst=True, onFailure=[change_stat("health", -1)])
     if groups:
         effect["opponentGroups"] = groups
@@ -69,13 +70,13 @@ class EffectCompiler:
         self.board_ids = board_ids
         self._compiling_status = {}
 
-    def compile_actions(self, card: dict, actions: list[dict], trigger="on_encounter") -> list[dict]:
+    def compile_actions(self, card: dict, actions: list[dict], trigger="on_encounter", *, combat_context=False) -> list[dict]:
         effects = []
         for index, action in enumerate(actions, 1):
             try:
-                if action["trigger"] != trigger or "opponent" in action:
+                if action["trigger"] != trigger:
                     raise ValueError(f"Nieobsługiwany moment {action['trigger']} lub dodatkowy kontekst.")
-                effect = self.compile_action(card, action)
+                effect = self.compile_action(card, action, combat_context=combat_context)
                 if trigger in {"on_enter", "on_use", "on_encounter"}:
                     for child in walk_actions([action]):
                         if child["mechanic_id"] == "prevent_effect" and child["parameters"]["effect"] == "combat_health_loss":
@@ -88,10 +89,14 @@ class EffectCompiler:
                 effects.append(effect)
         return effects
 
-    def compile_action(self, card: dict, action: dict) -> dict:
+    def compile_action(self, card: dict, action: dict, *, combat_context=False) -> dict:
+        if "opponent" in action and not combat_context:
+            raise ValueError("Filtr przeciwnika wymaga aktywnego kontekstu walki.")
         mechanic = action["mechanic_id"]
         p = action["parameters"]
-        if p.get("target", "self") != "self" and mechanic != "skip_turns":
+        target = p.get("target", "self")
+        targeted = mechanic in {"gain_stat", "lose_stat", "grant_resource", "heal", "restore_initial_health", "set_status"}
+        if target != "self" and mechanic != "skip_turns" and not targeted:
             raise ValueError("Ta operacja wymaga celu „Rozpatrujący”.")
         if mechanic == "discard_source":
             if not matches(action, "discard_source", "on_encounter"):
@@ -100,13 +105,17 @@ class EffectCompiler:
         if mechanic == "no_effect":
             return {}
         if mechanic == "run_actions":
-            effect = self.group(action, lambda children: self.compile_actions(card, children, "in_branch"))
+            effect = self.group(action, lambda children: self.compile_actions(card, children, "in_branch", combat_context=combat_context))
         elif mechanic == "extra_move":
             effect = dict(type="extraMove", count=p["amount"])
-        elif mechanic == "restore_initial_health" and not p:
+        elif mechanic == "restore_initial_health":
             effect = dict(type="heal", amount=2**31 - 1)
         elif mechanic == "trade":
             effect = self.trade(p, ValueError("Nieobsługiwana wymiana."))
+            if effect["type"] == "inventoryTrade":
+                effect["optional"] = action.get("optional", False)
+            elif effect["repeat"] and not action.get("optional"):
+                effect["requireFirstExchange"] = True
         elif mechanic == "shop":
             stock = self.cards.get(p["item"])
             if not stock or stock["type"] != "wyposazenie":
@@ -115,9 +124,9 @@ class EffectCompiler:
         elif mechanic == "relocate" and p["target"] == "self" and p["arrival"] in {"encounter", "end_turn"}:
             effect = dict(self.relocation(card, p), optional=action.get("optional", False))
             if "actions" in action:
-                effect["onArrival"] = self.compile_actions(card, action["actions"], "in_branch")
+                effect["onArrival"] = self.compile_actions(card, action["actions"], "in_branch", combat_context=combat_context)
         elif mechanic == "roll_dice":
-            effect = compile_roll_table(action, lambda children: self.compile_actions(card, children, "in_branch"))
+            effect = compile_roll_table(action, lambda children: self.compile_actions(card, children, "in_branch", combat_context=combat_context))
         elif mechanic == "combat" and p["strength"] > 0 and p["opponent"] != "unresolved":
             opponent = p["opponent"]
             if opponent == "source_card":
@@ -150,7 +159,7 @@ class EffectCompiler:
         elif mechanic == "choose_action" and action.get("branches"):
             if p.get("repeat") and not action.get("optional"):
                 raise ValueError("Powtarzany wybór musi pozwalać na zakończenie.")
-            options = [dict(id=row["id"], effects=self.compile_actions(card, row["actions"], "in_branch"))
+            options = [dict(id=row["id"], effects=self.compile_actions(card, row["actions"], "in_branch", combat_context=combat_context))
                        for row in action["branches"] if self.branch_is_available(card, row["actions"])]
             if not options:
                 if action.get("optional"):
@@ -159,7 +168,7 @@ class EffectCompiler:
             effect = dict(type="choose", kind="action", source=card["id"], optional=action.get("optional", False),
                           repeat=p.get("repeat", False), options=options)
         elif mechanic == "set_status" and card["id"] in self._compiling_status and p["duration"] == "turns":
-            effect = dict(type="timedStatus", marker=card["id"], turns=p["turns"],
+            effect = dict(type="timedStatus", marker=card["id"], status=p["status"], turns=p["turns"],
                           restrictions=self._compiling_status[card["id"]])
         elif mechanic in {"drop_cards", "discard_cards"} and p["all_cards"] and p["resource"] in {"companion", "item"}:
             effect = dict(type="moveInventory", resource=p["resource"], drop=mechanic == "drop_cards")
@@ -171,20 +180,36 @@ class EffectCompiler:
             effect = dict(type="cancelCombatLoss")
         elif mechanic == "cancel_card_loss":
             effect = dict(type="cancelInventoryLoss")
-        elif mechanic == "ignore_encounter" and p["subject"] == "field_rule":
+        elif mechanic == "ignore_encounter" and p["subject"] == "field_rule" and not p.get("newly_drawn"):
             effect = dict(type="ignoreField")
         elif mechanic == "apply_status_card":
             marker = p["card"]
             effect = self.status_effect(marker)
         else:
             raise ValueError(f"Nieobsługiwana akcja rekordu {card['name']}: {mechanic}.")
-        if action.get("optional") and mechanic not in {"choose_action", "relocate"}:
+        if targeted and target != "self":
+            effect = dict(type="playerTargets", target=target, effect=effect)
+        if (action.get("optional") and mechanic not in {"choose_action", "relocate"}
+                and effect["type"] != "inventoryTrade"
+                and not (effect["type"] == "trade" and effect["repeat"])):
             effect = dict(type="choose", kind="optionalAction", source=card["id"], optional=True,
                           options=[dict(id="apply", effects=[effect])])
-        def report_missing_board(board):
-            self.report(card["id"], mechanic, f"Niedostępna plansza {board}. Warunek nie zostanie spełniony.")
+        condition = self.compile_conditions(card, mechanic, action.get("condition"), combat_context=combat_context)
+        if condition is not None:
+            effect = dict(type="conditionSet", **condition, effects=[effect])
+        if "opponent" in action:
+            return dict(type="conditional", opponent=runtime_selector(action["opponent"]), requirements=[], onMatch=[effect])
+        return effect
 
-        return condition_effect(action.get("condition"), effect, self.board_ids, report_missing_board)
+    def compile_conditions(self, record, mechanic, condition, *, combat_context=False):
+        def report_missing_board(board):
+            self.report(record["id"], mechanic, f"Niedostępna plansza {board}. Warunek nie zostanie spełniony.")
+
+        def report_missing_field(field):
+            self.report(record["id"], mechanic, f"Niedostępne pole {field}. Warunek nie zostanie spełniony.")
+
+        return compile_conditions(condition, self.board_ids, report_missing_board, self.fields, report_missing_field,
+                                  combat_context=combat_context)
 
     def status_effect(self, marker: str) -> dict:
         if marker in self._compiling_status:
@@ -197,7 +222,7 @@ class EffectCompiler:
 
     def compile_status(self, marker: str) -> dict:
         actions = self.card_actions.get(marker, [])
-        if marker not in self.cards or not actions:
+        if marker not in self.cards or self.cards[marker]["type"] != "kamien" or not actions:
             raise ValueError(f"Niedostępna karta stanu: {marker}.")
         restrictions = []
         for action in actions:
@@ -257,10 +282,15 @@ class EffectCompiler:
 
 def validate_player_effect(effect, *, combat_loss=False):
     kind = effect["type"]
-    if kind in {"changeStat", "setAlignment"} or kind == "cancelCombatLoss" and combat_loss:
+    if (kind in {"changeStat", "heal", "offerSpell", "setAlignment", "timedStatus", "moveInventory", "dropStat"} or kind == "cancelCombatLoss" and combat_loss
+            or kind == "skipTurns"):
         return
     if kind == "conditional":
         children = effect["onMatch"] + effect.get("otherwise", [])
+    elif kind == "conditionSet":
+        children = effect["effects"]
+    elif kind == "playerTargets":
+        children = [effect["effect"]]
     elif kind == "group" and effect["scope"] == "once":
         children = effect["effects"]
     elif kind in {"rollTable", "choose"}:
@@ -271,19 +301,34 @@ def validate_player_effect(effect, *, combat_loss=False):
         validate_player_effect(child, combat_loss=combat_loss)
 
 
-def condition_effect(condition, effect, board_ids, report_missing_board):
+def compile_conditions(condition, board_ids, report_missing_board, fields, report_missing_field, *, combat_context):
     if not condition:
-        return effect
+        return None
     predicates = next(iter(condition.values()))
-    def guarded(predicate, yes, no):
+    def compile_predicate(predicate):
         kind, params = predicate["type"], predicate["parameters"]
-        test = dict(type="conditional", requirements=[], onMatch=yes, otherwise=no)
+        test = dict(requirements=[])
         if kind == "area_changed":
             test["areaChanged"] = True
         elif kind == "alignment":
             test["alignments"] = [params["alignment"]]
         elif kind == "field_empty":
             test["fieldEmpty"] = True
+        elif kind == "inventory_min":
+            test["minimumInventory"] = params["amount"]
+        elif kind == "at_field":
+            field = params["field"]
+            if field == "unresolved":
+                raise ValueError("Wskaż pole wymagane przez warunek.")
+            if field not in fields:
+                report_missing_field(field)
+            test["atField"] = field
+        elif kind == "in_combat" and combat_context:
+            test["inCombat"] = True
+        elif kind == "enemy_stat" and combat_context:
+            test["combatStat"] = params["stat"]
+        elif kind == "resource_min" and params["resource"] in {"item", "companion", "spell"}:
+            test["cardResource"] = dict(resource=params["resource"], minimum=params["amount"])
         elif kind == "board_available":
             board = params["board"]
             if board == "unresolved":
@@ -295,14 +340,11 @@ def condition_effect(condition, effect, board_ids, report_missing_board):
                 "health", "power", "gold", "magic"}:
             test["requirements"] = [dict(stat=params.get("stat", params.get("resource")), minimum=params["amount"])]
             if kind == "stat_below":
-                test.update(onMatch=no, otherwise=yes)
+                test["negated"] = True
         else:
             raise ValueError(f"Nieobsługiwany warunek w tym momencie: {kind}.")
         return test
 
     if not predicates:
         raise ValueError("Pusty warunek.")
-    result = [effect] if "all" in condition else []
-    for predicate in reversed(predicates):
-        result = [guarded(predicate, result, []) if "all" in condition else guarded(predicate, [effect], result)]
-    return result[0]
+    return dict(tests=[compile_predicate(predicate) for predicate in predicates], any="any" in condition)

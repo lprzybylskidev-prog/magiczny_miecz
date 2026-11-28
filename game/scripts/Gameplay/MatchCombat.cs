@@ -6,6 +6,9 @@ using System.Linq;
 
 namespace MagicznyMiecz.Gameplay;
 
+internal sealed record ApplyCombatBonusesEffect(ChallengeEffect Challenge, IReadOnlyList<WeaponBonus> Bonuses,
+    string Card, int Player, bool ForOpponent, int Index = 0, long Total = 0) : MatchEffect;
+
 internal sealed class MatchCombat(MatchPlayers _participants, IReadOnlyDictionary<string, CardSetup> _cards,
     IReadOnlyList<LocalPlayer> _playerDefinitions, MatchDice _dice, PlayerContestSetup? _playerContest,
     OpponentGroups _opponents)
@@ -14,42 +17,67 @@ internal sealed class MatchCombat(MatchPlayers _participants, IReadOnlyDictionar
     private bool? _combatLossCancelled;
     public ChallengeResult? LastResult { get; set; }
 
-    public EffectStep Execute(EffectFrame frame, EffectSequence effects, int active, int other, string space, bool canDisplace)
+    public EffectStep Execute(EffectFrame frame, EffectSequence effects, int active, int other, string space, bool canDisplace,
+        Func<EffectPredicate, EffectTarget, IReadOnlyDictionary<string, int>, bool> matches)
     {
         var target = frame.Target;
         switch (frame.Effect)
         {
             case ChallengeEffect challenge:
-                if (challenge.OpponentGroups is { Count: > 0 } && _players[active].Inventory.Any(item =>
-                    _cards[item.Id].AutomaticVictories?.Any(selector => _opponents.MatchesGeneratedOpponent(selector, challenge)) == true))
+                if (challenge.IsCombat && !challenge.PlayerOpponent && !challenge.VictoryChoiceResolved)
                 {
-                    LastResult = new ChallengeResult(challenge.Stat, 0, _players[active].Stats[challenge.Stat],
-                        null, challenge.Target, ChallengeOutcome.Success) { Automatic = true };
-                    effects.Push(challenge.OnSuccess!, target);
-                    break;
+                    var equipment = _players[active].Inventory.Select(item => _cards[item.Id]).ToArray();
+                    if (equipment.Any(item => item.AutomaticVictories?.Any(selector => _opponents.MatchesChallenge(selector, challenge)) == true))
+                    {
+                        AwardVictory(effects, target, active, challenge);
+                        break;
+                    }
+                    var optional = challenge.EquipmentVictoryDeclined ? null : equipment.FirstOrDefault(item =>
+                        item.OptionalVictories?.Any(selector => _opponents.MatchesChallenge(selector, challenge)) == true);
+                    if (optional is not null)
+                    {
+                        var option = EffectSequence.Option(new ResolveCombatVictoryEffect(challenge), "apply",
+                            new DecisionTarget(Card: challenge.Opponent));
+                        effects.Offer(new ChooseEffect(new[] { option }, Optional: true, Kind: DecisionKind.AutomaticVictory,
+                            Source: optional.Id, Player: active), target, challenge with { EquipmentVictoryDeclined = true });
+                        return EffectStep.Suspend;
+                    }
+                    if (StartVictoryTrial(effects, target, active, challenge))
+                        return effects.Choice is null ? EffectStep.Continue : EffectStep.Suspend;
                 }
-                if (OfferCombatChoices(effects, target, active, other, challenge))
+                if (OfferCombatChoices(effects, target, active, other, challenge, matches))
                     return EffectStep.Suspend;
-                if (challenge.PlayerOpponent && OfferCombatChoices(effects, target, active, other, challenge, forOpponent: true))
+                if (challenge.PlayerOpponent && OfferCombatChoices(effects, target, active, other, challenge, matches, forOpponent: true))
                     return EffectStep.Suspend;
                 ResolveChallenge(effects, target, active, other, space, challenge);
                 if (effects.Choice is not null)
                     return EffectStep.Suspend;
                 break;
+            case ResolveCombatVictoryEffect victory:
+                AwardVictory(effects, target, active, victory.Challenge);
+                break;
+            case TryCombatVictoryEffect attempt:
+                if (_dice.Succeeds(attempt.Trial, range => _opponents.MatchesChallenge(range.Opponent, attempt.Challenge)))
+                    AwardVictory(effects, target, active, attempt.Challenge);
+                else
+                    effects.Push(attempt.Challenge with { VictoryChoiceResolved = true }, target);
+                break;
+            case ApplyCombatBonusesEffect bonuses:
+                return ApplyCombatBonuses(effects, target, bonuses);
             case CombatLossReactionEffect reaction:
                 _combatLossCancelled = false;
                 effects.Push(new FinishCombatLossEffect(reaction.Loss), target);
+                var subject = target with { Card = null, Player = reaction.Player, CombatLossHandled = true };
                 foreach (var rule in reaction.Rules.Reverse())
                 {
                     if (rule.Optional)
-                        effects.Push(new ChooseEffect(null, new[]
+                        effects.Push(new ChooseEffect(new[]
                         {
-                            new EffectOption(null, rule.Effects, Id: "apply"),
-                            new EffectOption(null, Array.Empty<MatchEffect>(), Id: "pass")
-                        }, Kind: DecisionKind.CombatReaction), new EffectTarget(null, reaction.Player));
+                            new EffectOption(rule.Effects, Id: "apply")
+                        }, Optional: true, Kind: DecisionKind.CombatReaction), subject);
                     else
                         foreach (var child in rule.Effects.Reverse())
-                            effects.Push(child, new EffectTarget(null, reaction.Player));
+                            effects.Push(child, subject);
                 }
                 break;
             case CancelCombatLossEffect:
@@ -59,7 +87,7 @@ internal sealed class MatchCombat(MatchPlayers _participants, IReadOnlyDictionar
                 break;
             case FinishCombatLossEffect finish:
                 if (_combatLossCancelled == false)
-                    effects.Push(finish.Loss, target);
+                    effects.Push(finish.Loss, target with { CombatLossHandled = true });
                 _combatLossCancelled = null;
                 break;
             case ResolveCombatRollEffect combat:
@@ -81,6 +109,35 @@ internal sealed class MatchCombat(MatchPlayers _participants, IReadOnlyDictionar
                 break;
         }
         return EffectStep.Continue;
+    }
+
+    private void AwardVictory(EffectSequence effects, EffectTarget target, int active, ChallengeEffect challenge)
+    {
+        LastResult = new ChallengeResult(challenge.Stat, 0, _players[active].Stats[challenge.Stat],
+            null, challenge.Target, ChallengeOutcome.Success) { Automatic = true };
+        effects.Push(challenge.OnSuccess!, target);
+    }
+
+    private bool StartVictoryTrial(EffectSequence effects, EffectTarget target, int player, ChallengeEffect challenge)
+    {
+        var definition = _playerDefinitions[player];
+        var ability = definition.EncounterAbilities?.Where(rule => rule.VictoryRoll is { } trial && !rule.NewlyDrawn &&
+            _opponents.MatchesChallenge(rule.Subject, challenge) && _opponents.MatchesChallenge(rule.Opponent, challenge) &&
+            trial.Success!.Any(range => _opponents.MatchesChallenge(range.Opponent, challenge)))
+            .ElementAtOrDefault(challenge.NextVictoryTrial);
+        if (ability is null)
+            return false;
+        var attempt = new TryCombatVictoryEffect(challenge, ability.VictoryRoll!);
+        if (!ability.Optional)
+        {
+            effects.Push(attempt, target);
+            return true;
+        }
+        var option = EffectSequence.Option(attempt, "apply", target: new DecisionTarget(Card: challenge.Opponent));
+        effects.Offer(new ChooseEffect(new[] { option }, Optional: true, Kind: DecisionKind.EncounterAbility,
+            Source: definition.CharacterCard, Player: player), target,
+            challenge with { EquipmentVictoryDeclined = true, NextVictoryTrial = challenge.NextVictoryTrial + 1 });
+        return true;
     }
 
     public ChallengeEffect CreatePlayerChallenge(int other, bool mayRepeat)
@@ -111,7 +168,7 @@ internal sealed class MatchCombat(MatchPlayers _participants, IReadOnlyDictionar
                 options.Add(Option("item", index, cardId: card.Id));
         }
         options.Add(Option("none"));
-        effects.Offer(new ChooseEffect(null, options, Kind: DecisionKind.CombatSpoils, Player: winner), target);
+        effects.Offer(new ChooseEffect(options, Kind: DecisionKind.CombatSpoils, Player: winner), target);
 
         EffectOption Option(string kind, int index = 0, int amount = 1, bool transfer = false,
             bool ability = false, string? cardId = null) =>
@@ -124,7 +181,7 @@ internal sealed class MatchCombat(MatchPlayers _participants, IReadOnlyDictionar
     {
         if (effect.Kind != "none" && _playerDefinitions[effect.Winner].DisplaceDefeated is { } trial &&
             canDisplace)
-            effects.Push(new ChooseEffect(null,
+            effects.Push(new ChooseEffect(
                 new[] { EffectSequence.Option(new DisplacePlayerEffect(effect.Loser, trial), "displace",
                     new DecisionTarget(Player: effect.Loser)) }, Optional: true,
                 Kind: DecisionKind.CombatDisplace, Player: effect.Winner), target);
@@ -132,7 +189,7 @@ internal sealed class MatchCombat(MatchPlayers _participants, IReadOnlyDictionar
         {
             case "health":
                 var loss = new[] { new TakePlayerHealthEffect(effect.Winner, effect.Loser, effect.Amount, effect.Transfer) };
-                effects.Push(CombatLossEffects(effect.Loser, effect.Stat, loss), target);
+                effects.Push(CombatLossEffects(effect.Loser, effect.Stat, loss, target.Combat), target);
                 break;
             case "gold":
                 _participants.ChangeStat(effect.Loser, "gold", -1);
@@ -147,7 +204,7 @@ internal sealed class MatchCombat(MatchPlayers _participants, IReadOnlyDictionar
         if (effect.MayRepeat && effect.Kind != excluded && (excluded != "any_reward" || effect.Kind == "none") &&
             _playerContest is not null)
         {
-            effects.Push(new ChooseEffect(null, new[] {
+            effects.Push(new ChooseEffect(new[] {
                 EffectSequence.Option(CreatePlayerChallenge(other, mayRepeat: false), "repeat", new DecisionTarget(Player: other))
             }, Optional: true, Kind: DecisionKind.CombatRepeat), target);
         }
@@ -158,7 +215,7 @@ internal sealed class MatchCombat(MatchPlayers _participants, IReadOnlyDictionar
         var rolls = Enumerable.Range(0, challenge.RollCount).Select(_ => _dice.RollDie()).ToArray();
         if (challenge.RollChoice == "chosen" && rolls.Length > 1)
         {
-            effects.Offer(new ChooseEffect(null, rolls.Distinct()
+            effects.Offer(new ChooseEffect(rolls.Distinct()
                 .Select(value => EffectSequence.Option(new ResolveCombatRollEffect(challenge, value), value: value)).ToArray(),
                 Kind: DecisionKind.CombatRoll, Player: active), target);
             return;
@@ -178,7 +235,7 @@ internal sealed class MatchCombat(MatchPlayers _participants, IReadOnlyDictionar
         var opposed = Enumerable.Range(0, challenge.OpponentRollCount).Select(_ => _dice.RollDie()).ToArray();
         if (challenge.OpponentRollChoice == "chosen" && opposed.Length > 1)
         {
-            effects.Offer(new ChooseEffect(null, opposed.Distinct()
+            effects.Offer(new ChooseEffect(opposed.Distinct()
                 .Select(value => EffectSequence.Option(new ResolveOpposedRollEffect(challenge, roll, value), value: value)).ToArray(),
                 Kind: DecisionKind.CombatRoll, Player: other), target);
             return;
@@ -189,54 +246,80 @@ internal sealed class MatchCombat(MatchPlayers _participants, IReadOnlyDictionar
     private void ResolveChallengeTotals(EffectSequence effects, EffectTarget target, int active, ChallengeEffect challenge, int roll, int? opponentRoll)
     {
         var total = (long)_players[active].Stats[challenge.Stat] + challenge.WeaponBonus + roll;
-        var threshold = (long)challenge.Target + challenge.OpponentWeaponBonus + (opponentRoll ?? 0);
+        var threshold = (challenge.CombinedTarget ?? challenge.Target) + challenge.OpponentWeaponBonus + (opponentRoll ?? 0);
         var outcome = total < threshold ? ChallengeOutcome.Failure : ChallengeOutcome.Success;
         if (opponentRoll is not null && total == threshold)
             outcome = ChallengeOutcome.Tie;
 
         LastResult = new ChallengeResult(challenge.Stat, roll, total, opponentRoll, threshold, outcome);
+        var effectsTarget = challenge.IsCombat && (outcome == ChallengeOutcome.Failure || challenge.PlayerOpponent)
+            ? target with { Combat = challenge, CombatLossHandled = challenge.PlayerOpponent }
+            : target;
         effects.Push(outcome switch
         {
             ChallengeOutcome.Success => challenge.OnSuccess!,
-            ChallengeOutcome.Failure => challenge.IsCombat &&
-                challenge.OnFailure is [ChangeStatEffect { Stat: "health", Amount: -1, OtherPlayer: false }]
-                ? CombatLossEffects(active, challenge.Stat, challenge.OnFailure) : challenge.OnFailure!,
+            ChallengeOutcome.Failure => challenge.OnFailure!,
             _ => challenge.OnTie!
-        }, target);
+        }, effectsTarget);
     }
 
-    private bool OfferCombatChoices(EffectSequence effects, EffectTarget target, int active, int other, ChallengeEffect challenge, bool forOpponent = false)
+    public bool OfferHealthLossReaction(EffectSequence effects, EffectTarget target, int player, ChangeStatEffect change)
+    {
+        if (target is not { Combat: { } challenge, CombatLossHandled: false })
+            return false;
+        var rules = LossRules(player, challenge.Stat, challenge);
+        if (rules.Length == 0)
+            return false;
+        effects.Push(new CombatLossReactionEffect(player, rules, new[] { change }), target);
+        return true;
+    }
+
+    private bool OfferCombatChoices(EffectSequence effects, EffectTarget target, int active, int other,
+        ChallengeEffect challenge, Func<EffectPredicate, EffectTarget, IReadOnlyDictionary<string, int>, bool> matches,
+        bool forOpponent = false)
     {
         if (!challenge.IsCombat || (forOpponent ? challenge.OpponentChoiceMade : challenge.CombatChoiceMade))
             return false;
         var playerIndex = forOpponent ? other : active;
         var player = _players[playerIndex];
+        var combatTarget = target with { Player = playerIndex, Combat = challenge };
         var rule = _playerDefinitions[playerIndex].CombatRollRule;
-        if (rule?.Stat is { } stat && stat != challenge.Stat)
+        if (rule is not null && ((rule.Stat is { } stat && stat != challenge.Stat) ||
+                !_opponents.MatchesChallenge(rule.Opponent, challenge)))
             rule = null;
         var modes = player.Inventory.Select(card => _cards[card.Id]).Distinct()
             .SelectMany(card => (card.CombatOptions ?? Array.Empty<CombatOption>())
-                .Select((mode, index) => (Card: card.Id, Mode: mode, Index: index)))
-            .Where(entry => entry.Mode.Stat == challenge.Stat).ToArray();
+                .Select(mode => (Card: card.Id, Mode: mode)))
+            .Where(entry => entry.Mode.Stat == challenge.Stat &&
+                Matches(entry.Mode.Opponent, entry.Mode.Conditions))
+            .Select(entry => (entry.Card, entry.Mode.Id, Bonuses: entry.Mode.Bonuses
+                .Where(bonus => Matches(bonus.Opponent, bonus.Conditions)).ToArray()))
+            .Where(entry => entry.Bonuses.Length > 0).ToArray();
         if (rule is null && modes.Length == 0)
             return false;
         var options = new List<EffectOption>();
-        AddOptions(null, null, 0, null, 0);
-        foreach (var (card, mode, index) in modes)
-        {
-            var bonus = mode.Bonuses.Where(bonus => bonus.Opponent is null ||
-                _opponents.MatchesChallenge(bonus.Opponent, challenge))
-                .Sum(bonus => bonus.Amount);
-            AddOptions(card, mode.Id, index, mode.Label, bonus);
-        }
-        effects.Offer(new ChooseEffect(null, options, Kind: DecisionKind.CombatMode, Player: playerIndex), target);
+        AddOptions(null, null, Array.Empty<WeaponBonus>());
+        foreach (var (card, mode, bonuses) in modes)
+            AddOptions(card, mode, bonuses);
+        effects.Offer(new ChooseEffect(options, Kind: DecisionKind.CombatMode, Player: playerIndex), target);
         return true;
 
-        void AddOptions(string? card, string? mode, int index, string? legacyLabel, int bonus)
+        bool Matches(string? opponent, CombatConditions? conditions)
+        {
+            if (!_opponents.MatchesChallenge(opponent, challenge))
+                return false;
+            if (conditions is null)
+                return true;
+            return conditions.Any ? conditions.Tests.Any(Test) : conditions.Tests.All(Test);
+        }
+
+        bool Test(EffectPredicate predicate) => matches(predicate, combatTarget, player.Stats);
+
+        void AddOptions(string? card, string? mode, IReadOnlyList<WeaponBonus> bonuses)
         {
             var oneRoll = forOpponent
-                ? challenge with { OpponentChoiceMade = true, OpponentWeaponBonus = bonus }
-                : challenge with { CombatChoiceMade = true, WeaponBonus = bonus };
+                ? challenge with { OpponentChoiceMade = true }
+                : challenge with { CombatChoiceMade = true };
             if (rule is null || rule.Optional)
                 AddOption(oneRoll, 1, "highest", "single");
             if (rule is not null)
@@ -248,18 +331,50 @@ internal sealed class MatchCombat(MatchPlayers _participants, IReadOnlyDictionar
             }
             void AddOption(ChallengeEffect continuation, int rolls, string keep, string method)
             {
-                var prefix = card is null ? "unarmed" : $"{card}/{mode ?? index.ToString()}";
-                options.Add(new EffectOption(legacyLabel, new[] { continuation }, Id: $"{prefix}/{method}",
+                var prefix = card is null ? "unarmed" : $"{card}/{mode}";
+                MatchEffect next = card is not null && bonuses.Count > 0
+                    ? new ApplyCombatBonusesEffect(continuation, bonuses, card, playerIndex, forOpponent)
+                    : continuation;
+                options.Add(new EffectOption(new[] { next }, Id: $"{prefix}/{method}",
                     CombatMode: new CombatDecisionMode(card, mode, rolls, keep, method == "ability")));
             }
         }
     }
 
-    private IReadOnlyList<MatchEffect> CombatLossEffects(int player, string stat, IReadOnlyList<MatchEffect> loss)
+    private static EffectStep ApplyCombatBonuses(EffectSequence effects, EffectTarget target, ApplyCombatBonusesEffect selection)
     {
-        var rules = _players[player].Inventory.SelectMany(card =>
-            _cards[card.Id].CombatLossRules ?? Array.Empty<CombatLossRule>())
-            .Where(rule => rule.Stat == null || rule.Stat == stat).ToArray();
+        var total = selection.Total;
+        for (var index = selection.Index; index < selection.Bonuses.Count; index++)
+        {
+            var bonus = selection.Bonuses[index];
+            if (!bonus.Optional)
+            {
+                total += bonus.Amount;
+                continue;
+            }
+
+            var next = selection with { Index = index + 1, Total = total };
+            var apply = next with { Total = total + bonus.Amount };
+            effects.Offer(new ChooseEffect(new[] { EffectSequence.Option(apply, "apply", value: bonus.Amount) },
+                Optional: true, Kind: DecisionKind.CombatBonus, Source: selection.Card, Player: selection.Player), target, next);
+            return EffectStep.Suspend;
+        }
+
+        var challenge = selection.ForOpponent
+            ? selection.Challenge with { OpponentWeaponBonus = total }
+            : selection.Challenge with { WeaponBonus = total };
+        effects.Push(challenge, target);
+        return EffectStep.Continue;
+    }
+
+    private CombatLossRule[] LossRules(int player, string stat, ChallengeEffect? challenge) =>
+        _players[player].Inventory.SelectMany(card => _cards[card.Id].CombatLossRules ?? Array.Empty<CombatLossRule>())
+            .Where(rule => (rule.Stat == null || rule.Stat == stat) &&
+                (rule.Opponent is null || challenge is not null && _opponents.MatchesChallenge(rule.Opponent, challenge))).ToArray();
+
+    private IReadOnlyList<MatchEffect> CombatLossEffects(int player, string stat, IReadOnlyList<MatchEffect> loss, ChallengeEffect? challenge)
+    {
+        var rules = LossRules(player, stat, challenge);
         return rules.Length == 0 ? loss : new[] { new CombatLossReactionEffect(player, rules, loss) };
     }
 

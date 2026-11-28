@@ -23,9 +23,9 @@ internal sealed class MatchInventory(MatchPlayers _participants, IReadOnlyDictio
                     effects.Push(trade.OnUnavailable!, target);
                 else if (trade.Repeat)
                 {
-                    effects.Offer(new ChooseEffect(null,
+                    effects.Offer(new ChooseEffect(
                         new[] { EffectSequence.Option(new ExecuteTradeEffect(trade), "exchange") },
-                        Optional: true, Kind: DecisionKind.StatExchange), target);
+                        Optional: !trade.RequireFirstExchange, Kind: DecisionKind.StatExchange), target);
                     return EffectStep.Suspend;
                 }
                 else
@@ -33,29 +33,30 @@ internal sealed class MatchInventory(MatchPlayers _participants, IReadOnlyDictio
                 break;
             case ExecuteTradeEffect purchase:
                 _participants.SetStats(active, _participants.TradeStats(active, purchase.Trade)!);
-                effects.Push(purchase.Trade, target);
+                effects.Push(purchase.Trade with { RequireFirstExchange = false }, target);
                 break;
             case ShopEffect shop:
-                if (CanBuy(active, shop) && _decks[shop.Deck].Take(shop.Card))
+                if (_participants.PaidStats(active, _participants.States[active].Stats, "gold", shop.Price) is { } paid &&
+                    _decks[shop.Deck].Take(shop.Card))
                 {
-                    _participants.ChangeStat(active, "gold", -shop.Price);
+                    _participants.SetStats(active, paid);
                     _participants.Collect(active, _cards[shop.Card]);
                 }
                 break;
             case InventoryTradeEffect sale:
-                var saleOptions = _participants.EligibleCards(active, sale.Resource).Select(card =>
+                var saleOptions = TradeOptions(active, sale).Select(card =>
                     EffectSequence.Option(new ExchangeInventoryEffect(card.Index, sale), target:
                         new DecisionTarget(Card: _participants.States[active].Inventory[card.Index].Id, Player: active, Slot: card.Index))).ToArray();
                 if (saleOptions.Length > 0)
                 {
-                    effects.Offer(new ChooseEffect(null, saleOptions, Optional: true, Kind: DecisionKind.InventoryExchange), target);
+                    effects.Offer(new ChooseEffect(saleOptions, Optional: sale.Optional, Kind: DecisionKind.InventoryExchange), target);
                     return EffectStep.Suspend;
                 }
                 break;
             case ExchangeInventoryEffect item:
                 ApplyInventoryTrade(active, item.Index, item.Sale);
                 if (item.Sale.Repeat)
-                    effects.Push(item.Sale, target);
+                    effects.Push(item.Sale with { Optional = true }, target);
                 break;
             case MoveInventoryEffect move:
                 MoveInventory(active, space, encounters, move);
@@ -101,25 +102,126 @@ internal sealed class MatchInventory(MatchPlayers _participants, IReadOnlyDictio
         var trades = _playerDefinitions[active].InventoryTrades!;
         return (includeEquipment ? trades.Concat(
             _participants.States[active].Inventory.SelectMany(card => _cards[card.Id].InventoryTrades!)) : trades)
-            .Distinct().Where(trade => _participants.EligibleCards(active, trade.Resource).Any());
+            .Distinct().Where(trade => TradeOptions(active, trade).Any());
     }
 
-    public bool CanBuy(int active, ShopEffect shop) =>
-        _participants.States[active].Stats["gold"] >= shop.Price && _decks[shop.Deck].HasAvailable(shop.Card);
+    public bool CanApplySequence(int player, IReadOnlyList<MatchEffect> sequence, bool preventHealthLoss,
+        Func<EffectPredicate, IReadOnlyDictionary<string, int>, bool> matches)
+    {
+        var stats = _participants.States[player].Stats;
+        var purchases = new Dictionary<(string Deck, string Card), int>();
+        var predictable = true;
+        return Visit(sequence);
+
+        bool Visit(IReadOnlyList<MatchEffect> children)
+        {
+            foreach (var effect in children)
+            {
+                switch (effect)
+                {
+                    case GroupEffect { Scope: "once" } group:
+                        if (!Visit(group.Effects))
+                            return false;
+                        break;
+                    case ConditionalEffect condition:
+                        if (InventoryMayHaveChanged(condition.Predicate))
+                        {
+                            predictable = false;
+                            break;
+                        }
+                        if (!Visit(matches(condition.Predicate, stats) ? condition.OnMatch : condition.Otherwise!))
+                            return false;
+                        break;
+                    case ConditionSetEffect conditions:
+                        if (conditions.Tests.Any(InventoryMayHaveChanged))
+                        {
+                            predictable = false;
+                            break;
+                        }
+                        if ((conditions.Any ? conditions.Tests.Any(Matches) : conditions.Tests.All(Matches)) &&
+                            !Visit(conditions.Effects))
+                            return false;
+                        break;
+                    case ChangeStatEffect { OtherPlayer: false } change:
+                        if (!preventHealthLoss || change is not { Stat: "health", Amount: < 0 })
+                            stats = _participants.ChangedStats(player, stats, change.Stat, change.Amount);
+                        break;
+                    case HealEffect heal:
+                        var missing = (long)_participants.InitialStats(player)["health"] - stats["health"];
+                        stats = _participants.ChangedStats(player, stats, "health", Math.Clamp(missing, 0, heal.Amount));
+                        break;
+                    case TradeEffect { Repeat: false, OnUnavailable.Count: 0 } trade:
+                        if (_participants.TradeStats(player, stats, trade) is not { } traded)
+                            return false;
+                        stats = traded;
+                        break;
+                    case TradeEffect { Repeat: true, RequireFirstExchange: true, OnUnavailable.Count: 0 } repeat:
+                        if (_participants.TradeStats(player, stats, repeat) is null)
+                            return false;
+                        predictable = false;
+                        break;
+                    case InventoryTradeEffect { Optional: false } sale:
+                        if (!_participants.EligibleCards(player, sale.Resource)
+                            .Any(card => InventoryTradeStats(player, card.Index, sale, stats) is not null))
+                            return false;
+                        predictable = false;
+                        break;
+                    case ShopEffect shop:
+                        var key = (shop.Deck, shop.Card);
+                        var purchased = purchases.GetValueOrDefault(key);
+                        if (_participants.PaidStats(player, stats, "gold", shop.Price) is not { } paid ||
+                            _decks[shop.Deck].AvailableCount(shop.Card) <= purchased)
+                            return false;
+                        stats = paid;
+                        foreach (var (stat, bonus) in _cards[shop.Card].OwnedBonuses!)
+                            stats = _participants.ChangedStats(player, stats, stat, bonus);
+                        purchases[key] = purchased + 1;
+                        break;
+                    default:
+                        // Decisions, random outcomes and other state changes are evaluated when they resolve.
+                        predictable = false;
+                        break;
+                }
+                if (!predictable)
+                    return true;
+            }
+            return true;
+        }
+
+        bool InventoryMayHaveChanged(EffectPredicate condition) =>
+            purchases.Count > 0 && (condition.MinimumInventory > 0 ||
+                condition.CardResource is { Resource: "companion" or "item" });
+        bool Matches(EffectPredicate condition) => matches(condition, stats);
+    }
+
+    public IEnumerable<CardOption> TradeOptions(int player, InventoryTradeEffect trade) =>
+        _participants.EligibleCards(player, trade.Resource).Where(card => InventoryTradeStats(player, card.Index, trade) is not null);
+
+    private IReadOnlyDictionary<string, int>? InventoryTradeStats(int player, int index, InventoryTradeEffect trade,
+        IReadOnlyDictionary<string, int>? current = null)
+    {
+        var state = _participants.States[player];
+        var stats = current ?? state.Stats;
+        foreach (var (stat, bonus) in _cards[state.Inventory[index].Id].OwnedBonuses!)
+            stats = _participants.ChangedStats(player, stats, stat, -(long)bonus);
+        var received = _participants.ChangedStats(player, stats, trade.Stat, trade.Amount);
+        return (long)received[trade.Stat] - stats[trade.Stat] == trade.Amount ? received : null;
+    }
 
     public void ApplyInventoryTrade(int active, int index, InventoryTradeEffect trade)
     {
+        var stats = InventoryTradeStats(active, index, trade) ?? throw new InvalidOperationException("The inventory reward is unavailable.");
         DiscardInventory(_participants.RemoveInventory(active, index));
-        _participants.ChangeStat(active, trade.Stat, trade.Amount);
+        _participants.SetStats(active, stats);
     }
 
-    public IEnumerable<ChoiceOption> RecoveryOptions(int active, string space) =>
+    public IEnumerable<CardOption> RecoveryOptions(int active, string space) =>
         _playerDefinitions[active].EquipmentRecovery is { } rules
             ? rules.Select((rule, index) => (rule, index)).Where(entry => entry.rule.Field == space &&
                 _participants.States[active].Inventory.All(item => item.Id != entry.rule.Card) &&
                 SourceDeck(_cards[entry.rule.Card])!.HasAvailable(entry.rule.Card))
-                .Select(entry => new ChoiceOption(entry.index, _cards[entry.rule.Card].Name))
-            : Enumerable.Empty<ChoiceOption>();
+                .Select(entry => new CardOption(entry.index, entry.rule.Card))
+            : Enumerable.Empty<CardOption>();
 
     public void Recover(int active, int index)
     {
@@ -145,10 +247,15 @@ internal sealed class MatchInventory(MatchPlayers _participants, IReadOnlyDictio
         }
     }
 
-    private IEnumerable<ChoiceOption> LossCandidates(int active, InventoryLossEffect loss) => _participants.States[active].Inventory
-        .Select((card, index) => new ChoiceOption(index, card.Name))
+    private IEnumerable<CardOption> LossCandidates(int active, InventoryLossEffect loss) => _participants.States[active].Inventory
+        .Select((card, index) => new CardOption(index, card.Id))
         .Where(option => loss.Resource == "item_or_companion" ||
             _cards[_participants.States[active].Inventory[option.Index].Id].IsCompanion == (loss.Resource == "companion"));
+
+    public bool CanLoseInventory(int player, InventoryLossEffect loss, CardView? selected) =>
+        loss.Resource == "selected"
+            ? selected is not null && _participants.States[player].Inventory.Any(card => ReferenceEquals(card, selected))
+            : LossCandidates(player, loss).Any();
 
     private void StartInventoryLoss(EffectSequence effects, EffectTarget target, int active, string lossOrigin, InventoryLossEffect loss, int? selected = null)
     {
@@ -163,7 +270,8 @@ internal sealed class MatchInventory(MatchPlayers _participants, IReadOnlyDictio
                 (rule.LossResource is null || rule.LossResource == loss.Resource)).ToArray();
         LossPending = true;
         _inventoryLossCancelled = false;
-        effects.Push(new[] { new ContinueInventoryLossEffect(loss, rules, 0, selected) }, target);
+        var selectedCard = selected is int index ? _participants.States[active].Inventory[index] : null;
+        effects.Push(new[] { new ContinueInventoryLossEffect(loss, rules, 0, selectedCard) }, target);
     }
 
     private bool ContinueInventoryLoss(EffectSequence effects, EffectTarget target, int active, ContinueInventoryLossEffect next)
@@ -177,15 +285,23 @@ internal sealed class MatchInventory(MatchPlayers _participants, IReadOnlyDictio
         LossPending = false;
         if (_inventoryLossCancelled)
             return false;
-        if (next.Selected is int index)
+        if (next.Selected is { } selected)
         {
-            DiscardInventory(_participants.RemoveInventory(active, index));
+            var inventory = _participants.States[active].Inventory;
+            for (var index = 0; index < inventory.Count; index++)
+                if (ReferenceEquals(inventory[index], selected))
+                {
+                    DiscardInventory(_participants.RemoveInventory(active, index));
+                    break;
+                }
             return false;
         }
-        effects.Offer(new ChooseEffect(null, LossCandidates(active, next.Loss)
+        var candidates = LossCandidates(active, next.Loss)
             .Select(card => EffectSequence.Option(new LeaveInventoryEffect(active, card.Index), target:
-                new DecisionTarget(Card: _participants.States[active].Inventory[card.Index].Id, Player: active, Slot: card.Index))).ToArray(),
-            Kind: DecisionKind.InventoryLoss), target);
+                new DecisionTarget(Card: card.CardId, Player: active, Slot: card.Index))).ToArray();
+        if (candidates.Length == 0)
+            return false;
+        effects.Offer(new ChooseEffect(candidates, Kind: DecisionKind.InventoryLoss), target);
         return true;
     }
 }

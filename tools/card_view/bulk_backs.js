@@ -2,7 +2,7 @@ import { request } from "/versions.js";
 
 export const filterKeys = ["query", "set", "category", "subtype", "review-filter"];
 
-export function mountBulkBacks({cards, findCard, isDisabled, isSaving, setSaving, receiveArtwork, cardListContent, artworkUrl}) {
+export function mountBulkBacks({cards, findCard, isDisabled, isSaving, setSaving, receiveArtwork, cardSelectionTile, artworkUrl}) {
   const $ = (id) => document.getElementById(id);
   const sort = new Intl.Collator("pl");
   const bulkFilters = Object.fromEntries(filterKeys.map((key) => [key, $(`bulk-${key}`)]));
@@ -35,21 +35,7 @@ export function mountBulkBacks({cards, findCard, isDisabled, isSaving, setSaving
     bulk.matches = cards(bulkFilters);
     bulk.matches.sort((first, second) => sort.compare(first.name, second.name));
     bulk.selected = new Set(selectedTargets().map((card) => card.id));
-    bulkCards.replaceChildren(...bulk.matches.map((card) => {
-      const item = document.createElement("li");
-      const row = document.createElement("label");
-      row.className = "bulk-card";
-      const check = document.createElement("input");
-      check.type = "checkbox";
-      check.dataset.id = card.id;
-      const [image, description, status] = cardListContent(card);
-      const art = document.createElement("span");
-      art.className = "bulk-card-art";
-      art.append(image, status);
-      row.append(check, art, description);
-      item.append(row);
-      return item;
-    }));
+    bulkCards.replaceChildren(...bulk.matches.map(cardSelectionTile));
     bulkCards.parentElement.scrollTop = 0;
     renderSelection();
   }

@@ -332,7 +332,7 @@ Odbiór zamknięty na wersji 1, rewizji 15. Eksport obu wydań x86-64 i start wy
 
 ## Edytor zawartości i wykonanie mechanik przed 5B
 
-Etap odebrano na katalogu Dolnego Kręgu w wersji 1, rewizji 43. Otwarte zadania dotyczące pełnego pokrycia banku przeniesiono do etapu 8. [Wyniki odbioru](AUDYT_EDYTORA_PRZED_5B.md#odbiór-bieżącego-katalogu) · [Decyzja](DECYZJE.md#28-listopada-2026--zakres-odbioru-przed-5b)
+Zakończono odbiór edytora i silnika dla istniejących mechanik. Próby obejmują odrębne ścieżki wykonania, klasy równoważności i wartości graniczne. Dolny Krąg stanowi jedną z prób regresji. [Raport końcowy](AUDYT_EDYTORA_PRZED_5B.md#odbiór-końcowy-przed-5b)
 
 - [x] Sporządzić macierz definicji, parametrów, warunków i ścieżek kompilacji oraz wskazać luki. [Macierz banku](MACIERZ_BANKU_PRZED_5B.md)
 - [x] Uporządkować trasy i zweryfikować migrację, zapis przez edytor, eksport oraz legalne cele ruchu.
@@ -341,19 +341,55 @@ Etap odebrano na katalogu Dolnego Kręgu w wersji 1, rewizji 43. Otwarte zadania
 - [x] Wprowadzić semantyczne dane decyzji i przenieść teksty do prezentacji. Sprawdzić tożsamość wyboru, migrację tekstów oraz wykonanie po wznowieniu. [Odbiór](AUDYT_EDYTORA_PRZED_5B.md#decyzje-i-podpisy)
   - [x] Nadać wariantom stabilne identyfikatory i przenieść zastane podpisy do danych prezentacji. Sprawdzić migrację kilku wersji, zapis i ponowny odczyt oraz zwykły eksport.
   - [x] Udostępnić źródło, rodzaj decyzji i skutki opcji w API partii. Sprawdzić wybór po identyfikatorze przy filtrowaniu, zagnieżdżeniu i wznowieniu.
-  - [x] Przenieść opisy decyzji tworzonych przez reguły do prezentacji. Sprawdzić dotychczasowe komunikaty i kompatybilność historycznych paczek.
+  - [x] Usunąć tekstowe API i zależność silnika od prezentacji. Sprawdzić rozdzielone dane wykonania i prezentacji, migrację oraz testy decyzji po ID.
 - [x] Wprowadzić wersjonowane grupy przeciwników z kontrolą zależności. Sprawdzić przypisania kart i przeciwników generowanych oraz kilka nakładających się grup. [Odbiór](AUDYT_EDYTORA_PRZED_5B.md#grupy-przeciwników)
   - [x] Zapisać grupy pod stałymi identyfikatorami w każdej wersji. Sprawdzić migrację, zmianę nazwy, konflikt zapisu i blokadę usuwania używanej grupy.
   - [x] Udostępnić członkostwo kart i grupy przeciwnika generowanego w edytorze. Sprawdzić zapis, ponowny odczyt, publikację i wycofanie karty.
   - [x] Sprawdzić premie i automatyczną wygraną na niezależnych danych, w tym brak dopasowania, nakładające się grupy i wznowienie walki po wyborze.
+- [x] Przenieść konfigurator grup do głównej nawigacji. Sprawdzić układ w małym i dużym oknie, klawiaturę, wyszukiwanie, filtry, zachowanie zaznaczenia, przejście do używającego rekordu oraz zapis i eksport wersji w Chromium. [Odbiór](AUDYT_EDYTORA_PRZED_5B.md#ekran-grup-przeciwników)
 - [x] Wykonać warunki pustego pola i dostępności planszy dla zwykłych efektów. Sprawdzić formularz, szkic, odmowę zapisu błędnego odwołania, zwykły eksport, zmianę dostępności, kolejność względem spotkania i wznowienie po opcjonalnej decyzji. [Wyniki](AUDYT_EDYTORA_PRZED_5B.md#warunki-pola-i-planszy)
 - [x] Uzgodnić walidację tabel rzutów w formularzu, API, publikacji i silniku. Sprawdzić szkic, zmianę kości, luki, korektę statystyką oraz przypadki błędne.
-- [x] Odebrać bieżący katalog. Uruchomić regresje, próbę w Chromium, kompilację, import, start Godota i sprawdzenie MCP. Zapisać wyniki odbioru.
-  - [x] Ponowić eksport bieżącej paczki Dolnego Kręgu, porównać dane i grafiki, sprawdzić start gry, menu i wykonanie próby z edytora. [Odbiór bieżącego katalogu](AUDYT_EDYTORA_PRZED_5B.md#odbiór-bieżącego-katalogu)
+- [x] Ujednolicić selektor dowolnego przeciwnika, karty i grupy. Sprawdzić współdzielone dopasowanie we wszystkich zaimplementowanych kontekstach.
+  - [x] Sprawdzić filtr grupy wewnątrz reakcji na przegraną z alternatywnymi warunkami pola, ekwipunku i parametru walki.
+  - [x] Sprawdzić próbę zwycięstwa przed walką z przeciwnikiem generowanym, z odmową oraz wynikiem należącym do niewłaściwej grupy.
+  - [x] Porównać wartości selektora z dopasowaniem silnika i diagnostyką kompilatora. Sprawdzić filtr dla karty, grupy, statystyki, przeciwnika generowanego i starcia łączonego.
+  - [x] Sprawdzić, czy selektor filtra odrzuca kartę, która przestała być wrogiem między otwarciem formularza a zapisem.
+  - [x] Sprawdzić linki użyć kart, postaci i pól, kopiowanie wersji oraz odrębny zapis grup po skopiowaniu.
+  - [x] Wykonać selekcję na potrzeby wyposażenia, dodatkowych rzutów postaci i generowanego przeciwnika. Sprawdzić kilka grup i brak dopasowania.
+  - [x] Sprawdzić filtr statystyki i oddzielne grupy w wynikach jednego rzutu zdolności oraz zachowanie po odmowie wcześniejszej reakcji.
+- [x] Zweryfikować kompletną walidację formularza, bezpośredniego API, publikacji i ładowania. Sprawdzić klasy danych kart, postaci, plansz, pól, geometrii, tras, grup i mechanik oraz klasy parametrów, warunków i zależności.
+  - [x] Sprawdzić zagnieżdżenia, warianty, koszty, nagrody, ilości, czasy trwania, cykle, granice typów, statusy, szkice, edycję, usuwanie, referencje oraz równoczesne zapisy i izolację wersji.
+  - [x] Sprawdzić komunikaty przy inputach, niepoprawne żądania i dane konfiguracyjne niezaimplementowanych mechanik.
+  - [x] Sprawdzić diagnostykę kompilacji w panelu przypisania, zwykłą publikację rekordu z nieobsługiwanym przypisaniem i zachowanie szkicu poprawnego strukturalnie.
+  - [x] Przejść wszystkie definicje mechanik i warunków w Chromium. Porównać kontrolki i wartości domyślne z bankiem oraz sprawdzić zgodność zależnej widoczności.
+  - [x] Sprawdzić eksport zagnieżdżonych alternatyw przy granicznej liczbie warunków oraz jednokrotne wykonanie gałęzi przez silnik.
+  - [x] Sprawdzić granice typu liczbowego, szkic karty bez MGR, sprawdzenie błędnego parametru w formularzu, cykl kart stanu i konflikt zapisu karty.
+  - [x] Sprawdzić zależności `when` zadeklarowane w banku, równoczesną edycję pola, błędny format JSON, nakładające się wyniki zdolności oraz nieprywatną talię zaklęć.
+  - [x] Sprawdzić typ celu przy stosowaniu karty stanu, zmianę jej klasyfikacji podczas użycia, usuwanie wersji oraz blokadę usuwania grupy wskazanej jako cel pominięcia spotkania.
+  - [x] Sprawdzić nieznany obszar, błędną adnotację i nadmiarową właściwość trasy przy publikacji oraz powtórzoną trasę w ładowanej migawce.
+- [x] Ujednolicić odmowę dla zaimplementowanych czynności, grup, wariantów i reakcji. Sprawdzić warunki, niedostępny cel, koszt, zagnieżdżenia i wznowienie.
+  - [x] Sprawdzić przyjęcie i odmowę automatycznej wygranej z karty oraz wygraną ze wskazanym przeciwnikiem generowanym. Zmierzyć skutki dla kart, zasobów i zużycia rzutów.
+  - [x] Sprawdzić dostępność wariantu z deterministycznymi zmianami statystyk, warunkiem i zagnieżdżoną wymianą przed pobraniem kosztu. Osobno sprawdzić zakup przy dolnej granicy złota i sprzedaż przekraczającą limit nagrody.
+  - [x] Sprawdzić przyjęcie, odmowę i brak kosztu dla niedostępnej wymiany po rzucie oraz odmowę celu zaklęcia przy różnych ustawieniach momentu.
+  - [x] Sprawdzić pełne rozliczenie pojedynczej wymiany po wyborze, wznowienie po reakcji i odmowę na odrębnych ścieżkach celowania zaklęć.
+  - [x] Sprawdzić obowiązkową obronę przed skutkiem zaklęcia oraz dobrowolną obronę z możliwą odmową po przekazaniu reakcji.
+  - [x] Sprawdzić wznowienie utraty tej samej karty po zmianie pozycji w ekwipunku oraz zakończenie utraty po usunięciu ostatniego celu w reakcji.
+- [x] Sklasyfikować 15 historycznych momentów uruchomienia na podstawie źródeł. Zapisać zależności wykonawcze oraz otwarte rozstrzygnięcie, zachowując przypisania i oceny. [Analiza wpisów](AUDYT_EDYTORA_PRZED_5B.md#historyczne-momenty-zagnieżdżonych-przypisań)
+- [x] Domknąć otwarte ustalenia pierwotnego audytu dotyczące kontrolek, ignorowanych parametrów, powielonych kontraktów i zależności istniejących mechanik.
+  - [x] Sprawdzić cele pominięcia tury w kompozycji i po decyzji. Porównać obszar bieżącej planszy, krąg i wskazaną postać oraz skutek odmowy.
+  - [x] Sprawdzić warunek minimalnej liczby przedmiotów, przyjaciół i zaklęć względem podmiotu ramki.
+  - [x] Sprawdzić cele obszaru i wszystkich graczy dla zmian statystyk, leczenie w obszarze oraz wskazanie i prywatną rękę adresata zaklęcia.
+  - [x] Sprawdzić wybór adresata stanu, czas u adresata, ochronę właściciela przed stratą obszarową oraz ograniczenie celu przenoszonej karty do tej samej planszy i obszaru.
+- [x] Domknąć walidację zależności i geometrii. Sprawdzić odmowę błędnego zapisu i publikacji na kopii oraz odczyt migawki.
+- [x] Sprawdzić warunki premii bojowych i pomijanie wariantu bez dostępnej premii na danych z edytora.
+- [x] Sprawdzić wymagany i opcjonalny cel zaklęcia, oba etapy przeniesienia karty i zachowanie ręki po odmowie.
+- [x] Powiązać nazwę stanu z danymi wykonania oraz sprawdzić zastosowanie i wygaśnięcie na wskazanej postaci.
+- [x] Powtórzyć odbiór. Sprawdzić przypadki poprawne, niepoprawne i graniczne, API, Chromium, migrację, niezależność wersji, zwykły eksport, ładowanie i wykonanie, Dolny Krąg, architekturę, kompilację i start Godota oraz MCP. Zapisać wyniki i granice prób w raporcie końcowym.
+  - [x] Powtórzyć istniejące regresje i eksport bieżącej rewizji na kopii. Sprawdzić ładowanie paczki oraz kompilację, import, start Godota i dostęp do sceny edytora przez MCP. [Wyniki prób](AUDYT_EDYTORA_PRZED_5B.md#kontynuacja-odbioru)
 
 ## 5B. Docelowy ekran rozgrywki lokalnej
 
-Podstawą 5B jest odebrany katalog Dolnego Kręgu oraz istniejące API partii. [Odbiór katalogu](AUDYT_EDYTORA_PRZED_5B.md#odbiór-bieżącego-katalogu) · [API partii](ROZGRYWKA.md#api-dla-przyszłego-ekranu-partii)
+Podstawą etapu jest zakończony odbiór edytora i silnika. [Odbiór przed 5B](AUDYT_EDYTORA_PRZED_5B.md#odbiór-końcowy-przed-5b) · [API partii](ROZGRYWKA.md#api-dla-przyszłego-ekranu-partii)
 
 - [ ] Ustalić zakres widoku planszy, prezentacji stanu, HUD-u i podłączenia „Rozpocznij grę”. Sprawdzić wejście do partii z konfiguracji oraz rozegranie tur na opublikowanym katalogu. [Oprawa planszy](OPRAWA.md#rzut-planszy-rama-i-pionki)
 
@@ -380,9 +416,8 @@ Zakres panelu oraz kontrolowanej losowości w narzędziach deweloperskich do dop
 - [ ] Uzgodnić otwarte interpretacje przed wdrożeniem reguł źródłowych. Rozbudować obsługę pól, przejścia między kręgami i finał z Bestią. [Opracowanie instrukcji](ZASADY_ZRODLOWE.md)
 - [ ] Dodawać kolejne karty, postacie i plansze w partiach, zaczynając od przypadków obsługiwanych przez gotowe mechaniki.
 - [ ] Uzupełniać wspólne mechaniki wymagane przez kolejną porcję danych i sprawdzać ich interakcje w trybie deweloperskim.
-  - [ ] Uzupełnić macierz prób wykonania dla definicji banku, parametrów, warunków, formularzy i kontekstów. [Macierz wyjściowa](MACIERZ_BANKU_PRZED_5B.md)
-  - [ ] Uzupełnić wykonanie operacji i reakcji, w tym cele, opcjonalność i atomowość. Potwierdzić je kompozycjami z katalogu i danymi syntetycznymi. [Pozostały zakres](AUDYT_EDYTORA_PRZED_5B.md#pozostały-zakres)
-  - [ ] Uzgodnić walidację pozostałych formularzy, odwołań i złożonych kombinacji oraz sprawdzić odmowy publikacji.
+  - [ ] Uzupełnić próby wykonawcze mechanik wdrażanych w etapie 8 oraz ich kombinacji. [Macierz wyjściowa](MACIERZ_BANKU_PRZED_5B.md)
+  - [ ] Uzupełnić brakujące operacje i reakcje, ich możliwości wykonawcze oraz integrację z istniejącą infrastrukturą. Potwierdzić je kompozycjami z katalogu i danymi syntetycznymi. [Pozostały zakres](AUDYT_EDYTORA_PRZED_5B.md#pozostały-zakres)
 - [ ] Zweryfikować odwołania między zestawami, przejścia między planszami i współdziałanie rozszerzeń.
 - [ ] Sprawdzić pokrycie zaplanowanej zawartości oraz przejść pełne partie z dodatkami i po wczytaniu zapisu.
 

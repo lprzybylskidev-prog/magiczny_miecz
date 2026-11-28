@@ -22,7 +22,7 @@ internal sealed record RelocatePlayerEffect(int Player, string Destination) : Ma
 internal sealed record DisplacePlayerEffect(int Player, DiceTrial Trial) : MatchEffect;
 internal sealed record LeaveInventoryEffect(int Player, int Index) : MatchEffect;
 internal sealed record ContinueInventoryLossEffect(InventoryLossEffect Loss, IReadOnlyList<FieldEntryRule> Rules,
-    int NextRule, int? Selected = null) : MatchEffect;
+    int NextRule, CardView? Selected = null) : MatchEffect;
 internal sealed record DrawSpellChoiceEffect(MatchDeck Deck, int Count) : MatchEffect;
 internal sealed record KeepSpellEffect(DrawnCard Chosen, IReadOnlyList<DrawnCard> Unchosen) : MatchEffect;
 internal sealed record PlayerSpoilsEffect(bool WinnerIsActive, bool MayRepeat, string Stat) : MatchEffect;
@@ -31,4 +31,9 @@ internal sealed record TakeSpoilsEffect(int Winner, int Loser, string Kind, int 
 internal sealed record TakePlayerHealthEffect(int Winner, int Loser, int Amount, bool Transfer) : MatchEffect;
 
 internal sealed record RetryTableEffect(RollTableEffect Table, int Remaining) : MatchEffect;
-internal sealed record ResolveEncounterAbilityEffect(DrawnCard Drawn, EncounterAbility Ability, bool Use) : MatchEffect;
+internal sealed record ResolveEncounterAbilityEffect(DrawnCard Drawn, EncounterAbility Ability, bool Use, int Next = 0) : MatchEffect;
+internal sealed record ResolveFieldVictoryEffect(DrawnCard? Opponent, string? Equipment = null) : MatchEffect;
+internal sealed record ResolveCombatVictoryEffect(ChallengeEffect Challenge) : MatchEffect;
+internal sealed record TryCombatVictoryEffect(ChallengeEffect Challenge, DiceTrial Trial) : MatchEffect;
+internal sealed record SkipPlayerTurnsEffect(int Player, SkipTurnsEffect Skip) : MatchEffect;
+internal sealed record ApplyPlayerTargetEffect(int Player, MatchEffect Effect) : MatchEffect;

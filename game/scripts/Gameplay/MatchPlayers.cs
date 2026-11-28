@@ -13,7 +13,7 @@ internal sealed class MatchPlayers
     private readonly IReadOnlyDictionary<string, CardSetup> _cards;
     private readonly MatchRules _rules;
     private readonly Dictionary<string, TimedStatusEffect>[] _statuses;
-    private readonly HashSet<string> _activatedThisTurn = new();
+    private readonly HashSet<(int Player, string Marker)> _activatedThisTurn = new();
 
     public MatchPlayers(IReadOnlyList<LocalPlayer> players, IReadOnlyDictionary<string, int>[] initialStats,
         IReadOnlyDictionary<string, CardSetup> cards, MatchRules rules)
@@ -49,37 +49,52 @@ internal sealed class MatchPlayers
         ApplyOwnedBonuses(player, card, 1);
     }
 
-    public IEnumerable<ChoiceOption> EligibleCards(int player, string resource) =>
+    public IEnumerable<CardOption> EligibleCards(int player, string resource) =>
         _players[player].Inventory.Select((card, index) => (Card: _cards[card.Id], Index: index))
             .Where(entry => resource == "companion" ? entry.Card.IsCompanion : entry.Card.CanSell)
-            .Select(entry => new ChoiceOption(entry.Index, entry.Card.Name));
+            .Select(entry => new CardOption(entry.Index, entry.Card.Id));
+
+    public int CountInventory(int player, string resource) =>
+        _players[player].Inventory.Count(card => _cards[card.Id].IsCompanion == (resource == "companion"));
 
     public void ActivateStatus(int player, TimedStatusEffect status)
     {
         _statuses[player][status.Marker] = status;
-        _activatedThisTurn.Add(status.Marker);
-        _players[player] = _players[player] with { Marker = _cards[status.Marker].Name };
+        _activatedThisTurn.Add((player, status.Marker));
+        _players[player] = _players[player] with { StatusCardId = status.Marker, Status = status.Status };
     }
 
     public void EndStatusActivationWindow() => _activatedThisTurn.Clear();
 
     public IReadOnlyDictionary<string, int>? TradeStats(int player, TradeEffect trade) =>
-        _rules.Trade(_players[player].Stats, _initialStats[player], trade);
+        TradeStats(player, _players[player].Stats, trade);
 
-    public void ChangeStat(int player, string stat, int amount)
+    public IReadOnlyDictionary<string, int>? TradeStats(int player, IReadOnlyDictionary<string, int> stats, TradeEffect trade) =>
+        _rules.Trade(stats, _initialStats[player], trade);
+
+    public IReadOnlyDictionary<string, int>? PaidStats(int player, IReadOnlyDictionary<string, int> stats, string stat, int price)
     {
-        if (stat == "health" && amount < 0 && Restricted(player, "owner_health_loss"))
-            return;
+        var paid = _rules.ChangeStat(stats, _initialStats[player], stat, -price);
+        return (long)stats[stat] - paid[stat] == price ? paid : null;
+    }
+
+    public IReadOnlyDictionary<string, int> ChangedStats(int player, IReadOnlyDictionary<string, int> stats, string stat, long amount) =>
+        stat == "health" && amount < 0 && Restricted(player, "owner_health_loss")
+            ? stats
+            : _rules.ChangeStat(stats, _initialStats[player], stat, amount);
+
+    public void ChangeStat(int player, string stat, long amount)
+    {
         _players[player] = _players[player] with
         {
-            Stats = _rules.ChangeStat(_players[player].Stats, _initialStats[player], new ChangeStatEffect(stat, amount))
+            Stats = ChangedStats(player, _players[player].Stats, stat, amount)
         };
     }
 
     public int HealPlayer(int player, int amount)
     {
-        var missing = _initialStats[player]["health"] - _players[player].Stats["health"];
-        var restored = Math.Max(0, Math.Min(amount, missing));
+        var missing = (long)_initialStats[player]["health"] - _players[player].Stats["health"];
+        var restored = (int)Math.Clamp(missing, 0, amount);
         ChangeStat(player, "health", restored);
         return restored;
     }
@@ -87,7 +102,7 @@ internal sealed class MatchPlayers
     private void ApplyOwnedBonuses(int player, CardSetup card, int sign)
     {
         foreach (var (stat, bonus) in card.OwnedBonuses!)
-            ChangeStat(player, stat, checked(sign * bonus));
+            ChangeStat(player, stat, (long)sign * bonus);
     }
 
     public CardSetup RemoveInventory(int playerIndex, int index)
@@ -110,14 +125,16 @@ internal sealed class MatchPlayers
         var statuses = _statuses[player];
         foreach (var status in statuses.Values.ToArray())
         {
-            if (_activatedThisTurn.Contains(status.Marker))
+            if (_activatedThisTurn.Contains((player, status.Marker)))
                 continue;
             if (status.Turns == 1)
                 statuses.Remove(status.Marker);
             else
                 statuses[status.Marker] = status with { Turns = status.Turns - 1 };
         }
-        _players[player] = _players[player] with { Marker = statuses.Keys.LastOrDefault() is { } marker ? _cards[marker].Name : null };
+        var current = _players[player].StatusCardId is { } marker && statuses.TryGetValue(marker, out var visible)
+            ? visible : statuses.Values.LastOrDefault();
+        _players[player] = _players[player] with { StatusCardId = current?.Marker, Status = current?.Status };
     }
 
     public static CardView ToCardView(CardSetup card) => new(card.Id, card.Name, card.Description);

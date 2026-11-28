@@ -2,6 +2,7 @@ import { setIcon } from "/icons.js";
 import { catalog, request, versionUrl } from "/versions.js";
 import { showMechanics } from "/mechanics.js";
 import { filterKeys, mountBulkBacks } from "/bulk_backs.js";
+import { mountOpponentGroups } from "/opponent_groups.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -109,9 +110,10 @@ function editVisibility() {
   const enemy = encounter && control("subtype").value.startsWith("wrog");
   const alignment = kind === "charakter";
   $("edit-subtype-row").hidden = !encounter;
-  $("character-fields").hidden = !character;
-  $("encounter-fields").hidden = !encounter;
+  $("character-fields").hidden = $("character-fields").disabled = !character;
+  $("encounter-fields").hidden = $("encounter-fields").disabled = !encounter;
   $("enemy-fields").hidden = !enemy;
+  for (const key of ["combat_stat", "combat_strength"]) control(key).disabled = !enemy;
   $("description-row").hidden = alignment;
   control("name").readOnly = alignment;
   if (alignment) control("name").value = "Charakter";
@@ -191,6 +193,22 @@ function cardListContent(card) {
   badge.setAttribute("aria-label", reviews[status]);
   label.append(name, set);
   return [image, label, badge];
+}
+
+function cardSelectionTile(card) {
+  const item = document.createElement("li");
+  const row = document.createElement("label");
+  row.className = "bulk-card";
+  const check = document.createElement("input");
+  check.type = "checkbox";
+  check.dataset.id = card.id;
+  const [image, description, status] = cardListContent(card);
+  const art = document.createElement("span");
+  art.className = "bulk-card-art";
+  art.append(image, status);
+  row.append(check, art, description);
+  item.append(row);
+  return item;
 }
 
 function renderList(selectVisible = false, center = false) {
@@ -401,7 +419,10 @@ async function saveArtwork(file, role, previous) {
 const bulkBacks = mountBulkBacks({
   cards: (filters) => filteredCards(frontCards(), filters), findCard: (id) => state.cards.get(id),
   isDisabled: () => state.saving || !state.cards.size, isSaving: () => state.saving,
-  setSaving, receiveArtwork, cardListContent, artworkUrl,
+  setSaving, receiveArtwork, cardSelectionTile, artworkUrl,
+});
+const opponentGroups = mountOpponentGroups({
+  findCard: (id) => state.cards.get(id), cardSelectionTile, sourceLabel, subtypeLabel, normalize,
 });
 
 for (const view of ["art", "sheet"]) {
@@ -413,10 +434,27 @@ for (const view of ["art", "sheet"]) {
 for (const key of filterKeys) {
   ui[key].addEventListener("input", () => renderList(true));
 }
+function validateApprovalFields(card) {
+  const fields = card.type === "postac" ? ["miecz", "magia", "natura", "mgr_field_id"] :
+    encounterTypes.includes(card.type) && card.subtype?.startsWith("wrog")
+      ? ["resolution_order", "combat_stat", "combat_strength"] : [];
+  const missing = fields.find(key => card[key] == null);
+  if (!missing) return true;
+  const input = control(missing);
+  if (input.closest("[hidden]")) {
+    ui["review-message"].textContent = "Zapisz uzupełnione dane karty przed zatwierdzeniem.";
+  } else {
+    input.setCustomValidity("Uzupełnij i zapisz to pole przed zatwierdzeniem.");
+    input.reportValidity();
+    input.setCustomValidity("");
+  }
+  return false;
+}
+
 ui["review-actions"].addEventListener("click", async (event) => {
   const status = event.target.closest("button")?.dataset.review;
   const card = state.selected;
-  if (!status || !card || state.saving) return;
+  if (!status || !card || state.saving || status === "approved" && !validateApprovalFields(card)) return;
   setSaving(true);
   ui["review-message"].textContent = "Zapisywanie…";
   try {
@@ -481,12 +519,14 @@ ui["ocr-panel"].addEventListener("toggle", async () => {
 
 async function showCatalog(page, fieldId) {
   state.page = page;
-  for (const name of ["cards", "boards", "backs"]) {
+  for (const name of ["cards", "boards", "backs", "groups"]) {
     $(`${name}-view`).hidden = page !== name;
-    if (name !== "backs") $(`show-${name}`).setAttribute("aria-pressed", String(page === name));
+    const tab = $(`show-${name}`);
+    if (tab.tagName === "A") tab.setAttribute("aria-current", page === name ? "page" : "false");
+    else tab.setAttribute("aria-pressed", String(page === name));
   }
-  $("show-backs").setAttribute("aria-current", page === "backs" ? "page" : "false");
   if (page === "backs" && state.cards.size) bulkBacks.render();
+  if (page === "groups") void opponentGroups.open();
   if (page !== "boards") return;
 
   try {
@@ -503,6 +543,7 @@ function openLocation() {
   const params = new URLSearchParams(location.search);
   const field = params.get("field");
   if (params.get("view") === "rewersy") return showCatalog("backs");
+  if (params.get("view") === "grupy") return showCatalog("groups");
   if (params.get("view") === "plansze" || field) return showCatalog("boards", field);
   showCatalog("cards");
   const card = state.cards.get(location.hash.slice(1));
@@ -521,14 +562,17 @@ $("show-cards").addEventListener("click", () => navigate(state.selected ? `/#${s
 $("show-boards").addEventListener("click", () => {
   if (state.page !== "boards") navigate("/?view=plansze");
 });
-$("show-backs").addEventListener("click", (event) => {
-  if (event.button || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-  event.preventDefault();
-  navigate("/?view=rewersy");
-});
+for (const [tab, view] of [["show-backs", "rewersy"], ["show-groups", "grupy"]]) {
+  const link = $(tab);
+  link.href = versionUrl(`/?view=${view}`);
+  link.addEventListener("click", (event) => {
+    if (event.button || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    event.preventDefault();
+    if (view !== "grupy" || state.page !== "groups") navigate(link.href);
+  });
+}
 window.addEventListener("popstate", openLocation);
 if (catalog) openLocation();
-$("show-backs").href = versionUrl("/?view=rewersy");
 
 bulkBacks.updateControls();
 try {
@@ -548,6 +592,7 @@ try {
   if (preferred) showCard(preferred);
   renderList(true, Boolean(preferred) && state.page === "cards");
   if (state.page === "backs") bulkBacks.render();
+  opponentGroups.refreshCards();
 } catch (error) {
   ui.initial.textContent = error.message;
   $("bulk-message").textContent = error.message;

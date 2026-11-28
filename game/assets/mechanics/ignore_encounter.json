@@ -10,13 +10,15 @@
         "unresolved": "Do opracowania",
         "field_rule": "Instrukcja pola",
         "field_card": "Karta na polu",
+        "any_enemy": "Dowolny przeciwnik",
         "demons": "Napotkane Demony",
         "meetings": "Spotkania",
         "strangers": "Nieznajomi",
         "leave_drawn_face_down": "Pomiń badanie i zostaw nowe karty zakryte"
       },
       "default": "unresolved",
-      "catalog": "cards"
+      "catalog": "cards",
+      "include_opponent_groups": true
     },
     "newly_drawn": {
       "type": "boolean",

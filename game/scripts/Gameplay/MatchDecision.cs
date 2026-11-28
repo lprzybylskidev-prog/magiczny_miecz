@@ -10,20 +10,20 @@ namespace MagicznyMiecz.Gameplay;
 [JsonConverter(typeof(JsonStringEnumConverter<DecisionKind>))]
 public enum DecisionKind
 {
-    Legacy, Action, OptionalAction, CombatMode, CombatReaction, CombatSpoils, CombatDisplace, CombatRepeat,
+    Action, OptionalAction, CombatMode, CombatBonus, CombatReaction, CombatSpoils, CombatDisplace, CombatRepeat,
     CombatRoll, StatBonus, RollBonus, RollRetry, StatExchange, InventoryExchange, InventoryLoss,
     SpellPlayer, SpellRelocation, SpellDraw, SpellKeep, SpellEvent, SpellEventDestination,
-    EncounterAbility, Displacement, Relocation
+    EncounterAbility, Displacement, Relocation, AutomaticVictory, SkipTurnsTarget, EffectPlayerTarget
 }
 
 public sealed record CombatDecisionMode(string? Card, string? Mode, int Rolls, string Keep, bool UseRollAbility);
 public sealed record DecisionTarget(string? Card = null, string? Field = null, int? Player = null, int? Slot = null);
 public sealed record CombatSpoils(string Kind, int Amount, bool Transfer);
-public enum EncounterResponse { Continue, Ignore, RollForVictory }
+public enum EncounterResponse { Ignore, RollForVictory }
 
 public sealed record MatchDecisionOption(string Id, int Index, IReadOnlyList<MatchEffect> Effects,
     IReadOnlyList<StatRequirement> Requirements, CombatDecisionMode? CombatMode, DecisionTarget? Target, int? Value,
-    CombatSpoils? Spoils = null, EncounterResponse? Encounter = null)
+    CombatSpoils? Spoils = null, EncounterResponse? Encounter = null, string? Source = null)
 {
     internal static MatchDecisionOption From(int index, EffectOption option) =>
         new(EffectSequence.OptionId(option, index), index,
@@ -32,17 +32,18 @@ public sealed record MatchDecisionOption(string Id, int Index, IReadOnlyList<Mat
             option.Effects is [TakeSpoilsEffect spoils] ? new(spoils.Kind, spoils.Amount, spoils.Transfer) : null,
             option.Effects switch
             {
-                [ResolveEncounterAbilityEffect { Use: false }] => EncounterResponse.Continue,
                 [ResolveEncounterAbilityEffect { Ability.VictoryRoll: null }] => EncounterResponse.Ignore,
-                [ResolveEncounterAbilityEffect] => EncounterResponse.RollForVictory,
+                [ResolveEncounterAbilityEffect] or [TryCombatVictoryEffect] => EncounterResponse.RollForVictory,
                 _ => null
-            });
+            }, option.Effects is [ResolveFieldVictoryEffect victory] ? victory.Equipment : null);
 
     private static MatchEffect? PublicEffect(MatchEffect effect) => effect switch
     {
         ExecuteTradeEffect exchange => exchange.Trade,
         ExchangeInventoryEffect exchange => exchange.Sale,
-        ChooseEffect { Kind: DecisionKind.Legacy or DecisionKind.Action or DecisionKind.OptionalAction } => effect,
+        SkipPlayerTurnsEffect skip => skip.Skip,
+        ApplyPlayerTargetEffect targeted => targeted.Effect,
+        ChooseEffect { Kind: DecisionKind.Action or DecisionKind.OptionalAction } => effect,
         ChooseEffect => null,
         _ when effect.GetType().IsPublic => effect,
         _ => null

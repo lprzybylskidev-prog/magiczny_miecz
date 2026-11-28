@@ -1,7 +1,7 @@
 {
   "id": "set_status",
   "name": "Nałóż stan",
-  "description": "Przypisuje postaci stan, który obowiązuje przez określoną liczbę tur lub do spełnienia warunku.",
+  "description": "Przypisuje postaci nazwany stan. Jego ograniczenia wynikają z osobnych przypisań karty stanu.",
   "parameters": {
     "status": {
       "type": "enum",

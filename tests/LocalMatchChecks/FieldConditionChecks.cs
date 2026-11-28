@@ -28,6 +28,8 @@ internal static class FieldConditionChecks
 
         VerifyOccupiedField(available, expectedReward: 3, offerOnFirstVisit: true);
         VerifyOccupiedField(unavailable, expectedReward: 0, offerOnFirstVisit: false);
+        VerifyCardResources(available);
+        VerifyPlayerTargets(available);
         foreach (var id in new[] { "", " ", "unresolved" })
         {
             var invalid = ReplaceField(available, field => field with
@@ -86,6 +88,75 @@ internal static class FieldConditionChecks
         {
             Players = new[] { new LocalPlayer("A", origin.Id), new LocalPlayer("B", origin.Id) }
         }, () => 1, new Random(7));
+    }
+
+    private static void VerifyPlayerTargets(MatchSetup setup)
+    {
+        const string targetId = "jaskinia.sciana_ognia";
+        const string gateway = "test_gateway";
+        var field = setup.Spaces.Single(space => space.Id == targetId);
+        foreach (var accept in new[] { false, true })
+        {
+            var initial = new Dictionary<string, int> { ["magic"] = 2 };
+            var match = new LocalMatch(setup with
+            {
+                Players = new[]
+                {
+                    new LocalPlayer("A", gateway, InitialStats: initial),
+                    new LocalPlayer("B", targetId, InitialStats: initial),
+                    new LocalPlayer("C", gateway, InitialStats: initial)
+                },
+                Spaces = setup.Spaces.Append(new BoardSpace(gateway, "Gateway",
+                    new[] { new BoardLink(targetId, "forward") }, Board: "test_board", Area: field.Area)).ToArray()
+            }, () => 1);
+            match.AcceptTurn();
+            match.RollForMovement();
+            match.MoveTo(targetId);
+            match.ResolveSpace();
+            Check(match.Players.Select(player => player.Stats["power"]).SequenceEqual(new[] { 2, 2, 0 }) &&
+                    match.Players.All(player => player.Stats["gold"] == 0),
+                "the area target uses the source board while the all-player target crosses board boundaries");
+            Check(match.Players.Select(player => player.Stats["health"]).SequenceEqual(new[] { 4, 4, 2 }),
+                "area healing uses the addressed player, including a player who did not start the turn");
+            Check(match.Decision is { Kind: DecisionKind.OptionalAction, Optional: true }, "the reward offers refusal before targeting");
+            if (accept)
+            {
+                match.ChooseOption("apply");
+                Check(match.Decision is { Kind: DecisionKind.EffectPlayerTarget, Player: 0, Options.Count: 3 },
+                    "the effect exposes all legal player IDs");
+                match.ChooseOption(match.Decision!.Options.Single(option => option.Target?.Player == 1).Id);
+            }
+            else
+                match.SkipChoice();
+            Check(match.VisibleHand.Count == 0 && match.Phase == TurnPhase.End, "the active player's hand remains empty");
+            match.EndTurn();
+            match.AcceptTurn();
+            Check(match.VisibleHand.Count == (accept ? 1 : 0), "only acceptance grants a spell to the selected player's private hand");
+        }
+    }
+
+    private static void VerifyCardResources(MatchSetup setup)
+    {
+        var companion = new CardSetup("test.companion", "Companion", Collect: true, IsCompanion: true);
+        var item = new CardSetup("test.item", "Item", Collect: true);
+        var spell = new CardSetup("test.spell", "Spell");
+        var origin = setup.Spaces.First(space => space.Links.Any(link => link.Destination == Destination));
+        var match = new LocalMatch(setup with
+        {
+            Players = new[]
+            {
+                new LocalPlayer("A", origin.Id, InitialCards: new[] { companion.Id }),
+                new LocalPlayer("B", origin.Id, InitialCards: new[] { item.Id },
+                    InitialStats: new Dictionary<string, int> { ["magic"] = 2 }, StartingSpells: 1)
+            },
+            Cards = setup.Cards!.Concat(new[] { item, companion, spell }).ToArray(),
+            Decks = setup.Decks!.Append(new DeckSetup("guard_spells", new[] { spell.Id }, IsPrivate: true)).ToArray(),
+            SpellDeck = "guard_spells"
+        }, () => 1);
+        var gold = Arrive(match);
+        match.SkipChoice();
+        Check(match.ActivePlayer.Stats["gold"] == gold + 3 + 20 && match.Players[1].Stats["gold"] == gold + 10 + 40,
+            "card requirements use each participant's own belongings and private hand");
     }
 
     private static MatchSetup ReplaceField(MatchSetup setup, Func<BoardSpace, BoardSpace> change) =>

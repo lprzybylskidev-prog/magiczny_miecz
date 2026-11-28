@@ -3,6 +3,7 @@ const paths = {
   up: "M12 19V5m-6 6 6-6 6 6",
   down: "M12 5v14m-6-6 6 6 6-6",
   trash: "M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5",
+  copy: "M8 8h12v12H8V8ZM5 16H4V4h12v1",
   undo: "M8 5 3 10l5 5m-5-5h10a6 6 0 0 1 6 6v3",
   cancel: "m6 6 12 12M18 6 6 18",
   check: "m5 12 4 4 10-10",

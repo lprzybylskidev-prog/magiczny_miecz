@@ -1,8 +1,9 @@
 from .assignment_tree import walk_actions
 from .card_fields import ENEMIES
+from .catalog import INT_MAX, INT_MIN
 from .match_effects import combat, inventory_trade, matches, validate_player_effect
 from .match_field_rules import compile_field_rules
-from .opponent_groups import GROUP_PREFIX
+from .opponent_groups import GROUP_PREFIX, runtime_selector
 
 
 OWNER = {"all": [{"type": "owns_source", "parameters": {}}]}
@@ -20,16 +21,12 @@ class CardCompiler:
         kind = card["type"]
         mechanics = [action["mechanic_id"] for action in actions]
         if kind == "zaklecie":
-            if actions and all(matches(a, "move_card", a["trigger"], optional=True)
-                               and a["trigger"] in {"turn_start", "after_movement"}
-                               and a["parameters"] == {"card": "face_up_event", "destination": "same_ring_unoccupied"}
-                               for a in actions):
-                return dict(result, handTiming="moveEvent", spellTriggers=[a["trigger"] for a in actions])
             if len(actions) == 1 and matches(actions[0], "counter_spell", "on_spell", optional=True):
                 return dict(result, handTiming="counterSpell")
             raise ValueError("Nieobsługiwane przypisania zaklęcia: " + self.action_list(actions))
         if kind == "wyposazenie" or subtype == "przedmiot_magiczny":
             self.inventory_rules(result, actions)
+            self.validate_owned_bonuses(result)
             if kind == "zdarzenie":
                 result["resolutionOrder"] = card["resolution_order"]
             return dict(result, collect=True, canSell=True)
@@ -60,7 +57,9 @@ class CardCompiler:
             return dict(result, remainOnField=True, stock=pool["amount"], stockStat=pool["resource"],
                         effects=self.effects.compile_actions(card, [a for a in actions if a is not pools[0]]))
         if subtype == "przyjaciel":
-            return self.companion_setup(card, result, actions)
+            companion = self.companion_setup(card, result, actions)
+            self.validate_owned_bonuses(companion)
+            return companion
         if not actions:
             raise ValueError("Brak przypisań spotkania.")
         remain = subtype in {"nieznajomy", "miejsce"}
@@ -71,20 +70,29 @@ class CardCompiler:
     def compile_spell(self, card: dict, actions: list[dict]) -> dict:
         if not actions or any(action["review_status"] == "invalid" for action in actions):
             return {}
-        if all(action["trigger"] in {"turn_start", "after_movement"}
-               and matches(action, "move_card", action["trigger"], optional=action.get("optional", False))
-               and action["parameters"] ==
-               {"card": "face_up_event", "destination": "discard_pile"} for action in actions):
-            return dict(handTiming="removeEvent", spellTriggers=[action["trigger"] for action in actions])
+        for destination, timing in (("discard_pile", "removeEvent"), ("same_ring_unoccupied", "moveEvent")):
+            if all(action["trigger"] in {"turn_start", "after_movement"}
+                   and matches(action, "move_card", action["trigger"], optional=action.get("optional", False))
+                   and action["parameters"] == {"card": "face_up_event", "destination": destination}
+                   for action in actions):
+                timings = [action["trigger"] for action in actions]
+                if len(set(timings)) != len(actions):
+                    raise ValueError("Zaklęcie wymaga jednego przypisania na moment.")
+                result = dict(handTiming=timing, spellTriggers=timings)
+                required = [action["trigger"] for action in actions if not action.get("optional", False)]
+                if required:
+                    result["requiredSpellTargetTriggers"] = required
+                return result
         if len(actions) == 1:
             action = actions[0]
             kind, params = action["mechanic_id"], action["parameters"]
-            if kind == "restore_initial_health" and matches(action, kind, "on_use") and params.get("target") == "one":
-                return dict(handTiming="restorePlayer")
-            if kind == "relocate" and matches(action, kind, "instead_of_movement") and params == {
+            optional = action.get("optional", False)
+            if kind == "restore_initial_health" and matches(action, kind, "on_use", optional=optional) and params.get("target") == "one":
+                return dict(handTiming="restorePlayer", mayDeclineSpellTarget=optional)
+            if kind == "relocate" and matches(action, kind, "instead_of_movement", optional=optional) and not action.get("actions") and params == {
                 "destination": "same_ring", "arrival": "encounter", "target": "self",
             }:
-                return dict(handTiming="replaceMovement")
+                return dict(handTiming="replaceMovement", mayDeclineSpellTarget=optional)
         if all(a["trigger"] == "turn_start" for a in actions):
             return dict(handTiming="openingSpell", effects=self.effects.compile_actions(card, actions, "turn_start"))
         return {}
@@ -109,6 +117,23 @@ class CardCompiler:
         bonuses[stat] = bonuses.get(stat, 0) + params["delta"]
         return True
 
+    @staticmethod
+    def validate_owned_bonuses(result):
+        for stat, amount in result.get("ownedBonuses", {}).items():
+            if not INT_MIN <= amount <= INT_MAX:
+                raise ValueError(f"Suma stałych premii {stat} przekracza zakres liczby całkowitej.")
+
+    def combat_conditions(self, record, action):
+        condition = action.get("condition")
+        if not condition:
+            return {}
+        mode, predicates = next(iter(condition.items()))
+        remaining = [predicate for predicate in predicates if predicate not in OWNER["all"]]
+        if not remaining or (mode == "any" and len(remaining) != len(predicates)):
+            return {}
+        tests = self.effects.compile_conditions(record, action["mechanic_id"], {mode: remaining}, combat_context=True)
+        return dict(conditions=tests)
+
     def inventory_rules(self, result, actions):
         self.add_field_rules(result, actions)
         for index, action in enumerate(actions, 1):
@@ -118,45 +143,66 @@ class CardCompiler:
             if matches(action, "trade", "on_use", optional=action.get("optional", False), condition=OWNER):
                 result.setdefault("inventoryTrades", []).append(inventory_trade(p))
                 continue
-            if matches(action, "bonus_stat", "while_active", condition={"all": [{"type": "in_combat", "parameters": {}}]}):
+            predicates = next(iter(action.get("condition", {}).values()), [])
+            combat_bonus = trigger == "before_combat" or trigger == "while_active" and (
+                "opponent" in action or any(test["type"] in {"in_combat", "enemy_stat"} for test in predicates))
+            if kind == "bonus_stat" and combat_bonus and p["stat"] in {"power", "magic"}:
                 result.setdefault("combatOptions", []).append(dict(id=f"bonus_{index}", stat=p["stat"],
-                    bonuses=[dict(amount=p["delta"], opponent=action.get("opponent"))]))
+                    opponent=runtime_selector(action.get("opponent")),
+                    bonuses=[dict(amount=p["delta"], optional=action.get("optional", False))],
+                    **self.combat_conditions(result, action)))
                 continue
-            if kind == "choose_action" and trigger == "before_combat":
-                filters = action.get("condition", {}).get("all", [])
-                stat = next((f["parameters"]["stat"] for f in filters if f["type"] == "enemy_stat"), None)
-                if (stat and len(filters) == 2 and OWNER["all"][0] in filters and action.get("optional")
-                        and "opponent" not in action and not p.get("repeat")):
-                    for branch in action["branches"]:
-                        bonuses = []
-                        for child in branch["actions"]:
-                            if (child["mechanic_id"] != "bonus_stat" or child["trigger"] != "in_branch" or
-                                    child["parameters"]["stat"] != stat or child.get("optional") or child.get("condition")):
-                                raise ValueError(f"Nieobsługiwana czynność w wariancie walki {branch['id']}.")
-                            bonuses.append(dict(amount=child["parameters"]["delta"], opponent=child.get("opponent")))
-                        result.setdefault("combatOptions", []).append(dict(id=branch["id"], stat=stat, bonuses=bonuses))
-                    continue
-            if trigger == "after_combat" and "opponent" not in action:
+            if kind == "choose_action" and trigger == "before_combat" and action.get("optional") and not p.get("repeat"):
+                conditions = self.combat_conditions(result, action)
+                for branch in action["branches"]:
+                    bonuses = []
+                    stats = set()
+                    for child in branch["actions"]:
+                        if child["mechanic_id"] != "bonus_stat" or child["trigger"] != "in_branch":
+                            raise ValueError(f"Nieobsługiwana czynność w wariancie walki {branch['id']}.")
+                        stats.add(child["parameters"]["stat"])
+                        bonus = dict(amount=child["parameters"]["delta"], opponent=runtime_selector(child.get("opponent")),
+                                     **self.combat_conditions(result, child))
+                        if child.get("optional"):
+                            bonus["optional"] = True
+                        bonuses.append(bonus)
+                    if len(stats) != 1 or not stats <= {"power", "magic"}:
+                        raise ValueError(f"Wariant walki {branch['id']} wymaga premii do jednego parametru walki.")
+                    mode = dict(id=branch["id"], stat=next(iter(stats)), bonuses=bonuses, **conditions)
+                    if "opponent" in action:
+                        mode["opponent"] = runtime_selector(action["opponent"])
+                    result.setdefault("combatOptions", []).append(mode)
+                continue
+            if trigger == "after_combat":
                 predicates = action.get("condition", {}).get("all", [])
                 loss = {"type": "combat_result", "parameters": {"result": "loss"}}
                 if loss in predicates:
                     stats = {c["parameters"]["stat"] for c in predicates if c["type"] == "enemy_stat"}
                     if len(stats) > 1:
-                        continue
+                        raise ValueError("Reakcja po walce wymaga jednego parametru starcia.")
                     remaining = [c for c in predicates if c not in [loss, *OWNER["all"]] and c["type"] != "enemy_stat"]
-                    reaction = {k: v for k, v in action.items() if k not in {"optional", "condition"}}
+                    reaction = {k: v for k, v in action.items() if k not in {"optional", "condition", "opponent"}}
                     if remaining:
                         reaction["condition"] = {"all": remaining}
-                    effect = self.effects.compile_action(result, reaction)
+                        if action.get("optional"):
+                            reaction["optional"] = True
+                    effect = self.effects.compile_action(result, reaction, combat_context=True)
                     if effect:
                         validate_player_effect(effect, combat_loss=True)
-                        result.setdefault("combatLossRules", []).append(dict(stat=next(iter(stats), None),
-                            optional=action.get("optional", False), effects=[effect]))
+                        rule = dict(stat=next(iter(stats), None),
+                                    optional=not remaining and action.get("optional", False), effects=[effect])
+                        if "opponent" in action:
+                            rule["opponent"] = runtime_selector(action["opponent"])
+                        result.setdefault("combatLossRules", []).append(rule)
                     continue
-            if matches(action, "win_combat", "on_encounter", condition=OWNER):
+            if matches(action, "win_combat", "on_encounter", optional=action.get("optional", False), condition=OWNER):
                 opponent = p["opponent"]
-                if opponent == "demon" or opponent in self.cards or opponent.startswith(GROUP_PREFIX):
-                    result.setdefault("automaticVictories", []).append("demons" if opponent == "demon" else opponent)
+                if opponent == "source_card":
+                    raise ValueError("Wskaż przeciwnika dla wygranej wynikającej z posiadanego wyposażenia.")
+                if (opponent in {"any_enemy", "demon", "beast", "non_demon", "power_enemy", "magic_enemy"}
+                        or opponent in self.effects.source_card_ids or opponent in self.cards or opponent.startswith(GROUP_PREFIX)):
+                    key = "optionalVictories" if action.get("optional") else "automaticVictories"
+                    result.setdefault(key, []).append(runtime_selector(opponent))
                     continue
             predicates = action.get("condition", {}).get("all", [])
             if (len(predicates) == 2 and predicates[0] == OWNER["all"][0] and predicates[1]["type"] == "at_field"

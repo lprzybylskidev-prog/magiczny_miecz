@@ -17,7 +17,7 @@ internal static class Stage5Checks
 
     public static void Run(string path, string? editedPath)
     {
-        var setup = MatchSetupJson.Read(File.ReadAllText(path));
+        var setup = MatchFixture.Read(path);
         Check(setup.Cards?.Count == 26 && setup.Spaces.Count == 57, "expected real card and board data");
         Check(setup.Players[0].InitialStats!["power"] == 3 && setup.Players[1].InitialStats!["power"] == 5,
             "character stats come from reviewed cards");
@@ -42,7 +42,7 @@ internal static class Stage5Checks
         var weapon = new LocalMatch(WithDeck(setup, Cyklop), Roll(1, 2, 6, 1));
         Arrive(weapon, "podstawka.uroczysko");
         weapon.ResolveEncounter();
-        weapon.ChooseOption(1);
+        weapon.ChooseOption(weapon.Decision!.Options.Single(option => option.Index == 1).Id);
         Check(weapon.LastChallenge?.Roll == 6 && weapon.LastChallenge.OpponentRoll == 1 &&
             weapon.Decks.Single(deck => deck.Id == Encounter).Discarded == 1,
             "the optional high roll must consume two own dice and one foe die");
@@ -50,8 +50,8 @@ internal static class Stage5Checks
         var helmet = new LocalMatch(WithDeck(setup, Cyklop), Roll(1, 1, 6, 1));
         Arrive(helmet, "podstawka.uroczysko");
         helmet.ResolveEncounter();
-        helmet.ChooseOption(0);
-        helmet.ChooseOption(0);
+        helmet.ChooseOption(helmet.Decision!.Options.Single(option => option.Index == 0).Id);
+        helmet.ChooseOption(helmet.Decision!.Options.Single(option => option.Index == 0).Id);
         Check(helmet.ActivePlayer.Stats["health"] == 4 && helmet.LastChallenge?.Outcome == ChallengeOutcome.Failure &&
             helmet.Decks.Single(deck => deck.Id == Encounter).Discarded == 0, "helmet retains life and the foe remains");
 
@@ -63,14 +63,14 @@ internal static class Stage5Checks
         Check(protectedBarbarian.ActivePlayer.Inventory.Count == 1, "2 must preserve the item");
         var failedProtection = new LocalMatch(swamp, Roll(1, 3));
         Arrive(failedProtection, Swamp);
-        failedProtection.ChooseOption(0);
+        failedProtection.ChooseOption(failedProtection.Decision!.Options.Single(option => option.Index == 0).Id);
         Check(failedProtection.ActivePlayer.Inventory.Count == 0, "3 must allow the field loss");
         var withoutAbility = new LocalMatch(swamp with
         {
             Players = new[] { swamp.Players[0], swamp.Players[1] with { CardLossRules = null } }
         }, Roll(1));
         Arrive(withoutAbility, Swamp);
-        Check(withoutAbility.ChoicePrompt is not null && withoutAbility.LastTableRoll is null,
+        Check(withoutAbility.Decision is not null && withoutAbility.LastTableRoll is null,
             "removing the assignment must remove the special roll");
 
         var storm = new LocalMatch(WithDeck(setup, Storm, Gold), Roll(1));
@@ -100,13 +100,13 @@ internal static class Stage5Checks
         var tree = new LocalMatch(WithDeck(treatment, Tree), Roll(1));
         Arrive(tree, "podstawka.uroczysko");
         tree.ResolveEncounter();
-        tree.ChooseOption(0);
+        tree.ChooseOption(tree.Decision!.Options.Single(option => option.Index == 0).Id);
         Check(tree.ActivePlayer.Stats["health"] == 3 && tree.Decks.Single(deck => deck.Id == Encounter).Discarded == 0,
             "tree heals once and retains its remaining stock");
         var imp = new LocalMatch(WithDeck(setup, Chochlik), Roll(1));
         Arrive(imp, "podstawka.uroczysko");
         imp.ResolveEncounter();
-        imp.ChooseOption(0);
+        imp.ChooseOption(imp.Decision!.Options.Single(option => option.Index == 0).Id);
         Check(imp.ActivePlayer.Stats["health"] == 3 && imp.ActivePlayer.Stats["magic"] == 5 &&
             imp.ActivePlayer.Inventory.Any(c => c.Id == Chochlik) && imp.HandCapacity == 2,
             "recruitment must debit life, grant magic and apply the agreed spell limit");
@@ -114,7 +114,7 @@ internal static class Stage5Checks
         CheckAdditionalMechanics(setup);
         if (editedPath is not null)
         {
-            var edited = MatchSetupJson.Read(File.ReadAllText(editedPath));
+            var edited = MatchFixture.Read(editedPath);
             var editedSwamp = swamp with
             {
                 Players = new[] { swamp.Players[0], swamp.Players[1] with
@@ -122,7 +122,7 @@ internal static class Stage5Checks
             };
             var changed = new LocalMatch(editedSwamp, Roll(1, 2));
             Arrive(changed, Swamp);
-            changed.ChooseOption(0);
+            changed.ChooseOption(changed.Decision!.Options.Single(option => option.Index == 0).Id);
             Check(changed.ActivePlayer.Inventory.Count == 0,
                 "changing an editor roll range must alter the result with the same roll");
             Console.WriteLine("STAGE5_EDITED_RULE_CHECK_OK");
@@ -145,8 +145,8 @@ internal static class Stage5Checks
         var wolf = new LocalMatch(WithDeck(arondight, cave), Roll(1, 6, 6, 1));
         Arrive(wolf, grove);
         wolf.ResolveEncounter();
-        wolf.ChooseOption(0);
-        wolf.ChooseOption(2);
+        wolf.ChooseOption(wolf.Decision!.Options.Single(option => option.Index == 0).Id);
+        wolf.ChooseOption(wolf.Decision!.Options.Single(option => option.Index == 2).Id);
         Check(wolf.LastChallenge?.Total == 11 && wolf.LastChallenge.Target == 11 &&
             wolf.Decks.Single(deck => deck.Id == Encounter).Discarded == 0,
             "Arondight adds two against the wolf in the cave, and the cave stays after a tie");
@@ -162,20 +162,20 @@ internal static class Stage5Checks
         bridge = bridge with { Players = new[] { bridge.Players[0] with { InitialCards = new[] { dice } }, bridge.Players[1] } };
         var trap = new LocalMatch(bridge, Roll(1, 1, 2));
         Arrive(trap, "podstawka.pulapka");
-        trap.ChooseOption(1);
+        trap.ChooseOption(trap.Decision!.Options.Single(option => option.Index == 1).Id);
         Check(trap.LastTableRoll == 0 && trap.ActivePlayer.SpaceId == "podstawka.pulapka",
             "the trap subtracts the boosted stat and a zero leaves the player on the trap");
 
         var fortune = FieldFixture(setup, tavern, "podstawka.grod", 0);
         var nature = new LocalMatch(fortune, Roll(1, 3));
         Arrive(nature, "podstawka.grod");
-        nature.ChooseOption(0);
-        Check(nature.Players[0].Alignment == "evil" && nature.AlignmentMarker(0)?.Contains("awers") == true,
+        nature.ChooseOption(nature.Decision!.Options.Single(option => option.Index == 0).Id);
+        Check(nature.Players[0].Alignment == "evil" && nature.AlignmentMarker(0) is { Alignment: "evil", Side: CardSide.Front },
             "the alignment marker uses the side set in the catalog");
         var stone = new LocalMatch(WithDeck(fortune), Roll(1, 2, 1, 1, 1));
         Arrive(stone, "podstawka.grod");
-        stone.ChooseOption(0);
-        Check(stone.ActivePlayer.Marker == "Zaklęty w Kamień" && stone.ActivePlayer.Inventory.Count == 0 &&
+        stone.ChooseOption(stone.Decision!.Options.Single(option => option.Index == 0).Id);
+        Check(setup.Cards!.Any(card => card.Id == stone.ActivePlayer.StatusCardId && card.Name == "Zaklęty w Kamień") && stone.ActivePlayer.Inventory.Count == 0 &&
             stone.ActivePlayer.Stats["gold"] == 0 && stone.VisibleHand.Single().CanPlay == false,
             "a petrified player leaves items and gold, keeps the spell and cannot cast it");
         for (var i = 0; i < 3; i++)
@@ -191,7 +191,7 @@ internal static class Stage5Checks
             Check(stone.Phase == TurnPhase.End, "a petrified turn has no movement");
         }
         stone.EndTurn();
-        Check(stone.Players[0].Marker is null, "the marker is removed after three affected turns");
+        Check(stone.Players[0].StatusCardId is null, "the marker is removed after three affected turns");
 
         var spells = WithDeck(setup, cave) with
         {
@@ -212,8 +212,8 @@ internal static class Stage5Checks
         Check(magic.VisibleHand.Single().Name == "Władca Zdarzeń" && magic.VisibleHand.Single().CanPlay,
             "a revealed encounter can be selected at turn start");
         magic.PlayHandCard(0);
-        magic.ChooseOption(0);
-        magic.ChooseOption(0);
+        magic.ChooseOption(magic.Decision!.Options.Single(option => option.Index == 0).Id);
+        magic.ChooseOption(magic.Decision!.Options.Single(option => option.Index == 0).Id);
         Check(magic.Phase == TurnPhase.SpellReaction && magic.VisibleHand.Count == 0, "reaction hides the caster's hand");
         magic.AcceptSpellReaction();
         Check(magic.MayCounter, "another player possesses the counter spell");
@@ -243,13 +243,13 @@ internal static class Stage5Checks
         attack.RollForMovement();
         attack.MoveTo(grove);
         attack.MeetOtherPlayer();
-        attack.ChooseOption(0); // The defending character rolls once.
-        attack.ChooseOption(attack.ChoiceOptions.Single(option => option.Label == "Zabierz 1 złoto").Index);
-        Check(attack.ChoicePrompt == "Zaatakować drugi raz?", "taking gold must offer a second attack");
-        attack.ChooseOption(0);
-        attack.ChooseOption(0);
-        attack.ChooseOption(attack.ChoiceOptions.Single(option => option.Label == "Odbierz 1 Życie").Index);
-        attack.ChooseOption(1); // Decline the defender's helmet.
+        attack.ChooseOption(attack.Decision!.Options.Single(option => option.Index == 0).Id); // The defending character rolls once.
+        attack.ChooseOption("gold");
+        Check(attack.Decision?.Kind == DecisionKind.CombatRepeat, "taking gold must offer a second attack");
+        attack.ChooseOption(attack.Decision!.Options.Single(option => option.Index == 0).Id);
+        attack.ChooseOption(attack.Decision!.Options.Single(option => option.Index == 0).Id);
+        attack.ChooseOption("health");
+        attack.SkipChoice(); // Decline the defender's helmet.
         Check(attack.Phase == TurnPhase.End && attack.Players[0].Stats["health"] == 3 &&
             attack.Players[1].Stats["gold"] == 2, "the second attack resolves once and then ends the encounter");
     }
@@ -282,12 +282,12 @@ internal static class Stage5Checks
 
     private static void Drain(LocalMatch match)
     {
-        while (match.ChoicePrompt is not null || match.Phase == TurnPhase.Encounter)
+        while (match.Decision is not null || match.Phase == TurnPhase.Encounter)
         {
-            if (match.CanSkipChoice)
+            if (match.Decision?.Optional == true)
                 match.SkipChoice();
-            else if (match.ChoicePrompt is not null)
-                match.ChooseOption(match.ChoiceOptions.First().Index);
+            else if (match.Decision is not null)
+                match.ChooseOption(match.Decision!.Options[0].Id);
             else
                 match.ResolveEncounter();
         }

@@ -19,10 +19,10 @@ internal static class ComponentChecks
         var first = new ChangeStatEffect("gold", 1);
         var second = new ChangeStatEffect("gold", 2);
         var tail = new ChangeStatEffect("gold", 3);
-        var choice = new ChooseEffect("Test", new[]
+        var choice = new ChooseEffect(new[]
         {
-            new EffectOption("Unavailable", new[] { first }),
-            new EffectOption("Apply", new[] { first, second })
+            new EffectOption(new[] { first }, Id: "unavailable"),
+            new EffectOption(new[] { first, second }, Id: "apply")
         }, Optional: true);
         var observed = new List<EffectFrame>();
         var completions = new List<bool>();
@@ -45,7 +45,7 @@ internal static class ComponentChecks
         Require(observed.Count == 0 && completions.SequenceEqual(new[] { false, true }), "win must discard the pending tail");
 
         bool Available(EffectOption option, EffectTarget context) =>
-            context == target && option.Label == "Apply";
+            context == target && option.Id == "apply";
 
         EffectStep Execute(EffectFrame frame)
         {

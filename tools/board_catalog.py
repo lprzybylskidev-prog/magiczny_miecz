@@ -51,8 +51,8 @@ def contains(polygon: list, point: list) -> bool:
 
 
 def validate_geometry(field, size) -> None:
-    polygon = field["polygon"]
-    pawn = field["pawn"]
+    polygon = field.get("polygon")
+    pawn = field.get("pawn")
     if not isinstance(polygon, list) or not 3 <= len(polygon) <= 256:
         raise ValueError("Obrys musi mieć od 3 do 256 wierzchołków.")
     points = [*polygon, pawn]
@@ -71,6 +71,16 @@ def validate_geometry(field, size) -> None:
                 raise ValueError("Krawędzie obrysu przecinają się.")
     if any(on_segment(*segment, pawn) for segment in segments) or not contains(polygon, pawn):
         raise ValueError("Ustaw punkt pionka wewnątrz obrysu.")
+
+
+def validate_field_placement(field, fields) -> None:
+    for other in fields:
+        if other["id"] == field["id"]:
+            continue
+        if contains(other["polygon"], field["pawn"]):
+            raise ValueError(f"Obrys pola {other['id']} zasłania punkt pionka pola {field['id']}.")
+        if contains(field["polygon"], other["pawn"]):
+            raise ValueError(f"Obrys pola {field['id']} zasłania punkt pionka pola {other['id']}.")
 
 
 def validate_rule(source, identifiers):
@@ -124,8 +134,7 @@ def validate(boards, layouts) -> dict:
         validate_links(board["fields"], board["links"], board.get("movement", {}))
         validate_layout_connectivity(board)
         for field in board["fields"]:
-            if any(other is not field and contains(other["polygon"], field["pawn"]) for other in board["fields"]):
-                raise ValueError(f'Pawn point is obscured by another field: {field["id"]}')
+            validate_field_placement(field, board["fields"])
     return {"boards": len(boards), "fields": len(identifiers),
             "connections": sum(len(board["links"]) for board in boards)}
 
@@ -151,11 +160,18 @@ def validate_layout_connectivity(board) -> None:
 
 def validate_links(fields, links, movement) -> None:
     validate_movement(movement)
+    if not isinstance(links, list):
+        raise ValueError("Trasy planszy muszą być listą.")
     identifiers = {field["id"] for field in fields}
     directions = set()
     for link in links:
         if not isinstance(link, dict) or not {"start", "end", "kind", "two_way"} <= link.keys():
             raise ValueError("Niekompletny zapis trasy.")
+        if link.keys() - {"start", "end", "kind", "two_way", "condition", "source",
+                          "roll", "reverse_roll", "direction", "reverse_direction"}:
+            raise ValueError("Trasa zawiera nieznane ustawienia.")
+        if "condition" in link and not isinstance(link["condition"], str):
+            raise ValueError("Adnotacja źródłowa trasy musi być tekstem.")
         start, end = link["start"], link["end"]
         if (not isinstance(start, str) or not isinstance(end, str)
                 or start not in identifiers or end not in identifiers or start == end
@@ -178,6 +194,42 @@ def validate_links(fields, links, movement) -> None:
             if key in directions:
                 raise ValueError("Takie połączenie już istnieje.")
             directions.add(key)
+
+
+def validate_board_snapshot(boards) -> None:
+    if not isinstance(boards, list):
+        raise ValueError("Katalog plansz musi być listą.")
+    board_ids = set()
+    field_ids = set()
+    for board in boards:
+        if not isinstance(board, dict) or not isinstance(board.get("id"), str) or not CODE.fullmatch(board["id"]):
+            raise ValueError("Plansza wymaga identyfikatora.")
+        identifier = board["id"]
+        if identifier in board_ids:
+            raise ValueError(f"Powtórzony identyfikator planszy {identifier}.")
+        board_ids.add(identifier)
+        size = board.get("size")
+        areas = board.get("areas")
+        fields = board.get("fields")
+        if (not isinstance(size, list) or len(size) != 2 or any(type(value) is not int or value < 1 for value in size)
+                or not isinstance(areas, dict) or not isinstance(fields, list)):
+            raise ValueError(f"Plansza {identifier} wymaga poprawnych wymiarów, obszarów i listy pól.")
+        if any(not isinstance(key, str) or not CODE.fullmatch(key) or not isinstance(name, str) or not name.strip()
+               for key, name in areas.items()):
+            raise ValueError(f"Plansza {identifier} zawiera nieprawidłowy obszar.")
+        for field in fields:
+            if (not isinstance(field, dict) or not isinstance(field.get("id"), str) or not field["id"].strip()
+                    or field["id"] in field_ids or not isinstance(field.get("area"), str) or field["area"] not in areas
+                    or field.get("review_status", "pending") not in REVIEW_STATUSES):
+                raise ValueError(f"Plansza {identifier} zawiera pole o błędnym identyfikatorze, obszarze lub statusie.")
+            field_ids.add(field["id"])
+            try:
+                validate_geometry(field, size)
+            except ValueError as error:
+                raise ValueError(f"{field['id']} · {error}") from error
+        for field in fields:
+            validate_field_placement(field, fields)
+        validate_links(fields, board.get("links"), board.get("movement", {}))
 
 
 def audit(layouts, boards) -> None:

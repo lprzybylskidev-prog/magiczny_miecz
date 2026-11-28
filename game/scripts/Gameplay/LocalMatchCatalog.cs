@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Text.Json.Nodes;
 
 namespace MagicznyMiecz.Gameplay;
 
@@ -20,8 +21,7 @@ public sealed class LocalMatchCatalog
         [property: JsonRequired] int CatalogVersion,
         [property: JsonRequired] int Revision,
         [property: JsonRequired] MatchSetup Setup,
-        [property: JsonRequired] IReadOnlyList<MatchCatalogDiagnostic> Diagnostics,
-        IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>>? ChoiceCaptions = null);
+        [property: JsonRequired] IReadOnlyList<MatchCatalogDiagnostic> Diagnostics);
 
     private readonly MatchSetup _setup;
     private readonly Dictionary<string, LocalPlayer> _characters;
@@ -37,22 +37,29 @@ public sealed class LocalMatchCatalog
         Revision = package.Revision;
         Diagnostics = Array.AsReadOnly(package.Diagnostics.ToArray());
         _setup = package.Setup;
-        ChoiceCaptions = package.ChoiceCaptions;
-        if (ChoiceCaptions?.Any(record => record.Value is null ||
-                record.Value.Any(option => string.IsNullOrWhiteSpace(option.Value))) == true)
-            throw new JsonException("Nieprawidłowe podpisy wariantów.");
         var pool = _setup.CharacterPool!;
         if (pool.Any(character => character is null || string.IsNullOrWhiteSpace(character.CharacterCard)) ||
             pool.Select(character => character.CharacterCard).Distinct(StringComparer.Ordinal).Count() != pool.Count)
             throw new JsonException("Pula postaci ma brakujące lub powtórzone identyfikatory.");
 
         var cardIds = _setup.Cards!.Select(card => card?.Id).ToHashSet(StringComparer.Ordinal);
-        _ = new OpponentGroups(_setup.OpponentGroups, _setup.Cards);
         var spaces = _setup.Spaces.Select(space => space?.Id).ToHashSet(StringComparer.Ordinal);
         if (pool.FirstOrDefault(character => !cardIds.Contains(character.CharacterCard) ||
                 !spaces.Contains(character.StartSpace) || character.Alignment is not ("good" or "neutral" or "evil"))
             is { } invalid)
             throw new JsonException($"Niespójne dane postaci {invalid.CharacterCard} · MGR {invalid.StartSpace}.");
+        try
+        {
+            if (Diagnostics.Any(diagnostic => diagnostic.Blocking))
+                _ = new OpponentGroups(_setup.OpponentGroups, _setup.Cards);
+            else
+                MatchInitialization.ValidateCatalog(_setup);
+        }
+        catch (ArgumentException error)
+        {
+            throw new JsonException($"Niespójna paczka katalogu {CatalogVersion}/{Revision}. {error.Message}", error);
+        }
+
         _characters = pool.ToDictionary(character => character.CharacterCard!, StringComparer.Ordinal);
         CharacterIds = Array.AsReadOnly(_characters.Keys.ToArray());
     }
@@ -61,11 +68,15 @@ public sealed class LocalMatchCatalog
     public int Revision { get; }
     public IReadOnlyList<MatchCatalogDiagnostic> Diagnostics { get; }
     public IReadOnlyList<string> CharacterIds { get; }
-    internal IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>>? ChoiceCaptions { get; }
 
-    public static LocalMatchCatalog Read(string json) =>
-        new(JsonSerializer.Deserialize<Package>(json, MatchSetupJson.Options)
-            ?? throw new JsonException("Paczka danych partii jest pusta."));
+    public static LocalMatchCatalog Read(string json)
+    {
+        if (JsonNode.Parse(json, documentOptions: new JsonDocumentOptions { MaxDepth = MatchSetupJson.MaxCatalogDepth })
+            is not JsonObject package)
+            throw new JsonException("Nieprawidłowa paczka danych partii.");
+        package.Remove("choiceCaptions");
+        return new(package.Deserialize<Package>(MatchSetupJson.Options)!);
+    }
 
     internal NewGameDraft CreateDraft()
     {
@@ -103,7 +114,7 @@ public sealed class LocalMatchCatalog
         setup = setup with { FirstPlayer = random.Next(setup.Players.Count) };
         try
         {
-            return new LocalMatch(setup, () => roll(6), random, roll, ChoiceCaptions);
+            return new LocalMatch(setup, () => roll(6), random, roll);
         }
         catch (ArgumentException error)
         {

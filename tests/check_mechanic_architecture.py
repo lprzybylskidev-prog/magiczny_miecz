@@ -8,7 +8,7 @@ from tempfile import TemporaryDirectory
 
 from tools.card_viewer import BoardLibrary, Library, ViewerHandler
 from tools.catalog_versions import BANK, CatalogVersions, encode
-from tools.mechanic_catalog import CATALOG_SOURCE, read_json
+from tools.mechanic_catalog import CATALOG_SOURCE, MechanicBank, check_parameter, read_json
 from tools.mechanic_migration import migrate_assignments
 
 
@@ -33,6 +33,8 @@ def check_production_dependencies():
     for path in gameplay.rglob("*.cs"):
         source = path.read_text()
         assert not re.search(r"\bGodot\s*\.|\busing\s+Godot\s*;", source), path
+        assert not re.search(r"\bMagicznyMiecz\.Presentation\b|\bDecisionText\b", source), path
+        assert not re.search(r"\b(ChoiceOption|ChoiceOptions|ChoicePrompt)\b|DecisionKind\.Legacy", source), path
         assert not re.search(r"\bpartial\s+class\s+LocalMatch\b", source), path
         if path.name not in {"LocalMatch.cs", "LocalMatchCatalog.cs"}:
             assert not re.search(r"\bLocalMatch\b", source), path
@@ -47,6 +49,68 @@ def check_production_dependencies():
         assert not re.search(r"(Swamp|Cliff|Ravine|Petrify|BridgeTrap)Effect", source), path
 
 
+def check_parameter_boundaries():
+    bank = MechanicBank.load(BANK)
+    for kind, definitions in (("mechanic", bank.definitions), ("condition", bank.conditions)):
+        for identifier, definition in definitions.items():
+            for name, spec in definition["parameters"].items():
+                check_parameter(name, spec, spec["default"])
+                if spec["type"] == "integer":
+                    minimum = spec.get("min", -(2**31))
+                    maximum = spec.get("max", 2**31 - 1)
+                    check_parameter(name, spec, minimum)
+                    check_parameter(name, spec, maximum)
+                    invalid = [minimum - 1, maximum + 1, True, 1.5, "1"]
+                else:
+                    invalid = [None, 42, float("nan")]
+                for value in invalid:
+                    try:
+                        check_parameter(name, spec, value)
+                    except ValueError:
+                        continue
+                    raise AssertionError(f"{kind} {identifier} · {name} accepted {value!r}")
+    print("MECHANIC_PARAMETER_BOUNDARIES_OK")
+
+
+def check_parameter_dependencies():
+    bank = MechanicBank.load(BANK)
+
+    def rejects(check):
+        try:
+            check()
+        except ValueError:
+            return
+        raise AssertionError("Invalid mechanic parameters were accepted.")
+
+    for identifier, definition in bank.definitions.items():
+        specs = definition["parameters"]
+        for name, spec in specs.items():
+            if "when" not in spec:
+                continue
+            values = {key: entry["default"] for key, entry in specs.items() if "when" not in entry}
+            for parent, match in spec["when"].items():
+                values[parent] = match[0] if isinstance(match, list) else match
+            for key, entry in specs.items():
+                if "when" in entry and all(values[parent] in (match if isinstance(match, list) else [match])
+                                           for parent, match in entry["when"].items()):
+                    values[key] = entry["default"]
+            bank.check_values(identifier, values, complete=True)
+            without = {key: value for key, value in values.items() if key != name}
+            if spec.get("required", True):
+                rejects(lambda: bank.check_values(identifier, without, complete=True))
+            else:
+                bank.check_values(identifier, without, complete=True)
+            for parent, match in spec["when"].items():
+                accepted = match if isinstance(match, list) else [match]
+                parent_spec = specs[parent]
+                alternatives = parent_spec.get("options", {}) if parent_spec["type"] != "boolean" else (False, True)
+                for alternative in alternatives:
+                    if alternative not in accepted:
+                        rejects(lambda: bank.check_values(identifier, {**values, parent: alternative}, complete=False))
+
+    print("MECHANIC_PARAMETER_DEPENDENCIES_OK")
+
+
 def action(kind, params, trigger="in_branch", **extra):
     return dict(mechanic_id=kind, parameters=params, trigger=trigger, review_status="approved", **extra)
 
@@ -54,6 +118,11 @@ def action(kind, params, trigger="in_branch", **extra):
 def composition(trigger, changed):
     reward = action("gain_stat", dict(stat="power", amount=3 if changed else 2, target="self"))
     reward["condition"] = {"all": [dict(type="resource_min", parameters=dict(resource="gold", amount=2 if changed else 1))]}
+    if changed:
+        tests = [dict(type="stat_below", parameters=dict(stat="gold", amount=threshold))
+                 for threshold in range(1, 31)]
+        for _ in range(14):
+            reward = action("run_actions", dict(scope="once"), condition={"any": tests}, actions=[reward])
     children = [reward]
     if changed:
         children.insert(0, action("grant_resource", dict(resource="gold", amount=1, target="self")))
@@ -122,7 +191,10 @@ def verify_migration(versions):
             assert migrated["review_status"] == "pending"
             branch = migrated["branches"][0]
             assert re.fullmatch(r"[0-9a-f]{32}", branch["id"])
-            assert branch["presentation"] == {"caption": "Podpis użytkownika"}
+            assert "presentation" not in branch
+            captions = {FIELD: {branch["id"]: "Podpis użytkownika"}}
+            assert all(json.loads(row["choice_captions"]) == captions for row in variants)
+            assert reopened.read(5, "choice_captions") == captions
             assert branch["actions"] == [effect]
 
 
@@ -138,7 +210,9 @@ def run(work):
     with versions.edit(1, "boards") as boards:
         board = next(b for b in boards if any(f.get("review_status") == "approved" for f in b["fields"]))
         field = next(f for f in board["fields"] if f.get("review_status") == "approved")
-        board["fields"].append(dict(field, id=FIELD, name="Test pola"))
+        board["fields"].append(dict(field, id=FIELD, name="Test pola",
+                                    polygon=[[1293, 2418], [1297, 2418], [1297, 2422], [1293, 2422]],
+                                    pawn=[1295, 2420]))
         board["links"].append(dict(start=field["id"], end=FIELD, kind="path", two_way=True))
     paths = []
     for changed in (False, True):
@@ -150,12 +224,15 @@ def run(work):
         assert not any(d["blocking"] for d in handler.export_version({})["diagnostics"])
         path = work / f"variant-{int(changed)}.json"
         path.write_bytes((versions.game_assets / "match_catalog.json").read_bytes())
+        assert path.stat().st_size < 1_000_000, "nested alternatives must share a single compiled continuation"
         paths.append(path)
     subprocess.run(["dotnet", "run", "--project", "tests/LocalMatchChecks", "--", "--composition", *paths], check=True)
 
 
 if __name__ == "__main__":
     check_production_dependencies()
+    check_parameter_boundaries()
+    check_parameter_dependencies()
     with TemporaryDirectory() as temporary:
         run(Path(temporary))
     print("MECHANIC_ARCHITECTURE_OK")

@@ -1,10 +1,8 @@
-import { connectOpponentGroups } from "/opponent_groups.js";
-
 const $ = (id) => document.getElementById(id);
 const picker = $("catalog-version");
 const main = $("catalog-main");
+const copy = $("catalog-copy");
 const remove = $("catalog-delete");
-const groups = $("catalog-groups");
 const publish = $("catalog-export");
 const message = $("catalog-message");
 const diagnostics = $("catalog-diagnostics");
@@ -41,9 +39,9 @@ function refreshControls() {
   picker.title = current ? label(current) : "";
   if (!busy) main.checked = Boolean(current?.is_main);
   main.disabled = busy || !current;
+  copy.disabled = busy || !current;
   remove.disabled = busy || !current || Boolean(current.is_main);
   publish.disabled = busy || !current;
-  groups.disabled = busy || !current;
   remove.dataset.tooltip = main.checked ? "Zdejmij oznaczenie głównej wersji przed usunięciem" : "Usuń wersję";
 }
 
@@ -82,8 +80,6 @@ async function update(path, data, onSuccess) {
   }
 }
 
-connectOpponentGroups(groups, request);
-
 picker.addEventListener("change", () => switchVersion(picker.value));
 $("catalog-refresh").addEventListener("click", async () => {
   try {
@@ -96,6 +92,9 @@ $("catalog-refresh").addEventListener("click", async () => {
 });
 main.addEventListener("change", () => {
   void update("/api/catalog-main", {is_main: main.checked}, refresh);
+});
+copy.addEventListener("click", () => {
+  void update("/api/catalog-copy", {}, (result) => switchVersion(String(result.id)));
 });
 remove.addEventListener("click", () => {
   const current = versions.find((item) => String(item.id) === catalog);

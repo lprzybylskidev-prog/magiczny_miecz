@@ -1,4 +1,4 @@
-from .opponent_groups import group_references
+from .opponent_groups import card_filter_references, group_references
 from .match_boards import BoardCompiler
 from .match_cards import CardCompiler
 from .match_effects import ENCOUNTERS, EQUIPMENT, SPELLS, EffectCompiler
@@ -40,6 +40,9 @@ class MatchCatalog:
                 self.report(key, "katalog", "Za mało zatwierdzonej zawartości.", blocking=True)
 
         playable_cards = {card["id"] for card in cards if card.get("remainUnlessWon")}
+        for card, record, assignment in card_filter_references(self.assignments, self.source_card_ids):
+            if card not in playable_cards:
+                self.report(record, assignment, f"Niedostępny wróg {card}. Filtr nie dopasuje karty w talii.")
         for group, record, assignment in group_references(self.assignments):
             missing = [card for card in self.groups[group]["cards"] if card not in playable_cards]
             if missing:
@@ -72,33 +75,50 @@ class MatchCatalog:
         characters = []
         rules = CharacterRules(self.fields, self.cards)
         for key in self.ids_by_type("postac"):
-            card = self.cards[key]
-            if card.get("mgr_field_id") not in self.fields:
-                self.report(key, "MGR", f"Niedostępne pole startowe: {card.get('mgr_field_id')}.")
-                continue
             try:
-                character = dict(rules.player(card), characterCard=key)
-                actions = self.assignments["cards"].get(key, [])
-                available_actions = []
-                for index, action in enumerate(actions, 1):
-                    if self.unavailable_field_rule(key, action, str(index)):
-                        continue
-                    if (action["mechanic_id"], action["trigger"]) == ("ignore_encounter", "on_encounter"):
-                        subject = action["parameters"].get("subject", "")
-                        if subject in self.source_card_ids and subject not in self.cards:
-                            self.report(key, f"{index} (ignore_encounter)", f"Niedostępna karta spotkania: {subject}.")
-                            continue
-                    available_actions.append(action)
-                    try:
-                        rules.apply(character, action)
-                    except (KeyError, ValueError) as error:
-                        raise ValueError(f"Przypisanie {index} ({action['mechanic_id']}): {error}") from error
-                self.card_compiler.add_field_rules(character, available_actions)
-                self.filter_field_rules(character)
-                characters.append(character)
+                if character := self.compile_character(self.cards[key], rules):
+                    characters.append(character)
             except (KeyError, ValueError) as error:
                 self.report(key, "postać", str(error))
         return characters
+
+    def compile_character(self, card, rules):
+        key = card["id"]
+        if card.get("mgr_field_id") not in self.fields:
+            self.report(key, "MGR", f"Niedostępne pole startowe: {card.get('mgr_field_id')}.")
+            return None
+        character = dict(rules.player(card), characterCard=key)
+        available_actions = []
+        for index, action in enumerate(self.assignments["cards"].get(key, []), 1):
+            if self.unavailable_field_rule(key, action, str(index)):
+                continue
+            if (action["mechanic_id"], action["trigger"]) == ("ignore_encounter", "on_encounter"):
+                subject = action["parameters"].get("subject", "")
+                if subject in self.source_card_ids and subject not in self.cards:
+                    self.report(key, f"{index} (ignore_encounter)", f"Niedostępna karta spotkania: {subject}.")
+                    continue
+            available_actions.append(action)
+            try:
+                rules.apply(character, action)
+            except (KeyError, ValueError) as error:
+                raise ValueError(f"Przypisanie {index} ({action['mechanic_id']}): {error}") from error
+        self.card_compiler.add_field_rules(character, available_actions)
+        self.filter_field_rules(character)
+        return character
+
+    def check_record(self, scope, identifier):
+        try:
+            if scope == "fields":
+                self.board_compiler.compile_field_rules(self.fields[identifier])
+            elif identifier not in self.cards:
+                return ["Silnik lokalnej partii nie obsługuje jeszcze tej kategorii karty."]
+            elif self.cards[identifier]["type"] == "postac":
+                self.compile_character(self.cards[identifier], CharacterRules(self.fields, self.cards))
+            else:
+                self.card_setup(self.cards[identifier])
+        except (KeyError, ValueError) as error:
+            self.report(identifier, "kompilacja", str(error))
+        return [f"{item['assignment']} · {item['message']}" for item in self.diagnostics]
 
     def compile_cards(self):
         cards = []

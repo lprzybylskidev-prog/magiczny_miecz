@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text.Json.Nodes;
 using System.Text.Json;
 using MagicznyMiecz.Gameplay;
 
@@ -50,6 +51,28 @@ internal static class CatalogChecks
         Reject(() => catalog.CreateMatch(new[] { ids[0], "unknown" }), "unknown");
         Reject(() => catalog.CreateMatch(new[] { ids[0] }), "dwóch");
         Reject(() => LocalMatchCatalog.Read("""{"formatVersion":1}"""), "", json: true);
+        var invalidPawn = JsonNode.Parse(File.ReadAllText(path))!;
+        invalidPawn["setup"]!["spaces"]![0]!["pawn"]!["x"] = 1.01;
+        Reject(() => LocalMatchCatalog.Read(invalidPawn.ToJsonString()), "Invalid pawn coordinates", json: true);
+        var invalidCharacter = JsonNode.Parse(File.ReadAllText(path))!;
+        invalidCharacter["setup"]!["characterPool"]![0]!["encounterAbilities"] = JsonNode.Parse("""
+            [{"subject":"any_enemy","victoryRoll":{"count":1,"sides":6,
+              "success":[{"minimum":1,"maximum":3},{"minimum":3,"maximum":6}]}}]
+            """);
+        Reject(() => LocalMatchCatalog.Read(invalidCharacter.ToJsonString()), "Invalid encounter ability", json: true);
+        var invalidDeck = JsonNode.Parse(File.ReadAllText(path))!;
+        invalidDeck["setup"]!["spellDeck"] = "equipment";
+        Reject(() => LocalMatchCatalog.Read(invalidDeck.ToJsonString()), "private spell deck", json: true);
+        var invalidRoute = JsonNode.Parse(File.ReadAllText(path))!;
+        var links = invalidRoute["setup"]!["spaces"]!.AsArray()
+            .Select(space => space!["links"]!.AsArray()).First(routes => routes.Count > 0);
+        links.Add(links[0]!.DeepClone());
+        Reject(() => LocalMatchCatalog.Read(invalidRoute.ToJsonString()), "Duplicate route", json: true);
+        var invalidBonus = JsonNode.Parse(File.ReadAllText(path))!;
+        invalidBonus["setup"]!["cards"]![0]!["fieldBonuses"] = JsonNode.Parse("""
+            [{"field":"unknown_field","amount":1,"stat":"power"}]
+            """);
+        Reject(() => LocalMatchCatalog.Read(invalidBonus.ToJsonString()), "must reference a known field", json: true);
         Check(catalog.Diagnostics.Any(report => report.Record == "podstawka.uroczysko" && !report.Blocking),
             "unavailable crossing has a diagnostic");
 
@@ -80,7 +103,7 @@ internal static class CatalogChecks
             Reject(() => unsupported.CreateMatch(ids), "1 (roll_dice)");
         }
 
-        new LowerRingChecks(catalog.ChoiceCaptions).VerifyFields(draft.Setup with { Players = roster.Take(2).ToArray() });
+        new LowerRingChecks(MagicznyMiecz.Presentation.DecisionText.ReadCaptions(File.ReadAllText(path))).VerifyFields(draft.Setup with { Players = roster.Take(2).ToArray() });
         RosterChecks.Run(draft.Setup, catalog.CreateMatch);
         VerifyPublishedEncounter(draft.Setup);
         VerifyIndependentRoutes();
@@ -116,18 +139,19 @@ internal static class CatalogChecks
             match.MoveTo(destination.Id);
             match.ResolveSpace();
             match.ResolveEncounter();
-            Check(match.ChoiceOptions.Any(option => option.Label == "Pomiń kartę"),
+            Check(match.Decision?.Options.Any(option => option.Encounter == EncounterResponse.Ignore) == true,
                 "the published character can ignore the published encounter");
-            match.ChooseOption(match.ChoiceOptions.Single(option => option.Label == "Rozpatrz normalnie").Index);
-            while (match.ChoiceOptions.Any())
-                match.ChooseOption(match.ChoiceOptions.First().Index);
+            Check(match.Decision?.Optional == true, "the character can decline the encounter ability");
+            match.SkipChoice();
+            while (match.Decision is not null)
+                match.ChooseOption(match.Decision!.Options[0].Id);
             Check(match.LastTableRoll == roll &&
                 match.VisibleHand.Count == (roll == 1 ? 1 : 0) &&
                 match.ActivePlayer.Stats["magic"] == (roll == 2 ? 5 : 4) &&
                 match.ActivePlayer.Stats["power"] == (roll == 3 ? 3 : 2) &&
                 match.ActivePlayer.Inventory.Count == (roll is 4 or 6 ? 0 : 1) &&
                 match.ActivePlayer.Stats["health"] == (roll == 5 ? 3 : 4) &&
-                (match.ActivePlayer.Marker is not null) == (roll == 6),
+                (match.ActivePlayer.StatusCardId is not null) == (roll == 6),
                 $"published encounter result {roll} is applied");
         }
     }
@@ -155,10 +179,10 @@ internal static class CatalogChecks
             {
                 if (match.MustDiscard)
                     match.DiscardExcessCard(0);
-                else if (match.CanSkipChoice)
+                else if (match.Decision?.Optional == true)
                     match.SkipChoice();
-                else if (match.ChoiceOptions.FirstOrDefault() is { } option)
-                    match.ChooseOption(option.Index);
+                else if (match.Decision?.Options.FirstOrDefault() is { } option)
+                    match.ChooseOption(option.Id);
                 else if (match.NextEncounter is { } encounter)
                 {
                     var previous = match.ActivePlayer.Stats["gold"];
@@ -250,15 +274,15 @@ internal static class CatalogChecks
             Decks: new[] { new DeckSetup("spells", spells.Select(card => card.Id).ToArray(), IsPrivate: true) });
         var normal = Arrive(setup);
         Check(normal.ActivePlayer.Stats["gold"] == 2 && normal.LastTableRoll == 1, "clamp adjusted dice into the low range");
-        Check(normal.VisibleHand.Count == 0 && normal.ChoiceOptions.Count() == 2,
+        Check(normal.VisibleHand.Count == 0 && normal.Decision!.Options.Count == 2,
             "the draw ability prompts before touching the deck");
-        normal.ChooseOption(0);
+        normal.ChooseOption(normal.Decision!.Options.Single(option => option.Index == 0).Id);
         Check(normal.VisibleHand.Single().Name == "First" && normal.Decks.Single().Remaining == 1,
             "declining the ability draws one card");
         var selective = Arrive(setup with { FirstPlayer = 1 });
         Check(selective.LastTableRoll is null && selective.ActivePlayer.Stats["gold"] == 0, "nature filters the field rule");
-        selective.ChooseOption(1);
-        selective.ChooseOption(1);
+        selective.ChooseOption(selective.Decision!.Options.Single(option => option.Index == 1).Id);
+        selective.ChooseOption(selective.Decision!.Options.Single(option => option.Index == 1).Id);
         Check(selective.VisibleHand.Single().Name == "Second" && selective.Decks.Single().Remaining == 1,
             "the unselected spell returns to the deck");
 

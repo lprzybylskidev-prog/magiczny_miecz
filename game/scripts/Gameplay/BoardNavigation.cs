@@ -39,9 +39,13 @@ internal sealed class BoardNavigation(IReadOnlyDictionary<string, BoardSpace> _s
         space.Links.Where(link => link.Requirements!.All(requirement => player.Stats[requirement.Stat] >= requirement.Minimum) &&
             link.RequiredCards!.All(id => player.Inventory.Any(card => card.Id == id)));
 
-    public IEnumerable<BoardSpace> EventDestinations(string source, IEnumerable<PlayerState> others) => _spaces.Values.Where(space =>
-        space.Id != source && !others.Any(player => player.SpaceId == space.Id) &&
-        space.Area == _spaces[source].Area);
+    public IEnumerable<BoardSpace> EventDestinations(string source, IEnumerable<PlayerState> others)
+    {
+        var origin = _spaces[source];
+        return _spaces.Values.Where(space => space.Id != source &&
+            (space.Board, space.Area) == (origin.Board, origin.Area) &&
+            !others.Any(player => player.SpaceId == space.Id));
+    }
 
     public IEnumerable<BoardSpace> RelocationDestinations(BoardSpace origin, string destination, IReadOnlySet<string> trail) => _spaces.Values
         .Where(space => space.Id != origin.Id && !trail.Contains(space.Id) &&

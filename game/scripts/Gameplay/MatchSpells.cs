@@ -22,6 +22,7 @@ internal sealed class MatchSpells(MatchPlayers participants, IReadOnlyList<Local
         _hands[_reactionPlayer].Any(card => card.Card.HandTiming == HandTiming.CounterSpell);
     public bool MayResist => HasAcceptedReaction && !_triedSpellDefense && _pendingSpell?.Target == _reactionPlayer &&
         _playerDefinitions[_reactionPlayer].SpellDefense is not null;
+    public bool MustResist => MayResist && !_playerDefinitions[_reactionPlayer].OptionalSpellDefense;
     public int? SpellDefenseRoll => _triedSpellDefense ? _dice.LastTableRoll : null;
     public int Count(int player) => _hands[player].Count;
     public bool HasSpace(int player) => Space(player) > 0;
@@ -29,31 +30,34 @@ internal sealed class MatchSpells(MatchPlayers participants, IReadOnlyList<Local
     private int Space(int player) => Math.Max(0, (_rules.HandCapacity(_players[player].Stats) ?? int.MaxValue) - Count(player));
 
     public IReadOnlyList<HandCardView> View(int player, Func<CardSetup, bool> canPlay) =>
-        _hands[player].Select(drawn => new HandCardView(drawn.Card.Name, drawn.Card.Description, canPlay(drawn.Card))).ToArray();
+        _hands[player].Select(drawn => new HandCardView(drawn.Card.Id, drawn.Card.Name, drawn.Card.Description, canPlay(drawn.Card))).ToArray();
 
     public void AcceptReaction() => HasAcceptedReaction = true;
 
     public MatchEffect? PrepareCast(DrawnCard spell, FieldEncounters encounters,
         Func<string, IEnumerable<BoardSpace>> eventDestinations,
-        Func<IEnumerable<BoardSpace>> relocationDestinations)
+        Func<IEnumerable<BoardSpace>> relocationDestinations, bool afterMovement)
     {
         switch (spell.Card.HandTiming)
         {
             case HandTiming.MoveEvent or HandTiming.RemoveEvent:
-                return encounters.CreateFieldSpellChoice(spell, eventDestinations);
+                var trigger = afterMovement ? "after_movement" : "turn_start";
+                return encounters.CreateFieldSpellChoice(spell, eventDestinations,
+                    spell.Card.RequiredSpellTargetTriggers?.Contains(trigger) != true && spell.Card.MayDeclineSpellTarget);
             case HandTiming.OpeningSpell:
                 return new CastSpellEffect(spell, new SpellEffects(spell.Card.Effects!));
             case HandTiming.RestorePlayer:
-                return new ChooseEffect(null,
+                return new ChooseEffect(
                     Enumerable.Range(0, _players.Count).Where(index => !participants.Restricted(index, "targeted_spell")).Select(index =>
                         EffectSequence.Option(new CastSpellEffect(spell, new HealPlayerEffect(index), index),
                             target: new DecisionTarget(Player: index))).ToArray(),
-                    Optional: true, Kind: DecisionKind.SpellPlayer, Source: spell.Card.Id);
+                    Optional: spell.Card.MayDeclineSpellTarget, Kind: DecisionKind.SpellPlayer, Source: spell.Card.Id);
             case HandTiming.ReplaceMovement:
                 var targets = relocationDestinations().Select(space => EffectSequence.Option(
                     new CastSpellEffect(spell, new RelocateToEffect(space.Id, ExploreOnArrival: true)),
                     space.Id, new DecisionTarget(Field: space.Id))).ToArray();
-                return new ChooseEffect(null, targets, Optional: true, Kind: DecisionKind.SpellRelocation, Source: spell.Card.Id);
+                return new ChooseEffect(targets, Optional: spell.Card.MayDeclineSpellTarget,
+                    Kind: DecisionKind.SpellRelocation, Source: spell.Card.Id);
             default:
                 return null;
         }
@@ -174,8 +178,6 @@ internal sealed class MatchSpells(MatchPlayers participants, IReadOnlyList<Local
             throw new ArgumentException("Talia zaklęć nie wystarcza na zapas początkowy wybranych postaci.");
     }
 
-    public bool HasStartingDeck => _spellDeck is not null;
-
     public void DrawStartingSpells(int player)
     {
         var capacity = _rules.HandCapacity(_players[player].Stats) ?? int.MaxValue;
@@ -205,11 +207,11 @@ internal sealed class MatchSpells(MatchPlayers participants, IReadOnlyList<Local
 
         if (selection.OptionalSpellSelection)
         {
-            effects.Offer(new ChooseEffect(null, new[]
+            effects.Offer(new ChooseEffect(new[]
             {
                 EffectSequence.Option(new DrawSpellChoiceEffect(deck, 1), "draw", value: 1),
                 EffectSequence.Option(new DrawSpellChoiceEffect(deck, selection.SpellChoiceCount), "choose", value: selection.SpellChoiceCount)
-            }, Kind: DecisionKind.SpellDraw, Source: selection.Id), target);
+            }, Kind: DecisionKind.SpellDraw, Source: selection.Id, Player: active), target);
         }
         else
             DrawSpellCandidates(effects, target, active, deck, selection.SpellChoiceCount);
@@ -221,9 +223,9 @@ internal sealed class MatchSpells(MatchPlayers participants, IReadOnlyList<Local
         deck.DrawInto(candidates, count);
         if (candidates.Count > 1)
         {
-            effects.Offer(new ChooseEffect(null, candidates.Select(card =>
+            effects.Offer(new ChooseEffect(candidates.Select(card =>
                 EffectSequence.Option(new KeepSpellEffect(card, candidates.Where(other => other != card).ToArray()),
-                    target: new DecisionTarget(Card: card.Card.Id))).ToArray(), Kind: DecisionKind.SpellKeep), target);
+                    target: new DecisionTarget(Card: card.Card.Id))).ToArray(), Kind: DecisionKind.SpellKeep, Player: active), target);
         }
         else
             _hands[active].AddRange(candidates);

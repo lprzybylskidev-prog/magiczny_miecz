@@ -30,7 +30,7 @@ internal static class BoardRouteChecks
             !Destinations(published, origin, 5).Contains(destination) ||
             !Destinations(published, destination, 2).Contains(origin))
             throw new Exception("The engine did not follow the routes saved and published by the editor.");
-        foreach (var (first, second, expected) in new[] { (2, 4, 3), (3, 4, 0), (4, 4, 0) })
+        foreach (var (first, second, expected, accept) in new[] { (2, 4, 3, true), (2, 4, 3, false), (3, 4, 0, false), (4, 4, 0, false) })
         {
             var rolls = new Queue<int>(new[] { 2, first, second });
             var match = new LocalMatch(published with
@@ -44,6 +44,23 @@ internal static class BoardRouteChecks
             match.ResolveSpace();
             if (match.ActivePlayer.Stats["gold"] != gold + expected || rolls.Count != 0)
                 throw new Exception("The published table must distinguish a matching branch from an allowed gap.");
+            if (expected == 3)
+            {
+                if (match.Decision is not { Kind: DecisionKind.OptionalAction, Optional: true })
+                    throw new Exception("The nested operation must offer refusal before selecting a player.");
+                if (accept)
+                {
+                    match.ChooseOption("apply");
+                    if (match.Decision?.Kind != DecisionKind.SkipTurnsTarget)
+                        throw new Exception("The operation must ask for its player target.");
+                    match.ChooseOption(match.Decision.Options.Single(option => option.Target?.Player == 1).Id);
+                }
+                else
+                    match.SkipChoice();
+                match.EndTurn();
+                if (match.ActivePlayerIndex != (accept ? 0 : 1))
+                    throw new Exception("Only the chosen player loses a turn, and refusal leaves the next turn intact.");
+            }
         }
         Console.WriteLine("BOARD_ROUTES_AND_DICE_CHECKS_OK");
     }

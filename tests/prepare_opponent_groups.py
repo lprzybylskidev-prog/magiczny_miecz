@@ -1,10 +1,12 @@
 """Prepare an isolated editor database with synthetic opponents and equipment."""
 
+import json
 import shutil
 import sqlite3
 import sys
 from pathlib import Path
 
+from tools.assignment_tree import extract_choice_captions
 from tools.catalog_versions import CatalogVersions, DATABASE
 
 
@@ -23,17 +25,26 @@ def prepare(work: Path):
             INSERT INTO versions (name, created_at, kind, is_main, revision, cards, boards, assignments, ocr)
             SELECT 'Próba wersji', created_at, kind, 0, revision, cards, boards, assignments, ocr FROM versions WHERE id = 1
         """).lastrowid
-        if "opponent_groups" in {column[1] for column in connection.execute("PRAGMA table_info(versions)")}:
+        columns = {column[1] for column in connection.execute("PRAGMA table_info(versions)")}
+        stored_captions = {}
+        if "choice_captions" in columns:
+            stored_captions = json.loads(connection.execute("SELECT choice_captions FROM versions WHERE id = 1").fetchone()[0])
+            connection.execute("UPDATE versions SET choice_captions = ? WHERE id = ?", (json.dumps(stored_captions), other))
+        if "opponent_groups" in columns:
             connection.execute("ALTER TABLE versions DROP COLUMN opponent_groups")
         connection.execute("PRAGMA user_version=7")
 
     versions = CatalogVersions(database, work / "assets")
     with versions.connect() as connection:
-        assert connection.execute("PRAGMA user_version").fetchone()[0] == 8
+        assert connection.execute("PRAGMA user_version").fetchone()[0] == 9
         assert connection.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
         for identifier in (1, other):
             row = versions.row(connection, identifier)
-            assert tuple(row[key] for key in ("revision", "cards", "boards", "assignments", "ocr")) == original
+            assert tuple(row[key] for key in ("revision", "cards", "boards", "ocr")) == (*original[:3], original[4])
+            assignments = json.loads(original[3])
+            migrated_captions = extract_choice_captions(assignments)
+            assert versions.read(identifier, "choice_captions") == (migrated_captions or stored_captions)
+            assert versions.read(identifier, "assignments") == assignments
             assert versions.read(identifier, "opponent_groups") == {}
 
     with versions.edit(1, "cards") as cards:
@@ -42,9 +53,15 @@ def prepare(work: Path):
             ("test.enemy_b", "Przeciwnik B", "podstawka.zdarzenia_2.r01_c03"),
             ("test.weapon", "Broń próbna", "podstawka.wyposazenie.r03_c04"),
             ("test.victory", "Amulet próbny", "podstawka.wyposazenie.r03_c04"),
+            ("test.optional_victory", "Amulet z wyborem", "podstawka.wyposazenie.r03_c04"),
+            ("test.character", "Postać próbna", "podstawka.postacie_1.r01_c01"),
         ):
             record = next(card for card in cards if card["id"] == template)
             cards.append(dict(record, id=identifier, name=name, review_status="pending", copies=[]))
+        marker = next(card for card in cards if card["type"] == "kamien" and card["face"] == "awers")
+        for suffix in ("a", "b"):
+            cards.append(dict(marker, id=f"test.status_{suffix}", name=f"Stan próbny {suffix}",
+                              review_status="pending", copies=[]))
     print(f"OPPONENT_GROUP_MIGRATION_OK {other}")
 
 

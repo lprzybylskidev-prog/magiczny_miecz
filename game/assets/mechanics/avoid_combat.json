@@ -17,7 +17,8 @@
         "magic_enemy": "Wróg o parametrze Magia"
       },
       "default": "unresolved",
-      "catalog": "cards"
+      "catalog": "enemy_cards",
+      "include_opponent_groups": true
     }
   }
 }

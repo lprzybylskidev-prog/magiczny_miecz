@@ -48,18 +48,19 @@
           "effects": [
             {
               "type": "choose",
-              "prompt": "Użyć zdolności na tym polu?",
               "optional": true,
               "options": [
                 {
-                  "label": "Użyj zdolności",
                   "effects": [
                     {
                       "type": "ignoreField"
                     }
-                  ]
+                  ],
+                  "id": "ecc27dc5c6843b6cb859813831f67961"
                 }
-              ]
+              ],
+              "kind": "action",
+              "source": "podstawka.kurhan"
             }
           ],
           "minimumInventory": 0,
@@ -1280,11 +1281,9 @@
       "effects": [
         {
           "type": "choose",
-          "prompt": "Gród · użyć efektu?",
           "optional": true,
           "options": [
             {
-              "label": "Użyj",
               "effects": [
                 {
                   "type": "rollTable",
@@ -1401,9 +1400,12 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "id": "2211f99c6f1f223be837cd3a21786e36"
             }
-          ]
+          ],
+          "kind": "action",
+          "source": "podstawka.grod"
         }
       ]
     },
@@ -3168,7 +3170,6 @@
       "image": "cards/podstawka/zdarzenia/przedmiot_magiczny/arondight.png",
       "combatOptions": [
         {
-          "label": "Arondight",
           "stat": "power",
           "bonuses": [
             {
@@ -3179,7 +3180,8 @@
               "amount": 1,
               "opponent": "podstawka.zdarzenia_2.r04_c05"
             }
-          ]
+          ],
+          "id": "mode_1"
         }
       ]
     },
@@ -3271,19 +3273,20 @@
       "effects": [
         {
           "type": "choose",
-          "prompt": "Chochlik · użyć efektu?",
           "optional": true,
           "options": [
             {
-              "label": "Użyj",
               "effects": [
                 {
                   "type": "recruitSource",
                   "healthCost": 1
                 }
-              ]
+              ],
+              "id": "ccce11083c12ebe31491638dd0a7f922"
             }
-          ]
+          ],
+          "kind": "action",
+          "source": "podstawka.zdarzenia_7.r03_c04"
         }
       ],
       "image": "cards/podstawka/zdarzenia/przyjaciel/chochlik.png"
@@ -3298,19 +3301,20 @@
       "effects": [
         {
           "type": "choose",
-          "prompt": "Drzewo Życia · użyć efektu?",
           "optional": true,
           "options": [
             {
-              "label": "Użyj",
               "effects": [
                 {
                   "type": "takeStock",
                   "amount": 1
                 }
-              ]
+              ],
+              "id": "ad114a495fd0794876d5757222ba599c"
             }
-          ]
+          ],
+          "kind": "action",
+          "source": "podstawka.zdarzenia_8.r03_c03"
         }
       ],
       "image": "cards/podstawka/zdarzenia/miejsce/drzewo_zycia.png"
@@ -3324,11 +3328,9 @@
       "effects": [
         {
           "type": "choose",
-          "prompt": "Grota · użyć efektu?",
           "optional": true,
           "options": [
             {
-              "label": "Użyj",
               "effects": [
                 {
                   "type": "rollTable",
@@ -3424,9 +3426,12 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "id": "b9187e0c2bde1727cb9d9aaf595417d6"
             }
-          ]
+          ],
+          "kind": "action",
+          "source": "podstawka.zdarzenia_8.r03_c04"
         }
       ],
       "image": "cards/podstawka/zdarzenia/miejsce/grota.png"
@@ -3481,5 +3486,25 @@
     }
   ],
   "description": "Cel testowy: zbadaj dwa pola z dobieraniem i zakończ turę przy Studni Wieczności. Wyposażenie startowe i Władca Zdarzeń na ręce Awanturnika służą do testów kart.",
-  "boardImage": "boards/podstawka.jpg"
+  "boardImage": "boards/podstawka.jpg",
+  "choiceCaptions": {
+    "podstawka.kurhan": {
+      "ecc27dc5c6843b6cb859813831f67961": "Użyj zdolności"
+    },
+    "podstawka.grod": {
+      "2211f99c6f1f223be837cd3a21786e36": "Użyj"
+    },
+    "podstawka.zdarzenia_6.r02_c03": {
+      "mode_1": "Arondight"
+    },
+    "podstawka.zdarzenia_7.r03_c04": {
+      "ccce11083c12ebe31491638dd0a7f922": "Użyj"
+    },
+    "podstawka.zdarzenia_8.r03_c03": {
+      "ad114a495fd0794876d5757222ba599c": "Użyj"
+    },
+    "podstawka.zdarzenia_8.r03_c04": {
+      "b9187e0c2bde1727cb9d9aaf595417d6": "Użyj"
+    }
+  }
 }

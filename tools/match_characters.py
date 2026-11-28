@@ -1,3 +1,4 @@
+from .opponent_groups import GROUP_PREFIX, runtime_selector
 from .match_effects import compile_roll_table, inventory_trade, matches
 
 
@@ -28,7 +29,9 @@ class CharacterRules:
             return
         if "condition" in action and kind not in {"choose_roll", "select_card", "transfer", "lose_stat"}:
             raise ValueError(f"Nieobsługiwany warunek zdolności {kind}.")
-        if "opponent" in action and (kind, trigger) != ("roll_dice", "before_combat"):
+        if "opponent" in action and (kind, trigger) not in {
+            ("roll_dice", "before_combat"), ("choose_roll", "before_roll"), ("ignore_encounter", "on_encounter")
+        }:
             raise ValueError(f"Nieobsługiwany przeciwnik dla {kind}.")
         if matches(action, "steal_spell", "on_encounter", optional=True) and "spellTheftCount" not in player:
             player["spellTheftCount"] = p["amount"]
@@ -41,6 +44,8 @@ class CharacterRules:
                 stat = next(predicate["parameters"]["stat"] for predicate in predicates if predicate["type"] == "enemy_stat")
                 player["combatRollRule"] = dict(stat=stat, count=p["count"], choice=p["choice"],
                                                 optional=action.get("optional", False))
+                if "opponent" in action:
+                    player["combatRollRule"]["opponent"] = runtime_selector(action["opponent"])
                 return
         if matches(action, "grant_resource", "setup") and p["target"] == "self":
             if p["resource"] == "spell":
@@ -65,27 +70,33 @@ class CharacterRules:
             player["spellReserve"] = p["minimum"]
             return
         elif kind == "ignore_encounter":
-            if trigger == "before_explore" and p["subject"] == "leave_drawn_face_down" and action.get("optional"):
+            if (trigger == "before_explore" and p["subject"] == "leave_drawn_face_down" and action.get("optional")
+                    and not p.get("newly_drawn")):
                 player["skipFieldFaceDown"] = True
                 return
             if trigger == "on_encounter":
                 subject = p["subject"]
-                if subject in {"demons", "meetings", "strangers"} or subject in self.cards:
-                    player.setdefault("encounterAbilities", []).append(dict(
-                        subject=subject, optional=action.get("optional", False), newlyDrawn=p.get("newly_drawn", False)))
+                if (subject in {"any_enemy", "demons", "meetings", "strangers", "non_demon", "power_enemy", "magic_enemy"}
+                        or subject in self.cards
+                        or subject.startswith(GROUP_PREFIX)):
+                    ability = dict(subject=subject, optional=action.get("optional", False),
+                                   newlyDrawn=p.get("newly_drawn", False))
+                    if "opponent" in action:
+                        ability["opponent"] = runtime_selector(action["opponent"])
+                    player.setdefault("encounterAbilities", []).append(ability)
                     return
         elif kind == "roll_dice" and trigger in {"before_combat", "before_spell_effect"}:
             if trigger == "before_spell_effect":
+                if "spellDefense" in player:
+                    raise ValueError("Postać ma już skonfigurowaną próbę obrony przed zaklęciem.")
                 player["spellDefense"] = compile_trial(action, "prevent_effect", "effect", "targeted_spell")
+                if not action.get("optional"):
+                    player["optionalSpellDefense"] = False
             else:
-                enemy_types = {"wrog": ("enemies", "any_enemy"), "wrog_demon": ("demons", "demon"),
-                               "wrog_bestia": ("beasts", "beast")}
-                subject, opponent = enemy_types.get(action.get("opponent"), (action.get("opponent"), action.get("opponent")))
-                if subject is None:
-                    raise ValueError("Próba walki wymaga wskazania przeciwnika.")
+                subject = runtime_selector(action.get("opponent", "any_enemy"))
                 player.setdefault("encounterAbilities", []).append(dict(
                     subject=subject, optional=action.get("optional", False),
-                    victoryRoll=compile_trial(action, "win_combat", "opponent", opponent)))
+                    victoryRoll=compile_trial(action, "win_combat", "opponent", subject)))
             return
         elif matches(action, "reroll", "after_roll", optional=True) and p.get("context") == "prayer":
             player["fieldRollRetry"] = dict(context=p["context"], attempts=p["attempts"])
@@ -109,16 +120,31 @@ def compile_trial(action: dict, mechanic: str, parameter: str, value: str) -> di
     def branch(children):
         if not children:
             return []
-        if len(children) != 1 or children[0]["trigger"] != "in_branch" or children[0]["mechanic_id"] != mechanic or (
-            children[0]["parameters"].get(parameter) != value or children[0]["review_status"] == "invalid" or children[0].get("optional")
-            or "condition" in children[0] or "opponent" in children[0]
-        ):
+        child = children[0]
+        if (len(children) != 1 or child["trigger"] != "in_branch" or child["mechanic_id"] != mechanic or
+                child["review_status"] == "invalid" or child.get("optional") or "condition" in child or "opponent" in child):
             raise ValueError(f"Próba zdolności wymaga rozstrzygnięcia {mechanic}.")
-        return [True]
+        selector = runtime_selector(child["parameters"][parameter])
+        if mechanic == "win_combat" and selector not in {"unresolved", "source_card"}:
+            return [{} if selector in {value, "any_enemy"} else {"opponent": selector}]
+        if mechanic == "prevent_effect" and child["parameters"] == {"effect": value, "target": "self"}:
+            return [{}]
+        raise ValueError(f"Nieobsługiwany parametr rozstrzygnięcia {mechanic}.")
 
     if action["parameters"].get("adjustment", "none") != "none":
         raise ValueError("Próba zdolności wymaga rzutu bez korekty.")
     table = compile_roll_table(action, branch)
-    return dict(count=table["count"], sides=table["sides"], success=[
-        dict(minimum=row["minimum"], maximum=row["maximum"]) for row in table["ranges"] if row["effects"]
-    ])
+    if table.get("context"):
+        raise ValueError("Moment przypisania określa kontekst rzutu zdolności.")
+    if table.get("clampToRanges"):
+        first = min(table["ranges"], key=lambda row: row["minimum"])
+        last = max(table["ranges"], key=lambda row: row["maximum"])
+        first["minimum"] = table["count"]
+        last["maximum"] = table["count"] * table["sides"]
+    success = [
+        dict(minimum=row["minimum"], maximum=row["maximum"], **row["effects"][0])
+        for row in table["ranges"] if row["effects"]
+    ]
+    if not success:
+        raise ValueError(f"Próba zdolności wymaga co najmniej jednego wyniku {mechanic}.")
+    return dict(count=table["count"], sides=table["sides"], success=success)

@@ -52,3 +52,16 @@ def migrate_choice_branches(assignments):
                     branch["presentation"] = {"caption": branch.pop("label")}
                     changed = True
     return changed
+
+
+def extract_choice_captions(assignments):
+    captions = {}
+    for records in assignments.values():
+        for record, actions in records.items():
+            for action in walk_actions(actions):
+                if action["mechanic_id"] != "choose_action":
+                    continue
+                for branch in action.get("branches", []):
+                    if (presentation := branch.pop("presentation", None)) is not None:
+                        captions.setdefault(record, {})[branch["id"]] = presentation["caption"]
+    return captions

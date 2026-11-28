@@ -2,13 +2,15 @@ import json
 from pathlib import Path
 from threading import Lock
 
-from .board_catalog import validate_geometry, validate_links, validate_text
+from .assignment_tree import walk_actions
+from .board_catalog import validate_field_placement, validate_geometry, validate_links, validate_text
 from .card_art import UPLOAD_LIMIT, ArtworkConflict, upload_artwork
-from .card_fields import apply_details, editable_values
+from .card_fields import apply_details, editable_values, validate_play_details
 from .catalog import CatalogEntry, REVIEW_STATUSES, review_status
 from .catalog_previews import field_preview
 from .catalog_versions import CatalogVersions
 from .mechanic_catalog import require_approved_actions, usable_card
+from .opponent_groups import is_enemy_card
 from .ocr_service import PROJECT, SCANS, shared_path
 
 
@@ -61,18 +63,38 @@ class Library:
             for label, reference in entry["ocr"].items() if label in OCR_PATHS and reference in archive
         }
 
-    def update_details(self, data: dict, boards: "BoardLibrary") -> dict:
-        def field_exists(identifier):
-            return any(field["id"] == identifier for board in boards.load() for field in board["fields"])
-
-        def edit(entry: dict) -> None:
+    def update_details(self, data: dict) -> dict:
+        def edit(entry: dict, entries: list, boards: list, assignments: dict) -> None:
+            fields = {field["id"] for board in boards for field in board["fields"]}
             if entry["face"] != "awers" or entry["type"] == "pion":
                 raise ValueError("Wybierz kartę do edycji.")
             before = editable_values(entry)
             if before != data["previous"]:
                 raise EditConflict("Karta została zmieniona. Odśwież widok przed zapisem.")
             entry.setdefault("review_status", review_status(entry))
-            apply_details(entry, data["values"], field_exists)
+            was_enemy = is_enemy_card(entry)
+            apply_details(entry, data["values"], fields.__contains__)
+            lost_status = before["type"] == "kamien" and entry["type"] != "kamien"
+            lost_enemy = was_enemy and not is_enemy_card(entry)
+            lost_equipment = before["type"] == "wyposazenie" and entry["type"] != "wyposazenie"
+            if lost_status or lost_enemy or lost_equipment:
+                characters = {card["id"] for card in entries if card["type"] == "postac"}
+                for records in assignments.values():
+                    for identifier, actions in records.items():
+                        for action in walk_actions(actions):
+                            mechanic = action["mechanic_id"]
+                            params = action["parameters"]
+                            if lost_equipment and (mechanic == "shop" and params["item"] == entry["id"] or
+                                    mechanic == "select_card" and identifier in characters and
+                                    action["trigger"] in {"setup", "on_use"} and params.get("pool") == "available" and
+                                    params.get("card") == entry["id"]):
+                                raise ValueError(f"Karta wyposażenia jest używana w przypisaniach rekordu {identifier}.")
+                            if lost_status and mechanic == "apply_status_card" and params["card"] == entry["id"]:
+                                raise ValueError(f"Karta stanu jest używana w przypisaniach rekordu {identifier}.")
+                            if lost_enemy and (action.get("opponent") == entry["id"] or
+                                    mechanic in {"win_combat", "avoid_combat"} and params["opponent"] == entry["id"]):
+                                raise ValueError(f"Karta wroga jest używana w przypisaniach rekordu {identifier}.")
+            validate_play_details(entry, fields, complete=review_status(entry) == "approved")
             if entry.get("resolution_order") != before["resolution_order"]:
                 entry.pop("resolution_order_source", None)
             if any(entry.get(key) != before[key] for key in ("name", "text")):
@@ -80,7 +102,7 @@ class Library:
             if entry.get("mgr_field_id"):
                 entry.pop("mgr_ocr", None)
 
-        return self.change_entry(data["id"], edit)
+        return self.change_entry(data["id"], edit, related=("boards", "assignments"))
 
     def upload(self, identifier: str, role: str, previous, filename: str, payload: bytes) -> list[dict]:
         with self.versions.edit(self.identifier, self.kind) as records:
@@ -118,28 +140,27 @@ class Library:
         if status not in REVIEW_STATUSES:
             raise ValueError("Nieznany status karty.")
 
-        def edit(entry: dict) -> None:
+        def edit(entry: dict, _entries: list, assignments: dict, boards: list) -> None:
             if entry["face"] != "awers" or entry["type"] == "pion":
                 raise ValueError("Status można zmienić dla karty.")
             current = review_status(entry)
             if current != data["previous_status"] and current != status:
                 raise EditConflict("Status został zmieniony. Odśwież widok przed zapisem.")
-            self.check_approval(entry, status)
+            if status == "approved":
+                fields = {field["id"] for board in boards for field in board["fields"]}
+                validate_play_details(entry, fields, complete=True)
+                require_approved_actions(entry, assignments[self.mechanic_scope].get(entry["id"], []))
             entry["review_status"] = status
 
-        return self.change_entry(data["id"], edit)
+        return self.change_entry(data["id"], edit, related=("assignments", "boards"))
 
-    def check_approval(self, entry: dict, status: str) -> None:
-        if status == "approved":
-            assignments = self.versions.read(self.identifier, "assignments")[self.mechanic_scope]
-            require_approved_actions(entry, assignments.get(entry["id"], []))
-
-    def change_entry(self, identifier: str, edit) -> dict:
-        with self.versions.edit(self.identifier, self.kind) as entries:
+    def change_entry(self, identifier: str, edit, *, related) -> dict:
+        with self.versions.edit(self.identifier, self.kind, related=related) as state:
+            entries, *dependencies = state
             for entry in entries:
                 if entry["id"] != identifier:
                     continue
-                edit(entry)
+                edit(entry, entries, *dependencies)
                 CatalogEntry.load(entry, self.assets)
                 return entry
         raise FileNotFoundError(identifier)
@@ -176,14 +197,18 @@ class BoardLibrary(Library):
         if status not in REVIEW_STATUSES:
             raise ValueError("Nieznany status pola.")
 
-        def edit(field: dict, _board: dict) -> dict:
+        def edit(field: dict, board: dict, assignments: dict) -> dict:
             current = field.get("review_status", "pending")
             if current != data["previous_status"] and current != status:
                 raise EditConflict("Status został zmieniony. Odśwież widok przed zapisem.")
-            self.check_approval(field, status)
+            if status == "approved":
+                validate_text(field["name"], field["text"])
+                validate_geometry(field, board["size"])
+                validate_field_placement(field, board["fields"])
+                require_approved_actions(field, assignments["fields"].get(field["id"], []))
             return dict(field, review_status=status)
 
-        return self.change_entry(data["id"], edit)
+        return self.change_entry(data["id"], edit, related=("assignments",))
 
     def update_geometry(self, data: dict) -> dict:
         def edit(field: dict, board: dict) -> dict:
@@ -191,6 +216,7 @@ class BoardLibrary(Library):
                 raise EditConflict("Obrys został zmieniony. Odśwież widok przed zapisem.")
             saved = dict(field, polygon=data["polygon"], pawn=data["pawn"], geometry_edited=True)
             validate_geometry(saved, board["size"])
+            validate_field_placement(saved, board["fields"])
             return saved
 
         return self.change_entry(data["id"], edit)
@@ -224,24 +250,25 @@ class BoardLibrary(Library):
         board = self.change_board(identifier, edit)
         return {"links": board["links"], "movement": board["movement"]}
 
-    def change_entry(self, identifier: str, edit) -> dict:
-        def update(board: dict) -> dict:
+    def change_entry(self, identifier: str, edit, *, related=()) -> dict:
+        def update(board: dict, *dependencies) -> dict:
             fields = board["fields"].copy()
             for index, field in enumerate(fields):
                 if field["id"] == identifier:
-                    fields[index] = edit(field, board)
+                    fields[index] = edit(field, board, *dependencies)
                     return dict(board, fields=fields)
             raise FileNotFoundError(identifier)
 
-        board = self.change_board(identifier, update)
+        board = self.change_board(identifier, update, related=related)
         return next(field for field in board["fields"] if field["id"] == identifier)
 
-    def change_board(self, identifier: str, edit) -> dict:
+    def change_board(self, identifier: str, edit, *, related=()) -> dict:
         board_id = identifier.split(".", 1)[0]
-        with self.versions.edit(self.identifier, self.kind) as boards:
+        with self.versions.edit(self.identifier, self.kind, related=related) as state:
+            boards, *dependencies = state if related else (state,)
             for index, board in enumerate(boards):
                 if board["id"] == board_id:
-                    boards[index] = edit(board)
+                    boards[index] = edit(board, *dependencies)
                     return boards[index]
         raise FileNotFoundError(identifier)
 

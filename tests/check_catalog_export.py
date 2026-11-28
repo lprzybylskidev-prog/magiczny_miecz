@@ -9,6 +9,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from tools.board_routes import migrate_legacy_movement
+from tools.card_fields import editable_values
 from tools.card_viewer import BoardLibrary, Library, ViewerHandler
 from tools.catalog_publication import CatalogPublication
 from tools.catalog_versions import BANK, CATALOG_FILES, CATALOG_SOURCE, DATABASE, CatalogVersions
@@ -107,6 +108,51 @@ def run(source, work):
     assert (baseline["cards"], baseline["boards"], baseline["fields"]) == (39, 1, 14)
     assert not any(item["blocking"] for item in baseline["diagnostics"])
     previous_package = snapshot_bytes(output)
+
+    original_boards = versions.read(1, "boards")
+    field, neighboring_field = original_boards[0]["fields"][:2]
+    invalid_geometry = [
+        ({"pawn": [-1, 0]}, "poza planszą"),
+        ({"polygon": neighboring_field["polygon"], "pawn": neighboring_field["pawn"]}, "zasłania punkt"),
+    ]
+    overlapping, message = invalid_geometry[1]
+    update = dict(id=field["id"], previous_polygon=field["polygon"], previous_pawn=field["pawn"]) | overlapping
+    try:
+        handler.boards.update_geometry(update)
+    except ValueError as error:
+        assert message in str(error), error
+    else:
+        raise AssertionError("overlapping geometry was saved")
+    assert versions.read(1, "boards") == original_boards
+
+    cards = {card["id"]: card for card in versions.read(1, "cards")}
+    for item, dependent in ((HELMET, "podstawka.postacie_2.r02_c03"), ("podstawka.wyposazenie.r04_c05", "podstawka.osada")):
+        previous = editable_values(cards[item])
+        try:
+            handler.library.update_details(dict(id=item, previous=previous, values=dict(previous, type="zaklecie")))
+        except ValueError as error:
+            assert "Karta wyposażenia" in str(error) and dependent in str(error), error
+        else:
+            raise AssertionError("referenced equipment changed role")
+
+    for field_change, link_change, expected in (
+        *((geometry, {}, message) for geometry, message in invalid_geometry),
+        ({"area": "unknown_area"}, {}, "obszarze"),
+        ({}, {"unknown_setting": True}, "nieznane ustawienia"),
+        ({}, {"condition": {"minimum": 1}}, "adnotacja źródłowa"),
+    ):
+        with versions.edit(1, "boards") as boards:
+            boards[0]["fields"][0].update(field_change)
+            boards[0]["links"][0].update(link_change)
+        try:
+            handler.export_version({})
+        except ValueError as error:
+            assert expected in str(error).lower(), error
+        else:
+            raise AssertionError("invalid board snapshot was published")
+        assert snapshot_bytes(output) == previous_package
+        with versions.edit(1, "boards") as boards:
+            boards[:] = deepcopy(original_boards)
 
     previous_helmet = versions.read(1, "assignments")["cards"][HELMET]
     helmet = deepcopy(previous_helmet)

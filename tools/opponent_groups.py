@@ -8,11 +8,25 @@ from .card_fields import ENCOUNTERS, ENEMIES
 
 GROUP_PREFIX = "group_"
 GROUP_ID = re.compile(r"group_[a-z0-9_]{1,64}")
+PRINTED_KINDS = {"wrog": "enemies", "wrog_demon": "demons", "wrog_bestia": "beasts",
+                 "demon": "demons", "beast": "beasts"}
+OPPONENT_FILTERS = {
+    "any_enemy": "Dowolny wróg", "wrog": "Wróg zwykły", "wrog_demon": "Demon",
+    "wrog_bestia": "Bestia", "non_demon": "Wróg poza Demonem",
+    "power_enemy": "Wróg walczący na Miecz", "magic_enemy": "Wróg walczący na Magię",
+}
+
+
+def runtime_selector(value):
+    return PRINTED_KINDS.get(value, value)
+
+
+def is_enemy_card(card):
+    return card.get("face") == "awers" and card.get("type") in ENCOUNTERS and card.get("subtype") in ENEMIES
 
 
 def enemy_cards(cards):
-    return {card["id"]: card for card in cards if card.get("face") == "awers"
-            and card.get("type") in ENCOUNTERS and card.get("subtype") in ENEMIES}
+    return {card["id"]: card for card in cards if is_enemy_card(card)}
 
 
 def validate_groups(groups, cards):
@@ -43,8 +57,21 @@ def group_references(assignments):
                 params = action["parameters"]
                 memberships = params.get("opponent_groups")
                 references = [action.get("opponent"), params.get("opponent")]
+                if action["mechanic_id"] == "ignore_encounter":
+                    references.append(params.get("subject"))
                 if isinstance(memberships, list):
                     references.extend(memberships)
-                for reference in references:
-                    if isinstance(reference, str) and reference.startswith(GROUP_PREFIX):
-                        yield reference, record, f"{index} ({action['mechanic_id']})"
+                for reference in dict.fromkeys(value for value in references
+                                               if isinstance(value, str) and value.startswith(GROUP_PREFIX)):
+                    yield reference, record, f"{index} ({action['mechanic_id']})"
+
+
+def card_filter_references(assignments, card_ids):
+    for records in assignments.values():
+        for record, actions in records.items():
+            for index, action in enumerate(walk_actions(actions), 1):
+                filters = [action.get("opponent")]
+                if action["mechanic_id"] in {"avoid_combat", "win_combat"}:
+                    filters.append(action["parameters"]["opponent"])
+                for card in dict.fromkeys(value for value in filters if value in card_ids):
+                    yield card, record, f"{index} ({action['mechanic_id']})"

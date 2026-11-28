@@ -11,6 +11,7 @@ from .ocr_service import PROJECT, SCANS, shared_path
 CODE = re.compile(r"[a-z0-9_]+")
 IDENTIFIER = re.compile(r"[a-z0-9_]+(?:\.[a-z0-9_]+)+")
 REVIEW_STATUSES = ("pending", "approved", "invalid")
+INT_MIN, INT_MAX = -(2**31), 2**31 - 1
 CATALOG_SOURCE = PROJECT / "asset_sources/katalog"
 
 

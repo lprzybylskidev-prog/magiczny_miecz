@@ -80,3 +80,8 @@ Przygotuj kopię przez `PYTHONPATH=. python3 tests/prepare_opponent_groups.py NO
 ## Próba warunków pola i planszy
 
 Uruchom `browse` na świeżej kopii bazy i grafik. Wykonaj `tests/check_field_conditions.cjs` w Chromium i wczytaj obie paczki próbą `--field-conditions` w .NET. Oczekuj `EDITOR_FIELD_CONDITIONS_OK` i `MATCH_FIELD_CONDITIONS_OK`. [Polecenia i zakres](../../../docs/AUDYT_EDYTORA_PRZED_5B.md#warunki-pola-i-planszy)
+
+
+## Rozdzielony zapis decyzji i kopia katalogu
+
+Przy próbie migracji pracuj na kopii SQLite razem z katalogiem `.assets`. Schemat 9 przenosi podpisy do `choice_captions`. Porównaj dane wersji i wykonaj ponowny odczyt po otwarciu bazy. Przez Chromium wykonaj `tests/check_decisions.cjs` na kopii i sprawdź sekcję `choiceCaptions` poza `setup`. Próba `tests/check_opponent_groups.cjs` kopiuje katalog i porównuje grupy oraz ich powiązania przed niezależną edycją kopii. [Odtworzenie prób](../../../docs/AUDYT_EDYTORA_PRZED_5B.md#odtworzenie-prób)

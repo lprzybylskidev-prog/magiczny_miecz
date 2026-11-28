@@ -7,7 +7,8 @@
       "label": "Liczba rzutów",
       "type": "integer",
       "default": 2,
-      "min": 1
+      "min": 1,
+      "max": 100
     },
     "choice": {
       "type": "enum",

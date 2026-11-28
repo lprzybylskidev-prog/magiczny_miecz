@@ -10,7 +10,7 @@
         "unresolved": "Do opracowania"
       },
       "default": "unresolved",
-      "catalog": "cards"
+      "catalog": "status_cards"
     }
   }
 }

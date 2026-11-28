@@ -46,7 +46,10 @@ public sealed record CardSetup(
     string? BackImage = null,
     string? PawnImage = null,
     string? PawnBackImage = null,
-    bool OptionalSpellSelection = false
+    bool OptionalSpellSelection = false,
+    IReadOnlyList<string>? OptionalVictories = null,
+    bool MayDeclineSpellTarget = true,
+    IReadOnlyList<string>? RequiredSpellTargetTriggers = null
 );
 
 public sealed record DeckSetup(string Id, IReadOnlyList<string> Cards, bool IsPrivate = false, bool Shuffle = false,
@@ -59,13 +62,16 @@ public sealed record PlayerContestSetup(
     IReadOnlyList<MatchEffect>? OnTie = null,
     bool ChooseSpoils = false
 );
-public sealed record CombatRollRule(string? Stat, int Count, string Choice, bool Optional);
-public sealed record CombatOption(string? Label, string Stat, IReadOnlyList<WeaponBonus> Bonuses, string? Id = null);
-public sealed record WeaponBonus(int Amount, string? Opponent);
+public sealed record CombatRollRule(string? Stat, int Count, string Choice, bool Optional, string? Opponent = null);
+public sealed record CombatOption(string Id, string Stat, IReadOnlyList<WeaponBonus> Bonuses, string? Opponent = null,
+    CombatConditions? Conditions = null);
+public sealed record CombatConditions(IReadOnlyList<EffectPredicate> Tests, bool Any = false);
+public sealed record WeaponBonus(int Amount, string? Opponent, bool Optional = false,
+    CombatConditions? Conditions = null);
 public sealed record FieldBonus(string Field, int Amount, string? Stat);
 public sealed record FieldEntryRule(IReadOnlyList<string> Fields, IReadOnlyList<MatchEffect> Effects, int MinimumInventory = 0,
     string? LossResource = null, string? Alignment = null, bool PreventHealthLoss = false);
-public sealed record EncounterAbility(string Subject, bool Optional = false, bool NewlyDrawn = false, DiceTrial? VictoryRoll = null);
+public sealed record EncounterAbility(string Subject, bool Optional = false, bool NewlyDrawn = false, DiceTrial? VictoryRoll = null, string? Opponent = null);
 public sealed record RollRetry(string Context, int Attempts);
 public sealed record LifeReward(string Stat, int Amount, bool Transfer = false);
 public sealed record EquipmentRecovery(string Field, string Card);
@@ -93,11 +99,12 @@ public sealed record LocalPlayer(
     DiceTrial? DisplaceDefeated = null,
     LifeReward? CombatLifeReward = null,
     IReadOnlyList<InventoryTradeEffect>? InventoryTrades = null,
-    IReadOnlyList<EquipmentRecovery>? EquipmentRecovery = null
+    IReadOnlyList<EquipmentRecovery>? EquipmentRecovery = null,
+    bool OptionalSpellDefense = true
 );
 
-public sealed record CombatLossRule(string? Stat, bool Optional, IReadOnlyList<MatchEffect> Effects);
-public sealed record DiceRange(int Minimum, int Maximum);
+public sealed record CombatLossRule(string? Stat, bool Optional, IReadOnlyList<MatchEffect> Effects, string? Opponent = null);
+public sealed record DiceRange(int Minimum, int Maximum, string? Opponent = null);
 public sealed record DiceTrial(int Count, int Sides, IReadOnlyList<DiceRange>? Success = null);
 
 public sealed record BoardPoint(float X, float Y);

@@ -7,10 +7,13 @@ namespace MagicznyMiecz.Gameplay;
 
 internal static class MatchSetupJson
 {
+    // An assignment layer can contain a condition, choice, branch and nested effect array.
+    internal const int MaxCatalogDepth = 256;
     internal static readonly JsonSerializerOptions Options = new(JsonSerializerDefaults.Web)
     {
         UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
-        AllowOutOfOrderMetadataProperties = true
+        AllowOutOfOrderMetadataProperties = true,
+        MaxDepth = MaxCatalogDepth
     };
 
     public static MatchSetup Read(string json) =>

@@ -214,4 +214,13 @@ Warianty przechowywały podpis obok listy czynności, a silnik udostępniał opi
 
 ## 28 listopada 2026 — zakres odbioru przed 5B
 
-Wcześniejszy plan uzależniał rozpoczęcie widoku partii od pełnej zgodności edytora z silnikiem. Właściciel zaakceptował zamknięcie przygotowań na zweryfikowanej wersji 1, rewizji 43, ponieważ obsługuje ona tury i spotkania Dolnego Kręgu potrzebne do budowy ekranu 5B. Pełną macierz prób, pozostałe operacje i reakcje oraz walidację formularzy przeniesiono do etapu 8 jako otwarte zadania. [Odbiór katalogu](AUDYT_EDYTORA_PRZED_5B.md#odbiór-bieżącego-katalogu) · [Etap 8](PLAN.md#8-rozbudowa-zawartości-i-mechanik)
+W poprzednim odbiorze uznano regresję Dolnego Kręgu za wystarczającą do zamknięcia przygotowań i zapisano przeniesienie walidacji. Właściciel skorygował tę interpretację po audycie `9aa2734`. Zgoda na etap 8 obejmuje implementację brakujących mechanik, uzupełnienie ich możliwości wykonawczych, integrację tych mechanik i ich próby wykonawcze. Walidacja konfiguracji całego banku, infrastruktura, separacja prezentacji i działanie istniejących narzędzi podlegają odbiorowi przed 5B. [Checklista](PLAN.md#edytor-zawartości-i-wykonanie-mechanik-przed-5b)
+
+## 28 listopada 2026 — ekran grup w nawigacji edytora
+
+Grupy otwierały się w dialogu z paska wersji i korzystały z wielokrotnego pola wyboru kart. Na prośbę właściciela konfigurator stał się samodzielną zakładką głównego katalogu. Układ wykorzystuje listę, galerię i panel szczegółów, aby ułatwić wyszukiwanie, rozpoznawanie kart po awersie i przechodzenie do mechanik korzystających z grupy. [Obsługa zakładki](NARZEDZIA.md#grupy-przeciwników)
+
+
+## 28 listopada 2026 — próby końcowe przed 5B
+
+Właściciel polecił zakończyć otwarte zadania na podstawie aktualnego kodu, używając klas równoważności, wartości granicznych i reprezentatywnych scenariuszy. Zastępuje to wcześniejsze wymaganie powtarzania prób dla wszystkich kombinacji ustawień. Atomowość pozostaje właściwością pojedynczych operacji rozliczających koszt i skutek. Decyzje oraz reakcje przechowują kontekst wznowienia sekwencji. Zakres mechanik przewidzianych dla etapu 8 wynika z wcześniejszej decyzji. [Wynik odbioru](AUDYT_EDYTORA_PRZED_5B.md#odbiór-końcowy-przed-5b)

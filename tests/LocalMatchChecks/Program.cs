@@ -138,6 +138,7 @@ Throws<ArgumentException>(() => new LocalMatch(
 Throws<JsonException>(() => MatchSetupJson.Read(fixture.Replace("\"amount\": 1", "\"other\": 1")));
 Throws<JsonException>(() => MatchSetupJson.Read(fixture.Replace("\"firstPlayer\"", "\"unexpected\"")));
 Throws<JsonException>(() => MatchSetupJson.Read("null"));
+Throws<JsonException>(() => MatchSetupJson.Read(fixture.Replace("\"amount\": 1", "\"amount\": 2147483648")));
 Check(MatchSetupJson.Read(fixture.Replace("""{"type": "changeStat", "stat": "tokens", "amount": 1}""",
     """{"stat": "tokens", "amount": 1, "type": "changeStat"}""")).Players[0].SetupEffects![0]
     is ChangeStatEffect { Stat: "tokens", Amount: 1 }, "effect types may follow their values in the scenario");
@@ -165,24 +166,26 @@ classic.MoveTo("finish");
 classic.ResolveSpace();
 Check(classic.Winner?.Name == "A", "a scenario with only board fields must still work");
 
-var offer = new ChooseEffect("Pick an action", new[]
+const string unavailableId = "00000000000000000000000000000001";
+const string tradeId = "00000000000000000000000000000002";
+var offer = new ChooseEffect(new[]
 {
-    new EffectOption("Unavailable", Array.Empty<MatchEffect>(), new[] { new StatRequirement("coins", 4) }),
-    new EffectOption("Trade", new MatchEffect[]
+    new EffectOption(Array.Empty<MatchEffect>(), new[] { new StatRequirement("coins", 4) }, Id: unavailableId),
+    new EffectOption(new MatchEffect[]
     {
         new TradeEffect("coins", 2, "stock", 1),
         new RollTableEffect(new[]
         {
             new RollRange(1, 3, new MatchEffect[]
             {
-                new ChooseEffect("Finish now?", new[]
+                new ChooseEffect(new[]
                 {
-                    new EffectOption("Finish", new MatchEffect[] { new WinMatchEffect() })
-                }, Optional: true)
+                    new EffectOption(new MatchEffect[] { new WinMatchEffect() }, Id: "apply")
+                }, Optional: true, Kind: DecisionKind.OptionalAction, Source: "fixture")
             })
         }, AllowUnmatched: true)
-    })
-}, Optional: true);
+    }, Id: tradeId)
+}, Optional: true, Source: "fixture");
 var venue = new MatchSetup(
     new[] { new LocalPlayer("A", "hub"), new LocalPlayer("B", "hub") },
     new[]
@@ -206,13 +209,13 @@ var optional = new LocalMatch(venue, () => 2);
 optional.AcceptTurn();
 Arrive(optional);
 optional.ResolveEncounter();
-Check(optional.ChoicePrompt == "Pick an action" && optional.ChoiceOptions.Single().Index == 1,
+Check(optional.Decision is { Kind: DecisionKind.Action, Source: "fixture", Options: [{ Id: tradeId, Index: 1 }] },
     "only eligible options should be available at a suspended effect");
 Check(Deck(optional, "table").Discarded == 0, "the source must stay in play while a choice is pending");
 Throws<InvalidOperationException>(optional.ResolveEncounter);
-Throws<InvalidOperationException>(() => optional.ChooseOption(0));
-optional.ChooseOption(1);
-Check(optional.ChoicePrompt == "Finish now?" && optional.LastTableRoll == 2 &&
+Throws<InvalidOperationException>(() => optional.ChooseOption(unavailableId));
+optional.ChooseOption(optional.Decision!.Options.Single(option => option.Index == 1).Id);
+Check(optional.Decision is { Kind: DecisionKind.OptionalAction, Source: "fixture" } && optional.LastTableRoll == 2 &&
     optional.ActivePlayer.Stats["coins"] == 1 && optional.ActivePlayer.Stats["stock"] == 1,
     "the trade and matching die range must run before the nested choice");
 optional.SkipChoice();
@@ -220,12 +223,138 @@ Check(optional.Phase == TurnPhase.End && optional.ActivePlayer.Stats["coins"] ==
     optional.ActivePlayer.Stats["stock"] == 1 && Deck(optional, "table").Discarded == 1,
     "declining must resume the outer list, preserve an unaffordable exchange and discard the completed source");
 
+var stockChoice = offer with
+{
+    Options = new[]
+    {
+        new EffectOption(new MatchEffect[]
+        {
+            new ChangeStatEffect("coins", -1),
+            new GroupEffect("once", new[] { new ConditionalEffect(
+                new[] { new StatRequirement("coins", 2) },
+                new[] { new TradeEffect("coins", 3, "stock", 1) }) })
+        }, Id: unavailableId),
+        new EffectOption(new MatchEffect[]
+        {
+            new ChangeStatEffect("coins", 1),
+            new GroupEffect("once", new[] { new TradeEffect("coins", 4, "stock", 1) }),
+            new ChangeStatEffect("coins", 2)
+        }, Id: tradeId)
+    }
+};
+foreach (var accept in new[] { false, true })
+{
+    var stock = new LocalMatch(venue with { Cards = new[] { venue.Cards![0] with
+    {
+        Effects = new MatchEffect[] { stockChoice, new ChangeStatEffect("coins", 1) }
+    } } }, () => 2);
+    stock.AcceptTurn();
+    Arrive(stock);
+    stock.ResolveEncounter();
+    Check(stock.Decision is { Options: [{ Id: tradeId }] } && stock.ActivePlayer.Stats["coins"] == 3,
+        "a later unaffordable trade hides the whole variant before taking its earlier cost");
+    Throws<InvalidOperationException>(() => stock.ChooseOption(unavailableId));
+    if (accept)
+        stock.ChooseOption(tradeId);
+    else
+        stock.SkipChoice();
+    Check(stock.ActivePlayer.Stats["coins"] == (accept ? 3 : 4) &&
+            stock.ActivePlayer.Stats["stock"] == (accept ? 1 : 0),
+        "the complete affordable variant executes once, or refusal leaves the whole variant untouched");
+}
+
+var marketItem = new CardSetup("item", "Item", Collect: true, CanSell: true);
+var marketStats = new[] { new StatSetup("gold", "Gold", 2, Minimum: 2, Maximum: 3) };
+var market = venue with
+{
+    Stats = marketStats,
+    Cards = new[] { marketItem, venue.Cards![0] with
+    {
+        Effects = new MatchEffect[] { new ShopEffect("shop", marketItem.Id, 1) }
+    } },
+    Decks = new[] { venue.Decks![0], new DeckSetup("shop", new[] { marketItem.Id }, ReturnDiscarded: true) }
+};
+var buyer = new LocalMatch(market, () => 2);
+buyer.AcceptTurn();
+Arrive(buyer);
+buyer.ResolveEncounter();
+Check(buyer.ActivePlayer.Stats["gold"] == 2 && buyer.ActivePlayer.Inventory.Count == 0 && Deck(buyer, "shop").Remaining == 1,
+    "stock stays available if the buyer cannot pay the full price above the stat minimum");
+var seller = new LocalMatch(market with
+{
+    Players = new[] { market.Players[0] with
+    {
+        InitialCards = new[] { marketItem.Id }, InventoryTrades = new[] { new InventoryTradeEffect("item", "gold", 2) }
+    }, market.Players[1] }
+}, () => 2);
+seller.AcceptTurn();
+Check(!seller.AvailableInventoryTrades.Any() && seller.ActivePlayer.Inventory.Count == 1 &&
+        seller.ActivePlayer.Stats["gold"] == 2 && Deck(seller, "shop").Remaining == 0,
+    "an exchange that exceeds the reward limit cannot discard the offered item");
+
+foreach (var (result, accept) in new[] { (1, false), (1, true), (2, false) })
+{
+    var exchange = new TradeEffect("coins", 2, "stock", 1, Repeat: true);
+    var expensive = exchange with { GiveAmount = 4 };
+    var dice = new Queue<int>(new[] { 1, result });
+    var afterRoll = new LocalMatch(venue with
+    {
+        Cards = new[] { venue.Cards![0] with
+        {
+            Effects = new MatchEffect[] {
+                new RollTableEffect(new[] {
+                    new RollRange(1, 1, new[] { exchange }),
+                    new RollRange(2, 6, new[] { expensive })
+                }),
+                new ChangeStatEffect("coins", 1)
+            }
+        } }
+    }, dice.Dequeue);
+    afterRoll.AcceptTurn();
+    Arrive(afterRoll);
+    afterRoll.ResolveEncounter();
+    if (result == 1)
+    {
+        Check(afterRoll.Decision is { Kind: DecisionKind.StatExchange, Optional: true } &&
+                afterRoll.ActivePlayer.Stats["coins"] == 3 && afterRoll.ActivePlayer.Stats["stock"] == 0,
+            "the optional exchange after a random result reserves no resources before the decision");
+        if (accept)
+            afterRoll.ChooseOption("exchange");
+        else
+            afterRoll.SkipChoice();
+    }
+    Check(afterRoll.Decision is null && dice.Count == 0 &&
+            afterRoll.ActivePlayer.Stats["coins"] == (accept ? 2 : 4) &&
+            afterRoll.ActivePlayer.Stats["stock"] == (accept ? 1 : 0),
+        "acceptance commits the whole exchange and unavailable or declined results leave it untouched");
+}
+
+foreach (var (scope, next) in new[] { ("area", 1), ("ring", 2) })
+{
+    var skip = new LocalMatch(new MatchSetup(
+        new[] { new LocalPlayer("A", "field-a"), new LocalPlayer("B", "field-b"), new LocalPlayer("C", "field-c") },
+        new[]
+        {
+            new BoardSpace("field-a", "A", new[] { new BoardLink("field-a", "loop") }, Board: "west", Area: "inner",
+                Effects: new[] { new SkipTurnsEffect(1, IncludesCurrent: true, Target: scope) }),
+            new BoardSpace("field-b", "B", Array.Empty<BoardLink>(), Board: "east", Area: "inner"),
+            new BoardSpace("field-c", "C", Array.Empty<BoardLink>(), Board: "east", Area: "outer")
+        }, FirstPlayer: 0, ProgressGoal: 1), () => 1);
+    skip.AcceptTurn();
+    skip.RollForMovement();
+    skip.MoveTo("field-a");
+    skip.ResolveSpace();
+    Check(skip.Phase == TurnPhase.End, "the active player's current turn is included once");
+    skip.EndTurn();
+    Check(skip.ActivePlayerIndex == next, "area stays on the same board while ring follows the configured area identifier");
+}
+
 var explicitWin = new LocalMatch(venue, () => 2);
 explicitWin.AcceptTurn();
 Arrive(explicitWin);
 explicitWin.ResolveEncounter();
-explicitWin.ChooseOption(1);
-explicitWin.ChooseOption(0);
+explicitWin.ChooseOption(explicitWin.Decision!.Options.Single(option => option.Index == 1).Id);
+explicitWin.ChooseOption(explicitWin.Decision!.Options.Single(option => option.Index == 0).Id);
 Check(explicitWin.Winner?.Name == "A" && explicitWin.ActivePlayer.Stats["coins"] == 1 &&
     Deck(explicitWin, "table").Discarded == 1, "an explicit victory must stop later effects and complete its source");
 
@@ -322,7 +451,8 @@ static void CheckOwnedProtectionAndVictories()
             OnSuccess: new[] { new ChangeStatEffect("health", -1) }, IsCombat: true) }
     };
     var spring = new BoardSpace("spring", "Spring", Array.Empty<BoardLink>(),
-        Effects: new MatchEffect[] { new ChangeStatEffect("health", -1), new ChangeStatEffect("score", 1) });
+        Effects: new MatchEffect[] { new PlayerTargetsEffect("all", new ChangeStatEffect("health", -1)),
+            new ChangeStatEffect("score", 1) });
     var setup = new MatchSetup(
         new[] { new LocalPlayer("Keeper", "start", Alignment: "evil", InitialCards: new[] { charm.Id }),
             new LocalPlayer("Other", "start") },
@@ -333,7 +463,8 @@ static void CheckOwnedProtectionAndVictories()
     var visit = new LocalMatch(setup, dice.Dequeue);
     visit.AcceptTurn();
     Arrive(visit);
-    Check(visit.ActivePlayer.Stats["health"] == 4 && visit.ActivePlayer.Stats["score"] == 1,
+    Check(visit.ActivePlayer.Stats["health"] == 4 && visit.Players[1].Stats["health"] == 3 &&
+        visit.ActivePlayer.Stats["score"] == 1,
         "a field protection cancels only the owner's health loss");
 
     var mixed = setup with
@@ -396,16 +527,16 @@ static void CheckInventoryLossRules()
     var failure = new LocalMatch(setup, () => 1, rollCustomDie: _ => 4);
     failure.AcceptTurn();
     Arrive(failure);
-    Check(failure.ChoiceOptions.Single().Label == "Tool", "an item loss must exclude the companion");
-    failure.ChooseOption(0);
+    Check(failure.Decision!.Options.Single().Target?.Card == "tool", "an item loss must exclude the companion");
+    failure.ChooseOption(failure.Decision!.Options.Single(option => option.Index == 0).Id);
     Check(failure.ActivePlayer.Inventory.Single().Id == "guide" && failure.ActivePlayer.Stats["score"] == 2,
         "the failure branch and the rest of the field must both execute");
 
     var otherResource = ReplaceLoss(new InventoryLossEffect("companion"));
-    Check(otherResource.ChoiceOptions.Single().Label == "Guide" && otherResource.LastTableRoll is null,
+    Check(otherResource.Decision!.Options.Single().Target?.Card == "guide" && otherResource.LastTableRoll is null,
         "a protection rule must match the configured loss resource");
     var noLoss = ReplaceLoss(new ChangeStatEffect("score", 4));
-    Check(noLoss.ChoicePrompt is null && noLoss.ActivePlayer.Stats["score"] == 4 && noLoss.LastTableRoll is null,
+    Check(noLoss.Decision is null && noLoss.ActivePlayer.Stats["score"] == 4 && noLoss.LastTableRoll is null,
         "entering the configured field alone must not trigger protection");
 
     var companionLoss = setup with
@@ -422,6 +553,33 @@ static void CheckInventoryLossRules()
     Arrive(preservesCompanion);
     Check(preservesCompanion.Phase == TurnPhase.End && preservesCompanion.ActivePlayer.Inventory.Count == 2,
         "a selected companion loss must also allow protection");
+
+    foreach (var selectCard in new[] { false, true })
+    {
+        MatchEffect loss = selectCard
+            ? new GroupEffect("companion", new[] { new InventoryLossEffect("selected") })
+            : new InventoryLossEffect("item");
+        var shift = companionLoss with
+        {
+            Stats = new[] { new StatSetup("health", "Health", 4), new StatSetup("gold", "Gold", 0) },
+            Spaces = new[] { setup.Spaces[0], setup.Spaces[1] with { Effects = new[] { loss } } },
+            Cards = new[] { setup.Cards[0] with { CanSell = true, CardLossRules = new[] { protection with
+            {
+                LossResource = selectCard ? "companion" : "item",
+                Effects = new[] { new InventoryTradeEffect("item", "gold", 1, Optional: false) }
+            } } }, setup.Cards[1] }
+        };
+        var shiftsInventory = new LocalMatch(shift, () => 1);
+        shiftsInventory.AcceptTurn();
+        Arrive(shiftsInventory);
+        Check(shiftsInventory.Decision is { Kind: DecisionKind.InventoryExchange, Options: [{ Target.Card: "tool" }] },
+            "an exchange can change inventory before the pending loss resolves");
+        shiftsInventory.ChooseOption(shiftsInventory.Decision!.Options.Single().Id);
+        Check(shiftsInventory.Phase == TurnPhase.End && shiftsInventory.Decision is null &&
+                shiftsInventory.ActivePlayer.Stats["gold"] == 1 &&
+                shiftsInventory.ActivePlayer.Inventory.Count == (selectCard ? 0 : 1),
+            "resolution tracks the same card after it changes slots or ends if no eligible card remains");
+    }
 
     foreach (var area in new[] { "inner", "outer" })
     {

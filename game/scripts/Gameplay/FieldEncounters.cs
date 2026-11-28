@@ -18,10 +18,15 @@ internal sealed class FieldEncounters(IEnumerable<string> spaces, IReadOnlyDicti
     public DrawnCard Next => _encounter.Peek();
     public IEnumerable<CardView> OtherCards => _encounter.Skip(1).Select(drawn => MatchPlayers.ToCardView(drawn.Card));
     public bool HasCards(string space) => _fieldCards[space].Count > 0;
-    public EncounterAbility? AbilityFor(DrawnCard drawn, LocalPlayer player) =>
-        player.EncounterAbilities?.FirstOrDefault(rule =>
+    public IEnumerable<EncounterAbility> AbilitiesFor(DrawnCard drawn, LocalPlayer player) =>
+        (player.EncounterAbilities ?? Array.Empty<EncounterAbility>()).Where(rule =>
             (!rule.NewlyDrawn || _drawnThisEncounter.Contains(drawn)) &&
-            _opponents.MatchesCard(rule.Subject, drawn.Card));
+            _opponents.MatchesCard(rule.Subject, drawn.Card) &&
+            (rule.Opponent is null || drawn.Card.RemainUnlessWon && _opponents.MatchesCard(rule.Opponent, drawn.Card)) &&
+            (rule.VictoryRoll?.Success is not { Count: > 0 } ranges || ranges.Any(range => MatchesTrialRange(drawn, range))))
+        .DistinctBy(rule => (rule.Optional, rule.VictoryRoll));
+
+    public bool MatchesTrialRange(DrawnCard drawn, DiceRange range) => _opponents.MatchesCard(range.Opponent, drawn.Card);
     public void Clear() => _encounter.Clear();
     public void Drop(string space, DrawnCard card) => _fieldCards[space].Add(card);
 
@@ -40,13 +45,18 @@ internal sealed class FieldEncounters(IEnumerable<string> spaces, IReadOnlyDicti
 
     public void Recruit(int player, RecruitSourceEffect effect)
     {
-        if (!_participants.Restricted(player, "own_companions") && _encounter.TryPeek(out var source) &&
-            _participants.States[player].Stats["health"] >= effect.HealthCost)
+        if (CanRecruit(player, effect))
         {
-            _participants.ChangeStat(player, "health", -effect.HealthCost);
-            source.Recruited = true;
+            _participants.SetStats(player, _participants.PaidStats(player, _participants.States[player].Stats,
+                "health", effect.HealthCost)!);
+            _encounter.Peek().Recruited = true;
         }
     }
+
+    public bool CanRecruit(int player, RecruitSourceEffect effect) =>
+        _encounter.TryPeek(out var source) && !source.Recruited &&
+        !_participants.Restricted(player, "own_companions") &&
+        _participants.PaidStats(player, _participants.States[player].Stats, "health", effect.HealthCost) is not null;
 
     public bool HasSpellTargets(HandTiming timing, Func<string, IEnumerable<BoardSpace>> destinationsFor) =>
         _fieldCards.Any(entry => entry.Value.Any(IsEventCard) &&
@@ -100,6 +110,8 @@ internal sealed class FieldEncounters(IEnumerable<string> spaces, IReadOnlyDicti
         var group = new[] { drawn };
         if (drawn.Card.RemainUnlessWon && effects is [ChallengeEffect first])
         {
+            first = first with { VictoryChoiceResolved = true };
+            effects = new[] { first };
             group = _encounter.TakeWhile(card => card.Card.ResolutionOrder == drawn.Card.ResolutionOrder &&
                 card.Card.RemainUnlessWon && card.Card.Effects is [ChallengeEffect next] && next.Stat == first.Stat)
                 .ToArray();
@@ -108,7 +120,7 @@ internal sealed class FieldEncounters(IEnumerable<string> spaces, IReadOnlyDicti
                 var others = group.Skip(1).Select(card => (ChallengeEffect)card.Card.Effects![0]).ToArray();
                 effects = new[] { first with
                 {
-                    Target = first.Target + others.Sum(challenge => challenge.Target),
+                    CombinedTarget = first.Target + others.Sum(challenge => (long)challenge.Target),
                     AdditionalOpponents = others.Select(challenge => challenge.Opponent!).ToArray()
                 }};
             }
@@ -150,13 +162,33 @@ internal sealed class FieldEncounters(IEnumerable<string> spaces, IReadOnlyDicti
         if (opponents.Count == 0)
             return false;
 
-        var order = _encounter.Peek().Card.ResolutionOrder;
-        var defeated = _encounter.TakeWhile(drawn => drawn.Card.ResolutionOrder == order)
-            .Where(drawn => drawn.Card.RemainUnlessWon && opponents.Any(selector => _opponents.MatchesCard(selector, drawn.Card)))
-            .ToArray();
+        var defeated = CurrentEnemies().Where(drawn => opponents.Any(selector => _opponents.MatchesCard(selector, drawn.Card))).ToArray();
         if (defeated.Length == 0)
             return false;
 
+        RemoveDefeated(defeated, space);
+        return true;
+    }
+
+    public IReadOnlyList<EffectOption> OptionalVictoryOptions(PlayerState active)
+    {
+        var equipment = active.Inventory.Select(item => _cards[item.Id])
+            .Where(item => item.OptionalVictories is { Count: > 0 }).ToArray();
+        return CurrentEnemies().SelectMany((opponent, index) => equipment
+            .Where(item => item.OptionalVictories!.Any(selector => _opponents.MatchesCard(selector, opponent.Card)))
+            .Select(item => item.Id).Distinct(StringComparer.Ordinal)
+            .Select(id => EffectSequence.Option(new ResolveFieldVictoryEffect(opponent, id), $"{id}/{index}",
+                new DecisionTarget(Card: opponent.Card.Id)))).ToArray();
+    }
+
+    private IEnumerable<DrawnCard> CurrentEnemies()
+    {
+        var order = _encounter.Peek().Card.ResolutionOrder;
+        return _encounter.TakeWhile(drawn => drawn.Card.ResolutionOrder == order).Where(drawn => drawn.Card.RemainUnlessWon);
+    }
+
+    public void RemoveDefeated(IReadOnlyList<DrawnCard> defeated, string space)
+    {
         var remaining = _encounter.Where(drawn => !defeated.Contains(drawn)).ToArray();
         _encounter.Clear();
         foreach (var drawn in remaining)
@@ -166,11 +198,10 @@ internal sealed class FieldEncounters(IEnumerable<string> spaces, IReadOnlyDicti
             _fieldCards[space].Remove(drawn);
             drawn.Deck?.Discard(drawn.Card);
         }
-        return true;
     }
 
     public ChooseEffect CreateFieldSpellChoice(DrawnCard spell,
-        Func<string, IEnumerable<BoardSpace>> destinationsFor)
+        Func<string, IEnumerable<BoardSpace>> destinationsFor, bool mayDecline)
     {
         var choices = new List<EffectOption>();
         foreach (var (source, events) in _fieldCards)
@@ -186,11 +217,12 @@ internal sealed class FieldEncounters(IEnumerable<string> spaces, IReadOnlyDicti
                     var targets = destinations.Select(destination => EffectSequence.Option(
                         new CastSpellEffect(spell, new FieldCardSpellEffect(card, source, destination.Id)),
                         destination.Id, target with { Field = destination.Id })).ToArray();
-                    choices.Add(EffectSequence.Option(new ChooseEffect(null, targets, Optional: true,
+                    choices.Add(EffectSequence.Option(new ChooseEffect(targets, Optional: mayDecline,
                         Kind: DecisionKind.SpellEventDestination, Source: spell.Card.Id), target: target));
                 }
             }
         }
-        return new ChooseEffect(null, choices, Optional: true, Kind: DecisionKind.SpellEvent, Source: spell.Card.Id);
+        return new ChooseEffect(choices, Optional: mayDecline,
+            Kind: DecisionKind.SpellEvent, Source: spell.Card.Id);
     }
 }

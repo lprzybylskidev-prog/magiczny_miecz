@@ -8,7 +8,7 @@ namespace MagicznyMiecz.Gameplay;
 
 public sealed record DeckStatus(string Id, int Remaining, int Discarded);
 public sealed record CardView(string Id, string Name, string Description);
-public sealed record HandCardView(string Name, string Description, bool CanPlay);
+public sealed record HandCardView(string Id, string Name, string Description, bool CanPlay);
 
 internal sealed class DrawnCard(MatchDeck? deck, CardSetup card)
 {
@@ -70,6 +70,7 @@ internal sealed class MatchDeck
     }
 
     public bool HasAvailable(string id) => _available.Any(card => card.Id == id);
+    public int AvailableCount(string id) => _available.Count(card => card.Id == id);
 
     public bool Take(string id)
     {

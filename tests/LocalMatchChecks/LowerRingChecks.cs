@@ -3,14 +3,15 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using MagicznyMiecz.Gameplay;
+using MagicznyMiecz.Presentation;
 
 internal sealed class LowerRingChecks(
     IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>>? choiceCaptions = null)
 {
     public static void Run(string path, string? editedPath = null)
     {
-        var setup = MatchSetupJson.Read(File.ReadAllText(path));
-        new LowerRingChecks().VerifyFields(setup, editedPath);
+        var setup = MatchFixture.Read(path);
+        new LowerRingChecks(DecisionText.ReadCaptions(File.ReadAllText(path))).VerifyFields(setup, editedPath);
         RosterChecks.Run(setup);
         Console.WriteLine("LOWER_RING_CHECKS_OK");
     }
@@ -40,7 +41,7 @@ internal sealed class LowerRingChecks(
             Check(match.EncounterCount == space.Draw!.Slots, $"fill the slots on {space.Name}");
         }
         var grove = Visit(setup, Id("uroczysko"), new[] { 1 });
-        Check(grove.EncounterCount == 1 && grove.ChoicePrompt is null && grove.LastTableRoll is null,
+        Check(grove.EncounterCount == 1 && grove.Decision is null && grove.LastTableRoll is null,
             "unavailable crossings start no trial and leave ordinary drawing intact");
 
         var mill = Visit(setup, Id("czarci_mlyn"), new[] { 1 }, "good");
@@ -48,14 +49,14 @@ internal sealed class LowerRingChecks(
         mill = Visit(setup, Id("czarci_mlyn"), new[] { 1, 1 }, "neutral");
         Check(mill.ActivePlayer.Stats["health"] == 5, "a life gain can raise current health above the initial value");
         mill = Visit(setup, Id("czarci_mlyn"), new[] { 1, 4, 2 }, "evil");
-        Check(mill.ChoicePrompt is not null && mill.LastTableRoll is null, "evil players can decide whether to roll");
-        mill.ChooseOption(0);
+        Check(mill.Decision is not null && mill.LastTableRoll is null, "evil players can decide whether to roll");
+        mill.ChooseOption(mill.Decision!.Options.Single(option => option.Index == 0).Id);
         Check(mill.Phase == TurnPhase.Roll && mill.ActivePlayerIndex == 0, "extra movement belongs to the same turn");
         mill.RollForMovement();
         Check(mill.LastRoll == 2 && mill.Destinations.Count() == 2, "extra movement rolls and follows ring links");
 
         var circle = Visit(setup, Id("krag_mocy"), new[] { 1, 1, 1, 6 });
-        circle.ChooseOption(0);
+        circle.ChooseOption(circle.Decision!.Options.Single(option => option.Index == 0).Id);
         Check(circle.LastChallenge is { Stat: "power", Target: 11 } && circle.ActivePlayer.Stats["health"] == 3,
             "the guardian fights with power five");
         var noEncounters = setup with { Decks = setup.Decks!.Select(deck => deck.Id == "encounters" ?
@@ -87,7 +88,7 @@ internal sealed class LowerRingChecks(
         for (var roll = 1; roll <= 6; roll++)
         {
             var visit = Visit(setup, Id("studnia_wiecznosci"), new[] { 1, roll }, "good");
-            Check(!visit.CanSkipChoice, "a good player at the well must choose");
+            Check(visit.Decision?.Optional == false, "a good player at the well must choose");
             Pick(visit, "Napij się wody i rzuć kością");
             Check(visit.LastTableRoll == roll && visit.ActivePlayer.Stats["health"] == (roll == 4 ? 5 : 4) &&
                 visit.VisibleHand.Count == (roll == 5 ? 1 : 0) &&
@@ -96,7 +97,7 @@ internal sealed class LowerRingChecks(
         var protectedMill = Visit(setup, Id("czarci_mlyn"), new[] { 1 }, "good", initialCard: relic.Id);
         Check(protectedMill.ActivePlayer.Stats["health"] == 4, "the relic protects good players at the mill");
         var unprotectedMill = Visit(setup, Id("czarci_mlyn"), new[] { 1, 6 }, "evil", initialCard: relic.Id);
-        unprotectedMill.ChooseOption(0);
+        unprotectedMill.ChooseOption(unprotectedMill.Decision!.Options.Single(option => option.Index == 0).Id);
         Check(unprotectedMill.ActivePlayer.Stats["health"] == 3, "the relic does not protect evil players at the mill");
 
         var demon = setup.Cards!.First(card => card.EncounterKind == "demons");
@@ -109,7 +110,7 @@ internal sealed class LowerRingChecks(
             "defeat a published demon without rolling or leaving it on the field");
 
         var inn = Visit(setup, Id("karczma"), new[] { 1, 5, 1 });
-        Check(!inn.ChoiceOptions.Any(option => option.Label == "Świątynia Bogini Nemed"),
+        Check(inn.Decision!.Options.All(option => spaces.ContainsKey(option.Target!.Field!)),
             "relocation offers fields inside the ring");
         Pick(inn, "Czarci Młyn");
         Check(inn.Phase == TurnPhase.Resolve && inn.CurrentSpace.Id == Id("czarci_mlyn"), "the elixir leads to a new encounter");
@@ -126,13 +127,13 @@ internal sealed class LowerRingChecks(
         Check(town.ActivePlayer.Alignment == "evil", "the fortune teller changes a neutral player to evil");
         var stone = Visit(setup, Id("grod"), new[] { 1, 2 });
         Pick(stone, "Wróżbita");
-        Check(stone.ActivePlayer.Marker is not null && stone.Phase == TurnPhase.End, "the curse turns a player to stone");
+        Check(stone.ActivePlayer.StatusCardId is not null && stone.Phase == TurnPhase.End, "the curse turns a player to stone");
 
         CheckWitch(setup);
         var medic = Visit(setup, Id("osada"), new[] { 1 }, healthDelta: -2, gold: 3);
         Pick(medic, "Medyk");
-        medic.ChooseOption(0);
-        medic.ChooseOption(0);
+        medic.ChooseOption(medic.Decision!.Options.Single(option => option.Index == 0).Id);
+        medic.ChooseOption(medic.Decision!.Options.Single(option => option.Index == 0).Id);
         Check(medic.ActivePlayer.Stats["gold"] == 1 && medic.ActivePlayer.Stats["health"] == 4 &&
               medic.Phase == TurnPhase.End, "paid healing stops at starting health");
 
@@ -142,7 +143,7 @@ internal sealed class LowerRingChecks(
         Pick(workshop, "Hełm · 1 złota");
         var remainingHelmet = setup.Decks!.Single(deck => deck.Id == "equipment").Cards.Count(id =>
             setup.Cards!.Single(card => card.Id == id).Name == "Hełm") > 1;
-        Check(workshop.ActivePlayer.Stats["gold"] == 2 && workshop.ChoiceOptions.Count() == (remainingHelmet ? 2 : 1),
+        Check(workshop.ActivePlayer.Stats["gold"] == 2 && workshop.Decision!.Options.Count == (remainingHelmet ? 2 : 1),
             "the workshop charges one gold and offers affordable equipment still in stock");
         foreach (var (name, price) in new[] { ("Miecz", 2), ("Sztylet", 3) })
         {
@@ -160,7 +161,7 @@ internal sealed class LowerRingChecks(
         }
         if (editedPath is not null)
         {
-            var edited = MatchSetupJson.Read(File.ReadAllText(editedPath));
+            var edited = MatchFixture.Read(editedPath);
             var editedWorkshop = Visit(edited, Id("osada"), new[] { 1 }, gold: 5);
             Pick(editedWorkshop, "Płatnerz");
             Pick(editedWorkshop, "Hełm · 2 złota");
@@ -178,7 +179,7 @@ internal sealed class LowerRingChecks(
             {
                 var match = Visit(setup, osada, new[] { 1, roll }, statBonus: 2);
                 Pick(match, "Czarownica");
-                Check(!match.CanSkipChoice && match.ChoiceOptions.Count() == 2, "the witch requires one of two outcomes");
+                Check(match.Decision?.Optional == false && match.Decision!.Options.Count == 2, "the witch requires one of two outcomes");
                 Pick(match, $"{(roll <= 2 ? "Strać" : "Zyskaj")} 1 {label}");
                 var other = stat == "power" ? "magic" : "power";
                 Check(match.ActivePlayer.Stats[stat] == (roll <= 2 ? 4 : 6) && match.ActivePlayer.Stats[other] == 5,
@@ -199,10 +200,12 @@ internal sealed class LowerRingChecks(
     {
         var tool = new CardSetup("tool", "Tool", Collect: true, CanSell: true);
         var potion = new CardSetup("potion", "Potion", Collect: true, CanSell: true);
-        var buy = new ChooseEffect("Workshop", new[] {
-            new EffectOption("Tool", new MatchEffect[] { new ShopEffect("stock", tool.Id, 2) }),
-            new EffectOption("Potion", new MatchEffect[] { new ShopEffect("stock", potion.Id, 1) })
-        }, Optional: true, Repeat: true);
+        const string toolOption = "00000000000000000000000000000001";
+        const string potionOption = "00000000000000000000000000000002";
+        var buy = new ChooseEffect(new[] {
+            new EffectOption(new MatchEffect[] { new ShopEffect("stock", tool.Id, 2) }, Id: toolOption),
+            new EffectOption(new MatchEffect[] { new ShopEffect("stock", potion.Id, 1) }, Id: potionOption)
+        }, Optional: true, Repeat: true, Source: "shop");
         var setup = new MatchSetup(
             new[] { new LocalPlayer("A", "start"), new LocalPlayer("B", "start") },
             new[] {
@@ -215,10 +218,10 @@ internal sealed class LowerRingChecks(
             Decks: new[] { new DeckSetup("stock", new[] { tool.Id, potion.Id }, ReturnDiscarded: true) });
         var match = NewMatch(setup, 1, 1, 1, 1, 1);
         Go(match, "shop");
-        Pick(match, "Tool");
-        Check(match.ChoiceOptions.Select(option => option.Label).SequenceEqual(new[] { "Potion" }),
+        match.ChooseOption(toolOption);
+        Check(match.Decision!.Options.Select(option => option.Id).SequenceEqual(new[] { potionOption }),
             "purchased stock is unavailable while still in the customer's inventory");
-        Pick(match, "Potion");
+        match.ChooseOption(potionOption);
         Check(match.ActivePlayer.Inventory.Count == 2 && match.ActivePlayer.Stats["gold"] == 0,
             "repeated choices charge the price of each purchase");
         match.EndTurn();
@@ -227,15 +230,15 @@ internal sealed class LowerRingChecks(
             "a second player cannot buy from depleted stock");
         match.EndTurn();
         Go(match, "service");
-        match.ChooseOption(0);
-        match.ChooseOption(0);
+        match.ChooseOption(match.Decision!.Options.Single(option => option.Index == 0).Id);
+        match.ChooseOption(match.Decision!.Options.Single(option => option.Index == 0).Id);
         Check(match.ActivePlayer.Stats["gold"] == 6 && match.ActivePlayer.Inventory.Count == 0,
             "the transaction uses the configured exchange rate for each item");
         match.EndTurn();
         Go(match, "service");
         match.EndTurn();
         Go(match, "shop");
-        Check(match.ChoiceOptions.Count() == 2, "discarded shop items rejoin the stock");
+        Check(match.Decision!.Options.Count == 2, "discarded shop items rejoin the stock");
     }
 
     private LocalMatch Visit(MatchSetup setup, string destination, int[] rolls, string alignment = "neutral",
@@ -258,7 +261,7 @@ internal sealed class LowerRingChecks(
     private LocalMatch NewMatch(MatchSetup setup, params int[] rolls)
     {
         var queue = new Queue<int>(rolls);
-        return new LocalMatch(setup, queue.Dequeue, new Random(7), null, choiceCaptions);
+        return new LocalMatch(setup, queue.Dequeue, new Random(7));
     }
 
     private static string Id(string field) => $"podstawka.{field}";
@@ -271,8 +274,12 @@ internal sealed class LowerRingChecks(
         match.ResolveSpace();
     }
 
-    private static void Pick(LocalMatch match, string label) =>
-        match.ChooseOption(match.ChoiceOptions.Single(option => option.Label == label).Index);
+    private void Pick(LocalMatch match, string label)
+    {
+        var decision = match.Decision!;
+        var text = new DecisionText(choiceCaptions, match.RecordName, match.StatName, player => match.Players[player].Name);
+        match.ChooseOption(decision.Options.Single(option => text.Label(decision, option) == label).Id);
+    }
 
     private static void Check(bool condition, string message)
     {
