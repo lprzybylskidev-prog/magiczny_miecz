@@ -201,3 +201,17 @@ Właściciel zlecił dodatkowy etap przed 5B. W etapie 5 akceptowano próby funk
 ## 28 listopada 2026 — właściciele stanu przed 5B
 
 `LocalMatch` skupiał inicjalizację, przejścia faz i wykonanie domenowe. Część zdolności korzystała z pól tego samego obiektu przez deklarację `partial`. Wybrano koordynator faz ze stosem ramek efektów, jawny kontekst decyzji i osobnych właścicieli stanu. Mały router typów efektów przekazuje konkretne operacje ich wykonawcom. W publikacji kompilatory współpracują przez kompozycję, a przygotowanie i instalacja paczki mają własną granicę. Wybór wynika z przepływu stanu podczas reakcji i granic transakcji. [Silnik](ROZGRYWKA.md#odpowiedzialności-komponentów-silnika) · [Narzędzia](NARZEDZIA.md#podział-odpowiedzialności-w-edycji-i-publikacji) · [Odbiór](DZIENNIK.md#28-listopada-2026--podział-odpowiedzialności-przed-5b)
+
+## 28 listopada 2026 — jawne dane ruchu i bezpośrednie sekwencje
+
+Wyniki tras i powrotów oraz reguły ponownego badania i wyboru zapisuje się w danych planszy. Dawne zachowanie Krypty wynikało częściowo z formularza, kompilatora i stałych nawigacji. Migracja przenosi wykonalne przypisania bez zmiany ich wyniku, a importer odczytuje właściwe wartości z danych układu planszy.
+
+Grupa i przeniesienie przechowują bezpośrednie listy czynności. Dawne nazwy list były pomijane przy kompilacji, więc migrator zachowuje niestandardowe nazwy w metadanych źródłowych. Zwroty tabel, które wcześniej milcząco rozstrzygały nieprzypisany wynik, zyskują jawną politykę przy migracji zatwierdzonych przypisań. [Audyt i próby](AUDYT_EDYTORA_PRZED_5B.md)
+
+## 28 listopada 2026 — tożsamość i prezentacja decyzji
+
+Warianty przechowywały podpis obok listy czynności, a silnik udostępniał opis i pozycję na liście. Wprowadzono stabilny identyfikator wariantu oraz opis decyzji oparty na rodzaju, źródle, celu i skutkach. Dzięki temu zmiana tekstu lub odfiltrowanie niedostępnej opcji nie zmienia tożsamości wariantu. Dawne podpisy zachowano jako dane prezentacji, a w edytorze służą do odczytu. Prezentacja generuje opisy nowych wariantów oraz decyzji zgłaszanych przez wykonawców. Dotychczasowe wejście po indeksie i odczyt tekstów pozostają dostępne dla istniejących wywołujących. [Audyt i próby](AUDYT_EDYTORA_PRZED_5B.md#decyzje-i-podpisy)
+
+## 28 listopada 2026 — zakres odbioru przed 5B
+
+Wcześniejszy plan uzależniał rozpoczęcie widoku partii od pełnej zgodności edytora z silnikiem. Właściciel zaakceptował zamknięcie przygotowań na zweryfikowanej wersji 1, rewizji 43, ponieważ obsługuje ona tury i spotkania Dolnego Kręgu potrzebne do budowy ekranu 5B. Pełną macierz prób, pozostałe operacje i reakcje oraz walidację formularzy przeniesiono do etapu 8 jako otwarte zadania. [Odbiór katalogu](AUDYT_EDYTORA_PRZED_5B.md#odbiór-bieżącego-katalogu) · [Etap 8](PLAN.md#8-rozbudowa-zawartości-i-mechanik)

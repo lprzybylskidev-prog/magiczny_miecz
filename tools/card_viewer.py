@@ -21,13 +21,15 @@ from .mechanic_catalog import (
     BANK, TRIGGERS, AssignmentConflict, MechanicBank, catalog_entries, rule_issues,
     usable_card,
 )
+from .opponent_groups import enemy_cards, group_references, validate_groups
 from .ocr_service import PROJECT, SCANS, shared_path
 
 
 WEB = Path(__file__).with_name("card_view")
 STATIC = {
     "/": "index.html", "/style.css": "style.css", "/app.js": "app.js", "/boards.js": "boards.js",
-    "/bulk_backs.js": "bulk_backs.js",
+    "/bulk_backs.js": "bulk_backs.js", "/roll_validation.js": "roll_validation.js",
+    "/opponent_groups.js": "opponent_groups.js",
     "/icons.js": "icons.js", "/board_edit.js": "board_edit.js", "/versions.js": "versions.js", "/mechanics.js": "mechanics.js", "/desktop.js": "desktop.js",
 }
 class ViewerHandler(BaseHTTPRequestHandler):
@@ -61,24 +63,48 @@ class ViewerHandler(BaseHTTPRequestHandler):
                 return card
         raise FileNotFoundError(identifier)
 
-    def opponent_options(self) -> dict:
-        return {card["id"]: {"name": card["name"], "subtype": card.get("subtype"), "set": card["set"]}
-                for card in self.library.load() if usable_card(card)}
+    def group_details(self) -> dict:
+        snapshot = self.versions.snapshot(self.version)
+        return self.group_payload(snapshot["opponent_groups"], snapshot["cards"])
 
-    def mechanic_bank(self) -> MechanicBank:
-        return MechanicBank.load(self.mechanic_directory, catalog_entries(self.library.load(), self.boards.load()))
+    @staticmethod
+    def group_payload(groups, cards):
+        return {
+            "groups": groups,
+            "cards": {key: card["name"] for key, card in enemy_cards(cards).items()},
+        }
+
+    def update_groups(self, data: dict) -> dict:
+        with self.versions.edit(self.version, "opponent_groups", related=("cards", "assignments")) as state:
+            groups, cards, assignments = state
+            if groups != data["previous"]:
+                raise EditConflict("Grupy zostały zmienione. Odśwież formularz przed zapisem.")
+            updated = data["groups"]
+            validate_groups(updated, cards)
+            removed = groups.keys() - updated.keys()
+            for group, record, assignment in group_references(assignments):
+                if group in removed:
+                    raise ValueError(f"Grupa {groups[group]['name']} jest używana: {record} · {assignment}.")
+            groups.clear()
+            groups.update(updated)
+            return self.group_payload(groups, cards)
 
     def mechanic_details(self, scope: str, identifier: str) -> dict:
         self.mechanic_entry(scope, identifier)
-        bank = self.mechanic_bank()
-        assigned = self.versions.read(self.version, "assignments")[scope].get(identifier, [])
-        opponents = self.opponent_options()
-        bank.check_assignments(assigned, set(ENEMIES) | opponents.keys())
+        snapshot = self.versions.snapshot(self.version)
+        groups = snapshot["opponent_groups"]
+        cards = snapshot["cards"]
+        bank = MechanicBank.load(self.mechanic_directory, catalog_entries(cards, snapshot["boards"], groups))
+        assigned = snapshot["assignments"][scope].get(identifier, [])
+        opponents = {card["id"]: {"name": card["name"], "subtype": card.get("subtype"), "set": card["set"]}
+                     for card in cards if usable_card(card)}
+        bank.check_assignments(assigned, set(ENEMIES) | opponents.keys() | groups.keys())
         return {
             "definitions": bank.definitions,
             "conditions": bank.conditions,
             "triggers": TRIGGERS,
             "opponents": opponents,
+            "opponent_groups": {key: group["name"] for key, group in groups.items()},
             "assignments": assigned,
             "issues": rule_issues(assigned) if assigned else ["Brak przypisań"],
         }
@@ -87,13 +113,15 @@ class ViewerHandler(BaseHTTPRequestHandler):
         scope = data["scope"]
         identifier = data["id"]
         self.mechanic_entry(scope, identifier)
-        self.mechanic_bank().check_assignments(
-            data["assignments"], set(ENEMIES) | self.opponent_options().keys()
-        )
         saved = data["assignments"]
-        with self.versions.edit(self.version, "assignments") as assignments:
+        related = ("cards", "boards", "opponent_groups")
+        with self.versions.edit(self.version, "assignments", related=related) as state:
+            assignments, cards, boards, groups = state
             if assignments[scope].get(identifier, []) != data["previous"]:
                 raise AssignmentConflict("Przypisania zostały zmienione. Odśwież widok przed zapisem.")
+            catalogs = catalog_entries(cards, boards, groups)
+            allowed = set(ENEMIES) | {card["id"] for card in catalogs["cards"]} | groups.keys()
+            MechanicBank.load(self.mechanic_directory, catalogs).check_assignments(saved, allowed, writing=True)
             assignments[scope][identifier] = saved
         if data.get("include_issues"):
             return {"assignments": saved, "issues": rule_issues(saved) if saved else ["Brak przypisań"]}
@@ -140,6 +168,8 @@ class ViewerHandler(BaseHTTPRequestHandler):
             if route == "/api/mechanics":
                 params = parse_qs(request.query)
                 self.send_json(self.mechanic_details(params["scope"][0], params["id"][0]))
+            elif route == "/api/opponent-groups":
+                self.send_json(self.group_details())
             elif route == "/api/boards":
                 self.send_json(self.boards.load())
             elif route in ("/board-art", "/board-source", "/api/field-ocr", "/field-rule", "/field-art"):
@@ -202,7 +232,7 @@ class ViewerHandler(BaseHTTPRequestHandler):
                 "/api/cards": lambda data: self.library.update_details(data, self.boards), "/api/review": self.library.update_review,
                 "/api/fields": self.boards.update, "/api/field-review": self.boards.update_review,
                 "/api/field-geometry": self.boards.update_geometry, "/api/field-links": self.boards.update_links,
-                "/api/mechanics": self.update_mechanics,
+                "/api/mechanics": self.update_mechanics, "/api/opponent-groups": self.update_groups,
             }
             if route.path not in updates and route.path not in ("/api/card-art", "/api/card-bulk-back"):
                 self.send_error(HTTPStatus.NOT_FOUND)

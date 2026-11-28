@@ -1,7 +1,10 @@
+import { connectOpponentGroups } from "/opponent_groups.js";
+
 const $ = (id) => document.getElementById(id);
 const picker = $("catalog-version");
 const main = $("catalog-main");
 const remove = $("catalog-delete");
+const groups = $("catalog-groups");
 const publish = $("catalog-export");
 const message = $("catalog-message");
 const diagnostics = $("catalog-diagnostics");
@@ -40,6 +43,7 @@ function refreshControls() {
   main.disabled = busy || !current;
   remove.disabled = busy || !current || Boolean(current.is_main);
   publish.disabled = busy || !current;
+  groups.disabled = busy || !current;
   remove.dataset.tooltip = main.checked ? "Zdejmij oznaczenie głównej wersji przed usunięciem" : "Usuń wersję";
 }
 
@@ -77,6 +81,8 @@ async function update(path, data, onSuccess) {
     refreshControls();
   }
 }
+
+connectOpponentGroups(groups, request);
 
 picker.addEventListener("change", () => switchVersion(picker.value));
 $("catalog-refresh").addEventListener("click", async () => {

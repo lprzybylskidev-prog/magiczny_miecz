@@ -7,7 +7,8 @@ using System.Linq;
 namespace MagicznyMiecz.Gameplay;
 
 internal sealed class MatchCombat(MatchPlayers _participants, IReadOnlyDictionary<string, CardSetup> _cards,
-    IReadOnlyList<LocalPlayer> _playerDefinitions, MatchDice _dice, PlayerContestSetup? _playerContest)
+    IReadOnlyList<LocalPlayer> _playerDefinitions, MatchDice _dice, PlayerContestSetup? _playerContest,
+    OpponentGroups _opponents)
 {
     private IReadOnlyList<PlayerState> _players => _participants.States;
     private bool? _combatLossCancelled;
@@ -19,6 +20,14 @@ internal sealed class MatchCombat(MatchPlayers _participants, IReadOnlyDictionar
         switch (frame.Effect)
         {
             case ChallengeEffect challenge:
+                if (challenge.OpponentGroups is { Count: > 0 } && _players[active].Inventory.Any(item =>
+                    _cards[item.Id].AutomaticVictories?.Any(selector => _opponents.MatchesGeneratedOpponent(selector, challenge)) == true))
+                {
+                    LastResult = new ChallengeResult(challenge.Stat, 0, _players[active].Stats[challenge.Stat],
+                        null, challenge.Target, ChallengeOutcome.Success) { Automatic = true };
+                    effects.Push(challenge.OnSuccess!, target);
+                    break;
+                }
                 if (OfferCombatChoices(effects, target, active, other, challenge))
                     return EffectStep.Suspend;
                 if (challenge.PlayerOpponent && OfferCombatChoices(effects, target, active, other, challenge, forOpponent: true))
@@ -33,11 +42,11 @@ internal sealed class MatchCombat(MatchPlayers _participants, IReadOnlyDictionar
                 foreach (var rule in reaction.Rules.Reverse())
                 {
                     if (rule.Optional)
-                        effects.Push(new ChooseEffect($"{_players[reaction.Player].Name} · zastosować reakcję?", new[]
+                        effects.Push(new ChooseEffect(null, new[]
                         {
-                            new EffectOption("Zastosuj", rule.Effects, Array.Empty<StatRequirement>()),
-                            new EffectOption("Pomiń", Array.Empty<MatchEffect>(), Array.Empty<StatRequirement>())
-                        }), new EffectTarget(null, reaction.Player));
+                            new EffectOption(null, rule.Effects, Id: "apply"),
+                            new EffectOption(null, Array.Empty<MatchEffect>(), Id: "pass")
+                        }, Kind: DecisionKind.CombatReaction), new EffectTarget(null, reaction.Player));
                     else
                         foreach (var child in rule.Effects.Reverse())
                             effects.Push(child, new EffectTarget(null, reaction.Player));
@@ -90,33 +99,35 @@ internal sealed class MatchCombat(MatchPlayers _participants, IReadOnlyDictionar
         var loser = effect.WinnerIsActive ? other : active;
         var options = new List<EffectOption>();
         var reward = _playerDefinitions[winner].CombatLifeReward;
-        options.Add(Option("Odbierz 1 Życie", "health"));
+        options.Add(Option("health"));
         if (reward is not null && reward.Stat == effect.Stat)
-            options.Add(Option(reward.Transfer ? "Odbierz i przejmij Życie" : $"Odbierz {reward.Amount} Życia",
-                "health", amount: reward.Amount, transfer: reward.Transfer));
+            options.Add(Option("health", amount: reward.Amount, transfer: reward.Transfer, ability: true));
         if (_players[loser].Stats["gold"] > 0)
-            options.Add(Option("Zabierz 1 złoto", "gold"));
+            options.Add(Option("gold"));
         for (var index = 0; index < _players[loser].Inventory.Count; index++)
         {
             var card = _players[loser].Inventory[index];
             if (_cards[card.Id].CanSell && !(_cards[card.Id].IsCompanion && _participants.Restricted(winner, "own_companions")))
-                options.Add(Option($"Zabierz: {card.Name}", "item", index));
+                options.Add(Option("item", index, cardId: card.Id));
         }
-        options.Add(Option("Zakończ bez zdobyczy", "none"));
-        effects.Offer(new ChooseEffect($"{_players[winner].Name} · wybierz skutek walki", options), target);
+        options.Add(Option("none"));
+        effects.Offer(new ChooseEffect(null, options, Kind: DecisionKind.CombatSpoils, Player: winner), target);
 
-        EffectOption Option(string label, string kind, int index = 0, int amount = 1, bool transfer = false) =>
-            new(label, new MatchEffect[] { new TakeSpoilsEffect(winner, loser, kind, index, effect.MayRepeat, effect.Stat,
-                    amount, transfer) },
-                Array.Empty<StatRequirement>());
+        EffectOption Option(string kind, int index = 0, int amount = 1, bool transfer = false,
+            bool ability = false, string? cardId = null) =>
+            EffectSequence.Option(new TakeSpoilsEffect(winner, loser, kind, index, effect.MayRepeat, effect.Stat, amount, transfer),
+                cardId is not null ? $"{kind}/{index}" : ability ? $"{kind}/ability" : kind,
+                new DecisionTarget(Card: cardId, Player: loser, Slot: cardId is null ? null : index), amount);
     }
 
     private void ResolveSpoils(EffectSequence effects, EffectTarget target, int other, bool canDisplace, TakeSpoilsEffect effect)
     {
         if (effect.Kind != "none" && _playerDefinitions[effect.Winner].DisplaceDefeated is { } trial &&
             canDisplace)
-            effects.Push(new[] { new ChooseEffect($"{_players[effect.Winner].Name} · przepędzić pokonaną postać?",
-                new[] { EffectSequence.Option("Przepędź", new DisplacePlayerEffect(effect.Loser, trial)) }, Optional: true) }, target);
+            effects.Push(new ChooseEffect(null,
+                new[] { EffectSequence.Option(new DisplacePlayerEffect(effect.Loser, trial), "displace",
+                    new DecisionTarget(Player: effect.Loser)) }, Optional: true,
+                Kind: DecisionKind.CombatDisplace, Player: effect.Winner), target);
         switch (effect.Kind)
         {
             case "health":
@@ -136,10 +147,9 @@ internal sealed class MatchCombat(MatchPlayers _participants, IReadOnlyDictionar
         if (effect.MayRepeat && effect.Kind != excluded && (excluded != "any_reward" || effect.Kind == "none") &&
             _playerContest is not null)
         {
-            effects.Push(new[] { new ChooseEffect("Zaatakować drugi raz?", new[] {
-                new EffectOption("Zaatakuj ponownie", new[] { CreatePlayerChallenge(other, mayRepeat: false) },
-                    Array.Empty<StatRequirement>())
-            }, Optional: true) }, target);
+            effects.Push(new ChooseEffect(null, new[] {
+                EffectSequence.Option(CreatePlayerChallenge(other, mayRepeat: false), "repeat", new DecisionTarget(Player: other))
+            }, Optional: true, Kind: DecisionKind.CombatRepeat), target);
         }
     }
 
@@ -148,8 +158,9 @@ internal sealed class MatchCombat(MatchPlayers _participants, IReadOnlyDictionar
         var rolls = Enumerable.Range(0, challenge.RollCount).Select(_ => _dice.RollDie()).ToArray();
         if (challenge.RollChoice == "chosen" && rolls.Length > 1)
         {
-            effects.Offer(new ChooseEffect($"{_players[active].Name} · wybierz wynik rzutu", rolls.Distinct()
-                .Select(value => EffectSequence.Option($"{value}", new ResolveCombatRollEffect(challenge, value))).ToArray()), target);
+            effects.Offer(new ChooseEffect(null, rolls.Distinct()
+                .Select(value => EffectSequence.Option(new ResolveCombatRollEffect(challenge, value), value: value)).ToArray(),
+                Kind: DecisionKind.CombatRoll, Player: active), target);
             return;
         }
         var roll = challenge.RollChoice == "lowest" ? rolls.Min() : rolls.Max();
@@ -167,8 +178,9 @@ internal sealed class MatchCombat(MatchPlayers _participants, IReadOnlyDictionar
         var opposed = Enumerable.Range(0, challenge.OpponentRollCount).Select(_ => _dice.RollDie()).ToArray();
         if (challenge.OpponentRollChoice == "chosen" && opposed.Length > 1)
         {
-            effects.Offer(new ChooseEffect($"{_players[other].Name} · wybierz wynik rzutu", opposed.Distinct()
-                .Select(value => EffectSequence.Option($"{value}", new ResolveOpposedRollEffect(challenge, roll, value))).ToArray()), target);
+            effects.Offer(new ChooseEffect(null, opposed.Distinct()
+                .Select(value => EffectSequence.Option(new ResolveOpposedRollEffect(challenge, roll, value), value: value)).ToArray(),
+                Kind: DecisionKind.CombatRoll, Player: other), target);
             return;
         }
         ResolveChallengeTotals(effects, target, active, challenge, roll, challenge.OpponentRollChoice == "lowest" ? opposed.Min() : opposed.Max());
@@ -203,36 +215,42 @@ internal sealed class MatchCombat(MatchPlayers _participants, IReadOnlyDictionar
         if (rule?.Stat is { } stat && stat != challenge.Stat)
             rule = null;
         var modes = player.Inventory.Select(card => _cards[card.Id]).Distinct()
-            .SelectMany(card => card.CombatOptions ?? Array.Empty<CombatOption>())
-            .Where(option => option.Stat == challenge.Stat).ToArray();
+            .SelectMany(card => (card.CombatOptions ?? Array.Empty<CombatOption>())
+                .Select((mode, index) => (Card: card.Id, Mode: mode, Index: index)))
+            .Where(entry => entry.Mode.Stat == challenge.Stat).ToArray();
         if (rule is null && modes.Length == 0)
             return false;
         var options = new List<EffectOption>();
-        AddOptions("Bez broni", 0);
-        foreach (var mode in modes)
+        AddOptions(null, null, 0, null, 0);
+        foreach (var (card, mode, index) in modes)
         {
             var bonus = mode.Bonuses.Where(bonus => bonus.Opponent is null ||
-                bonus.Opponent == challenge.Opponent || challenge.AdditionalOpponents?.Contains(bonus.Opponent) == true)
+                _opponents.MatchesChallenge(bonus.Opponent, challenge))
                 .Sum(bonus => bonus.Amount);
-            AddOptions(mode.Label, bonus);
+            AddOptions(card, mode.Id, index, mode.Label, bonus);
         }
-        effects.Offer(new ChooseEffect($"{player.Name} · wybierz sposób walki", options), target);
+        effects.Offer(new ChooseEffect(null, options, Kind: DecisionKind.CombatMode, Player: playerIndex), target);
         return true;
 
-        void AddOptions(string label, int bonus)
+        void AddOptions(string? card, string? mode, int index, string? legacyLabel, int bonus)
         {
             var oneRoll = forOpponent
                 ? challenge with { OpponentChoiceMade = true, OpponentWeaponBonus = bonus }
                 : challenge with { CombatChoiceMade = true, WeaponBonus = bonus };
             if (rule is null || rule.Optional)
-                options.Add(EffectSequence.Option($"{label} · Rzuć raz", oneRoll));
+                AddOption(oneRoll, 1, "highest", "single");
             if (rule is not null)
             {
-                var choice = rule.Choice switch { "lowest" => "najniższy", "chosen" => "wybrany", _ => "najwyższy" };
-                options.Add(EffectSequence.Option($"{label} · Rzuty: {rule.Count}, zachowaj {choice} wynik",
+                AddOption(
                     forOpponent
                         ? oneRoll with { OpponentRollCount = rule.Count, OpponentRollChoice = rule.Choice }
-                        : oneRoll with { RollCount = rule.Count, RollChoice = rule.Choice }));
+                        : oneRoll with { RollCount = rule.Count, RollChoice = rule.Choice }, rule.Count, rule.Choice, "ability");
+            }
+            void AddOption(ChallengeEffect continuation, int rolls, string keep, string method)
+            {
+                var prefix = card is null ? "unarmed" : $"{card}/{mode ?? index.ToString()}";
+                options.Add(new EffectOption(legacyLabel, new[] { continuation }, Id: $"{prefix}/{method}",
+                    CombatMode: new CombatDecisionMode(card, mode, rolls, keep, method == "ability")));
             }
         }
     }

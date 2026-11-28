@@ -5,6 +5,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from tempfile import TemporaryDirectory, gettempdir
 
+from .assignment_tree import walk_actions
 from .catalog import review_status
 from .files import copy_asset, file_sha256, write_json
 from .match_catalog import MatchCatalog, RUNTIME_CATALOG
@@ -49,6 +50,7 @@ class CatalogPublication:
                     entry["image"] = images[entry["id"]]
                 artwork.update(images.values())
             runtime = MatchCatalog(snapshot, source_card_ids=source_card_ids).compile(identifier, revision)
+            runtime["choiceCaptions"] = self.choice_captions(snapshot["assignments"])
             exports = {filename: snapshot[key] for key, filename in CATALOG_FILES.items()}
             exports[RUNTIME_CATALOG] = runtime
             for filename, value in exports.items():
@@ -58,6 +60,17 @@ class CatalogPublication:
                 write_json(staged / filename, value)
             self.commit(staged, backups, artwork, old_artwork)
         return {"id": identifier, **counts, "diagnostics": runtime["diagnostics"]}
+
+    @staticmethod
+    def choice_captions(assignments):
+        captions = {}
+        for records in assignments.values():
+            for record, actions in records.items():
+                for action in walk_actions(actions):
+                    for branch in action.get("branches", []):
+                        if "presentation" in branch:
+                            captions.setdefault(record, {})[branch["id"]] = branch["presentation"]["caption"]
+        return captions
 
     def commit(self, staged, backups, artwork, old_artwork):
         published = []
@@ -117,7 +130,8 @@ class CatalogPublication:
                 require_approved_actions(entry, stored.get(identifier, []))
                 if identifier in stored:
                     assignments[scope][identifier] = stored[identifier]
-        return dict(cards=cards, boards=boards, assignments=assignments), dict(
+        return dict(cards=cards, boards=boards, assignments=assignments,
+                    opponent_groups=snapshot.get("opponent_groups", {})), dict(
             cards=len(fronts), boards=len(boards), fields=len(fields),
         )
 

@@ -8,9 +8,10 @@ from copy import deepcopy
 from pathlib import Path
 from unittest.mock import patch
 
+from tools.board_routes import migrate_legacy_movement
 from tools.card_viewer import BoardLibrary, Library, ViewerHandler
 from tools.catalog_publication import CatalogPublication
-from tools.catalog_versions import BANK, CATALOG_FILES, DATABASE, CatalogVersions
+from tools.catalog_versions import BANK, CATALOG_FILES, CATALOG_SOURCE, DATABASE, CatalogVersions
 from tools.match_catalog import RUNTIME_CATALOG, MatchCatalog
 
 
@@ -27,7 +28,7 @@ def snapshot_bytes(output):
     return {path.relative_to(output): path.read_bytes() for path in paths}
 
 
-def verify_routes():
+def verify_routes(work):
     def field(key):
         return dict(id=key, name=key, area="grid", text="", pawn=[10, 20])
 
@@ -35,6 +36,11 @@ def verify_routes():
                  fields=[field(key) for key in ("a", "b", "c")],
                  links=[dict(start="a", end="b", two_way=True, kind="wrap", roll=1, direction="north"),
                         dict(start="a", end="c", two_way=False, kind="path", roll=2, direction="west")])
+    assert migrate_legacy_movement([board])
+    assert not migrate_legacy_movement([board])
+    assert board["links"][0]["reverse_roll"] == 3
+    board["movement"] = {"stay_roll": 4, "choice_roll": 3}
+    board["links"][0].update(reverse_roll=6, reverse_direction="east")
     assignments = {key: [dict(mechanic_id="no_effect", trigger="on_enter", parameters={})] for key in ("a", "b", "c")}
     compiler = MatchCatalog(dict(cards=[], boards=[board], assignments=dict(fields=assignments, cards={})))
     a, b, c = compiler.spaces()
@@ -43,8 +49,29 @@ def verify_routes():
         {"destination": "b", "direction": "north", "roll": 1, "kind": "wrap"},
         {"destination": "c", "direction": "west", "roll": 2, "kind": "path"},
     ]
-    assert b["links"] == [{"destination": "a", "direction": "south", "roll": 3, "kind": "wrap"}]
-    assert c["links"] == []
+    assert b["links"] == [{"destination": "a", "direction": "east", "roll": 6, "kind": "wrap"}]
+    assert a["stayRoll"] == b["stayRoll"] == 4 and a["choiceRoll"] == b["choiceRoll"] == 3
+    assert c["links"] == [] and "stayRoll" not in c
+
+    source_boards = json.loads((CATALOG_SOURCE / "boards.json").read_text())
+    crypt = next(board for board in source_boards if board["id"] == "krypta_upiorow")
+    assignments = {field["id"]: [dict(mechanic_id="no_effect", trigger="on_enter", parameters={})]
+                   for field in crypt["fields"]}
+    compiler = MatchCatalog(dict(cards=[], boards=[crypt], assignments=dict(fields=assignments, cards={})))
+    spaces = compiler.spaces()
+    assert not compiler.diagnostics
+    expected = {}
+    for field in crypt["fields"]:
+        identifier = field["id"]
+        routes = [link for link in crypt["links"] if link["start"] == identifier]
+        assert sorted(link["roll"] for link in routes) == [1, 2, 3, 4]
+        assert [link["direction"] for link in sorted(routes, key=lambda route: route["roll"])] == [
+            "north", "west", "south", "east",
+        ]
+        single = [[next(link["end"] for link in routes if link["roll"] == roll)] for roll in range(1, 5)]
+        expected[identifier] = [*single, [identifier], sorted(link["end"] for link in routes)]
+    assert len(expected) == 28 and any(link["kind"] == "wrap" for link in crypt["links"])
+    (work / "crypt_routes.json").write_text(json.dumps(dict(spaces=spaces, expected=expected)), encoding="utf-8")
 
 
 def run(source, work):
@@ -146,7 +173,7 @@ def run(source, work):
     set_rules(HELMET, approved, unsupported)
     assert any(item["record"] == HELMET and "1 (roll_dice)" in item["message"] and item["blocking"]
                for item in publish_as("unsupported")["diagnostics"])
-    verify_routes()
+    verify_routes(work)
 
 
 if __name__ == "__main__":

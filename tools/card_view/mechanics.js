@@ -1,6 +1,13 @@
 import { iconButton } from "/icons.js";
+import { validateRollTable } from "/roll_validation.js";
 
 const panels = new WeakMap();
+document.addEventListener("opponent-groups-changed", () => {
+  for (const container of document.querySelectorAll(".mechanic-panel")) {
+    const panel = panels.get(container);
+    if (panel && panel.save.disabled && !panel.saving) void panel.load(true);
+  }
+});
 const collator = new Intl.Collator("pl");
 const reviews = {pending: "Do weryfikacji", approved: "Zatwierdzona", invalid: "Błędna"};
 const unresolvedValues = new Set(["unresolved", "scripted", "unspecified"]);
@@ -32,11 +39,25 @@ function selectOptions(options, value) {
   return select;
 }
 
+function parameterCaption(spec, value) {
+  if (Array.isArray(value) && spec?.options) {
+    return value.map(id => spec.options[id] ?? id).join(", ");
+  }
+  return spec?.options?.[value];
+}
+
 function parameterControl(spec, value) {
   if (spec.type === "enum") {
     const options = Object.entries(spec.options).map(([key, label]) => [key, key === "unresolved" ? "Nieustalone" : label]);
     const input = selectOptions(options, value);
     return [input, () => input.value];
+  }
+  if (spec.type === "symbols" && spec.options) {
+    const input = selectOptions(Object.entries(spec.options), "");
+    input.multiple = true;
+    input.size = Math.min(5, Math.max(2, input.options.length));
+    for (const option of input.options) option.selected = value.includes(option.value);
+    return [input, () => [...input.selectedOptions].map(option => option.value)];
   }
   const input = element("input");
   if (spec.type === "symbol") {
@@ -85,7 +106,11 @@ function conditionEditor(definitions, initial, onChange) {
       parameters.replaceChildren();
       const readers = Object.entries(definitions[kind.value].parameters).map(([name, spec]) => {
         const [control, read] = parameterControl(spec, values[name] ?? spec.default);
-        parameters.append(labeled(spec.label, control));
+        const field = labeled(spec.label, control);
+        const showMissing = () => field.classList.toggle("mechanic-missing", unresolvedValues.has(read()));
+        control.addEventListener("input", showMissing);
+        showMissing();
+        parameters.append(field);
         return [name, read];
       });
       parameters.hidden = !readers.length;
@@ -203,6 +228,7 @@ class MechanicsPanel {
       this.triggers = data.triggers;
       this.conditions = data.conditions;
       this.opponents = data.opponents;
+      this.opponentGroups = Object.entries(data.opponent_groups).map(([id, name]) => [id, "Grupa · " + name]);
       this.enemyOptions = [["", "Dowolny"], ["wrog", "Rodzaj · Wróg"],
         ["wrog_bestia", "Rodzaj · Bestia"], ["wrog_demon", "Rodzaj · Demon"],
         ...Object.entries(data.opponents).filter(([, card]) => card.subtype?.startsWith("wrog"))
@@ -263,8 +289,11 @@ class MechanicsPanel {
   addRow(entry = {}, dirty = true, group = this.rows) {
     const mechanic = selectOptions([["", "Wybierz mechanikę"], ...this.options], entry.mechanic_id ?? "");
     mechanic.required = true;
-    const trigger = selectOptions(Object.entries(this.triggers).filter(([id]) => group !== this.rows || id !== "in_branch"),
-      entry.trigger ?? (group !== this.rows ? "in_branch" : this.scope === "fields" ? "on_enter" : "on_encounter"));
+    const nested = group !== this.rows;
+    const trigger = nested
+      ? {value: entry.trigger ?? "in_branch"}
+      : selectOptions(Object.entries(this.triggers).filter(([id]) => id !== "in_branch"),
+        entry.trigger ?? (this.scope === "fields" ? "on_enter" : "on_encounter"));
     const optional = element("input");
     optional.type = "checkbox";
     optional.checked = entry.optional ?? false;
@@ -277,10 +306,10 @@ class MechanicsPanel {
     const badge = element("span");
     badge.className = "status mechanic-status";
     const enemyOptions = [...this.enemyOptions];
-    if (entry.opponent && !enemyOptions.some(([id]) => id === entry.opponent)) {
+    if (entry.opponent && ![...enemyOptions, ...this.opponentGroups].some(([id]) => id === entry.opponent)) {
       enemyOptions.push([entry.opponent, this.opponents[entry.opponent]?.name ?? entry.opponent]);
     }
-    const opponent = selectOptions(enemyOptions, entry.opponent ?? "");
+    const opponent = selectOptions([...enemyOptions, ...this.opponentGroups], entry.opponent ?? "");
     const description = element("p");
     description.className = "mechanic-description";
     const parameterGroup = element("div");
@@ -318,7 +347,7 @@ class MechanicsPanel {
       row.remove();
       this.updateRows(group);
       this.changed();
-      (next?.firstElementChild ?? this.add).focus();
+      (next?.firstElementChild ?? group.previousElementSibling?.querySelector("button") ?? this.add).focus();
     });
     detach.classList.add("danger-icon");
     actions.append(earlier, later, detach);
@@ -328,7 +357,23 @@ class MechanicsPanel {
     const optionalField = labeled("Gracz może odmówić", optional);
     optionalField.classList.add("mechanic-checkbox");
     optionalField.prepend(optional);
-    timing.append(labeled("Moment uruchomienia", trigger), optionalField, opponentField);
+    if (!nested) timing.append(labeled("Moment uruchomienia", trigger));
+    if (nested && trigger.value !== "in_branch") {
+      const legacy = element("p", `Zapisany moment wymaga weryfikacji reguły: ${this.triggers[trigger.value]}.`);
+      legacy.setAttribute("role", "status");
+      const convert = element("button", "Wykonuj w tej gałęzi");
+      convert.type = "button";
+      convert.addEventListener("click", () => {
+        trigger.value = "in_branch";
+        review.value = "pending";
+        legacy.remove();
+        convert.remove();
+        describeRow();
+        this.changed();
+      });
+      timing.append(legacy, convert);
+    }
+    timing.append(optionalField, opponentField);
     const activation = section("Uruchomienie", timing);
     const parametersSection = section("Parametry", parameterGroup);
     const branchesSection = section("");
@@ -350,13 +395,13 @@ class MechanicsPanel {
       const values = Object.entries(row.assignment().parameters).flatMap(([key, value]) => {
         if (value === false || value === "" || unresolvedValues.has(value) || (key === "target" && value === "self")) return [];
         const spec = this.definitions[mechanic.value].parameters[key];
-        return [spec?.options?.[value] ?? `${spec?.label ?? key}: ${value}`];
+        return [parameterCaption(spec, value) ?? `${spec?.label ?? key}: ${value}`];
       });
-      context.textContent = [trigger.selectedOptions[0]?.textContent, ...condition.names(), opponent.value && !opponentField.hidden ? opponent.selectedOptions[0]?.textContent : "", ...values].filter(Boolean).join(" · ");
+      context.textContent = [nested && trigger.value === "in_branch" ? "" : this.triggers[trigger.value], ...condition.names(), opponent.value && !opponentField.hidden ? opponent.selectedOptions[0]?.textContent : "", ...values].filter(Boolean).join(" · ");
     };
     row.addEventListener("input", describeRow);
     row.addEventListener("change", describeRow);
-    const renderParameters = (values = {}, branches = []) => {
+    const renderParameters = (values = {}, branches = [], linearActions = [], legacyLabels) => {
       const definition = this.definitions[mechanic.value];
       description.textContent = definition?.description ?? "";
       activation.hidden = !definition;
@@ -367,19 +412,29 @@ class MechanicsPanel {
         const combatAction = ["bonus_stat", "combat", "avoid_combat", "win_combat", "repeat_combat",
           "choose_combat_stat", "ranged_attack", "enemy_health"].includes(mechanic.value);
         const combatTrigger = ["before_combat", "after_combat"].includes(trigger.value);
+        const selected = opponent.value;
+        const groupFilters = mechanic.value === "bonus_stat" && ["while_active", "in_branch"].includes(trigger.value)
+          ? this.opponentGroups : [];
+        opponent.replaceChildren(...[...enemyOptions, ...groupFilters]
+          .map(([id, name]) => new Option(name, id)));
+        opponent.value = [...opponent.options].some(option => option.value === selected) ? selected : "";
         opponentField.hidden = !(combatAction || combatTrigger || (entry.mechanic_id === mechanic.value && entry.opponent));
       };
       updateOpponent();
-      trigger.onchange = updateOpponent;
+      if (!nested) trigger.onchange = updateOpponent;
       parameterGroup.replaceChildren();
       parametersSection.hidden = !definition || !Object.keys(definition.parameters).length;
       branchesSection.hidden = true;
       const fields = new Map();
-      const readParameters = () => Object.fromEntries([...fields].filter(([, field]) => !field.wrapper.hidden)
-        .map(([name, field]) => [name, field.read()]));
+      const readParameters = () => Object.fromEntries([...fields]
+        .filter(([, field]) => !field.wrapper.hidden)
+        .map(([name, field]) => [name, field.read()])
+        .filter(([name, value]) => !(fields.get(name).spec.required === false && Array.isArray(value) && !value.length)));
       const updateFields = () => {
-        for (const {spec, control, wrapper} of fields.values()) {
-          wrapper.hidden = Object.entries(spec.when ?? {}).some(([parent, match]) =>
+        for (const [name, {spec, control, wrapper}] of fields) {
+          const groupsUnavailable = name === "opponent_groups" &&
+            (!control.options.length || fields.get("opponent").read() === "source_card");
+          wrapper.hidden = groupsUnavailable || Object.entries(spec.when ?? {}).some(([parent, match]) =>
             !(Array.isArray(match) ? match : [match]).includes(fields.get(parent).read()));
           control.disabled = wrapper.hidden;
           wrapper.classList.toggle("mechanic-missing", unresolvedValues.has(control.value));
@@ -394,9 +449,21 @@ class MechanicsPanel {
         control.addEventListener("input", updateFields);
       }
       updateFields();
-      const choice = ["choose_action", "run_actions", "relocate"].includes(mechanic.value);
+      const choice = mechanic.value === "choose_action";
+      const linear = ["run_actions", "relocate"].includes(mechanic.value);
       const table = element("div");
       table.className = "roll-table";
+      const tableStatus = element("p");
+      tableStatus.setAttribute("role", "status");
+      const validateTable = () => {
+        if (mechanic.value !== "roll_dice") return;
+        const params = readParameters();
+        validateRollTable(params, [...table.children].map(line => line.bounds), tableStatus, review);
+      };
+      parameterGroup.oninput = validateTable;
+      review.onchange = validateTable;
+      table.oninput = validateTable;
+      review.setCustomValidity("");
       const addBranch = (branch, open = false) => {
         const line = element("details");
         line.className = "mechanic-branch";
@@ -404,10 +471,14 @@ class MechanicsPanel {
         const spec = {type: "integer"};
         const [low] = parameterControl(spec, branch.min);
         const [high] = parameterControl(spec, branch.max);
-        const caption = element("input");
-        caption.value = branch.label ?? "";
-        caption.maxLength = 120;
-        caption.required = choice;
+        const rangeStatus = element("p");
+        rangeStatus.setAttribute("role", "status");
+        rangeStatus.hidden = true;
+        line.bounds = [low, high, rangeStatus];
+        if (!choice) {
+          for (const input of [low, high]) input.addEventListener("invalid", () => { line.open = true; });
+        }
+        const caption = branch.presentation?.caption;
         const children = element("div");
         children.className = "mechanic-rows";
         let mounted = false;
@@ -421,11 +492,12 @@ class MechanicsPanel {
             const values = Object.entries(action.parameters).flatMap(([key, value]) => {
               if (key === "target" && value === "self") return [];
               if (value === false || value === "") return [];
-              return [definition.parameters[key]?.options?.[value] ?? value];
+              return [parameterCaption(definition.parameters[key], value) ?? value];
             });
             return [definition.name, ...values].join(" ");
           });
-          summary.textContent = (choice ? caption.value : range) + " · " + (names.join(", ") || "Brak akcji");
+          const summaryText = names.join(", ") || "Brak akcji";
+          summary.textContent = choice ? (caption ? caption + " · " + summaryText : summaryText) : range + " · " + summaryText;
         };
         line.addEventListener("input", describe);
         const mount = () => {
@@ -443,8 +515,7 @@ class MechanicsPanel {
         editor.className = "branch-editor";
         const bounds = element("div");
         bounds.className = "branch-bounds";
-        bounds.append(...(choice ? [labeled("Nazwa wariantu", caption)] :
-          [labeled("Wynik od", low), labeled("Wynik do", high)]));
+        if (!choice) bounds.append(labeled("Wynik od", low), labeled("Wynik do", high));
         const actions = element("div");
         actions.className = "mechanic-actions branch-actions";
         const add = iconButton("add", choice ? "Dodaj akcję wariantu" : "Dodaj akcję wyniku", () => {
@@ -453,15 +524,17 @@ class MechanicsPanel {
         });
         const remove = iconButton("trash", choice ? "Usuń wariant" : "Usuń zakres", () => {
           line.remove();
+          validateTable();
           this.changed();
           branchesSection.querySelector("button").focus();
         });
         remove.classList.add("danger-icon");
         actions.append(add, remove);
-        editor.append(bounds, children, actions);
+        editor.append(bounds, rangeStatus, children, actions);
         line.append(summary, editor);
         line.read = () => ({
-          ...(choice ? {label: caption.value.trim()} : {min: low.valueAsNumber, max: high.valueAsNumber}),
+          ...(choice ? {id: branch.id, ...(branch.presentation ? {presentation: branch.presentation} : {})} :
+            {min: low.valueAsNumber, max: high.valueAsNumber}),
           actions: readActions(),
         });
         line.open = open;
@@ -472,21 +545,36 @@ class MechanicsPanel {
         for (const branch of branches) addBranch(branch);
         const heading = element("div");
         heading.className = "mechanic-section-header";
-        const group = ["run_actions", "relocate"].includes(mechanic.value);
-        const addLabel = group ? "Dodaj grupę czynności" : choice ? "Dodaj wariant wyboru" : "Dodaj zakres wyniku";
+        const addLabel = choice ? "Dodaj wariant wyboru" : "Dodaj zakres wyniku";
         const add = iconButton("add", addLabel, () => {
           const next = !choice && table.children.length ? table.lastElementChild.read().max + 1 : 1;
-          addBranch({label: group ? "Czynności" : "Nowy wariant", min: next, max: next, actions: []}, true);
+          addBranch(choice ? {id: crypto.randomUUID().replaceAll("-", ""), actions: []} :
+            {min: next, max: next, actions: []}, true);
+          validateTable();
           this.changed();
-          table.lastElementChild.querySelector("input").focus();
+          table.lastElementChild.querySelector(choice ? 'button[aria-label="Dodaj akcję wariantu"]' : "input")?.focus();
         });
-        const titles = {relocate: "Czynności po przeniesieniu", run_actions: "Kolejne grupy czynności",
-          choose_action: "Warianty", roll_dice: "Wyniki rzutu"};
+        const titles = {choose_action: "Warianty", roll_dice: "Wyniki rzutu"};
         heading.append(element("h4", titles[mechanic.value]), add);
-        branchesSection.replaceChildren(heading, table);
+        branchesSection.replaceChildren(heading, tableStatus, table);
         branchesSection.hidden = false;
       }
+      const sequence = element("div");
+      if (linear) {
+        sequence.className = "mechanic-rows";
+        const heading = element("div");
+        heading.className = "mechanic-section-header";
+        const title = mechanic.value === "relocate" ? "Czynności po przeniesieniu" : "Czynności";
+        heading.append(element("h4", title), iconButton("add", "Dodaj czynność", () => this.addRow({}, true, sequence)));
+        for (const child of linearActions) this.addRow(child, false, sequence);
+        this.updateRows(sequence);
+        branchesSection.replaceChildren(heading, sequence);
+        branchesSection.hidden = false;
+      }
+      validateTable();
       row.assignment = () => ({
+        ...(linear && sequence.children.length ? {actions: [...sequence.children].map(child => child.assignment())} : {}),
+        ...(legacyLabels ? {legacy_group_labels: legacyLabels} : {}),
         ...(table.children.length ? {branches: [...table.children].map(line => line.read())} : {}),
         ...(opponent.value && !opponentField.hidden ? {opponent: opponent.value} : {}),
         review_status: review.value,
@@ -497,7 +585,7 @@ class MechanicsPanel {
         parameters: readParameters(),
       });
     };
-    renderParameters(entry.parameters, entry.branches);
+    renderParameters(entry.parameters, entry.branches, entry.actions, entry.legacy_group_labels);
     describeRow();
     mechanic.addEventListener("change", () => {
       review.value = "pending";

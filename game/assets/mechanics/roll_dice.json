@@ -7,13 +7,15 @@
       "label": "Liczba kości",
       "type": "integer",
       "default": 1,
-      "min": 1
+      "min": 1,
+      "max": 100
     },
     "sides": {
       "label": "Ściany kości",
       "type": "integer",
       "default": 6,
-      "min": 2
+      "min": 2,
+      "max": 1000
     },
     "adjustment": {
       "type": "enum",
@@ -32,18 +34,11 @@
       "type": "enum",
       "label": "Skutek wyniku spoza tabeli",
       "default": "unresolved",
+      "required": false,
       "options": {
         "unresolved": "Do opracowania",
         "no_effect": "Brak efektu",
         "clamp": "Ogranicz wynik do skrajnych wartości tabeli"
-      },
-      "when": {
-        "adjustment": [
-          "add_magic",
-          "subtract_magic",
-          "add_power",
-          "subtract_power"
-        ]
       }
     },
     "context": {

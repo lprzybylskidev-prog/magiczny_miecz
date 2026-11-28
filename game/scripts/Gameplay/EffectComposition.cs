@@ -1,5 +1,6 @@
 #nullable enable
 
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -9,7 +10,7 @@ internal static class EffectComposition
 {
     public static EffectStep Execute(EffectFrame frame, EffectSequence effects, int active,
         IReadOnlyList<PlayerState> players, IReadOnlyDictionary<string, BoardSpace> spaces,
-        IReadOnlyDictionary<string, CardSetup> cards, bool areaChanged)
+        IReadOnlyDictionary<string, CardSetup> cards, bool areaChanged, Func<string, bool> fieldHasCards)
     {
         var target = frame.Target;
         var subject = players[target.Player ?? active];
@@ -18,6 +19,8 @@ internal static class EffectComposition
             case ConditionalEffect condition:
                 var matches = condition.Requirements.All(req => subject.Stats[req.Stat] >= req.Minimum) &&
                     (!condition.AreaChanged || areaChanged) &&
+                    (!condition.FieldEmpty || !fieldHasCards(subject.SpaceId)) &&
+                    (condition.AvailableBoard is not { } board || spaces.Values.Any(space => space.Board == board)) &&
                     (condition.Alignments is not { Count: > 0 } || condition.Alignments.Contains(subject.Alignment));
                 effects.Push(matches ? condition.OnMatch : condition.Otherwise!, target);
                 break;

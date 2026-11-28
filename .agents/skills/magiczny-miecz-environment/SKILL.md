@@ -64,3 +64,19 @@ Z katalogu projektu uruchom `PYTHONPATH=. python3 tests/check_mechanic_architect
 1. Przed zmianą zapisz warianty eksportu przez `PYTHONPATH=. python3 tests/check_catalog_export.py KATALOG_PRZED`. Po zmianie użyj tej samej bazy wejściowej i nowego katalogu. Porównaj `initial.json`, `edited.json`, `retired.json` i `unsupported.json` poleceniem `cmp`.
 2. Uruchom próbę .NET z tymi migawkami i regresje historyczne. Próba domyślna zawiera osobny test stosu i tras. Oczekuj `MATCH_COMPONENT_CHECKS_OK`.
 3. Wykonaj kontrolę banku, `bash scripts/check-game.sh` i `python3 scripts/check-mcp.py`. Rozwój kompilacji oraz instalacji paczki opiera się na [granicach narzędzi](../../../docs/NARZEDZIA.md#podział-odpowiedzialności-w-edycji-i-publikacji).
+
+## Próba trasy, grupy i walidacji kości w Chromium
+
+Uruchom `PYTHONPATH=. python3 tests/check_catalog_export.py NOWY_KATALOG`. Próba tworzy `crypt_routes.json`. Osobno skopiuj bazę SQLite i jej zasoby, uruchom `browse` ze wskazaniem kopii oraz pustego katalogu eksportu. W środowisku z Playwright i Chromium wykonaj `node tests/check_board_routes.cjs http://127.0.0.1:PORT`. Skrypt zapisuje dane w tej kopii, sprawdza odmowy API, używa formularzy i publikuje paczkę. Oczekuj `EDITOR_BOARD_ROUTES_OK`. Uruchom następnie próbę .NET z plikiem tras Krypty i paczką przeglądarki. [Procedura](../../../docs/AUDYT_EDYTORA_PRZED_5B.md#odtworzenie-prób)
+
+## Próba decyzji z edytora
+
+Na osobnej kopii bazy i grafik uruchom `browse` z pustym katalogiem eksportu. Wykonaj `node tests/check_decisions.cjs http://127.0.0.1:PORT KATALOG_EKSPORTU/match_catalog.json` z Playwright i Chromium. Po `EDITOR_DECISIONS_OK` uruchom `dotnet run --project tests/LocalMatchChecks -- --decisions KATALOG_EKSPORTU/match_catalog.json`. Oczekuj `MATCH_DECISIONS_OK`. Przy zmianie migracji sprawdź również dwie wersje i ponowny odczyt przez `tests/check_mechanic_architecture.py`. [Procedura](../../../docs/AUDYT_EDYTORA_PRZED_5B.md#decyzje-i-podpisy)
+
+## Próba grup przeciwników
+
+Przygotuj kopię przez `PYTHONPATH=. python3 tests/prepare_opponent_groups.py NOWY_KATALOG`. Uruchom `browse` z kopią i osobnym katalogiem eksportu. Próba Chromium zapisuje grupy, sprawdza zależności i publikuje paczki przed i po wycofaniu karty. Wczytaj obie w `dotnet run --project tests/LocalMatchChecks -- --opponent-groups PACZKA_PIERWOTNA PACZKA_PO_WYCOFANIU`. Oczekuj `EDITOR_OPPONENT_GROUPS_OK` i `MATCH_OPPONENT_GROUPS_OK`. [Polecenia i zakres](../../../docs/AUDYT_EDYTORA_PRZED_5B.md#grupy-przeciwników)
+
+## Próba warunków pola i planszy
+
+Uruchom `browse` na świeżej kopii bazy i grafik. Wykonaj `tests/check_field_conditions.cjs` w Chromium i wczytaj obie paczki próbą `--field-conditions` w .NET. Oczekuj `EDITOR_FIELD_CONDITIONS_OK` i `MATCH_FIELD_CONDITIONS_OK`. [Polecenia i zakres](../../../docs/AUDYT_EDYTORA_PRZED_5B.md#warunki-pola-i-planszy)

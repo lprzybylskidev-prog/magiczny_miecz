@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 
 namespace MagicznyMiecz.Gameplay;
@@ -16,10 +17,11 @@ internal sealed class EffectSequence
     private Action<bool>? _complete;
     private (ChooseEffect Choice, EffectTarget Target)? _decision;
 
-    public static EffectOption Option(string label, MatchEffect effect) =>
-        new(label, new[] { effect }, Array.Empty<StatRequirement>());
+    public static EffectOption Option(MatchEffect effect, string? id = null, DecisionTarget? target = null, int? value = null) =>
+        new(null, Array.AsReadOnly(new[] { effect }), Id: id, Target: target, Value: value);
 
     public ChooseEffect? Choice => _decision?.Choice;
+    public EffectTarget ChoiceTarget => _decision?.Target ?? default;
 
     public void Begin(IReadOnlyList<MatchEffect> effects, Action<bool>? complete)
     {
@@ -47,13 +49,24 @@ internal sealed class EffectSequence
         return EffectStep.Suspend;
     }
 
-    public IEnumerable<ChoiceOption> Options(Func<EffectOption, EffectTarget, bool> available)
+    public static string OptionId(EffectOption option, int index) =>
+        option.Id ?? index.ToString(CultureInfo.InvariantCulture);
+
+    public IEnumerable<(int Index, EffectOption Option)> Options(Func<EffectOption, EffectTarget, bool> available)
     {
         if (_decision is not { } decision)
-            return Array.Empty<ChoiceOption>();
+            return Array.Empty<(int, EffectOption)>();
         return decision.Choice.Options.Select((option, index) => (Option: option, Index: index))
             .Where(entry => available(entry.Option, decision.Target))
-            .Select(entry => new ChoiceOption(entry.Index, entry.Option.Label));
+            .Select(entry => (entry.Index, entry.Option));
+    }
+
+    public int IndexOf(string id, Func<EffectOption, EffectTarget, bool> available)
+    {
+        foreach (var (index, option) in Options(available))
+            if (OptionId(option, index) == id)
+                return index;
+        throw new InvalidOperationException("The option is unavailable.");
     }
 
     public void Choose(int index, Func<EffectOption, EffectTarget, bool> available)

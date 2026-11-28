@@ -1,7 +1,7 @@
 {
   "formatVersion": 2,
   "catalogVersion": 1,
-  "revision": 39,
+  "revision": 43,
   "diagnostics": [
     {
       "record": "podstawka.uroczysko",
@@ -246,11 +246,12 @@
             "onMatch": [
               {
                 "type": "choose",
-                "prompt": "Czarci Młyn · użyć efektu?",
+                "kind": "optionalAction",
+                "source": "podstawka.czarci_mlyn",
                 "optional": true,
                 "options": [
                   {
-                    "label": "Użyj",
+                    "id": "apply",
                     "effects": [
                       {
                         "type": "rollTable",
@@ -456,12 +457,13 @@
             "onMatch": [
               {
                 "type": "choose",
-                "prompt": "Studnia Wieczności",
+                "kind": "action",
+                "source": "podstawka.studnia_wiecznosci",
                 "optional": false,
                 "repeat": false,
                 "options": [
                   {
-                    "label": "Odzyskaj początkowe Życie",
+                    "id": "3c802e9a244850a294ddff8d00128357",
                     "effects": [
                       {
                         "type": "heal",
@@ -470,7 +472,7 @@
                     ]
                   },
                   {
-                    "label": "Napij się wody i rzuć kością",
+                    "id": "48f46c7a064a5ae381412398b56d346f",
                     "effects": [
                       {
                         "type": "rollTable",
@@ -605,12 +607,13 @@
         "effects": [
           {
             "type": "choose",
-            "prompt": "Gród",
+            "kind": "action",
+            "source": "podstawka.grod",
             "optional": true,
             "repeat": false,
             "options": [
               {
-                "label": "Wróżbita",
+                "id": "96e61116c4695b37a065ebb7e3587800",
                 "effects": [
                   {
                     "type": "rollTable",
@@ -731,7 +734,7 @@
                 ]
               },
               {
-                "label": "Lichwiarz",
+                "id": "1e088ebcc79b58a89cf976fb2d27834d",
                 "effects": [
                   {
                     "type": "inventoryTrade",
@@ -775,12 +778,13 @@
         "effects": [
           {
             "type": "choose",
-            "prompt": "Osada",
+            "kind": "action",
+            "source": "podstawka.osada",
             "optional": true,
             "repeat": false,
             "options": [
               {
-                "label": "Czarownica",
+                "id": "b257e71f6da4527dbe0a21b66b7684a8",
                 "effects": [
                   {
                     "type": "rollTable",
@@ -793,12 +797,13 @@
                         "effects": [
                           {
                             "type": "choose",
-                            "prompt": "Osada",
+                            "kind": "action",
+                            "source": "podstawka.osada",
                             "optional": false,
                             "repeat": false,
                             "options": [
                               {
-                                "label": "Strać 1 Miecz",
+                                "id": "09d46c8de9165dd296be5c44ead639e3",
                                 "effects": [
                                   {
                                     "type": "changeStat",
@@ -808,7 +813,7 @@
                                 ]
                               },
                               {
-                                "label": "Strać 1 Magię",
+                                "id": "e0ce10a3a2dd5fc4ab1bb0778cb93589",
                                 "effects": [
                                   {
                                     "type": "changeStat",
@@ -827,12 +832,13 @@
                         "effects": [
                           {
                             "type": "choose",
-                            "prompt": "Osada",
+                            "kind": "action",
+                            "source": "podstawka.osada",
                             "optional": false,
                             "repeat": false,
                             "options": [
                               {
-                                "label": "Zyskaj 1 Miecz",
+                                "id": "ad888a44e16752e092066c9216bdad6c",
                                 "effects": [
                                   {
                                     "type": "changeStat",
@@ -842,7 +848,7 @@
                                 ]
                               },
                               {
-                                "label": "Zyskaj 1 Magię",
+                                "id": "879cb4124c2358e0819b93ba23352ca1",
                                 "effects": [
                                   {
                                     "type": "changeStat",
@@ -877,16 +883,17 @@
                 ]
               },
               {
-                "label": "Płatnerz",
+                "id": "0b3d35bb4d125a9db7fdbc9503dcd16b",
                 "effects": [
                   {
                     "type": "choose",
-                    "prompt": "Osada",
+                    "kind": "action",
+                    "source": "podstawka.osada",
                     "optional": true,
                     "repeat": true,
                     "options": [
                       {
-                        "label": "Miecz · 2 złota",
+                        "id": "0e28f8b705e95359891bd0012c8da5ff",
                         "effects": [
                           {
                             "type": "shop",
@@ -897,7 +904,7 @@
                         ]
                       },
                       {
-                        "label": "Sztylet · 3 złota",
+                        "id": "74f200b5d23a53dcb2cb9a4a0713e75e",
                         "effects": [
                           {
                             "type": "shop",
@@ -908,7 +915,7 @@
                         ]
                       },
                       {
-                        "label": "Hełm · 1 złota",
+                        "id": "763cb4a9593b538d8a854a9fd58403fe",
                         "effects": [
                           {
                             "type": "shop",
@@ -923,7 +930,7 @@
                 ]
               },
               {
-                "label": "Medyk",
+                "id": "8bef539a049e5f39bb9a94625623c634",
                 "effects": [
                   {
                     "type": "trade",
@@ -1462,11 +1469,12 @@
             "effects": [
               {
                 "type": "choose",
-                "prompt": "Troll · użyć efektu?",
+                "kind": "optionalAction",
+                "source": "podstawka.postacie_3.r03_c01",
                 "optional": true,
                 "options": [
                   {
-                    "label": "Użyj",
+                    "id": "apply",
                     "effects": [
                       {
                         "type": "ignoreField"
@@ -1638,7 +1646,7 @@
         "description": "Miecz podczas walki dodaje\nwłaścicielowi 1 punkt Miecza.",
         "combatOptions": [
           {
-            "label": "Miecz",
+            "id": "bonus_1",
             "stat": "power",
             "bonuses": [
               {
@@ -1660,7 +1668,7 @@
         "description": "Sztylet podczas walki dodaje\nwłaścicielowi 1 punkt Miecza.",
         "combatOptions": [
           {
-            "label": "Sztylet",
+            "id": "bonus_1",
             "stat": "power",
             "bonuses": [
               {
@@ -1699,7 +1707,8 @@
                       }
                     ]
                   }
-                ]
+                ],
+                "allowUnmatched": true
               }
             ]
           }
@@ -2450,7 +2459,7 @@
         "description": "Miecz Lancelota użyty w walce dodaje właścicielowi 1 punkt Miecza, a w walce z Wilkołakiem – 2 punkty Miecza.",
         "combatOptions": [
           {
-            "label": "Użyj Arondight",
+            "id": "bf2e29b7bb4e55bc8a4b8f78a453bac1",
             "stat": "power",
             "bonuses": [
               {
@@ -2556,11 +2565,12 @@
         "effects": [
           {
             "type": "choose",
-            "prompt": "Chochlik · użyć efektu?",
+            "kind": "optionalAction",
+            "source": "podstawka.zdarzenia_7.r03_c04",
             "optional": true,
             "options": [
               {
-                "label": "Użyj",
+                "id": "apply",
                 "effects": [
                   {
                     "type": "recruitSource",
@@ -2586,11 +2596,12 @@
         "effects": [
           {
             "type": "choose",
-            "prompt": "Drzewo Życia · użyć efektu?",
+            "kind": "optionalAction",
+            "source": "podstawka.zdarzenia_8.r03_c03",
             "optional": true,
             "options": [
               {
-                "label": "Użyj",
+                "id": "apply",
                 "effects": [
                   {
                     "type": "takeStock",
@@ -2615,11 +2626,12 @@
         "effects": [
           {
             "type": "choose",
-            "prompt": "Grota · użyć efektu?",
+            "kind": "optionalAction",
+            "source": "podstawka.zdarzenia_8.r03_c04",
             "optional": true,
             "options": [
               {
-                "label": "Użyj",
+                "id": "apply",
                 "effects": [
                   {
                     "type": "rollTable",
@@ -2868,5 +2880,33 @@
         "initial": 1
       }
     ]
+  },
+  "choiceCaptions": {
+    "podstawka.zdarzenia_6.r02_c03": {
+      "bf2e29b7bb4e55bc8a4b8f78a453bac1": "Użyj Arondight"
+    },
+    "podstawka.studnia_wiecznosci": {
+      "3c802e9a244850a294ddff8d00128357": "Odzyskaj początkowe Życie",
+      "48f46c7a064a5ae381412398b56d346f": "Napij się wody i rzuć kością"
+    },
+    "podstawka.grod": {
+      "96e61116c4695b37a065ebb7e3587800": "Wróżbita",
+      "1e088ebcc79b58a89cf976fb2d27834d": "Lichwiarz"
+    },
+    "podstawka.osada": {
+      "b257e71f6da4527dbe0a21b66b7684a8": "Czarownica",
+      "0b3d35bb4d125a9db7fdbc9503dcd16b": "Płatnerz",
+      "8bef539a049e5f39bb9a94625623c634": "Medyk",
+      "09d46c8de9165dd296be5c44ead639e3": "Strać 1 Miecz",
+      "e0ce10a3a2dd5fc4ab1bb0778cb93589": "Strać 1 Magię",
+      "ad888a44e16752e092066c9216bdad6c": "Zyskaj 1 Miecz",
+      "879cb4124c2358e0819b93ba23352ca1": "Zyskaj 1 Magię",
+      "0e28f8b705e95359891bd0012c8da5ff": "Miecz · 2 złota",
+      "74f200b5d23a53dcb2cb9a4a0713e75e": "Sztylet · 3 złota",
+      "763cb4a9593b538d8a854a9fd58403fe": "Hełm · 1 złota"
+    },
+    "podstawka.uroczysko": {
+      "d66dc196d1d058f383bc419599bc266e": "Przeprawa do Lasu Błędnych Ogni"
+    }
   }
 }

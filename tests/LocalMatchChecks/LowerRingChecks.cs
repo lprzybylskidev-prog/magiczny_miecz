@@ -4,17 +4,18 @@ using System.IO;
 using System.Linq;
 using MagicznyMiecz.Gameplay;
 
-internal static class LowerRingChecks
+internal sealed class LowerRingChecks(
+    IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>>? choiceCaptions = null)
 {
     public static void Run(string path, string? editedPath = null)
     {
         var setup = MatchSetupJson.Read(File.ReadAllText(path));
-        VerifyFields(setup, editedPath);
+        new LowerRingChecks().VerifyFields(setup, editedPath);
         RosterChecks.Run(setup);
         Console.WriteLine("LOWER_RING_CHECKS_OK");
     }
 
-    public static void VerifyFields(MatchSetup setup, string? editedPath = null)
+    public void VerifyFields(MatchSetup setup, string? editedPath = null)
     {
         var spaces = setup.Spaces.ToDictionary(space => space.Id);
         Check(spaces.Count == 14 && spaces.Values.Count(space => space.Draw is not null) == 7,
@@ -168,7 +169,7 @@ internal static class LowerRingChecks
         }
     }
 
-    private static void CheckWitch(MatchSetup setup)
+    private void CheckWitch(MatchSetup setup)
     {
         var osada = Id("osada");
         foreach (var roll in new[] { 1, 2, 3, 4 })
@@ -194,7 +195,7 @@ internal static class LowerRingChecks
             "witch roll six has no effect");
     }
 
-    private static void CheckSyntheticServices()
+    private void CheckSyntheticServices()
     {
         var tool = new CardSetup("tool", "Tool", Collect: true, CanSell: true);
         var potion = new CardSetup("potion", "Potion", Collect: true, CanSell: true);
@@ -237,7 +238,7 @@ internal static class LowerRingChecks
         Check(match.ChoiceOptions.Count() == 2, "discarded shop items rejoin the stock");
     }
 
-    private static LocalMatch Visit(MatchSetup setup, string destination, int[] rolls, string alignment = "neutral",
+    private LocalMatch Visit(MatchSetup setup, string destination, int[] rolls, string alignment = "neutral",
         int healthDelta = 0, int gold = 1, int statBonus = 0, string? initialCard = null)
     {
         var space = setup.Spaces.Single(space => space.Id == destination);
@@ -254,10 +255,10 @@ internal static class LowerRingChecks
         return match;
     }
 
-    private static LocalMatch NewMatch(MatchSetup setup, params int[] rolls)
+    private LocalMatch NewMatch(MatchSetup setup, params int[] rolls)
     {
         var queue = new Queue<int>(rolls);
-        return new LocalMatch(setup, queue.Dequeue, new Random(7));
+        return new LocalMatch(setup, queue.Dequeue, new Random(7), null, choiceCaptions);
     }
 
     private static string Id(string field) => $"podstawka.{field}";

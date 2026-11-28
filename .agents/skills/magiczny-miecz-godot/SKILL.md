@@ -36,3 +36,9 @@ Przed dodaniem typu efektu zestaw go z kompozycją przypisań i udokumentuj brak
 ## Granice wewnętrzne silnika
 
 Zacznij od [podziału odpowiedzialności](../../../docs/ROZGRYWKA.md#odpowiedzialności-komponentów-silnika). Intencje wchodzą przez `LocalMatch`. Zmiany pozycji, zasobów i ekwipunku wykonuje `MatchPlayers`, a ręce i karty na polach mają własnych właścicieli. Efekt przekazuje kontekst przez ramkę i opcję decyzji. Wydzielane komponenty otrzymują potrzebne dane, bez zależności od `LocalMatch`. Po zmianie uruchom próbę .NET z sekcją `MATCH_COMPONENT_CHECKS_OK`. Po zmianie przejść okna sprawdź `WindowModeTransition` przez opisane próby X11 i Waylanda.
+
+## Sprawdzenie ruchu i tabel z edytora
+
+Konfigurację wyników ruchu pobieraj z planszy i tras. Sprawdź dobór dostępnych celów, kierunek powrotny, przejście przez brzeg i ponowne badanie. Po próbie Chromium uruchom `dotnet run --project tests/LocalMatchChecks -- --routes PLIK_KRYPTY PACZKA_Z_CHROMIUM`. Oczekuj `BOARD_ROUTES_AND_DICE_CHECKS_OK`. Próba ładuje eksport przeglądarki oraz syntetyczne dane ruchu z pól Krypty. W grze weryfikuje także rozstrzygnięcie dwóch kości, zagnieżdżone czynności i jawnie dozwoloną lukę w tabeli. [Procedura](../../../docs/AUDYT_EDYTORA_PRZED_5B.md#odtworzenie-prób)
+
+W widoku partii czytaj `LocalMatch.Decision` i przekazuj `ChooseOption(id)` z bieżącej decyzji. Nazwy historyczne odczytuje prezentacja według źródła i ID. Opisy nowych opcji twórz w prezentacji na podstawie rodzaju, celu, kosztu i skutków. [Kontrakt decyzji](../../../docs/ROZGRYWKA.md#api-dla-przyszłego-ekranu-partii)

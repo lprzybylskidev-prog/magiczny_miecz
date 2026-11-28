@@ -7,7 +7,7 @@ using System.Linq;
 namespace MagicznyMiecz.Gameplay;
 
 internal sealed class MatchInventory(MatchPlayers _participants, IReadOnlyDictionary<string, CardSetup> _cards,
-    IReadOnlyDictionary<string, MatchDeck> _decks, IReadOnlyList<LocalPlayer> _playerDefinitions, MatchRules _rules)
+    IReadOnlyDictionary<string, MatchDeck> _decks, IReadOnlyList<LocalPlayer> _playerDefinitions)
 {
     public bool LossPending { get; private set; }
     private bool _inventoryLossCancelled;
@@ -23,9 +23,9 @@ internal sealed class MatchInventory(MatchPlayers _participants, IReadOnlyDictio
                     effects.Push(trade.OnUnavailable!, target);
                 else if (trade.Repeat)
                 {
-                    effects.Offer(new ChooseEffect("Wymiana", new[] { EffectSequence.Option(
-                        $"{_rules.StatName(trade.Give)} −{trade.GiveAmount} · {_rules.StatName(trade.Receive)} +{trade.ReceiveAmount}",
-                        new ExecuteTradeEffect(trade)) }, Optional: true), target);
+                    effects.Offer(new ChooseEffect(null,
+                        new[] { EffectSequence.Option(new ExecuteTradeEffect(trade), "exchange") },
+                        Optional: true, Kind: DecisionKind.StatExchange), target);
                     return EffectStep.Suspend;
                 }
                 else
@@ -44,11 +44,11 @@ internal sealed class MatchInventory(MatchPlayers _participants, IReadOnlyDictio
                 break;
             case InventoryTradeEffect sale:
                 var saleOptions = _participants.EligibleCards(active, sale.Resource).Select(card =>
-                    EffectSequence.Option($"{card.Label} · +{sale.Amount} {_rules.StatName(sale.Stat)}",
-                        new ExchangeInventoryEffect(card.Index, sale))).ToArray();
+                    EffectSequence.Option(new ExchangeInventoryEffect(card.Index, sale), target:
+                        new DecisionTarget(Card: _participants.States[active].Inventory[card.Index].Id, Player: active, Slot: card.Index))).ToArray();
                 if (saleOptions.Length > 0)
                 {
-                    effects.Offer(new ChooseEffect("Wybierz kartę do wymiany", saleOptions, Optional: true), target);
+                    effects.Offer(new ChooseEffect(null, saleOptions, Optional: true, Kind: DecisionKind.InventoryExchange), target);
                     return EffectStep.Suspend;
                 }
                 break;
@@ -182,8 +182,10 @@ internal sealed class MatchInventory(MatchPlayers _participants, IReadOnlyDictio
             DiscardInventory(_participants.RemoveInventory(active, index));
             return false;
         }
-        effects.Offer(new ChooseEffect("Wybierz kartę do odłożenia", LossCandidates(active, next.Loss)
-            .Select(card => EffectSequence.Option(card.Label, new LeaveInventoryEffect(active, card.Index))).ToArray()), target);
+        effects.Offer(new ChooseEffect(null, LossCandidates(active, next.Loss)
+            .Select(card => EffectSequence.Option(new LeaveInventoryEffect(active, card.Index), target:
+                new DecisionTarget(Card: _participants.States[active].Inventory[card.Index].Id, Player: active, Slot: card.Index))).ToArray(),
+            Kind: DecisionKind.InventoryLoss), target);
         return true;
     }
 }

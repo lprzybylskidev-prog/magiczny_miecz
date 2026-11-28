@@ -371,6 +371,7 @@
   },
   {
     "id": "krypta_upiorow",
+    "movement": {"stay_roll": 5, "choice_roll": 6},
     "name": "Krypta Upiorów",
     "source": "asset_sources/skany/krypta_upiorow/plansza.pdf",
     "page": 1,

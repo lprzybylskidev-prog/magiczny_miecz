@@ -6,10 +6,11 @@ using System.Linq;
 
 namespace MagicznyMiecz.Gameplay;
 
-internal sealed class EffectDefinitions(MatchRules rules, IEnumerable<string> cardIds)
+internal sealed class EffectDefinitions(MatchRules rules, IEnumerable<string> cardIds, IEnumerable<string> fieldIds, OpponentGroups opponents)
 {
     private readonly MatchRules _rules = rules;
     private readonly HashSet<string> _cardIds = cardIds.ToHashSet();
+    private readonly HashSet<string> _fieldIds = fieldIds.ToHashSet();
 
     public static bool IsLossResource(string value) => value is "item" or "companion" or "item_or_companion";
     public PlayerContestSetup? FreezePlayerContest(PlayerContestSetup? contest)
@@ -63,17 +64,37 @@ internal sealed class EffectDefinitions(MatchRules rules, IEnumerable<string> ca
                 _rules.RequireStat(challenge.Stat);
                 if (challenge.RollCount is < 1 or > 20)
                     throw new ArgumentException("A challenge must have between one and twenty rolls.");
+                if (challenge.OpponentGroups is { Count: > 0 } && (!challenge.IsCombat || challenge.PlayerOpponent))
+                    throw new ArgumentException("Only combat with a generated opponent can specify opponent groups.");
                 return challenge with
                 {
                     OnSuccess = Children(challenge.OnSuccess),
                     OnFailure = Children(challenge.OnFailure),
-                    OnTie = Children(challenge.OnTie)
+                    OnTie = Children(challenge.OnTie),
+                    OpponentGroups = opponents.FreezeMembership(challenge.OpponentGroups)
                 };
             case ChooseEffect choice:
-                if (string.IsNullOrWhiteSpace(choice.Prompt) || choice.Options is not { Count: > 0 } ||
+                if (choice.Options is not { Count: > 0 } ||
                     (choice.Repeat && !choice.Optional) ||
-                    choice.Options.Any(option => option is null || string.IsNullOrWhiteSpace(option.Label) || option.Effects is null))
-                    throw new ArgumentException("A choice needs a prompt and labeled options with effects.");
+                    choice.Value is not null || choice.Player is not null ||
+                    choice.Options.Any(option => option is null || option.Effects is null || option.CombatMode is not null ||
+                        option.Target is not null || option.Value is not null))
+                    throw new ArgumentException("A choice needs available continuations and a bounded repetition.");
+                if (choice.Kind == DecisionKind.Legacy)
+                {
+                    if (string.IsNullOrWhiteSpace(choice.Prompt) ||
+                        choice.Options.Any(option => string.IsNullOrWhiteSpace(option.Label) || option.Id is not null))
+                        throw new ArgumentException("A legacy choice needs a prompt and labeled options.");
+                }
+                else if (choice.Kind is not (DecisionKind.Action or DecisionKind.OptionalAction) ||
+                    choice.Source is not { } source || (!_cardIds.Contains(source) && !_fieldIds.Contains(source)) ||
+                    choice.Prompt is not null ||
+                    choice.Options.Any(option => string.IsNullOrWhiteSpace(option.Id) || option.Label is not null) ||
+                    choice.Options.Select(option => option.Id).Distinct(StringComparer.Ordinal).Count() != choice.Options.Count ||
+                    choice.Kind == DecisionKind.Action && choice.Options.Any(option => !IsCatalogOptionId(option.Id)) ||
+                    choice.Kind == DecisionKind.OptionalAction &&
+                    (!choice.Optional || choice.Repeat || choice.Options is not [{ Id: "apply" }]))
+                    throw new ArgumentException("A configured choice needs a source and distinct option IDs.");
 
                 return choice with
                 {
@@ -98,6 +119,11 @@ internal sealed class EffectDefinitions(MatchRules rules, IEnumerable<string> ca
                         range.Minimum > range.Maximum || range.Effects is null))
                     throw new ArgumentException("A roll table needs valid dice and reachable ranges.");
 
+                if (table.ClampToRanges && table.AllowUnmatched ||
+                    table.AdjustmentStat is null && (table.SubtractStat || table.Context == "stat_check") ||
+                    table.AdjustmentStat is not null && !table.ClampToRanges && !table.AllowUnmatched)
+                    throw new ArgumentException("Invalid roll table adjustment or unmatched result policy.");
+
                 if (table.AdjustmentStat is { } adjustmentStat)
                     _rules.RequireStat(adjustmentStat);
                 var ranges = table.Ranges.OrderBy(range => range.Minimum).ToArray();
@@ -105,7 +131,12 @@ internal sealed class EffectDefinitions(MatchRules rules, IEnumerable<string> ca
                 {
                     if (ranges[index - 1].Maximum >= ranges[index].Minimum)
                         throw new ArgumentException("Roll table ranges must not overlap.");
+                    if (!table.AllowUnmatched && (long)ranges[index - 1].Maximum + 1 != ranges[index].Minimum)
+                        throw new ArgumentException("Roll table ranges must cover their results or allow unmatched results.");
                 }
+                if (!table.AllowUnmatched && !table.ClampToRanges &&
+                    (ranges[0].Minimum != table.Count || ranges[^1].Maximum != table.Count * table.Sides))
+                    throw new ArgumentException("Roll table must cover the possible dice results.");
                 return table with
                 {
                     Ranges = Array.AsReadOnly(ranges.Select(range => range with
@@ -113,7 +144,9 @@ internal sealed class EffectDefinitions(MatchRules rules, IEnumerable<string> ca
                 };
             case ConditionalEffect condition:
                 if (condition.AreaChanged && !onArrival || condition.OnMatch is null || condition.Requirements is null ||
-                    (condition.Requirements.Count == 0 && condition.Alignments is not { Count: > 0 } && !condition.AreaChanged) ||
+                    condition.AvailableBoard is { } board && (string.IsNullOrWhiteSpace(board) || board == "unresolved") ||
+                    (condition.Requirements.Count == 0 && condition.Alignments is not { Count: > 0 } &&
+                        !condition.AreaChanged && !condition.FieldEmpty && condition.AvailableBoard is null) ||
                     condition.Alignments?.Any(alignment => alignment is not ("good" or "neutral" or "evil")) == true)
                     throw new ArgumentException("A conditional effect needs requirements and a matching branch.");
 
@@ -177,6 +210,9 @@ internal sealed class EffectDefinitions(MatchRules rules, IEnumerable<string> ca
                 throw new ArgumentException("The match contains an unsupported effect.");
         }
     }
+
+    private static bool IsCatalogOptionId(string? id) =>
+        id is { Length: 32 } && id.All(character => character is >= '0' and <= '9' or >= 'a' and <= 'f');
 
     public static bool SupportsPlayerTarget(MatchEffect effect) => effect switch
     {

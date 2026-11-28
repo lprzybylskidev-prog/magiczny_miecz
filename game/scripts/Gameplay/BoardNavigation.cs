@@ -11,14 +11,13 @@ internal sealed class BoardNavigation(IReadOnlyDictionary<string, BoardSpace> _s
     public HashSet<string> FindDestinations(PlayerState player, int roll)
     {
         var origin = _spaces[player.SpaceId];
-        if (origin.Links.Any(link => link.Roll.HasValue))
-        {
-            if (roll == 5)
-                return new HashSet<string>(StringComparer.Ordinal) { origin.Id };
-            return AvailableLinks(origin, player)
-                .Where(link => link.Roll == roll || roll == 6 && link.Roll.HasValue)
-                .Select(link => link.Destination).ToHashSet(StringComparer.Ordinal);
-        }
+        if (roll == origin.StayRoll)
+            return new HashSet<string>(StringComparer.Ordinal) { origin.Id };
+
+        var rolledDestinations = AvailableLinks(origin, player)
+            .Where(link => link.Roll.HasValue && (link.Roll == roll || roll == origin.ChoiceRoll))
+            .Select(link => link.Destination)
+            .ToHashSet(StringComparer.Ordinal);
 
         var steps = AvailableLinks(origin, player).Where(link => !link.Roll.HasValue)
             .Select(link => (link.Destination, Direction: link.ContinueAs ?? link.Direction))
@@ -32,7 +31,8 @@ internal sealed class BoardNavigation(IReadOnlyDictionary<string, BoardSpace> _s
                 .ToHashSet();
         }
 
-        return steps.Select(step => step.Destination).ToHashSet(StringComparer.Ordinal);
+        rolledDestinations.UnionWith(steps.Select(step => step.Destination));
+        return rolledDestinations;
     }
 
     private IEnumerable<BoardLink> AvailableLinks(BoardSpace space, PlayerState player) =>

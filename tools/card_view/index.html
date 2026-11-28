@@ -33,6 +33,8 @@
         </label>
         <button type="button" id="catalog-delete" data-icon="trash" aria-label="Usuń wersję" disabled>Usuń</button>
       </div>
+      <button type="button" id="catalog-groups" data-symbol="groups" aria-label="Grupy przeciwników"
+              data-tooltip="Grupy przeciwników" disabled><span>Grupy przeciwników</span></button>
       <button type="button" id="catalog-export" data-symbol="export" title="Eksportuj gotowe karty, postacie i pola wybranej wersji" disabled>Eksportuj do Godota</button>
       <span id="catalog-message" role="status"></span>
       <details id="catalog-diagnostics" hidden>
@@ -41,6 +43,20 @@
       </details>
     </section>
   </header>
+  <dialog id="opponent-groups" aria-labelledby="opponent-groups-title">
+    <form>
+      <h2 id="opponent-groups-title">Grupy przeciwników</h2>
+      <label>Grupa <select name="group"></select></label>
+      <label>Nazwa <input name="name" maxlength="120" required></label>
+      <label>Karty w grupie <select name="cards" multiple size="10"></select></label>
+      <p role="status"></p>
+      <div class="opponent-group-actions">
+        <button type="submit">Zapisz grupę</button>
+        <button type="button" data-remove>Usuń grupę</button>
+        <button type="button" data-close>Zamknij</button>
+      </div>
+    </form>
+  </dialog>
   <main>
   <section id="cards-view" class="layout" aria-label="Karty">
     <aside class="sidebar" aria-label="Przeglądaj karty">
@@ -194,6 +210,12 @@
           </div>
           <div id="route-tools" hidden>
             <h3>Trasy ruchu</h3>
+            <fieldset>
+              <legend>Wyniki wspólne dla pól planszy z trasami zależnymi od rzutu</legend>
+              <label>Ponowne badanie pola <input id="route-stay-roll" type="number" min="1" max="6" step="1"></label>
+              <label>Wybór dostępnej trasy <input id="route-choice-roll" type="number" min="1" max="6" step="1"></label>
+              <p id="route-movement-error" role="status" hidden></p>
+            </fieldset>
             <ul id="route-list" aria-label="Trasy wybranego pola"></ul>
             <p id="route-empty" hidden>To pole nie ma żadnej trasy.</p>
             <form id="route-form">
@@ -205,18 +227,30 @@
                 <label title="Do wybranego pola"><input type="radio" name="route-direction" value="in"><span><b aria-hidden="true">←</b> Do pola</span></label>
                 <label title="W obie strony"><input type="radio" name="route-direction" value="both"><span><b aria-hidden="true">↔</b> W obie</span></label>
               </fieldset>
-              <div id="route-dice" hidden>
-                <label>Wynik rzutu
-                  <select id="route-roll">
-                    <option value="">Bez przypisanego wyniku</option>
-                    <option value="1">1 · północ</option>
-                    <option value="2">2 · zachód</option>
-                    <option value="3">3 · południe</option>
-                    <option value="4">4 · wschód</option>
+              <label><span id="route-heading-label">Kierunek ruchu</span>
+                <select id="route-heading">
+                  <option value="">Domyślny</option>
+                  <option value="north">Północ</option>
+                  <option value="east">Wschód</option>
+                  <option value="south">Południe</option>
+                  <option value="west">Zachód</option>
+                </select>
+              </label>
+              <label>Wynik rzutu <input id="route-roll" type="number" min="1" max="6" step="1"></label>
+              <fieldset id="route-reverse" hidden>
+                <legend id="route-reverse-legend">Powrót</legend>
+                <label>Kierunek powrotu
+                  <select id="route-reverse-heading">
+                    <option value="">Domyślny</option>
+                    <option value="north">Północ</option>
+                    <option value="east">Wschód</option>
+                    <option value="south">Południe</option>
+                    <option value="west">Zachód</option>
                   </select>
                 </label>
-                <label><input id="route-wrap" type="checkbox"> Przejście przez brzeg</label>
-              </div>
+                <label>Wynik rzutu powrotu <input id="route-reverse-roll" type="number" min="1" max="6" step="1"></label>
+              </fieldset>
+              <label><input id="route-wrap" type="checkbox"> Przejście przez brzeg</label>
               <div class="board-edit-buttons">
                 <button id="route-apply" type="submit">Dodaj trasę</button>
                 <button id="route-new" data-icon="add" type="button" hidden>Nowa trasa</button>
@@ -312,6 +346,20 @@
               <button type="button" id="bulk-clear-selection" data-icon="clearSelection" disabled>Odznacz wszystkie</button>
             </div>
           </header>
+  <dialog id="opponent-groups" aria-labelledby="opponent-groups-title">
+    <form>
+      <h2 id="opponent-groups-title">Grupy przeciwników</h2>
+      <label>Grupa <select name="group"></select></label>
+      <label>Nazwa <input name="name" maxlength="120" required></label>
+      <label>Karty w grupie <select name="cards" multiple size="10"></select></label>
+      <p role="status"></p>
+      <div class="opponent-group-actions">
+        <button type="submit">Zapisz grupę</button>
+        <button type="button" data-remove>Usuń grupę</button>
+        <button type="button" data-close>Zamknij</button>
+      </div>
+    </form>
+  </dialog>
           <div class="bulk-gallery">
             <p id="bulk-empty" hidden>Brak kart pasujących do filtrów.</p>
             <ul id="bulk-cards" aria-label="Wyniki filtrowania kart"></ul>
@@ -322,6 +370,20 @@
             <h3 id="bulk-upload-title">Grafika rewersu</h3>
             <output id="bulk-count" aria-live="polite">Wybrano 0</output>
           </header>
+  <dialog id="opponent-groups" aria-labelledby="opponent-groups-title">
+    <form>
+      <h2 id="opponent-groups-title">Grupy przeciwników</h2>
+      <label>Grupa <select name="group"></select></label>
+      <label>Nazwa <input name="name" maxlength="120" required></label>
+      <label>Karty w grupie <select name="cards" multiple size="10"></select></label>
+      <p role="status"></p>
+      <div class="opponent-group-actions">
+        <button type="submit">Zapisz grupę</button>
+        <button type="button" data-remove>Usuń grupę</button>
+        <button type="button" data-close>Zamknij</button>
+      </div>
+    </form>
+  </dialog>
           <div class="bulk-upload-body">
             <div class="bulk-previews">
               <figure id="bulk-current">

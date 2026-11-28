@@ -6,5 +6,6 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../game/scripts/Gameplay/*.cs" Link="Gameplay/%(Filename)%(Extension)" />
+    <Compile Include="../../game/scripts/Presentation/DecisionText.cs" Link="Presentation/DecisionText.cs" />
   </ItemGroup>
 </Project>

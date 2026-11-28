@@ -34,23 +34,26 @@ internal sealed class MatchSpells(MatchPlayers participants, IReadOnlyList<Local
     public void AcceptReaction() => HasAcceptedReaction = true;
 
     public MatchEffect? PrepareCast(DrawnCard spell, FieldEncounters encounters,
-        Func<string, IEnumerable<BoardSpace>> eventDestinations, Func<string, string> spaceName,
+        Func<string, IEnumerable<BoardSpace>> eventDestinations,
         Func<IEnumerable<BoardSpace>> relocationDestinations)
     {
         switch (spell.Card.HandTiming)
         {
             case HandTiming.MoveEvent or HandTiming.RemoveEvent:
-                return encounters.CreateFieldSpellChoice(spell, eventDestinations, spaceName);
+                return encounters.CreateFieldSpellChoice(spell, eventDestinations);
             case HandTiming.OpeningSpell:
                 return new CastSpellEffect(spell, new SpellEffects(spell.Card.Effects!));
             case HandTiming.RestorePlayer:
-                return new ChooseEffect("Komu przywrócić początkowe Życie?",
-                    Enumerable.Range(0, _players.Count).Where(index => !participants.Restricted(index, "targeted_spell")).Select(index => EffectSequence.Option(_players[index].Name,
-                        new CastSpellEffect(spell, new HealPlayerEffect(index), index))).ToArray(), Optional: true);
+                return new ChooseEffect(null,
+                    Enumerable.Range(0, _players.Count).Where(index => !participants.Restricted(index, "targeted_spell")).Select(index =>
+                        EffectSequence.Option(new CastSpellEffect(spell, new HealPlayerEffect(index), index),
+                            target: new DecisionTarget(Player: index))).ToArray(),
+                    Optional: true, Kind: DecisionKind.SpellPlayer, Source: spell.Card.Id);
             case HandTiming.ReplaceMovement:
-                var targets = relocationDestinations().Select(space => EffectSequence.Option(space.Name,
-                    new CastSpellEffect(spell, new RelocateToEffect(space.Id, ExploreOnArrival: true)))).ToArray();
-                return new ChooseEffect("Na które pole się przenieść?", targets, Optional: true);
+                var targets = relocationDestinations().Select(space => EffectSequence.Option(
+                    new CastSpellEffect(spell, new RelocateToEffect(space.Id, ExploreOnArrival: true)),
+                    space.Id, new DecisionTarget(Field: space.Id))).ToArray();
+                return new ChooseEffect(null, targets, Optional: true, Kind: DecisionKind.SpellRelocation, Source: spell.Card.Id);
             default:
                 return null;
         }
@@ -202,11 +205,11 @@ internal sealed class MatchSpells(MatchPlayers participants, IReadOnlyList<Local
 
         if (selection.OptionalSpellSelection)
         {
-            effects.Offer(new ChooseEffect($"{selection.Name} · jak dobrać zaklęcie?", new[]
+            effects.Offer(new ChooseEffect(null, new[]
             {
-                EffectSequence.Option("Dobierz jedno zaklęcie", new DrawSpellChoiceEffect(deck, 1)),
-                EffectSequence.Option("Wybierz spośród dobranych zaklęć", new DrawSpellChoiceEffect(deck, selection.SpellChoiceCount))
-            }), target);
+                EffectSequence.Option(new DrawSpellChoiceEffect(deck, 1), "draw", value: 1),
+                EffectSequence.Option(new DrawSpellChoiceEffect(deck, selection.SpellChoiceCount), "choose", value: selection.SpellChoiceCount)
+            }, Kind: DecisionKind.SpellDraw, Source: selection.Id), target);
         }
         else
             DrawSpellCandidates(effects, target, active, deck, selection.SpellChoiceCount);
@@ -218,8 +221,9 @@ internal sealed class MatchSpells(MatchPlayers participants, IReadOnlyList<Local
         deck.DrawInto(candidates, count);
         if (candidates.Count > 1)
         {
-            effects.Offer(new ChooseEffect("Wybierz jedno zaklęcie", candidates.Select(card =>
-                EffectSequence.Option(card.Card.Name, new KeepSpellEffect(card, candidates.Where(other => other != card).ToArray()))).ToArray()), target);
+            effects.Offer(new ChooseEffect(null, candidates.Select(card =>
+                EffectSequence.Option(new KeepSpellEffect(card, candidates.Where(other => other != card).ToArray()),
+                    target: new DecisionTarget(Card: card.Card.Id))).ToArray(), Kind: DecisionKind.SpellKeep), target);
         }
         else
             _hands[active].AddRange(candidates);

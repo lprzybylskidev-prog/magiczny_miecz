@@ -1,3 +1,4 @@
+from .opponent_groups import group_references
 from .match_boards import BoardCompiler
 from .match_cards import CardCompiler
 from .match_effects import ENCOUNTERS, EQUIPMENT, SPELLS, EffectCompiler
@@ -18,7 +19,10 @@ class MatchCatalog:
         self.fields = {field["id"]: field for board in self.boards for field in board["fields"]}
         self.assignments = snapshot["assignments"]
         self.diagnostics = []
-        effects = EffectCompiler(self.cards, self.fields, self.assignments["cards"], self.source_card_ids, self.report)
+        self.groups = snapshot.get("opponent_groups", {})
+        board_ids = {board["id"] for board in self.boards if board["fields"]}
+        effects = EffectCompiler(self.cards, self.fields, self.assignments["cards"], self.source_card_ids,
+                                 self.report, board_ids)
         self.card_compiler = CardCompiler(self.cards, effects)
         self.board_compiler = BoardCompiler(self.boards, self.assignments["fields"], effects, self.report)
 
@@ -35,10 +39,15 @@ class MatchCatalog:
             if not present:
                 self.report(key, "katalog", "Za mało zatwierdzonej zawartości.", blocking=True)
 
+        playable_cards = {card["id"] for card in cards if card.get("remainUnlessWon")}
+        for group, record, assignment in group_references(self.assignments):
+            missing = [card for card in self.groups[group]["cards"] if card not in playable_cards]
+            if missing:
+                self.report(record, assignment, f"Grupa {group} bez niedostępnych kart: {', '.join(missing)}.")
         markers = [card["id"] for card in cards if card.get("goodAlignmentSide")]
         if len(markers) > 1:
             self.report(", ".join(markers), "show_alignment", "Oczekiwano jednego znacznika natury.", blocking=True)
-        return dict(formatVersion=2, catalogVersion=version, revision=revision, diagnostics=self.diagnostics, setup=dict(
+        package = dict(formatVersion=2, catalogVersion=version, revision=revision, diagnostics=self.diagnostics, setup=dict(
             players=[], spaces=spaces, progressGoal=1, characterPool=characters,
             cards=cards, decks=decks, spellDeck=SPELLS, alignmentMarker=next(iter(markers), None),
             boardImage=self.boards[0]["image"] if len(self.boards) == 1 else None,
@@ -53,6 +62,11 @@ class MatchCatalog:
                 dict(id="gold", name="Złoto", initial=1),
             ],
         ))
+        if self.groups:
+            package["setup"]["opponentGroups"] = {
+                key: [card for card in group["cards"] if card in playable_cards] for key, group in self.groups.items()
+            }
+        return package
 
     def compile_characters(self):
         characters = []

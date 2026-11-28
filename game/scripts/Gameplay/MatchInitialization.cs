@@ -9,7 +9,7 @@ namespace MagicznyMiecz.Gameplay;
 internal sealed record MatchInitialization(
     MatchRules Rules, Dictionary<string, BoardSpace> Spaces, Dictionary<string, CardSetup> Cards,
     Dictionary<string, MatchDeck> Decks, LocalPlayer[] Players, IReadOnlyDictionary<string, int>[] InitialStats,
-    PlayerContestSetup? PlayerContest, CardSetup? AlignmentMarker)
+    PlayerContestSetup? PlayerContest, CardSetup? AlignmentMarker, OpponentGroups Opponents)
 {
     public static MatchInitialization Prepare(MatchSetup setup, Random random)
     {
@@ -19,9 +19,11 @@ internal sealed record MatchInitialization(
             throw new ArgumentException("Expected two to six players, a valid first player and a positive goal.", nameof(setup));
 
         var rules = new MatchRules(setup);
-        var effects = new EffectDefinitions(rules, (setup.Cards ?? Array.Empty<CardSetup>()).Select(card => card.Id));
+        var opponents = new OpponentGroups(setup.OpponentGroups, setup.Cards);
+        var effects = new EffectDefinitions(rules, (setup.Cards ?? Array.Empty<CardSetup>()).Select(card => card.Id),
+            setup.Spaces.Select(space => space.Id), opponents);
         var playerContest = effects.FreezePlayerContest(setup.PlayerContest);
-        var cards = FreezeCards(setup, rules, effects);
+        var cards = FreezeCards(setup, rules, effects, opponents);
         CardSetup? markerCard = null;
         if (setup.AlignmentMarker is { } alignmentMarker)
             markerCard = cards.TryGetValue(alignmentMarker, out var marker) &&
@@ -44,7 +46,7 @@ internal sealed record MatchInitialization(
                 players.SelectMany(player => player.FieldEntryRules!.Concat(player.CardLossRules!)))
             .SelectMany(rule => rule.Fields).Any(field => !spaces.ContainsKey(field)))
             throw new ArgumentException("A field rule must reference known fields.", nameof(setup));
-        return new MatchInitialization(rules, spaces, cards, decks, players, initialStats, playerContest, markerCard);
+        return new MatchInitialization(rules, spaces, cards, decks, players, initialStats, playerContest, markerCard, opponents);
     }
 
     public void InitializeCharacters(string? spellDeck, MatchSpells spells)
@@ -83,7 +85,7 @@ internal sealed record MatchInitialization(
             (!requiresRanges || trial.Success is { Count: > 0 } && trial.Success.All(range =>
                 range.Minimum >= trial.Count && range.Minimum <= range.Maximum && range.Maximum <= trial.Count * trial.Sides)));
 
-    private static Dictionary<string, CardSetup> FreezeCards(MatchSetup setup, MatchRules rules, EffectDefinitions effects)
+    private static Dictionary<string, CardSetup> FreezeCards(MatchSetup setup, MatchRules rules, EffectDefinitions effects, OpponentGroups opponents)
     {
         var cards = new Dictionary<string, CardSetup>(StringComparer.Ordinal);
         foreach (var card in setup.Cards ?? Array.Empty<CardSetup>())
@@ -98,6 +100,15 @@ internal sealed record MatchInitialization(
 
             if (card.Stock > 0)
                 rules.RequireStat(card.StockStat);
+            if (card.CombatOptions is { } modes &&
+                (modes.Any(mode => mode is null || mode.Bonuses is null || mode.Bonuses.Any(bonus => bonus is null) ||
+                    (mode.Id is null ? string.IsNullOrWhiteSpace(mode.Label) :
+                        string.IsNullOrWhiteSpace(mode.Id) || mode.Label is not null)) ||
+                 modes.Where(mode => mode.Id is not null).GroupBy(mode => mode.Id, StringComparer.Ordinal).Any(group => group.Count() > 1)))
+                throw new ArgumentException($"Card {card.Id} has invalid combat modes.", nameof(setup));
+            foreach (var selector in (card.AutomaticVictories ?? Array.Empty<string>()).Concat(
+                (card.CombatOptions ?? Array.Empty<CombatOption>()).SelectMany(mode => mode.Bonuses.Select(bonus => bonus.Opponent))))
+                opponents.ValidateSelector(selector);
             cards.Add(card.Id, card with
             {
                 OwnedBonuses = (card.OwnedBonuses ?? new Dictionary<string, int>()).ToDictionary(
@@ -159,12 +170,19 @@ internal sealed record MatchInitialization(
             });
         }
 
-        if (spaces.Values.SelectMany(space => space.Links).Any(link => link is null ||
-            string.IsNullOrWhiteSpace(link.Direction) || string.IsNullOrWhiteSpace(link.Destination) ||
-            (link.ContinueAs is not null && string.IsNullOrWhiteSpace(link.ContinueAs)) ||
-            link.Roll is < 1 or > 4 || link.Kind is not ("path" or "wrap") ||
-            (link.Kind == "wrap" && link.Roll is null) || !spaces.ContainsKey(link.Destination)))
-            throw new ArgumentException("Every link needs a direction and an existing destination.", nameof(setup));
+        foreach (var space in spaces.Values)
+        {
+            if (space.StayRoll is < 1 or > 6 || space.ChoiceRoll is < 1 or > 6 ||
+                space.StayRoll.HasValue && space.StayRoll == space.ChoiceRoll)
+                throw new ArgumentException($"Invalid movement outcomes at {space.Id}.", nameof(setup));
+
+            if (space.Links.Any(link =>
+                string.IsNullOrWhiteSpace(link.Direction) || string.IsNullOrWhiteSpace(link.Destination) ||
+                (link.ContinueAs is not null && string.IsNullOrWhiteSpace(link.ContinueAs)) ||
+                link.Roll is < 1 or > 6 || link.Kind is not ("path" or "wrap") ||
+                (link.Roll.HasValue && link.Roll == space.StayRoll) || !spaces.ContainsKey(link.Destination)))
+                throw new ArgumentException($"Invalid route at {space.Id}.", nameof(setup));
+        }
 
         return spaces;
     }

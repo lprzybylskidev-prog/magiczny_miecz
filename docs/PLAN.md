@@ -8,6 +8,7 @@
 - [x] 5A. [Refaktoryzacja architektury gry lokalnej](#5a-refaktoryzacja-architektury-gry-lokalnej)
 - [x] [Przebudowa banku mechanik](#przebudowa-banku-mechanik)
 - [x] [Podział odpowiedzialności przed 5B](#podział-odpowiedzialności-przed-5b)
+- [x] [Edytor zawartości i wykonanie mechanik przed 5B](#edytor-zawartości-i-wykonanie-mechanik-przed-5b)
 - [ ] 5B. [Docelowy ekran rozgrywki lokalnej](#5b-docelowy-ekran-rozgrywki-lokalnej)
 - [ ] 6. [Tryb deweloperski](#6-tryb-deweloperski)
 - [ ] 7. [Zapis i wznawianie partii](#7-zapis-i-wznawianie-partii)
@@ -329,9 +330,32 @@ Odbiór zamknięty na wersji 1, rewizji 15. Eksport obu wydań x86-64 i start wy
 
 [Pomiary, audyt i wyniki odbioru](DZIENNIK.md#28-listopada-2026--podział-odpowiedzialności-przed-5b)
 
+## Edytor zawartości i wykonanie mechanik przed 5B
+
+Etap odebrano na katalogu Dolnego Kręgu w wersji 1, rewizji 43. Otwarte zadania dotyczące pełnego pokrycia banku przeniesiono do etapu 8. [Wyniki odbioru](AUDYT_EDYTORA_PRZED_5B.md#odbiór-bieżącego-katalogu) · [Decyzja](DECYZJE.md#28-listopada-2026--zakres-odbioru-przed-5b)
+
+- [x] Sporządzić macierz definicji, parametrów, warunków i ścieżek kompilacji oraz wskazać luki. [Macierz banku](MACIERZ_BANKU_PRZED_5B.md)
+- [x] Uporządkować trasy i zweryfikować migrację, zapis przez edytor, eksport oraz legalne cele ruchu.
+- [x] Uprościć grupy i listy po dotarciu. Sprawdzić kolejność, zachowanie starych niestandardowych nazw w metadanych, zapis i wykonanie.
+- [x] Wyprowadzić kontekst bezpośrednich czynności z drzewa w edytorze. Zachować zastane niestandardowe momenty, wskazać je do weryfikacji i sprawdzić zagnieżdżony zapis.
+- [x] Wprowadzić semantyczne dane decyzji i przenieść teksty do prezentacji. Sprawdzić tożsamość wyboru, migrację tekstów oraz wykonanie po wznowieniu. [Odbiór](AUDYT_EDYTORA_PRZED_5B.md#decyzje-i-podpisy)
+  - [x] Nadać wariantom stabilne identyfikatory i przenieść zastane podpisy do danych prezentacji. Sprawdzić migrację kilku wersji, zapis i ponowny odczyt oraz zwykły eksport.
+  - [x] Udostępnić źródło, rodzaj decyzji i skutki opcji w API partii. Sprawdzić wybór po identyfikatorze przy filtrowaniu, zagnieżdżeniu i wznowieniu.
+  - [x] Przenieść opisy decyzji tworzonych przez reguły do prezentacji. Sprawdzić dotychczasowe komunikaty i kompatybilność historycznych paczek.
+- [x] Wprowadzić wersjonowane grupy przeciwników z kontrolą zależności. Sprawdzić przypisania kart i przeciwników generowanych oraz kilka nakładających się grup. [Odbiór](AUDYT_EDYTORA_PRZED_5B.md#grupy-przeciwników)
+  - [x] Zapisać grupy pod stałymi identyfikatorami w każdej wersji. Sprawdzić migrację, zmianę nazwy, konflikt zapisu i blokadę usuwania używanej grupy.
+  - [x] Udostępnić członkostwo kart i grupy przeciwnika generowanego w edytorze. Sprawdzić zapis, ponowny odczyt, publikację i wycofanie karty.
+  - [x] Sprawdzić premie i automatyczną wygraną na niezależnych danych, w tym brak dopasowania, nakładające się grupy i wznowienie walki po wyborze.
+- [x] Wykonać warunki pustego pola i dostępności planszy dla zwykłych efektów. Sprawdzić formularz, szkic, odmowę zapisu błędnego odwołania, zwykły eksport, zmianę dostępności, kolejność względem spotkania i wznowienie po opcjonalnej decyzji. [Wyniki](AUDYT_EDYTORA_PRZED_5B.md#warunki-pola-i-planszy)
+- [x] Uzgodnić walidację tabel rzutów w formularzu, API, publikacji i silniku. Sprawdzić szkic, zmianę kości, luki, korektę statystyką oraz przypadki błędne.
+- [x] Odebrać bieżący katalog. Uruchomić regresje, próbę w Chromium, kompilację, import, start Godota i sprawdzenie MCP. Zapisać wyniki odbioru.
+  - [x] Ponowić eksport bieżącej paczki Dolnego Kręgu, porównać dane i grafiki, sprawdzić start gry, menu i wykonanie próby z edytora. [Odbiór bieżącego katalogu](AUDYT_EDYTORA_PRZED_5B.md#odbiór-bieżącego-katalogu)
+
 ## 5B. Docelowy ekran rozgrywki lokalnej
 
-- [ ] Po odbiorze 5A rozpocząć osobne zadanie. Ustalić zakres widoku planszy, prezentacji stanu, HUD-u i podłączenia „Rozpocznij grę” na podstawie udokumentowanego API oraz wyników prób. [Oprawa planszy](OPRAWA.md#rzut-planszy-rama-i-pionki)
+Podstawą 5B jest odebrany katalog Dolnego Kręgu oraz istniejące API partii. [Odbiór katalogu](AUDYT_EDYTORA_PRZED_5B.md#odbiór-bieżącego-katalogu) · [API partii](ROZGRYWKA.md#api-dla-przyszłego-ekranu-partii)
+
+- [ ] Ustalić zakres widoku planszy, prezentacji stanu, HUD-u i podłączenia „Rozpocznij grę”. Sprawdzić wejście do partii z konfiguracji oraz rozegranie tur na opublikowanym katalogu. [Oprawa planszy](OPRAWA.md#rzut-planszy-rama-i-pionki)
 
 ## 6. Tryb deweloperski
 
@@ -356,6 +380,9 @@ Zakres panelu oraz kontrolowanej losowości w narzędziach deweloperskich do dop
 - [ ] Uzgodnić otwarte interpretacje przed wdrożeniem reguł źródłowych. Rozbudować obsługę pól, przejścia między kręgami i finał z Bestią. [Opracowanie instrukcji](ZASADY_ZRODLOWE.md)
 - [ ] Dodawać kolejne karty, postacie i plansze w partiach, zaczynając od przypadków obsługiwanych przez gotowe mechaniki.
 - [ ] Uzupełniać wspólne mechaniki wymagane przez kolejną porcję danych i sprawdzać ich interakcje w trybie deweloperskim.
+  - [ ] Uzupełnić macierz prób wykonania dla definicji banku, parametrów, warunków, formularzy i kontekstów. [Macierz wyjściowa](MACIERZ_BANKU_PRZED_5B.md)
+  - [ ] Uzupełnić wykonanie operacji i reakcji, w tym cele, opcjonalność i atomowość. Potwierdzić je kompozycjami z katalogu i danymi syntetycznymi. [Pozostały zakres](AUDYT_EDYTORA_PRZED_5B.md#pozostały-zakres)
+  - [ ] Uzgodnić walidację pozostałych formularzy, odwołań i złożonych kombinacji oraz sprawdzić odmowy publikacji.
 - [ ] Zweryfikować odwołania między zestawami, przejścia między planszami i współdziałanie rozszerzeń.
 - [ ] Sprawdzić pokrycie zaplanowanej zawartości oraz przejść pełne partie z dodatkami i po wczytaniu zapisu.
 

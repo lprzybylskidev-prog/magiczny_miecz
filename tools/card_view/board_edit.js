@@ -12,7 +12,6 @@ const shapeTools = {
   pawn: ["Punkt pionka", "Kliknij wewnątrz obrysu, aby ustawić pionek.", "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-3 0c0 4-4 5-4 8h14c0-3-4-4-4-8"],
   pan: ["Przesuń widok planszy", "Przeciągnij planszę po przybliżeniu.", "M8 13V6a1.5 1.5 0 0 1 3 0v5-7a1.5 1.5 0 0 1 3 0v7-5a1.5 1.5 0 0 1 3 0v6-3a1.5 1.5 0 0 1 3 0v5a7 7 0 0 1-13 4l-3-5a1.5 1.5 0 0 1 2.5-1.5Z"],
 };
-const diceDirections = ["north", "west", "south", "east"];
 
 function geometryBounds({polygon, pawn}) {
   const coordinates = [...polygon, pawn];
@@ -80,6 +79,7 @@ export function createBoardEditor({state, request, onSave}) {
   let draft;
   let history = [];
   let original;
+  let originalMovement;
   let drawing = null;
   let drag = null;
   let editedRoute = null;
@@ -129,7 +129,8 @@ export function createBoardEditor({state, request, onSave}) {
     $("route-tools").hidden = mode !== "routes";
     $("board-controls").hidden = editing;
     $("board-pawn").hidden = mode === "shape" || !state.field;
-    $("board-save").disabled = saving || Boolean(drawing || drag);
+    $("board-save").disabled = saving || Boolean(drawing || drag) ||
+      (mode === "routes" && !validateMovement());
     $("shape-smaller").disabled = saving || Boolean(drawing || drag);
     $("shape-larger").disabled = saving || Boolean(drawing || drag);
     $("board-undo").disabled = saving || (!history.length && !drawing?.length);
@@ -159,9 +160,15 @@ export function createBoardEditor({state, request, onSave}) {
     } else {
       targetSelect.replaceChildren(new Option("Wybierz pole lub kliknij je na planszy", ""));
       for (const target of state.board.fields) {
-        if (target.id !== field.id && target.area === field.area) targetSelect.add(new Option(target.name, target.id));
+        if (target.id !== field.id) {
+          const name = target.area === field.area ? target.name : `${target.name} · ${state.board.areas[target.area]}`;
+          targetSelect.add(new Option(name, target.id));
+        }
       }
-      $("route-dice").hidden = state.board.id !== "krypta_upiorow";
+      originalMovement = {...state.board.movement};
+      $("route-stay-roll").value = originalMovement.stay_roll ?? "";
+      $("route-choice-roll").value = originalMovement.choice_roll ?? "";
+      validateMovement();
       for (const button of $("board-outlines").children) {
         button.toggleAttribute("data-route-unavailable", ![...targetSelect.options].some((option) => option.value === button.dataset.field));
       }
@@ -391,8 +398,46 @@ export function createBoardEditor({state, request, onSave}) {
     }));
   }
 
+  function movementData() {
+    const stay = $("route-stay-roll").valueAsNumber;
+    const choice = $("route-choice-roll").valueAsNumber;
+    return {
+      ...(Number.isNaN(stay) ? {} : {stay_roll: stay}),
+      ...(Number.isNaN(choice) ? {} : {choice_roll: choice}),
+    };
+  }
+
+  function validateMovement() {
+    const stay = $("route-stay-roll");
+    const choice = $("route-choice-roll");
+    const error = $("route-movement-error");
+    stay.setCustomValidity("");
+    choice.setCustomValidity("");
+    const current = state.board.links.filter((link) => !incident(link)).concat(draft);
+    const movement = movementData();
+    if (movement.stay_roll !== undefined && movement.stay_roll === movement.choice_roll) {
+      choice.setCustomValidity("Wybierz inny wynik niż dla ponownego badania.");
+    }
+    if (movement.stay_roll !== undefined && current.some((link) =>
+      link.roll === movement.stay_roll || link.reverse_roll === movement.stay_roll)) {
+      stay.setCustomValidity("Ten wynik jest już przypisany do trasy na planszy.");
+    }
+    error.textContent = stay.validationMessage || choice.validationMessage;
+    error.hidden = !error.textContent;
+    return stay.validity.valid && choice.validity.valid;
+  }
+
   function previewRouteForm() {
-    highlight(targetSelect.value, routeWay());
+    const way = routeWay();
+    $("route-reverse").hidden = way !== "both";
+    $("route-reverse").disabled = way !== "both";
+    const previous = draft[editedRoute];
+    const fromTarget = way === "in" || (way === "both" && previous?.two_way && previous.start !== field.id);
+    const from = fromTarget ? state.fields.get(targetSelect.value)?.name : field.name;
+    const to = fromTarget ? field.name : state.fields.get(targetSelect.value)?.name;
+    $("route-heading-label").textContent = from ? `Kierunek z pola ${from}` : "Kierunek ruchu";
+    $("route-reverse-legend").textContent = to ? `Powrót z pola ${to}` : "Powrót";
+    highlight(targetSelect.value, way);
   }
 
   function resetRoute(index = null) {
@@ -403,6 +448,9 @@ export function createBoardEditor({state, request, onSave}) {
     document.querySelector(`input[name="route-direction"][value="${way}"]`).checked = true;
     $("route-form-title").textContent = link ? "Edytowana trasa" : "Nowa trasa";
     $("route-roll").value = link?.roll ?? "";
+    $("route-heading").value = link?.direction ?? "";
+    $("route-reverse-roll").value = link?.reverse_roll ?? "";
+    $("route-reverse-heading").value = link?.reverse_direction ?? "";
     $("route-wrap").checked = link?.kind === "wrap";
     $("route-apply").textContent = link ? "Zastosuj zmianę trasy" : "Dodaj trasę";
     setIcon($("route-new"), link ? "add" : "cancel", link ? "Nowa trasa" : "Wyczyść trasę");
@@ -430,9 +478,11 @@ export function createBoardEditor({state, request, onSave}) {
       label.className = "route-name";
       label.textContent = target;
       edit.append(symbol, label);
-      if (link.roll) {
+      if (link.roll || link.reverse_roll) {
         const roll = document.createElement("small");
-        roll.textContent = `Rzut ${link.roll}`;
+        roll.textContent = link.two_way
+          ? `Rzut ${link.roll ?? "—"} / ${link.reverse_roll ?? "—"}`
+          : `Rzut ${link.roll}`;
         edit.append(roll);
       }
       edit.addEventListener("click", () => {
@@ -466,23 +516,24 @@ export function createBoardEditor({state, request, onSave}) {
     const target = targetSelect.value;
     if (!target || saving) return;
     const way = routeWay();
-    const roll = Number($("route-roll").value);
-    const wrap = $("route-wrap").checked;
-    if (roll && way === "both") {
-      notice("Trasa z wynikiem rzutu ma jeden kierunek. Powrót dodaj jako osobną trasę.");
-      return;
-    }
-    const link = {
-      start: way === "in" ? target : field.id,
-      end: way === "in" ? field.id : target,
-      two_way: way === "both",
-      kind: wrap ? "wrap" : "path",
-      ...(roll ? {roll, direction: diceDirections[roll - 1],
-        condition: `Wynik ${roll} lub wybór przy wyniku 6.${wrap ? " Przejście na przeciwległy brzeg." : ""}`} : {}),
-    };
     const previous = draft[editedRoute];
-    if (!previous || other(previous) !== target || direction(previous) !== way ||
-        previous.kind !== link.kind || previous.roll !== link.roll) {
+    const fromTarget = way === "in" || (way === "both" && previous?.two_way && previous.start !== field.id);
+    const roll = $("route-roll").valueAsNumber;
+    const reverseRoll = $("route-reverse-roll").valueAsNumber;
+    const heading = $("route-heading").value;
+    const reverseHeading = $("route-reverse-heading").value;
+    const link = {
+      start: fromTarget ? target : field.id,
+      end: fromTarget ? field.id : target,
+      two_way: way === "both",
+      kind: $("route-wrap").checked ? "wrap" : "path",
+      ...(heading ? {direction: heading} : {}),
+      ...(!Number.isNaN(roll) ? {roll} : {}),
+      ...(way === "both" && reverseHeading ? {reverse_direction: reverseHeading} : {}),
+      ...(way === "both" && !Number.isNaN(reverseRoll) ? {reverse_roll: reverseRoll} : {}),
+    };
+    const routeKeys = ["start", "end", "two_way", "kind", "direction", "roll", "reverse_direction", "reverse_roll"];
+    if (!previous || routeKeys.some((key) => previous[key] !== link[key])) {
       remember();
       if (previous) draft[editedRoute] = link;
       else draft.push(link);
@@ -500,6 +551,9 @@ export function createBoardEditor({state, request, onSave}) {
   $("route-form").addEventListener("change", (event) => {
     if (event.target.name === "route-direction") previewRouteForm();
   });
+  for (const id of ["route-stay-roll", "route-choice-roll"]) {
+    $(id).addEventListener("input", toggleControls);
+  }
   $("close-polygon").addEventListener("click", closePolygon);
   $("board-zoom-out").addEventListener("click", () => { zoomLevel--; zoom(); });
   $("board-zoom-in").addEventListener("click", () => { zoomLevel++; zoom(); });
@@ -520,6 +574,7 @@ export function createBoardEditor({state, request, onSave}) {
   });
   $("board-save").addEventListener("click", async () => {
     if (!mode || saving) return;
+    if (mode === "routes" && !validateMovement()) return;
     if (mode === "routes" && targetSelect.value) {
       notice("Zastosuj edytowaną trasę albo wyczyść formularz przed zapisem.");
       return;
@@ -530,13 +585,16 @@ export function createBoardEditor({state, request, onSave}) {
     try {
       const data = geometry ? {
         id: field.id, ...draft, previous_polygon: original.polygon, previous_pawn: original.pawn,
-      } : {id: field.id, links: draft, previous_links: original};
-      if (JSON.stringify(draft) !== JSON.stringify(original)) {
+      } : {id: field.id, links: draft, previous_links: original,
+        movement: movementData(), previous_movement: originalMovement};
+      const movementChanged = !geometry && ["stay_roll", "choice_roll"].some((key) =>
+        data.movement[key] !== originalMovement[key]);
+      if (movementChanged || JSON.stringify(draft) !== JSON.stringify(original)) {
         const saved = await request(geometry ? "/api/field-geometry" : "/api/field-links", {
           method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(data),
         });
         if (geometry) Object.assign(field, {polygon: saved.polygon, pawn: saved.pawn});
-        else state.board.links = saved;
+        else Object.assign(state.board, saved);
       }
       finish();
       onSave(field, geometry);

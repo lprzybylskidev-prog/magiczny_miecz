@@ -7,7 +7,7 @@ using System.Linq;
 namespace MagicznyMiecz.Gameplay;
 
 internal sealed class FieldEncounters(IEnumerable<string> spaces, IReadOnlyDictionary<string, CardSetup> _cards,
-    IReadOnlyDictionary<string, MatchDeck> _decks, MatchPlayers _participants)
+    IReadOnlyDictionary<string, MatchDeck> _decks, MatchPlayers _participants, OpponentGroups _opponents)
 {
     private readonly Dictionary<string, List<DrawnCard>> _fieldCards =
         spaces.ToDictionary(space => space, _ => new List<DrawnCard>(), StringComparer.Ordinal);
@@ -21,7 +21,7 @@ internal sealed class FieldEncounters(IEnumerable<string> spaces, IReadOnlyDicti
     public EncounterAbility? AbilityFor(DrawnCard drawn, LocalPlayer player) =>
         player.EncounterAbilities?.FirstOrDefault(rule =>
             (!rule.NewlyDrawn || _drawnThisEncounter.Contains(drawn)) &&
-            (rule.Subject == drawn.Card.Id || rule.Subject == drawn.Card.EncounterKind));
+            _opponents.MatchesCard(rule.Subject, drawn.Card));
     public void Clear() => _encounter.Clear();
     public void Drop(string space, DrawnCard card) => _fieldCards[space].Add(card);
 
@@ -152,8 +152,8 @@ internal sealed class FieldEncounters(IEnumerable<string> spaces, IReadOnlyDicti
 
         var order = _encounter.Peek().Card.ResolutionOrder;
         var defeated = _encounter.TakeWhile(drawn => drawn.Card.ResolutionOrder == order)
-            .Where(drawn => drawn.Card.RemainUnlessWon && (opponents.Contains(drawn.Card.Id) ||
-                drawn.Card.EncounterKind is { } kind && opponents.Contains(kind))).ToArray();
+            .Where(drawn => drawn.Card.RemainUnlessWon && opponents.Any(selector => _opponents.MatchesCard(selector, drawn.Card)))
+            .ToArray();
         if (defeated.Length == 0)
             return false;
 
@@ -170,7 +170,7 @@ internal sealed class FieldEncounters(IEnumerable<string> spaces, IReadOnlyDicti
     }
 
     public ChooseEffect CreateFieldSpellChoice(DrawnCard spell,
-        Func<string, IEnumerable<BoardSpace>> destinationsFor, Func<string, string> spaceName)
+        Func<string, IEnumerable<BoardSpace>> destinationsFor)
     {
         var choices = new List<EffectOption>();
         foreach (var (source, events) in _fieldCards)
@@ -178,17 +178,19 @@ internal sealed class FieldEncounters(IEnumerable<string> spaces, IReadOnlyDicti
             var destinations = destinationsFor(source).ToArray();
             foreach (var card in events.Where(IsEventCard))
             {
-                var label = $"{spaceName(source)} · {card.Card.Name}";
+                var target = new DecisionTarget(Card: card.Card.Id, Field: source);
                 if (spell.Card.HandTiming == HandTiming.RemoveEvent)
-                    choices.Add(EffectSequence.Option(label, new CastSpellEffect(spell, new FieldCardSpellEffect(card, source))));
+                    choices.Add(EffectSequence.Option(new CastSpellEffect(spell, new FieldCardSpellEffect(card, source)), target: target));
                 else if (destinations.Length > 0)
                 {
-                    var targets = destinations.Select(destination => EffectSequence.Option(destination.Name,
-                        new CastSpellEffect(spell, new FieldCardSpellEffect(card, source, destination.Id)))).ToArray();
-                    choices.Add(EffectSequence.Option(label, new ChooseEffect("Na które pole przenieść kartę?", targets, Optional: true)));
+                    var targets = destinations.Select(destination => EffectSequence.Option(
+                        new CastSpellEffect(spell, new FieldCardSpellEffect(card, source, destination.Id)),
+                        destination.Id, target with { Field = destination.Id })).ToArray();
+                    choices.Add(EffectSequence.Option(new ChooseEffect(null, targets, Optional: true,
+                        Kind: DecisionKind.SpellEventDestination, Source: spell.Card.Id), target: target));
                 }
             }
         }
-        return new ChooseEffect("Wybierz odkrytą kartę Zdarzeń", choices, Optional: true);
+        return new ChooseEffect(null, choices, Optional: true, Kind: DecisionKind.SpellEvent, Source: spell.Card.Id);
     }
 }

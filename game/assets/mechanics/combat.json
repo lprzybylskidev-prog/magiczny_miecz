@@ -26,6 +26,13 @@
       "default": "unresolved",
       "catalog": "cards"
     },
+    "opponent_groups": {
+      "type": "symbols",
+      "label": "Grupy generowanego przeciwnika",
+      "default": [],
+      "required": false,
+      "catalog": "opponent_groups"
+    },
     "strength": {
       "label": "Siła przeciwnika",
       "type": "integer",

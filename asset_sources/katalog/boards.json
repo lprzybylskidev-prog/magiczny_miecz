@@ -10200,6 +10200,7 @@
   },
   {
     "id": "krypta_upiorow",
+    "movement": {"stay_roll": 5, "choice_roll": 6},
     "name": "Krypta Upiorów",
     "image": "boards/krypta_upiorow.jpg",
     "size": [

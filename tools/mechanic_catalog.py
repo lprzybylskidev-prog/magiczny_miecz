@@ -4,9 +4,12 @@ from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 
+from .assignment_tree import action_lists
 from .card_fields import ENEMIES
 from .catalog import CATALOG_SOURCE, REVIEW_STATUSES
 from .ocr_service import PROJECT
+from .opponent_groups import GROUP_PREFIX
+from .roll_tables import roll_table_errors, roll_table_gaps
 
 
 ASSETS = PROJECT / "game/assets"
@@ -40,7 +43,8 @@ def check_parameter(name: str, spec: dict, value) -> None:
     valid = {
         "symbol": isinstance(value, str) and len(value) <= 80 and bool(ID.fullmatch(value)),
         "symbols": isinstance(value, list) and len(value) <= 100 and
-                   all(isinstance(tag, str) and len(tag) <= 80 and ID.fullmatch(tag) for tag in value) and
+                   all(isinstance(tag, str) and len(tag) <= 80 and ID.fullmatch(tag) and
+                       ("options" not in spec or tag in spec["options"]) for tag in value) and
                    len(value) == len(set(value)),
         "integer": type(value) is int and abs(value) <= 2**53 - 1,
         "boolean": type(value) is bool,
@@ -91,7 +95,9 @@ class MechanicBank:
             for name, parameter in parameters.items():
                 cls.check_definition(name, parameter)
                 if "catalog" in parameter:
-                    parameter["options"].update(references[parameter["catalog"]])
+                    parameter.setdefault("options", {}).update(references[parameter["catalog"]])
+                if parameter.get("include_opponent_groups"):
+                    parameter["options"].update(references["opponent_groups"])
                 for parent, value in parameter.get("when", {}).items():
                     if parent == name or parent not in parameters or "when" in parameters[parent]:
                         raise ValueError(f"Błędna zależność parametru {name}.")
@@ -153,11 +159,17 @@ class MechanicBank:
             check_parameter(key, specs[key], value)
 
     def check_assignments(self, assignments: list, opponents: set[str], depth: int = 0,
-                          parent_trigger: str | None = None, inventory_target=False, after_arrival=False) -> None:
-        if depth > 16 or not isinstance(assignments, list) or len(assignments) > 100:
-            raise ValueError("Podaj listę do 100 przypisań.")
+                          parent_trigger: str | None = None, inventory_target=False, after_arrival=False,
+                          *, writing=False, linear=False, choice_ids=None) -> None:
+        if choice_ids is None:
+            choice_ids = set()
+        limit = 10_000 if linear else 100
+        if depth > 16 or not isinstance(assignments, list) or len(assignments) > limit:
+            raise ValueError(f"Podaj listę do {limit} przypisań i maksymalnie 16 poziomów zagnieżdżenia.")
         for entry in assignments:
-            if not isinstance(entry, dict) or entry.keys() - {"branches", "opponent", "condition", "optional"} != {"mechanic_id", "parameters", "trigger", "review_status"}:
+            if writing and depth and isinstance(entry, dict):
+                entry.setdefault("trigger", "in_branch")
+            if not isinstance(entry, dict) or entry.keys() - {"actions", "branches", "opponent", "condition", "optional", "legacy_group_labels"} != {"mechanic_id", "parameters", "trigger", "review_status"}:
                 raise ValueError("Nieprawidłowe przypisanie mechaniki.")
             self.check_values(entry["mechanic_id"], entry["parameters"], complete=True)
             if not isinstance(entry["trigger"], str) or entry["trigger"] not in TRIGGERS:
@@ -191,22 +203,53 @@ class MechanicBank:
                 raise ValueError("Nieznana karta lub rodzaj przeciwnika.")
             if entry["mechanic_id"] == "lose_item_or_companion" and entry["parameters"].get("resource") == "selected" and not inventory_target:
                 raise ValueError("Wybór bieżącej karty wymaga grupy powtarzanej dla ekwipunku.")
+            mechanic = entry["mechanic_id"]
+            if (entry.get("opponent", "").startswith(GROUP_PREFIX) and
+                    (mechanic != "bonus_stat" or entry["trigger"] not in {"while_active", "in_branch"})):
+                raise ValueError("Filtr grupy wymaga premii bojowej.")
+            if (mechanic == "combat" and entry["parameters"].get("opponent_groups") and
+                    entry["parameters"]["opponent"] == "source_card"):
+                raise ValueError("Przypisz grupy rozpatrywanej karty w ustawieniach grup przeciwników.")
+            if "legacy_group_labels" in entry:
+                labels = entry["legacy_group_labels"]
+                if (mechanic not in {"run_actions", "relocate"} or not isinstance(labels, list) or len(labels) > 100
+                        or any(not isinstance(item, dict) or item.keys() != {"label", "count"}
+                               or not isinstance(item["label"], str) or len(item["label"]) > 120
+                               or type(item["count"]) is not int or not 0 <= item["count"] <= 100
+                               for item in labels)):
+                    raise ValueError("Nieprawidłowe archiwum dawnych nazw grup.")
+            if "actions" in entry:
+                if mechanic not in {"run_actions", "relocate"}:
+                    raise ValueError("Bezpośrednia lista czynności wymaga grupy lub przeniesienia.")
+                child_target = inventory_target
+                if mechanic == "run_actions" and entry["parameters"]["scope"] != "once":
+                    child_target = entry["parameters"]["scope"] in {"inventory", "item", "companion"}
+                self.check_assignments(entry["actions"], opponents, depth + 1, trigger, child_target,
+                                       after_arrival or mechanic == "relocate", writing=writing, linear=True,
+                                       choice_ids=choice_ids)
             if "branches" in entry:
                 branches = entry["branches"]
-                choice = entry["mechanic_id"] in {"choose_action", "run_actions", "relocate"}
+                choice = mechanic == "choose_action"
                 if not (choice or entry["mechanic_id"] == "roll_dice") or not isinstance(branches, list) or len(branches) > 100:
                     raise ValueError("Warianty można przypisać do rzutu lub wyboru akcji.")
                 child_target = inventory_target
-                if entry["mechanic_id"] == "run_actions" and entry["parameters"]["scope"] != "once":
-                    child_target = entry["parameters"]["scope"] in {"inventory", "item", "companion"}
                 ranges = []
                 for branch in branches:
                     if choice:
-                        if (not isinstance(branch, dict) or branch.keys() != {"label", "actions"}
-                                or not isinstance(branch["label"], str) or not 0 < len(branch["label"].strip()) <= 120):
-                            raise ValueError("Podaj nazwę wariantu wyboru (do 120 znaków).")
+                        if not isinstance(branch, dict) or branch.keys() - {"presentation"} != {"id", "actions"}:
+                            raise ValueError("Wariant wyboru wymaga identyfikatora oraz listy działań.")
+                        identifier = branch["id"]
+                        if not isinstance(identifier, str) or not re.fullmatch(r"[0-9a-f]{32}", identifier) or identifier in choice_ids:
+                            raise ValueError("Nieprawidłowy lub powtórzony identyfikator wariantu wyboru.")
+                        choice_ids.add(identifier)
+                        if "presentation" in branch:
+                            presentation = branch["presentation"]
+                            if (not isinstance(presentation, dict) or presentation.keys() != {"caption"}
+                                    or not isinstance(presentation["caption"], str)
+                                    or not 0 < len(presentation["caption"].strip()) <= 120):
+                                raise ValueError("Nieprawidłowy podpis prezentacji wariantu.")
                         self.check_assignments(branch["actions"], opponents, depth + 1, trigger, child_target,
-                                               after_arrival or entry["mechanic_id"] == "relocate")
+                                               after_arrival, writing=writing, choice_ids=choice_ids)
                         continue
                     if not isinstance(branch, dict) or branch.keys() != {"min", "max", "actions"}:
                         raise ValueError("Nieprawidłowy wiersz tabeli.")
@@ -217,7 +260,14 @@ class MechanicBank:
                         raise ValueError("Zakresy tego rzutu nakładają się.")
                     ranges.append((low, high))
                     self.check_assignments(branch["actions"], opponents, depth + 1, trigger, child_target,
-                                               after_arrival or entry["mechanic_id"] == "relocate")
+                                           after_arrival, writing=writing, choice_ids=choice_ids)
+            if writing and entry["mechanic_id"] == "roll_dice":
+                rows = entry.get("branches", [])
+                errors = roll_table_errors(entry["parameters"], rows)
+                if entry["review_status"] == "approved" and not errors:
+                    errors = roll_table_gaps(entry["parameters"], rows)
+                if errors:
+                    raise ValueError(" ".join(errors))
 
 
 def action_issues(entry: dict) -> list[str]:
@@ -228,32 +278,19 @@ def action_issues(entry: dict) -> list[str]:
     if any("unresolved" in predicate["parameters"].values() for predicate in predicates):
         issues.append(f"{mechanic} — nieuzupełniony warunek")
     if entry["trigger"] == "unspecified" or any(
-        value in ("unresolved", "scripted", "unspecified") for value in params.values()
+        key != "unmatched" and value in ("unresolved", "scripted", "unspecified") for key, value in params.items()
     ):
         issues.append(f"{mechanic} — nieuzupełnione parametry lub moment uruchomienia")
-    if mechanic == "roll_dice" and params.get("context") == "stat_check" and params.get("adjustment", "none") == "none":
-        issues.append("Próba parametru wymaga korekty o wskazany parametr.")
     branches = entry.get("branches", [])
-    if mechanic in {"choose_action", "run_actions"} and (not branches or any(not b["actions"] for b in branches)):
+    if mechanic == "choose_action" and (not branches or any(not b["actions"] for b in branches)):
         issues.append(f"{mechanic} — uzupełnij akcje wariantów")
+    if mechanic == "run_actions" and not entry.get("actions"):
+        issues.append("run_actions — uzupełnij czynności grupy")
     if mechanic == "combat" and params["strength"] == 0:
         issues.append("combat — nieustalona siła")
-    if mechanic == "roll_dice" and not branches:
-        issues.append("roll_dice — brak rozstrzygnięcia rzutu")
-    if mechanic == "roll_dice" and branches and params.get("unmatched") == "clamp":
-        ordered = sorted(branches, key=lambda b: b["min"])
-        if any(a["max"] + 1 != b["min"] for a, b in zip(ordered, ordered[1:])):
-            issues.append("roll_dice — luka wewnątrz tabeli")
-    if mechanic == "roll_dice" and branches and params.get("adjustment", "none") == "none":
-        next_result = params["count"]
-        for branch in sorted(branches, key=lambda row: row["min"]):
-            if branch["max"] < next_result:
-                continue
-            if branch["min"] > next_result:
-                break
-            next_result = branch["max"] + 1
-        if next_result <= params["count"] * params["sides"]:
-            issues.append("roll_dice — niepełna tabela")
+    if mechanic == "roll_dice":
+        errors = roll_table_errors(params, branches)
+        issues.extend(errors or roll_table_gaps(params, branches))
     return issues
 
 
@@ -263,8 +300,8 @@ def rule_issues(actions: list) -> list[str]:
         issues.extend(action_issues(entry))
         if entry["review_status"] == "invalid":
             issues.append(f"{entry['mechanic_id']} — oznaczona jako błędna")
-        for branch in entry.get("branches", []):
-            issues.extend(rule_issues(branch["actions"]))
+        for children in action_lists(entry):
+            issues.extend(rule_issues(children))
     return issues
 
 
@@ -275,20 +312,22 @@ def unapproved_actions(actions: list) -> list[str]:
         status = action.get("review_status", "pending")
         if status != "approved":
             issues.append(f"{action['mechanic_id']} ({labels.get(status, status)})")
-        for branch in action.get("branches", []):
-            issues.extend(unapproved_actions(branch["actions"]))
+        for children in action_lists(action):
+            issues.extend(unapproved_actions(children))
     return list(dict.fromkeys(issues))
 
 
 def require_approved_actions(entry: dict, actions: list) -> None:
-    if issues := unapproved_actions(actions):
-        raise ValueError(f"{entry['name']} — mechaniki bez zatwierdzenia: {', '.join(issues)}.")
+    if issues := unapproved_actions(actions) + rule_issues(actions):
+        raise ValueError(f"{entry['name']} — mechaniki wymagają weryfikacji: {', '.join(issues)}.")
 
 
 def migrate_action_statuses(assignments: dict) -> dict:
     def migrate(entry: dict) -> dict:
         action = {key: value for key, value in entry.items() if key != "review"}
         action.setdefault("review_status", "invalid" if action_issues(action) else "pending")
+        if "actions" in action:
+            action["actions"] = [migrate(child) for child in action["actions"]]
         if "branches" in action:
             action["branches"] = [
                 dict(branch, actions=[migrate(child) for child in branch["actions"]])
@@ -306,9 +345,10 @@ def usable_card(card: dict) -> bool:
     return card.get("face") == "awers" and card.get("type") != "pion"
 
 
-def catalog_entries(cards: list, boards: list) -> dict:
+def catalog_entries(cards: list, boards: list, groups=None) -> dict:
     return {
         "cards": [card for card in cards if usable_card(card)],
+        "opponent_groups": [dict(id=key, name=group["name"]) for key, group in (groups or {}).items()],
         "fields": [field for board in boards for field in board["fields"]],
         "boards": boards,
         "areas": [dict(id=board["id"] + "_" + area, name=name + " · " + board["name"])
@@ -319,14 +359,14 @@ def catalog_entries(cards: list, boards: list) -> dict:
 
 def action_count(actions: list) -> int:
     return len(actions) + sum(
-        action_count(branch["actions"]) for action in actions for branch in action.get("branches", [])
+        action_count(children) for action in actions for children in action_lists(action)
     )
 
 
 def review_catalog(bank: MechanicBank, stored: dict, catalogs: dict) -> dict:
     summary = {}
     entries = {}
-    opponents = set(ENEMIES) | {card["id"] for card in catalogs["cards"]}
+    opponents = set(ENEMIES) | {row["id"] for scope in ("cards", "opponent_groups") for row in catalogs[scope]}
     for scope in ("cards", "fields"):
         records = catalogs[scope]
         unknown = stored[scope].keys() - {record["id"] for record in records}
@@ -364,10 +404,13 @@ def runtime_rules(report: dict) -> dict:
     def runtime_actions(actions: list) -> list:
         runtime = []
         for action in actions:
-            entry = {key: value for key, value in action.items() if key != "review_status"}
+            entry = {key: value for key, value in action.items() if key not in {"review_status", "legacy_group_labels"}}
+            if "actions" in entry:
+                entry["actions"] = runtime_actions(entry["actions"])
             if "branches" in entry:
                 entry["branches"] = [
-                    dict(branch, actions=runtime_actions(branch["actions"])) for branch in entry["branches"]
+                    {**{key: value for key, value in branch.items() if key != "presentation"},
+                     "actions": runtime_actions(branch["actions"])} for branch in entry["branches"]
                 ]
             runtime.append(entry)
         return runtime

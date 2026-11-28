@@ -11,6 +11,8 @@ def migrate_assignments(assignments, cards):
 
     def migrate(action):
         nonlocal changed
+        if "actions" in action:
+            action["actions"] = [child for a in action["actions"] for child in migrate(a)]
         for row in action.get("branches", []):
             row["actions"] = [child for a in row["actions"] for child in migrate(a)]
         kind, p = action["mechanic_id"], action["parameters"]
@@ -24,7 +26,7 @@ def migrate_assignments(assignments, cards):
                         branches=[dict(min=lo, max=hi, actions=acts) for lo, hi, acts in rows if lo <= hi])
 
         def group(scope, actions):
-            return dict(child("run_actions", scope=scope), branches=[dict(label="Czynności", actions=actions)])
+            return dict(child("run_actions", scope=scope), actions=actions)
 
         if kind == "duel_card" and "defeats" not in p:
             result = {"parameters": {"defeats": [symbol for symbol, wins in p.items() if wins]}}
@@ -63,7 +65,7 @@ def migrate_assignments(assignments, cards):
                                                     (3, 6, [child("lose_item_or_companion", resource="selected")])])])
                 losses["condition"] = {"all": [dict(type="area_changed", parameters={})]}
                 move = child("relocate", destination=dest, target="self", arrival="end_turn")
-                move["branches"] = [dict(label="Po przeniesieniu", actions=[losses])]
+                move["actions"] = [losses]
                 rows.append((n, n, [move]))
             result = table(rows, count=3, adjustment="subtract_" + p["stat"], unmatched="clamp", context="stat_check")
         else:

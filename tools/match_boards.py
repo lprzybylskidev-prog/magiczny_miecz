@@ -1,3 +1,4 @@
+from .board_routes import directed_routes
 from .match_effects import ENCOUNTERS
 
 
@@ -36,20 +37,14 @@ class BoardCompiler:
                     self.report(key, "pole", str(error), blocking=True)
                 spaces[key] = space
 
+            movement = board.get("movement", {})
             for link in board["links"]:
-                start, end = link["start"], link["end"]
-                direction = link.get("direction")
-                roll = link.get("roll")
-                kind = link["kind"]
-                if (kind not in {"path", "wrap"} or start not in spaces or end not in spaces
-                        or roll is not None and (roll not in range(1, 5) or direction is None)
-                        or kind == "wrap" and roll is None):
-                    self.report(start, f"trasa → {end}", "Niespójna lub nieobsługiwana trasa.", blocking=True)
-                    continue
-                spaces[start]["links"].append(dict(destination=end, direction=direction or "forward", roll=roll, kind=kind))
-                if link["two_way"]:
-                    reverse = {"north": "south", "south": "north", "east": "west", "west": "east"}.get(direction)
-                    reverse_roll = (roll + 1) % 4 + 1 if roll is not None else None
-                    spaces[end]["links"].append(dict(destination=start, direction=reverse or "backward",
-                                                     roll=reverse_roll, kind=kind))
+                for start, end, direction, roll in directed_routes(link):
+                    space = spaces[start]
+                    space["links"].append(dict(destination=end, direction=direction, roll=roll, kind=link["kind"]))
+                    if roll is not None:
+                        if "stay_roll" in movement:
+                            space["stayRoll"] = movement["stay_roll"]
+                        if "choice_roll" in movement:
+                            space["choiceRoll"] = movement["choice_roll"]
         return list(spaces.values())

@@ -19,6 +19,7 @@ const paths = {
   upload: "M12 16V4m-5 5 5-5 5 5M4 16v4h16v-4",
   shape: "M5 5h3v3H5zm11 0h3v3h-3zM5 16h3v3H5zm11 0h3v3h-3zM8 6.5h8m1.5 1.5v8m-1.5 1.5H8M6.5 8v8",
   routes: "M7 5H4v3h3V5Zm13 11h-3v3h3v-3ZM7 6.5h5a3 3 0 1 1 0 6H9a2.5 2.5 0 0 0 0 5h8",
+  groups: "M14 8a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM4 20v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2M17 5a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 4v2",
   polygon: "M5 6h14v7h-7v5H5V6Zm4 6 2 2 4-4",
   zoomIn: "M10 7v6m-3-3h6m2.5 5.5L21 21M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Z",
   zoomOut: "M7 10h6m2.5 5.5L21 21M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Z",

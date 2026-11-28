@@ -1,5 +1,4 @@
-from .match_effects import walk_actions
-
+from .assignment_tree import walk_actions
 
 def compile_field_rules(actions: list[dict], trigger: str, compile_action) -> list[dict]:
     before_loss = trigger == "before_card_loss"

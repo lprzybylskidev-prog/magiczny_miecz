@@ -20,7 +20,7 @@ FIELD = "mod.sample_field"
 def check_production_dependencies():
     cards = read_json(CATALOG_SOURCE / "cards.json")
     boards = read_json(CATALOG_SOURCE / "boards.json")
-    ids = {entry["id"] for entry in cards}
+    ids = {entry["id"] for entry in (*cards, *boards)}
     ids.update(field["id"] for board in boards for field in board["fields"])
     forbidden = {"roll_cliff", "roll_ravine", "bridge_trap", "collect_tax", "swamp", "petrify",
                  "cliff", "ravine", "bridgeTrap", "fortuneNature"}
@@ -38,7 +38,8 @@ def check_production_dependencies():
             assert not re.search(r"\bLocalMatch\b", source), path
 
     sources = [*gameplay.rglob("*.cs"), *(ROOT / "tools").glob("match*.py"),
-               ROOT / "tools/catalog_versions.py", ROOT / "tools/catalog_publication.py"]
+               ROOT / "tools/catalog_versions.py", ROOT / "tools/catalog_publication.py",
+               ROOT / "tools/card_view/board_edit.js", ROOT / "tools/board_routes.py"]
     for path in sources:
         source = path.read_text()
         literals = set(re.findall(r"""["']([\w.]+)["']""", source))
@@ -57,7 +58,7 @@ def composition(trigger, changed):
     if changed:
         children.insert(0, action("grant_resource", dict(resource="gold", amount=1, target="self")))
     group = action("run_actions", dict(scope="players" if changed else "once"),
-                   branches=[dict(label="Test", actions=children)])
+                   actions=children)
     return [action("roll_dice", dict(count=1, sides=8), trigger,
                    branches=[dict(min=1, max=8, actions=[group])])]
 
@@ -73,6 +74,24 @@ def verify_migration(versions):
                 INSERT INTO versions (name,created_at,kind,is_main,revision,cards,boards,assignments,ocr)
                 VALUES (?,?,'boards',0,7,?,?,?,?)
             """, (name, original["created_at"], original["cards"], original["boards"], encode(payload), original["ocr"]))
+        roll = action("roll_dice", dict(count=1, sides=6), branches=[dict(min=2, max=4, actions=[])])
+        effect = action("gain_stat", dict(stat="health", target="self", amount=1))
+        group = action("run_actions", dict(scope="once"), trigger="on_enter", optional=True,
+                       branches=[dict(label="Pierwszy", actions=[roll]), dict(label="Drugi", actions=[effect])])
+        payload = dict(cards={}, fields={FIELD: [group]})
+        connection.execute("""
+            INSERT INTO versions (name,created_at,kind,is_main,revision,cards,boards,assignments,ocr)
+            VALUES ('Szkic C',?,'boards',0,7,?,?,?,?)
+        """, (original["created_at"], original["cards"], original["boards"], encode(payload), original["ocr"]))
+        legacy_choice = action("choose_action", {}, trigger="on_enter",
+                               branches=[dict(label="Podpis użytkownika", actions=[effect])])
+        legacy_choice["review_status"] = "pending"
+        for name in ("Wariant A", "Wariant B"):
+            connection.execute("""
+                INSERT INTO versions (name,created_at,kind,is_main,revision,cards,boards,assignments,ocr)
+                VALUES (?,?,'boards',0,7,?,?,?,?)
+            """, (name, original["created_at"], original["cards"], original["boards"],
+                  encode(dict(cards={}, fields={FIELD: [legacy_choice]})), original["ocr"]))
         connection.execute("PRAGMA user_version=0")
     for _ in range(2):
         reopened = CatalogVersions(versions.database, versions.game_assets)
@@ -84,9 +103,27 @@ def verify_migration(versions):
                 actions = json.loads(row["assignments"])
                 group = actions["fields"][FIELD][0]
                 assert group["optional"] and group["review_status"] == "invalid"
-                assert group["branches"][0]["actions"][0]["branches"][0]["max"] == 3
+                assert group["actions"][0]["branches"][0]["max"] == 3
                 assert not migrate_assignments(actions, [])
+            row = reopened.row(connection, 4)
+            assert row["revision"] == 9
+            group = json.loads(row["assignments"])["fields"][FIELD][0]
+            assert group["optional"] and group["review_status"] == "approved" and "branches" not in group
+            assert group["legacy_group_labels"] == [dict(label="Pierwszy", count=1), dict(label="Drugi", count=1)]
+            assert group["actions"] == [
+                dict(roll, parameters=dict(count=1, sides=6, unmatched="no_effect")), effect,
+            ]
+            assert all(row[key] == original[key] for key in ("cards", "boards", "ocr"))
             assert reopened.row(connection, 1)["revision"] == original["revision"]
+            variants = [reopened.row(connection, identifier) for identifier in (5, 6)]
+            assert all(row["revision"] == 8 for row in variants)
+            assert variants[0]["assignments"] == variants[1]["assignments"]
+            migrated = json.loads(variants[0]["assignments"])["fields"][FIELD][0]
+            assert migrated["review_status"] == "pending"
+            branch = migrated["branches"][0]
+            assert re.fullmatch(r"[0-9a-f]{32}", branch["id"])
+            assert branch["presentation"] == {"caption": "Podpis użytkownika"}
+            assert branch["actions"] == [effect]
 
 
 def run(work):

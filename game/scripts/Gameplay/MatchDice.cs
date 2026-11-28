@@ -24,11 +24,11 @@ internal sealed class MatchDice(Func<int> rollDie, Func<int, int> rollCustomDie,
                 var bonus = FieldBonusFor(active, space, trial.AdjustmentStat);
                 if (bonus != 0)
                 {
-                    effects.Offer(new ChooseEffect("Premia do próby", new[]
+                    effects.Offer(new ChooseEffect(null, new[]
                     {
-                        EffectSequence.Option("Bez premii", new RollWithStatBonusEffect(trial, 0)),
-                        EffectSequence.Option($"Premia do parametru: {bonus:+0;-0}", new RollWithStatBonusEffect(trial, bonus))
-                    }), target);
+                        EffectSequence.Option(new RollWithStatBonusEffect(trial, 0), "keep", value: 0),
+                        EffectSequence.Option(new RollWithStatBonusEffect(trial, bonus), "apply", value: bonus)
+                    }, Kind: DecisionKind.StatBonus, Source: space), target);
                     return EffectStep.Suspend;
                 }
                 ApplyRollResult(effects, target, subject, trial, SumDice(trial.Count, trial.Sides));
@@ -81,11 +81,11 @@ internal sealed class MatchDice(Func<int> rollDie, Func<int, int> rollCustomDie,
         var bonus = FieldBonusFor(player, space, null);
         if (bonus == 0)
             return false;
-        effects.Offer(new ChooseEffect($"Premia do rzutu · wypadło {roll}", new[]
+        effects.Offer(new ChooseEffect(null, new[]
         {
-            EffectSequence.Option($"Zachowaj {roll}", effect(roll)),
-            EffectSequence.Option($"Zmień wynik na {roll + bonus}", effect(roll + bonus))
-        }), target);
+            EffectSequence.Option(effect(roll), "keep", value: roll),
+            EffectSequence.Option(effect(roll + bonus), "apply", value: roll + bonus)
+        }, Kind: DecisionKind.RollBonus, Source: space, Value: roll), target);
         return true;
     }
 
@@ -94,11 +94,11 @@ internal sealed class MatchDice(Func<int> rollDie, Func<int, int> rollCustomDie,
         if (table.Context is null || definition.FieldRollRetry is not { } retry ||
             retry.Context != table.Context)
             return false;
-        effects.Offer(new ChooseEffect($"Rzut {roll} · powtórzyć?", new[]
+        effects.Offer(new ChooseEffect(null, new[]
         {
-            EffectSequence.Option($"Zachowaj {roll}", new ApplyRollResultEffect(table, roll)),
-            EffectSequence.Option("Powtórz rzut", new RetryTableEffect(table, (remaining ?? retry.Attempts) - 1))
-        }), target);
+            EffectSequence.Option(new ApplyRollResultEffect(table, roll), "keep", value: roll),
+            EffectSequence.Option(new RetryTableEffect(table, (remaining ?? retry.Attempts) - 1), "retry")
+        }, Kind: DecisionKind.RollRetry, Source: definition.CharacterCard, Value: roll), target);
         return true;
     }
 

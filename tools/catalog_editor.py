@@ -195,12 +195,14 @@ class BoardLibrary(Library):
 
         return self.change_entry(data["id"], edit)
 
-    def update_links(self, data: dict) -> list[dict]:
+    def update_links(self, data: dict) -> dict:
         identifier = data["id"]
         proposed = data["links"]
+        if ("movement" in data) != ("previous_movement" in data):
+            raise ValueError("Przy zapisie reguł ruchu podaj poprzednią konfigurację.")
 
         def incident(link):
-            return identifier in (link["start"], link["end"])
+            return isinstance(link, dict) and identifier in (link.get("start"), link.get("end"))
 
         if not isinstance(proposed, list) or not all(incident(link) for link in proposed):
             raise ValueError("Można zapisać tylko trasy wybranego pola.")
@@ -209,15 +211,18 @@ class BoardLibrary(Library):
             if not any(field["id"] == identifier for field in board["fields"]):
                 raise FileNotFoundError(identifier)
             current = [link for link in board["links"] if incident(link)]
-            if current != data["previous_links"]:
+            movement = board.get("movement", {})
+            if current != data["previous_links"] or movement != data.get("previous_movement", movement):
                 raise EditConflict("Trasy zostały zmienione. Odśwież widok przed zapisem.")
             remaining = iter(proposed)
             links = [next(remaining, None) if incident(link) else link for link in board["links"]]
             links = [link for link in links if link is not None] + list(remaining)
-            validate_links(board["fields"], links)
-            return dict(board, links=links)
+            movement = data.get("movement", movement)
+            validate_links(board["fields"], links, movement)
+            return dict(board, links=links, movement=movement)
 
-        return self.change_board(identifier, edit)["links"]
+        board = self.change_board(identifier, edit)
+        return {"links": board["links"], "movement": board["movement"]}
 
     def change_entry(self, identifier: str, edit) -> dict:
         def update(board: dict) -> dict:

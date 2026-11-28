@@ -63,3 +63,12 @@
 - Zachowuj atomowość zapłaty i wymiany oraz standardowe reguły tury i walki. Gdy podmiana kary na nagrodę, zmiana kolejności albo dodanie drugiej czynności wymaga nowego przypadku w silniku, wróć do modelu kompozycji. Nie kopiuj specjalizacji do innego języka ani nie zastępuj zachowania ukrytymi flagami.
 - Nie pomijaj warunków, opcjonalności ani zagnieżdżonych operacji przy kompilacji. Nieobsługiwane przypisanie wymaga diagnostyki. Migracja wszystkich wersji zachowuje rekordy, treść użytkownika, oceny i własne parametry.
 - Odbiór wymaga odczytu po zapisie przez edytor, zwykłego eksportu, uruchomienia partii z tej paczki i testu drugiej kompozycji po zmianie wyłącznie danych. Uwzględnij odmienny typ elementu, kolejność, warunek niespełniony, brak zależności, reakcję i zagnieżdżenie. Uruchom kontrolę architektury oraz regresje z [procedury odbioru](docs/BANK_MECHANIK.md). Sam inny identyfikator w tej samej próbie nie wystarcza.
+
+## Wspólny rozwój edytora i silnika
+
+- Każdą poprawną semantycznie konfigurację mechaniki udostępnioną w edytorze wykonuj w silniku. Każdą nową konfigurowalną operację silnika udostępniaj w edytorze w tym samym zadaniu. Zmiana obejmuje bank, formularz, walidację, wersjonowany zapis, publikację, wykonanie i testy.
+- Brak wykonania pozostaje jawnie otwartym zadaniem. Nie oznaczaj go jako zakończone i nie ukrywaj poprawnej konfiguracji, żeby dostosować formularz do ograniczeń bieżącego wykonania.
+- Mechanika i jej migawka przekazują semantyczne typy decyzji, źródła, cele, koszty oraz skutki. Teksty interfejsu rozgrywki należą do prezentacji. Nie dodawaj ich w formularzach mechanik, kompilatorach ani modelach wykonawczych. Reguły pozostają w silniku i danych.
+- Wyprowadzaj kontekst bezpośrednich czynności ze struktury. Odrębne zdarzenie albo odroczenie reprezentuj uniwersalną operacją lub jawnym wyzwalaczem.
+- Każdy nowy parametr, warunek i zależność sprawdzaj w formularzu, zapisie API, publikacji i ładowaniu danych. W miarę możliwości współdziel deklarację ograniczeń. Testuj dane niepoprawne, szkic, zmianę zależnego pola i publikację oraz wykonanie poprawnego przykładu.
+- Stosuj dane także do konfiguracji grup przeciwników, ruchu, plansz i pól. Wykonanie i formularze nie rozpoznają konkretnych identyfikatorów zawartości. Rozwijaj operacje u właściciela stanu i rozszerzaj automatyczne kontrole o sprawdzalne granice.

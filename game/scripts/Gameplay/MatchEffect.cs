@@ -59,24 +59,29 @@ public sealed record ChallengeEffect(
     int OpponentRollCount = 1,
     string OpponentRollChoice = "highest",
     bool OpponentChoiceMade = false,
-    int OpponentWeaponBonus = 0
+    int OpponentWeaponBonus = 0,
+    IReadOnlyList<string>? OpponentGroups = null
 ) : MatchEffect;
 public sealed record EffectOption(
-    string Label, IReadOnlyList<MatchEffect> Effects, IReadOnlyList<StatRequirement>? Requirements = null);
-public sealed record ChooseEffect(string Prompt, IReadOnlyList<EffectOption> Options, bool Optional = false,
-    bool Repeat = false) : MatchEffect;
+    string? Label, IReadOnlyList<MatchEffect> Effects, IReadOnlyList<StatRequirement>? Requirements = null,
+    string? Id = null, CombatDecisionMode? CombatMode = null, DecisionTarget? Target = null, int? Value = null);
+public sealed record ChooseEffect(string? Prompt, IReadOnlyList<EffectOption> Options, bool Optional = false,
+    bool Repeat = false, DecisionKind Kind = DecisionKind.Legacy, string? Source = null, int? Player = null,
+    int? Value = null) : MatchEffect;
 public sealed record TradeEffect(
     string Give, int GiveAmount, string Receive, int ReceiveAmount, IReadOnlyList<MatchEffect>? OnUnavailable = null,
     bool Repeat = false, bool LimitReceiveToInitial = false)
     : MatchEffect;
 public sealed record RollRange(int Minimum, int Maximum, IReadOnlyList<MatchEffect> Effects);
 public sealed record RollTableEffect(IReadOnlyList<RollRange> Ranges, int Sides = 6, int Count = 1,
-    string? Context = null, string? AdjustmentStat = null, bool SubtractStat = false, bool ClampToRanges = false) : MatchEffect;
+    string? Context = null, string? AdjustmentStat = null, bool SubtractStat = false,
+    bool ClampToRanges = false, bool AllowUnmatched = false) : MatchEffect;
 public sealed record ConditionalEffect(
     IReadOnlyList<StatRequirement> Requirements,
     IReadOnlyList<MatchEffect> OnMatch,
     IReadOnlyList<MatchEffect>? Otherwise = null,
-    IReadOnlyList<string>? Alignments = null, bool AreaChanged = false
+    IReadOnlyList<string>? Alignments = null, bool AreaChanged = false,
+    bool FieldEmpty = false, string? AvailableBoard = null
 ) : MatchEffect;
 public sealed record WinMatchEffect : MatchEffect;
 public sealed record SkipTurnsEffect(int Turns, bool IncludesCurrent = false, string Target = "self") : MatchEffect;

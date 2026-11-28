@@ -80,7 +80,7 @@ internal static class CatalogChecks
             Reject(() => unsupported.CreateMatch(ids), "1 (roll_dice)");
         }
 
-        LowerRingChecks.VerifyFields(draft.Setup with { Players = roster.Take(2).ToArray() });
+        new LowerRingChecks(catalog.ChoiceCaptions).VerifyFields(draft.Setup with { Players = roster.Take(2).ToArray() });
         RosterChecks.Run(draft.Setup, catalog.CreateMatch);
         VerifyPublishedEncounter(draft.Setup);
         VerifyIndependentRoutes();
@@ -195,7 +195,8 @@ internal static class CatalogChecks
             new BoardSpace("origin", "Origin", new[] {
                 new BoardLink("north", "north", Roll: 1), new BoardLink("west", "west", Roll: 2, Kind: "wrap"),
                 new BoardLink("locked", "east", Requirements: new[] { new StatRequirement("key", 1) }, Roll: 4)
-            }, Effects: new MatchEffect[] { new RelocateEffect("unpublished", true), new ExtraMoveEffect(1) }),
+            }, Effects: new MatchEffect[] { new RelocateEffect("unpublished", true), new ExtraMoveEffect(1) },
+                StayRoll: 5, ChoiceRoll: 6),
             new BoardSpace("north", "North", new[] { new BoardLink("origin", "south", Roll: 3) }),
             new BoardSpace("west", "West", Array.Empty<BoardLink>()),
             new BoardSpace("locked", "Locked", Array.Empty<BoardLink>())

@@ -180,7 +180,7 @@ var offer = new ChooseEffect("Pick an action", new[]
                     new EffectOption("Finish", new MatchEffect[] { new WinMatchEffect() })
                 }, Optional: true)
             })
-        })
+        }, AllowUnmatched: true)
     })
 }, Optional: true);
 var venue = new MatchSetup(
@@ -288,6 +288,14 @@ Throws<ArgumentException>(() => new LocalMatch(venue with
 CheckInventoryLossRules();
 if (args is ["--catalog", var catalog, ..])
     CatalogChecks.Run(catalog, args.Length > 2 ? args[2] : null, args.Length > 3 ? args[3] : null, args.Length > 4 ? args[4] : null);
+else if (args is ["--routes", var crypt, var published])
+    BoardRouteChecks.Run(crypt, published);
+else if (args is ["--opponent-groups", var initialGroups, var retiredGroups])
+    OpponentGroupChecks.Run(initialGroups, retiredGroups);
+else if (args is ["--decisions", var decisionCatalog])
+    DecisionChecks.Run(decisionCatalog);
+else if (args is ["--field-conditions", var availableBoard, var unavailableBoard])
+    FieldConditionChecks.Run(availableBoard, unavailableBoard);
 else if (args is ["--composition", var firstVariant, var secondVariant])
     CompositionChecks.Run(firstVariant, secondVariant);
 else if (args is ["--lower-ring", var lowerRing, ..])
@@ -355,7 +363,7 @@ static void CheckInventoryLossRules()
         {
             new RollRange(5, 7, new MatchEffect[] { new CancelInventoryLossEffect() }),
             new RollRange(8, 16, new MatchEffect[] { new ChangeStatEffect("score", -1) })
-        }, Sides: 8, Count: 2)
+        }, Sides: 8, Count: 2, AllowUnmatched: true)
     }, LossResource: "item");
     var setup = new MatchSetup(
         new[] { new LocalPlayer("A", "start", InitialCards: new[] { "tool", "guide" }), new LocalPlayer("B", "start") },

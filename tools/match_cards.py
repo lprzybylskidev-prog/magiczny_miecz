@@ -1,6 +1,8 @@
+from .assignment_tree import walk_actions
 from .card_fields import ENEMIES
-from .match_effects import combat, inventory_trade, matches, validate_player_effect, walk_actions
+from .match_effects import combat, inventory_trade, matches, validate_player_effect
 from .match_field_rules import compile_field_rules
+from .opponent_groups import GROUP_PREFIX
 
 
 OWNER = {"all": [{"type": "owns_source", "parameters": {}}]}
@@ -117,7 +119,7 @@ class CardCompiler:
                 result.setdefault("inventoryTrades", []).append(inventory_trade(p))
                 continue
             if matches(action, "bonus_stat", "while_active", condition={"all": [{"type": "in_combat", "parameters": {}}]}):
-                result.setdefault("combatOptions", []).append(dict(label=result["name"], stat=p["stat"],
+                result.setdefault("combatOptions", []).append(dict(id=f"bonus_{index}", stat=p["stat"],
                     bonuses=[dict(amount=p["delta"], opponent=action.get("opponent"))]))
                 continue
             if kind == "choose_action" and trigger == "before_combat":
@@ -130,9 +132,9 @@ class CardCompiler:
                         for child in branch["actions"]:
                             if (child["mechanic_id"] != "bonus_stat" or child["trigger"] != "in_branch" or
                                     child["parameters"]["stat"] != stat or child.get("optional") or child.get("condition")):
-                                raise ValueError(f"Nieobsługiwana czynność w wariancie walki {branch['label']}.")
+                                raise ValueError(f"Nieobsługiwana czynność w wariancie walki {branch['id']}.")
                             bonuses.append(dict(amount=child["parameters"]["delta"], opponent=child.get("opponent")))
-                        result.setdefault("combatOptions", []).append(dict(label=branch["label"], stat=stat, bonuses=bonuses))
+                        result.setdefault("combatOptions", []).append(dict(id=branch["id"], stat=stat, bonuses=bonuses))
                     continue
             if trigger == "after_combat" and "opponent" not in action:
                 predicates = action.get("condition", {}).get("all", [])
@@ -153,7 +155,7 @@ class CardCompiler:
                     continue
             if matches(action, "win_combat", "on_encounter", condition=OWNER):
                 opponent = p["opponent"]
-                if opponent == "demon" or opponent in self.cards:
+                if opponent == "demon" or opponent in self.cards or opponent.startswith(GROUP_PREFIX):
                     result.setdefault("automaticVictories", []).append("demons" if opponent == "demon" else opponent)
                     continue
             predicates = action.get("condition", {}).get("all", [])

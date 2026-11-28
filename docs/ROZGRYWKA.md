@@ -224,11 +224,13 @@ Nawigacja po 5A zapamiętuje treść migawki i szkic. Przy podłączaniu startu 
 | --- | --- | --- |
 | Tura i pozycje | `Phase`, `ActivePlayerIndex`, `Players`, `CurrentSpace`, `LastRoll` i `Winner` | `AcceptTurn()`, `RollForMovement()`, `MoveTo(id)` dla pola z `Destinations`, `EndTurn()` |
 | Pole i spotkanie | `CurrentSpace`, `EncounterPlayers`, `NextEncounter`, `OtherEncounterCards`, `CanSkipFieldFaceDown` | `ResolveSpace()`, `MeetOtherPlayer(index)`, `ResolveEncounter()`, `SkipFieldFaceDown()` |
-| Decyzje | `ChoicePrompt`, `ChoiceOptions`, `CanSkipChoice`, `SaleOptions`, `CompanionLifeOptions`, `EquipmentRecoveryOptions` | `ChooseOption(index)`, `SkipChoice()`, `SellItem(index)`, `ExchangeCompanionForLife(index)`, `RecoverEquipment(index)` |
+| Decyzje | `Decision`, `CanSkipChoice`, `SaleOptions`, `CompanionLifeOptions`, `EquipmentRecoveryOptions` | `ChooseOption(id)`, `SkipChoice()`, `SellItem(index)`, `ExchangeCompanionForLife(index)`, `RecoverEquipment(index)` |
 | Zaklęcia i ręka | `VisibleHand`, `HandCapacity`, `MustDiscard`, `CanStealSpellFrom(index)` oraz w fazie `SpellReaction` także `ReactionPlayer`, `HasAcceptedReaction`, `MayCounter` i `MayResistSpell` | `PlayHandCard(index)`, `DiscardExcessCard(index)`, `StealSpell(index)`, `AcceptSpellReaction()`, `ResolveSpellReaction(counter)`, `TryResistSpell()` |
-| Wynik operacji | `LastChallenge` zawiera m.in. statystykę, rzuty i wynik. `LastTableRoll`, `SpellDefenseRoll`, `Decks` i `AlignmentMarker(index)` uzupełniają stan. | Po każdej intencji odczytaj bieżący stan. |
+| Wynik operacji | `LastChallenge` zawiera m.in. statystykę, rzuty i wynik. `Automatic` oznacza rozstrzygnięcie wygenerowanego starcia bez rzutu. `LastTableRoll`, `SpellDefenseRoll`, `Decks` i `AlignmentMarker(index)` uzupełniają stan. | Po każdej intencji odczytaj bieżący stan. |
 
-Metody działają synchronicznie. Aktualizuj akcje po każdej zmianie i w razie decyzji używaj zwróconego indeksu opcji. `VisibleHand` jest puste podczas przekazania tury, reakcji i po wyniku. Silnik sprawdza fazy, zajęte decyzje i poprawność przekazanych celów. [Kod tury, decyzji i reakcji](../game/scripts/Gameplay/LocalMatch.cs) · [Komponenty silnika](#odpowiedzialności-komponentów-silnika)
+Metody działają synchronicznie. Aktualizuj akcje po każdej zmianie i przekazuj ID opcji z bieżącej decyzji. `Decision` udostępnia rodzaj, źródło, uczestnika, możliwość odmowy i dostępne opcje. Cele, wartości, wymagania i skutki zależą od rodzaju decyzji. Koszty wymiany i zakupu są w efektach opcji. Identyfikator wariantu katalogowego jest przypisany w źródle. Opcje tworzone w trakcie partii obowiązują w obrębie bieżącej decyzji. `ChoicePrompt`, `ChoiceOptions` i `ChooseOption(index)` obsługują też dotychczasowych wywołujących. [Modele decyzji](../game/scripts/Gameplay/MatchDecision.cs) · [Opisy decyzji](../game/scripts/Presentation/DecisionText.cs)
+
+`VisibleHand` jest puste podczas przekazania tury, reakcji i po wyniku. Silnik sprawdza fazy, zajęte decyzje i poprawność przekazanych celów. [Kod tury, decyzji i reakcji](../game/scripts/Gameplay/LocalMatch.cs) · [Komponenty silnika](#odpowiedzialności-komponentów-silnika)
 
 `CardView` przekazuje ID, nazwę i opis, a `HandCardView` nazwę, opis i dostępność zagrania. Definicje i ścieżki grafik pozostają w `MatchSetup` wewnątrz paczki. W 5B trzeba udostępnić z tej samej migawki odczyt pełnej geometrii planszy i powiązań grafik, w tym identyfikację kart ręki i postaci graczy. Aktualne API przedstawia wyniki przez właściwości. Uporządkowany strumień operacji dla animacji i pełna lista legalnych intencji są do zaprojektowania w 5B wraz z integracją przycisku startu. [Modele danych](../game/scripts/Gameplay/MatchSetup.cs) · [Modele kart i talii](../game/scripts/Gameplay/MatchDecks.cs) · [Plan 5B](PLAN.md#5b-docelowy-ekran-rozgrywki-lokalnej)
 
@@ -241,7 +243,9 @@ Metody działają synchronicznie. Aktualizuj akcje po każdej zmianie i w razie 
 | `LocalMatch` | API intencji i odczytu, strażnicy faz, kolejność i pomijanie tur, przejścia pomiędzy ruchem, polem, spotkaniem i reakcją, warunek końca partii. |
 | `MatchPlayers` | Jedyny zapis pozycji, postępu, natury, statystyk, ekwipunku oraz statusów uczestnika i ich czasu. Widoki stanu udostępnia jako rekordy z kolekcjami tylko do odczytu. |
 | `BoardNavigation` i `FieldEncounters` | Obliczanie tras i celów ruchu z dostarczonych danych. Kolejka spotkania, karty na polach, odkrycie, zapas, dobieranie, połączenie wrogów i rozliczenie źródła należą do spotkań. |
-| `EffectSequence` i `EffectComposition` | Stos, wybór, wznowienie i callback zakończenia. Kompozycja układa ramki dzieci warunku lub grupy. |
+| `EffectSequence` i `EffectComposition` | Stos, wybór, wznowienie i callback zakończenia. Kompozycja układa ramki dzieci warunku lub grupy. Pustkę pola odczytuje ze stanu spotkania dla postaci z ramki, a dostępność planszy z pól migawki zainicjalizowanej partii. |
+| `MatchDecision` i `DecisionText` | Semantyczny widok dostępnych opcji i polskie opisy do wyświetlenia. Podpisy historyczne rozwiązuje prezentacja według źródła i ID opcji. |
+| `OpponentGroups` | Sprawdzenie i utrwalenie członkostw przy inicjalizacji partii. `FieldEncounters` i `MatchCombat` korzystają z tego samego dopasowania grup z migawki. |
 | `MatchDice` i `MatchCombat` | Losowanie, dostosowanie wyniku tabeli i jej gałąź. Walka wybiera zasady rzutu, rozlicza starcie, ochronę przed stratą i łup przez operacje uczestników. |
 | `MatchInventory`, `MatchSpells`, `MatchDeck` | Handel, odzyskanie i reakcja na utratę. Ręce, rezerwy, dobieranie i kolejka odpowiedzi na zaklęcie. Każda talia odpowiada za swój stos oraz odłożenia. |
 
@@ -284,3 +288,9 @@ Silnik przekazuje graczowi komputerowemu listę legalnych akcji i stan gry dost�
 ## Kompozycja mechanik po 5A
 
 Karty spotkań i pola używają wspólnego kompilatora akcji. Tabela, wybór i grupa zawierają uporządkowane akcje. Grupa wiąże wskazaną postać albo egzemplarz karty na czas wykonania, także po wyborze gracza. Przeniesienie zleca czynności po rzeczywistym dotarciu. Reakcja na utratę obejmuje najbliższą rozpatrywaną stratę. Stan czasowy przechowuje znacznik, czas i ograniczenia. Czynności jednorazowe karty stanu wykonują się według kolejności przypisań. [Raport i granice obsługi](BANK_MECHANIK.md)
+
+## Dane ruchu i tabel rzutów
+
+Nawigacja wybiera cele w ruchu krokowym, przechodząc po połączeniach zachowujących kierunek, i dodaje cele odpowiadające wynikowi na połączeniach zależnych od rzutu. Każda opublikowana trasa ma własny kierunek i opcjonalny wynik. Jeżeli pole ma skonfigurowany wynik ponownego badania, taki rzut prowadzi do bieżącego pola. Wynik wyboru udostępnia wszystkie dostępne trasy zależne od rzutu. Wymagania zasobów i ekwipunku nadal filtrują cele.
+
+Tabela rzutu korzysta z sumy kości i ewentualnej korekty parametrem postaci. Niepokrywające się przedziały wskazują sekwencje do wykonania. Zwykła tabela opisuje całą dziedzinę lub określa zachowanie poza przedziałami. Jawny brak efektu pozwala zostawić dowolne luki. Ograniczenie do skrajnych wartości wymaga ciągłej tabeli. Decyzje i reakcje związane z konkretnymi okolicznościami rzutu pozostają obsługiwane przez komponent kości. [Zmiany i próby](AUDYT_EDYTORA_PRZED_5B.md)

@@ -60,7 +60,7 @@ public sealed record PlayerContestSetup(
     bool ChooseSpoils = false
 );
 public sealed record CombatRollRule(string? Stat, int Count, string Choice, bool Optional);
-public sealed record CombatOption(string Label, string Stat, IReadOnlyList<WeaponBonus> Bonuses);
+public sealed record CombatOption(string? Label, string Stat, IReadOnlyList<WeaponBonus> Bonuses, string? Id = null);
 public sealed record WeaponBonus(int Amount, string? Opponent);
 public sealed record FieldBonus(string Field, int Amount, string? Stat);
 public sealed record FieldEntryRule(IReadOnlyList<string> Fields, IReadOnlyList<MatchEffect> Effects, int MinimumInventory = 0,
@@ -127,7 +127,9 @@ public sealed record BoardSpace(
     BoardPoint? Pawn = null,
     string? Board = null,
     string? Image = null,
-    string? AreaName = null
+    string? AreaName = null,
+    int? StayRoll = null,
+    int? ChoiceRoll = null
 );
 
 public sealed record MatchSetup(
@@ -145,7 +147,8 @@ public sealed record MatchSetup(
     string? BoardImage = null,
     bool CardsBeforeFieldEffects = false,
     IReadOnlyList<LocalPlayer>? CharacterPool = null,
-    string? SpellDeck = null
+    string? SpellDeck = null,
+    IReadOnlyDictionary<string, IReadOnlyList<string>>? OpponentGroups = null
 )
 {
     internal const int MinimumPlayers = 2;

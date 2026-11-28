@@ -6,6 +6,9 @@ from contextlib import closing, contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 
+from .assignment_tree import migrate_choice_branches, migrate_linear_groups
+from .board_catalog import validate_links
+from .board_routes import migrate_legacy_movement
 from .catalog import CATALOG_SOURCE
 from .files import copy_asset, file_sha256
 from .mechanic_migration import migrate_assignments
@@ -14,11 +17,14 @@ from .mechanic_catalog import (
     BANK, MechanicBank, catalog_entries, migrate_action_statuses, read_json,
     review_catalog,
 )
+from .opponent_groups import group_references, validate_groups
 from .ocr_service import PROJECT, WORK, shared_path
+from .roll_tables import migrate_implicit_roll_outcomes
 
 DATABASE = WORK / "catalog" / "versions.sqlite3"
 GAME_ASSETS = PROJECT / "game/assets"
 LOGGER = logging.getLogger(__name__)
+CATALOG_KEYS = (*CATALOG_FILES, "opponent_groups")
 
 
 def encode(value) -> str:
@@ -44,9 +50,14 @@ class CatalogVersions:
                     cards TEXT NOT NULL,
                     boards TEXT NOT NULL,
                     assignments TEXT NOT NULL,
+                    opponent_groups TEXT NOT NULL DEFAULT '{}',
                     ocr TEXT NOT NULL
                 )
             """)
+            if connection.execute("PRAGMA user_version").fetchone()[0] < 8:
+                columns = {column["name"] for column in connection.execute("PRAGMA table_info(versions)")}
+                if "opponent_groups" not in columns:
+                    connection.execute("ALTER TABLE versions ADD COLUMN opponent_groups TEXT NOT NULL DEFAULT '{}'")
             if not connection.execute("SELECT 1 FROM sqlite_sequence WHERE name = 'versions'").fetchone():
                 self.seed(connection)
             else:
@@ -59,6 +70,37 @@ class CatalogVersions:
                         connection.execute("UPDATE versions SET assignments=?, revision=revision+1 WHERE id=?",
                                            (encode(assignments), row["id"]))
                 connection.execute("PRAGMA user_version=3")
+
+            if connection.execute("PRAGMA user_version").fetchone()[0] < 4:
+                for row in connection.execute("SELECT id, boards FROM versions").fetchall():
+                    boards = json.loads(row["boards"])
+                    if migrate_legacy_movement(boards):
+                        connection.execute("UPDATE versions SET boards=?, revision=revision+1 WHERE id=?",
+                                           (encode(boards), row["id"]))
+                connection.execute("PRAGMA user_version=4")
+            if connection.execute("PRAGMA user_version").fetchone()[0] < 5:
+                for row in connection.execute("SELECT id, assignments FROM versions").fetchall():
+                    assignments = json.loads(row["assignments"])
+                    if migrate_implicit_roll_outcomes(assignments):
+                        connection.execute("UPDATE versions SET assignments=?, revision=revision+1 WHERE id=?",
+                                           (encode(assignments), row["id"]))
+                connection.execute("PRAGMA user_version=5")
+            if connection.execute("PRAGMA user_version").fetchone()[0] < 6:
+                for row in connection.execute("SELECT id, assignments FROM versions").fetchall():
+                    assignments = json.loads(row["assignments"])
+                    if migrate_linear_groups(assignments):
+                        connection.execute("UPDATE versions SET assignments=?, revision=revision+1 WHERE id=?",
+                                           (encode(assignments), row["id"]))
+                connection.execute("PRAGMA user_version=6")
+            if connection.execute("PRAGMA user_version").fetchone()[0] < 7:
+                for row in connection.execute("SELECT id, assignments FROM versions").fetchall():
+                    assignments = json.loads(row["assignments"])
+                    if migrate_choice_branches(assignments):
+                        connection.execute("UPDATE versions SET assignments=?, revision=revision+1 WHERE id=?",
+                                           (encode(assignments), row["id"]))
+                connection.execute("PRAGMA user_version=7")
+            if connection.execute("PRAGMA user_version").fetchone()[0] < 8:
+                connection.execute("PRAGMA user_version=8")
 
     @staticmethod
     def remove_card_rule_links(connection) -> None:
@@ -107,8 +149,14 @@ class CatalogVersions:
         for kind, default in (("cards", []), ("boards", []), ("assignments", empty_assignments())):
             path = self.seed_assets / CATALOG_FILES[kind]
             snapshot[kind] = read_json(path) if path.is_file() else default
+        groups = self.seed_assets / "opponent_groups.json"
+        snapshot["opponent_groups"] = read_json(groups) if groups.is_file() else {}
         snapshot["assignments"] = migrate_action_statuses(snapshot["assignments"])
         migrate_assignments(snapshot["assignments"], snapshot["cards"])
+        migrate_legacy_movement(snapshot["boards"])
+        migrate_implicit_roll_outcomes(snapshot["assignments"])
+        migrate_linear_groups(snapshot["assignments"])
+        migrate_choice_branches(snapshot["assignments"])
         self.validate_rules(snapshot, BANK)
         archive = {}
         for kind in ("cards", "boards"):
@@ -145,10 +193,10 @@ class CatalogVersions:
     @staticmethod
     def insert(connection, name: str, kind: str, snapshot: dict, archive: dict, *, main: bool = False) -> int:
         result = connection.execute("""
-            INSERT INTO versions (name, created_at, kind, is_main, cards, boards, assignments, ocr)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            INSERT INTO versions (name, created_at, kind, is_main, cards, boards, assignments, opponent_groups, ocr)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
         """, (name, datetime.now(timezone.utc).isoformat(), kind, main,
-              *(encode(snapshot[key]) for key in CATALOG_FILES), encode(archive)))
+              *(encode(snapshot[key]) for key in CATALOG_KEYS), encode(archive)))
         return result.lastrowid
 
     def baseline(self, kind: str) -> tuple[list, int | None]:
@@ -168,7 +216,7 @@ class CatalogVersions:
             if any(not (self.assets / record["image"]).is_file() for record in companion_records):
                 raise ValueError("Grafiki katalogu powiązanego zmieniły się podczas importu. Ponów import.")
             records, ocr = self.archive(kind, entries, source_assets)
-            snapshot = {kind: records, other: companion_records, "assignments": empty_assignments()}
+            snapshot = {kind: records, other: companion_records, "assignments": empty_assignments(), "opponent_groups": {}}
             return self.insert(connection, name, kind, snapshot, {kind: ocr, other: companion_ocr})
 
     def list(self) -> list[dict]:
@@ -219,7 +267,7 @@ class CatalogVersions:
             return row["revision"]
 
     def read(self, identifier: int, key: str):
-        if key not in (*CATALOG_FILES, "ocr"):
+        if key not in (*CATALOG_KEYS, "ocr"):
             raise ValueError("Nieznana część katalogu.")
         with self.connect() as connection:
             row = connection.execute(f"SELECT {key} FROM versions WHERE id = ?", (identifier,)).fetchone()
@@ -228,23 +276,33 @@ class CatalogVersions:
             return json.loads(row[key])
 
     @contextmanager
-    def edit(self, identifier: int, key: str):
-        if key not in CATALOG_FILES:
+    def edit(self, identifier: int, key: str, *, related=()):
+        if key not in CATALOG_KEYS or any(part not in CATALOG_KEYS for part in related):
             raise ValueError("Nieznana część katalogu.")
         with self.write() as connection:
-            payload = json.loads(self.row(connection, identifier)[key])
-            yield payload
+            row = self.row(connection, identifier)
+            payload = json.loads(row[key])
+            yield (payload, *(json.loads(row[part]) for part in related)) if related else payload
+            if key == "cards":
+                validate_groups(json.loads(row["opponent_groups"]), payload)
             connection.execute(f"UPDATE versions SET {key} = ?, revision = revision + 1 WHERE id = ?",
                                (encode(payload), identifier))
 
     def snapshot(self, identifier: int) -> dict:
         with self.connect() as connection:
             row = self.row(connection, identifier)
-            return {key: json.loads(row[key]) for key in CATALOG_FILES}
+            return {key: json.loads(row[key]) for key in CATALOG_KEYS}
 
     @staticmethod
     def validate_rules(snapshot: dict, mechanics: Path) -> dict:
-        catalogs = catalog_entries(snapshot["cards"], snapshot["boards"])
+        for board in snapshot["boards"]:
+            validate_links(board["fields"], board["links"], board.get("movement", {}))
+        groups = snapshot.get("opponent_groups", {})
+        validate_groups(groups, snapshot["cards"])
+        for group, record, assignment in group_references(snapshot["assignments"]):
+            if group not in groups:
+                raise ValueError(f"{record} · {assignment} · Nieznana grupa {group}.")
+        catalogs = catalog_entries(snapshot["cards"], snapshot["boards"], groups)
         bank = MechanicBank.load(mechanics, catalogs)
         return review_catalog(bank, snapshot["assignments"], catalogs)
 
@@ -252,6 +310,6 @@ class CatalogVersions:
         publisher = CatalogPublication(self.game_assets, self.seed_assets, self.assets)
         with publisher.lock(), self.write() as connection:
             row = self.row(connection, identifier)
-            snapshot = {key: json.loads(row[key]) for key in CATALOG_FILES}
+            snapshot = {key: json.loads(row[key]) for key in CATALOG_KEYS}
             self.validate_rules(snapshot, mechanics)
             return publisher.publish(snapshot, identifier, row["revision"])

@@ -4,6 +4,7 @@ from collections import Counter
 from PIL import Image
 
 from .board_import import ARTWORK, IMPORT, load, relative, rule_sources
+from .board_routes import DIRECTIONS, directed_routes, valid_roll, validate_movement
 from .catalog import REVIEW_STATUSES
 from .files import file_sha256, write_json
 from .ocr_service import PROJECT, SCANS, shared_path
@@ -120,7 +121,7 @@ def validate(boards, layouts) -> dict:
         for source in field.get("rules", []):
             validate_rule(source, identifiers)
     for board in boards:
-        validate_links(board["fields"], board["links"])
+        validate_links(board["fields"], board["links"], board.get("movement", {}))
         validate_layout_connectivity(board)
         for field in board["fields"]:
             if any(other is not field and contains(other["polygon"], field["pawn"]) for other in board["fields"]):
@@ -148,24 +149,32 @@ def validate_layout_connectivity(board) -> None:
             raise ValueError(f"Disconnected movement area {area}: {sorted(fields - reached)}")
 
 
-def validate_links(fields, links) -> None:
-    areas = {field["id"]: field["area"] for field in fields}
+def validate_links(fields, links, movement) -> None:
+    validate_movement(movement)
+    identifiers = {field["id"] for field in fields}
     directions = set()
     for link in links:
+        if not isinstance(link, dict) or not {"start", "end", "kind", "two_way"} <= link.keys():
+            raise ValueError("Niekompletny zapis trasy.")
         start, end = link["start"], link["end"]
-        if (start not in areas or end not in areas or start == end
-                or areas[start] != areas[end] or link["kind"] not in LINK_KINDS
-                or type(link["two_way"]) is not bool):
-            raise ValueError("Połączenie musi wskazywać dwa różne pola w tym samym obszarze.")
+        if (not isinstance(start, str) or not isinstance(end, str)
+                or start not in identifiers or end not in identifiers or start == end
+                or not isinstance(link["kind"], str) or link["kind"] not in LINK_KINDS or type(link["two_way"]) is not bool):
+            raise ValueError("Połączenie musi wskazywać dwa różne pola tej planszy.")
         if "source" in link:
-            validate_rule(link["source"], areas)
-        if "roll" in link and (type(link["roll"]) is not int or not 1 <= link["roll"] <= 6):
-            raise ValueError("Wynik rzutu musi mieścić się w zakresie 1–6.")
-        if "direction" in link and link["direction"] not in ("north", "east", "south", "west"):
-            raise ValueError("Nieznany kierunek połączenia.")
-        pairs = [(start, end), (end, start)] if link["two_way"] else [(start, end)]
-        for origin, target in pairs:
-            key = origin, target, link.get("roll")
+            validate_rule(link["source"], identifiers)
+        for key in ("roll", "reverse_roll"):
+            if key in link and not valid_roll(link[key]):
+                raise ValueError("Wynik rzutu musi mieścić się w zakresie 1–6.")
+        for key in ("direction", "reverse_direction"):
+            if key in link and link[key] not in DIRECTIONS:
+                raise ValueError("Nieznany kierunek połączenia.")
+        if not link["two_way"] and {"reverse_roll", "reverse_direction"} & link.keys():
+            raise ValueError("Ustawienia powrotu wymagają trasy dwukierunkowej.")
+        for origin, target, direction, roll in directed_routes(link):
+            if roll is not None and roll == movement.get("stay_roll"):
+                raise ValueError(f"{origin}: wynik {roll} jest przeznaczony na ponowne badanie pola.")
+            key = origin, target, direction, roll
             if key in directions:
                 raise ValueError("Takie połączenie już istnieje.")
             directions.add(key)

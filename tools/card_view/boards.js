@@ -7,6 +7,7 @@ const state = {boards: new Map(), fields: new Map(), board: null, field: null, l
 const reviews = {pending: "Do weryfikacji", approved: "Zatwierdzone", invalid: "Błędne"};
 const review = (field) => field.review_status ?? "pending";
 const directions = {north: "północ", south: "południe", east: "wschód", west: "zachód"};
+const opposite = {north: "south", south: "north", east: "west", west: "east"};
 const encode = encodeURIComponent;
 const endpoint = (route, entry) => versionUrl(`${route}?id=${encode(entry.id)}`);
 
@@ -179,9 +180,13 @@ function renderLinks(field) {
       if (!item.matches(":hover")) editor.highlight();
     });
     item.append(button);
-    if (link.direction || link.condition) {
+    const reverse = link.start !== field.id;
+    const heading = reverse ? link.reverse_direction ?? opposite[link.direction] : link.direction;
+    const roll = reverse ? link.reverse_roll : link.roll;
+    const details = [directions[heading], roll && `Rzut ${roll}`, link.kind === "wrap" && "Przez brzeg", link.condition];
+    if (details.some(Boolean)) {
       const detail = document.createElement("p");
-      detail.textContent = [directions[link.direction], link.condition].filter(Boolean).join(" · ");
+      detail.textContent = details.filter(Boolean).join(" · ");
       item.append(detail);
     }
     items.push(item);

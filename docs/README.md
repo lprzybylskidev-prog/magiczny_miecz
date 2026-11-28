@@ -2,6 +2,8 @@
 
 | Plik | Zawartość |
 | --- | --- |
+| [Audyt edytora przed 5B](AUDYT_EDYTORA_PRZED_5B.md) | Plan, zmiany i wyniki weryfikacji edytora oraz wykonania. |
+| [Macierz banku przed 5B](MACIERZ_BANKU_PRZED_5B.md) | Kontrakty parametrów, warunków i ścieżki kompilacji. |
 | [Audyt banku mechanik](BANK_MECHANIK.md) | Kompozycja, migracja SQLite, granice wykonania i testy przed 5B. |
 | [Odbiór refaktoryzacji 5A](ODBIOR_5A.md) | Zakres, wyniki prób, platformy, inwentarz plików i przekazanie do 5B. |
 | [Plan prac](PLAN.md) | Kolejność etapów, checklista refaktoryzacji gry lokalnej i sprawdzenia końcowe. |
@@ -16,4 +18,4 @@
 
 Bieżący stan projektu wynika z planu i dokumentów tematycznych. Rejestr decyzji zachowuje kontekst wcześniejszych koncepcji, a dziennik dokumentuje wykonanie prac. [Zasady aktualizacji dokumentacji](../AGENTS.md)
 
-Wybór postaci i silnik korzystają ze [standardowego eksportu](NARZEDZIA.md#publikacja-danych-partii-5a3). Zamknięto [odbiór refaktoryzacji](ODBIOR_5A.md). Po przebudowie banku zweryfikowano [podział odpowiedzialności w silniku i narzędziach](DZIENNIK.md#28-listopada-2026--podział-odpowiedzialności-przed-5b). Kolejny etap to [docelowy ekran rozgrywki lokalnej](PLAN.md#5b-docelowy-ekran-rozgrywki-lokalnej).
+Wybór postaci i silnik korzystają ze [standardowego eksportu](NARZEDZIA.md#publikacja-danych-partii-5a3). Zamknięto [odbiór refaktoryzacji](ODBIOR_5A.md). Po przebudowie banku zweryfikowano [podział odpowiedzialności w silniku i narzędziach](DZIENNIK.md#28-listopada-2026--podział-odpowiedzialności-przed-5b). Przed [docelowym ekranem rozgrywki lokalnej](PLAN.md#5b-docelowy-ekran-rozgrywki-lokalnej) trwa [porządkowanie edytora i wykonania mechanik](PLAN.md#edytor-zawartości-i-wykonanie-mechanik-przed-5b).

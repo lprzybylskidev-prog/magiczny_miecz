@@ -430,3 +430,33 @@ Pomiary obejmują linie w plikach. Przykładowe wydzielone elementy to `EffectSe
 | Wydania | Kompilacja i eksport Linux oraz Windows x86-64. `MATCH_PACK_CHECKS_OK` dla obu PCK i 95 odwołań do grafik. Linux uruchomiony w headless zwrócił `BOOTSTRAP_READY`. |
 
 Próby i zrzuty są w `.cache/checks/pre5b/`. LlvmPipe zgłosił `VSYNC_DRIVER_LIMIT`. Uruchomienie na natywnym Windowsie i próby fizycznych monitorów pozostają w dotychczasowej liście platformowej. Etap 5B oczekuje na osobne zadanie. [Checklista](PLAN.md#podział-odpowiedzialności-przed-5b) · [Próby platform](PLAN.md#ustawienia-wyświetlania)
+
+## 28 listopada 2026 — trasy, sekwencje i tabele przed 5B
+
+- Przeniesiono reguły wyników ruchu do wersjonowanych danych planszy i tras. Chromium zapisało drogę z niezależnym powrotem i jednokierunkowe przejście między obszarami. Silnik sprawdził zwykły eksport oraz wszystkie wyniki ruchu na 28 polach Krypty.
+- Grupy i przeniesienia zapisują bezpośrednią listę działań. Bezpośrednie dziecko ma automatyczny kontekst. 15 zastanych niestandardowych momentów zachowano do weryfikacji. Próby kopii potwierdziły kolejność, oceny oraz zachowanie niestandardowych nazw w metadanych i odczyt po migracji.
+- Zsynchronizowano kontrolę tabel kości w edytorze, kompilatorze i silniku. Chromium i API sprawdziły luki, granice, zmianę kości i szkice. Próba .NET rozstrzygnęła opublikowaną tabelę dwóch kości z zagnieżdżoną grupą. Schemat SQLite 6 zachował dane, a standardowy eksport rewizji 42 zawiera 39 kart i 14 pól.
+- Kompilacja, import, start i odczyt MCP przeszły. Otwarte pozostają pokrycie silnika, pozostałe formularze, grupy przeciwników i oddzielenie decyzji od prezentacji. [Audyt, polecenia i wyniki](AUDYT_EDYTORA_PRZED_5B.md) · [Macierz](MACIERZ_BANKU_PRZED_5B.md)
+
+## 28 listopada 2026 — semantyczne decyzje przed 5B
+
+- Migracja SQLite do schematu 7 nadała wariantom stabilne identyfikatory i zachowała podpisy oraz oceny. Porównanie eksportów rewizji 42 i 43 potwierdziło równoważność reguł oraz zgodność kart, plansz, grafik i diagnostyki. Standardowy eksport opublikował 39 kart i 14 pól. Aktywny edytor odczytał dane po ponownym uruchomieniu serwera. [Migracja i publikacja](AUDYT_EDYTORA_PRZED_5B.md#decyzje-i-podpisy)
+- Chromium zapisało zagnieżdżony wybór, dodało wariant w formularzu i opublikowało paczkę. Silnik odrzucił niedostępne ID, wykonał nagrodę i wrócił do wyboru ze stałymi identyfikatorami. Otrzymano `EDITOR_DECISIONS_OK` i `MATCH_DECISIONS_OK`. Dotychczasowe komunikaty przeszły regresje katalogu i historycznych scenariuszy. [API](ROZGRYWKA.md#api-dla-przyszłego-ekranu-partii)
+- Przeszły próby eksportu, kompozycji, kontroli architektury, ruchu i tabel. Godot potwierdził kompilację, import i `BOOTSTRAP_READY`. MCP zwrócił `MCP_OK` z `backend=editor`. Kopie i logi sprawdzeń są w `.cache/checks/decisions-pre5b/`. Kolejne zadanie w planie to wersjonowane grupy przeciwników. [Plan przed 5B](PLAN.md#edytor-zawartości-i-wykonanie-mechanik-przed-5b)
+
+## 28 listopada 2026 — wersjonowane grupy przeciwników
+
+- Dodano dialog grup w edytorze i zapis członkostwa kart oraz przeciwników generowanych. SQLite przeszedł do schematu 8. Porównanie przed migracją i po niej potwierdziło zachowanie danych i rewizji we wszystkich istniejących wersjach. Aktywny edytor został ponownie uruchomiony. Standardowy eksport wersji 1 w rewizji 43 dał 39 kart i 14 pól, cztery JSON-y zgodne bajt w bajt oraz 20 dotychczasowych komunikatów informacyjnych. [Obsługa grup](NARZEDZIA.md#grupy-przeciwników)
+- Chromium sprawdziło zapis, zmianę nazwy, konflikt, błędne odwołania, blokadę usunięcia używanej grupy, odświeżenie oraz publikację z wycofaną kartą. Próba objęła otwarcie klawiaturą i powrót fokusu przy 1180 px. Silnik wykonał premie z dwóch grup, zwykłą walkę z kartą spoza grupy i automatyczną wygraną z generowanym przeciwnikiem. [Próby grup](AUDYT_EDYTORA_PRZED_5B.md#grupy-przeciwników)
+- Przeszły regresje eksportu, kompozycji, decyzji, tras, tabel, etapu 5 i Dolnego Kręgu. Godot zwrócił `BOOTSTRAP_READY` po kompilacji i imporcie. MCP odczytał scenę startową z `backend=editor`. Kopia bazy sprzed migracji i logi są w `.cache/checks/opponent-groups/`. Otwarte pozostają dalsze operacje i reakcje, walidacja pozostałych formularzy oraz macierz prób wykonania. [Plan](PLAN.md#edytor-zawartości-i-wykonanie-mechanik-przed-5b)
+
+## 28 listopada 2026 — warunki pola i planszy
+
+- Skompilowano i wykonano `field_empty` oraz `board_available` w zwykłych efektach. Pustkę sprawdza stan kart pozostających na polu podmiotu ramki. Dostępność planszy wynika z pól obecnych w migawce partii. Publikacja wskazuje przypisanie, którego warunek stanie się fałszywy po wycofaniu planszy. [Semantyka i polecenia](AUDYT_EDYTORA_PRZED_5B.md#warunki-pola-i-planszy)
+- Chromium zapisało oba warunki, sprawdziło wyróżnienie nieuzupełnionego parametru, odmowę zapisu błędnych danych i blokadę publikacji. Zwykły eksport na kopii powiódł się przed i po wycofaniu ostatniego pola dodatkowej planszy. Silnik wykonał oba tryby łączenia warunków, wznowienie po decyzji i pominięcie czynności przy pozostawionej karcie. Otrzymano `EDITOR_FIELD_CONDITIONS_OK` i `MATCH_FIELD_CONDITIONS_OK`.
+- Przeszły próby eksportu, architektury, kompozycji, tras, decyzji, grup przeciwników, etapu 5 i Dolnego Kręgu. Cztery migawki regresyjne były zgodne bajt w bajt z przebiegiem sprzed tej zmiany. Godot zwrócił `BOOTSTRAP_READY`, a MCP potwierdził `backend=editor`. Logi i paczki prób są w `.cache/checks/field-conditions.Ie5I7O/`. Dalsze operacje, reakcje i pełne pokrycie formularzy pozostają otwarte. [Plan](PLAN.md#edytor-zawartości-i-wykonanie-mechanik-przed-5b)
+
+## 28 listopada 2026 — ponowny odbiór bieżącego katalogu przed 5B
+
+- Standardowy eksport rewizji 43 do kopii odtworzył wszystkie 214 plików zasobów. Próby potwierdziły inicjalizację partii i wykonanie tur na paczce produkcyjnej oraz odczyt zmiany po eksporcie testowym. Powtórzono próbę zapisu i wykonania warunków pola i planszy. Przeszły `BOOTSTRAP_READY`, `ROSTER_MENU_OK` i `MCP_OK`. [Zakres i wyniki](AUDYT_EDYTORA_PRZED_5B.md#odbiór-bieżącego-katalogu)
+- Po akceptacji właściciela zamknięto przygotowania na sprawdzonej paczce Dolnego Kręgu. Przeniesiono otwarte pozycje banku do etapu 8 i wskazano katalog oraz API, na których można rozpocząć 5B. [Decyzja](DECYZJE.md#28-listopada-2026--zakres-odbioru-przed-5b) · [Plan 5B](PLAN.md#5b-docelowy-ekran-rozgrywki-lokalnej)
