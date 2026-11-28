@@ -1,0 +1,245 @@
+import json
+from pathlib import Path
+from threading import Lock
+
+from .board_catalog import validate_geometry, validate_links, validate_text
+from .card_art import UPLOAD_LIMIT, ArtworkConflict, upload_artwork
+from .card_fields import apply_details, editable_values
+from .catalog import CatalogEntry, REVIEW_STATUSES, review_status
+from .catalog_previews import field_preview
+from .catalog_versions import CatalogVersions
+from .mechanic_catalog import require_approved_actions, usable_card
+from .ocr_service import PROJECT, SCANS, shared_path
+
+
+OCR_PATHS = ("title", "body", "order", "character_info", "sword", "magic")
+
+
+class Library:
+    kind = "cards"
+    mechanic_scope = "cards"
+
+    def __init__(self, versions: CatalogVersions, identifier: int):
+        self.versions = versions
+        self.identifier = identifier
+        self.assets = versions.assets
+        self.cache_lock = Lock()
+        self.revision = None
+        self.entries = []
+
+    def load(self) -> list[dict]:
+        with self.cache_lock:
+            revision = self.versions.revision(self.identifier)
+            if revision != self.revision:
+                self.entries = self.versions.read(self.identifier, self.kind)
+                self.revision = revision
+            return self.entries
+
+    def lookup(self, identifier: str) -> dict:
+        for entry in self.load():
+            if entry["id"] == identifier:
+                return entry
+        raise FileNotFoundError(identifier)
+
+    def art_path(self, entry: dict) -> Path:
+        path = (self.assets / entry["image"]).resolve()
+        if not path.is_relative_to(self.assets):
+            raise ValueError("Invalid artwork path.")
+        return path
+
+    def source_path(self, entry: dict) -> Path:
+        if "source" not in entry:
+            raise FileNotFoundError(entry["id"])
+        return PROJECT / shared_path(entry["source"]["file"], SCANS)
+
+    def ocr(self, entry: dict) -> dict:
+        if "ocr" not in entry:
+            return {}
+        archive = self.versions.read(self.identifier, "ocr")[self.kind]
+        return {
+            label: json.loads((self.assets / archive[reference]).read_text(encoding="utf-8"))
+            for label, reference in entry["ocr"].items() if label in OCR_PATHS and reference in archive
+        }
+
+    def update_details(self, data: dict, boards: "BoardLibrary") -> dict:
+        def field_exists(identifier):
+            return any(field["id"] == identifier for board in boards.load() for field in board["fields"])
+
+        def edit(entry: dict) -> None:
+            if entry["face"] != "awers" or entry["type"] == "pion":
+                raise ValueError("Wybierz kartę do edycji.")
+            before = editable_values(entry)
+            if before != data["previous"]:
+                raise EditConflict("Karta została zmieniona. Odśwież widok przed zapisem.")
+            entry.setdefault("review_status", review_status(entry))
+            apply_details(entry, data["values"], field_exists)
+            if entry.get("resolution_order") != before["resolution_order"]:
+                entry.pop("resolution_order_source", None)
+            if any(entry.get(key) != before[key] for key in ("name", "text")):
+                entry["text_status"] = "edited"
+            if entry.get("mgr_field_id"):
+                entry.pop("mgr_ocr", None)
+
+        return self.change_entry(data["id"], edit)
+
+    def upload(self, identifier: str, role: str, previous, filename: str, payload: bytes) -> list[dict]:
+        with self.versions.edit(self.identifier, self.kind) as records:
+            entries = {entry["id"]: entry for entry in records}
+            changed = upload_artwork(entries, entries[identifier], role, payload, filename, previous, self.assets)
+            records[:] = entries.values()
+            return changed
+
+    def upload_backs(self, targets: list[dict], filename: str, payload: bytes) -> list[dict]:
+        if not isinstance(targets, list) or not 0 < len(targets) <= 2000 or not 0 < len(payload) <= UPLOAD_LIMIT:
+            raise ValueError("Wybierz karty i grafikę o rozmiarze do 16 MB.")
+        with self.versions.edit(self.identifier, self.kind) as records:
+            entries = {entry["id"]: entry for entry in records}
+            seen = set()
+            for target in targets:
+                identifier = target["id"]
+                owner = entries[identifier]
+                if identifier in seen:
+                    raise ValueError("Karta występuje w zaznaczeniu więcej niż raz.")
+                seen.add(identifier)
+                back = entries.get(owner.get("back_id"))
+                if target["back_id"] != owner.get("back_id") or target["previous"] != (back["image"] if back else None):
+                    raise ArtworkConflict("Rewersy zostały zmienione. Odśwież widok przed zapisem.")
+            prepared = {}
+            changed = []
+            for target in targets:
+                changed.extend(upload_artwork(
+                    entries, entries[target["id"]], "back", payload, filename, target["previous"], self.assets, prepared,
+                ))
+            records[:] = entries.values()
+            return changed
+
+    def update_review(self, data: dict) -> dict:
+        status = data["review_status"]
+        if status not in REVIEW_STATUSES:
+            raise ValueError("Nieznany status karty.")
+
+        def edit(entry: dict) -> None:
+            if entry["face"] != "awers" or entry["type"] == "pion":
+                raise ValueError("Status można zmienić dla karty.")
+            current = review_status(entry)
+            if current != data["previous_status"] and current != status:
+                raise EditConflict("Status został zmieniony. Odśwież widok przed zapisem.")
+            self.check_approval(entry, status)
+            entry["review_status"] = status
+
+        return self.change_entry(data["id"], edit)
+
+    def check_approval(self, entry: dict, status: str) -> None:
+        if status == "approved":
+            assignments = self.versions.read(self.identifier, "assignments")[self.mechanic_scope]
+            require_approved_actions(entry, assignments.get(entry["id"], []))
+
+    def change_entry(self, identifier: str, edit) -> dict:
+        with self.versions.edit(self.identifier, self.kind) as entries:
+            for entry in entries:
+                if entry["id"] != identifier:
+                    continue
+                edit(entry)
+                CatalogEntry.load(entry, self.assets)
+                return entry
+        raise FileNotFoundError(identifier)
+
+
+class BoardLibrary(Library):
+    kind = "boards"
+    mechanic_scope = "fields"
+
+    def lookup_field(self, identifier: str) -> dict:
+        for board in self.load():
+            for field in board["fields"]:
+                if field["id"] == identifier:
+                    return field
+        raise FileNotFoundError(identifier)
+
+    def preview(self, identifier: str) -> Path:
+        board = self.lookup(identifier.split(".", 1)[0])
+        field = self.lookup_field(identifier)
+        return field_preview(self.art_path(board), board, field)
+
+    def update(self, data: dict) -> dict:
+        validate_text(data["name"], data["text"])
+
+        def edit(field: dict, _board: dict) -> dict:
+            if field["name"] != data["previous_name"] or field["text"] != data["previous_text"]:
+                raise EditConflict("Pole zostało zmienione. Odśwież widok przed zapisem.")
+            return dict(field, name=data["name"].strip(), text=data["text"], text_status="edited")
+
+        return self.change_entry(data["id"], edit)
+
+    def update_review(self, data: dict) -> dict:
+        status = data["review_status"]
+        if status not in REVIEW_STATUSES:
+            raise ValueError("Nieznany status pola.")
+
+        def edit(field: dict, _board: dict) -> dict:
+            current = field.get("review_status", "pending")
+            if current != data["previous_status"] and current != status:
+                raise EditConflict("Status został zmieniony. Odśwież widok przed zapisem.")
+            self.check_approval(field, status)
+            return dict(field, review_status=status)
+
+        return self.change_entry(data["id"], edit)
+
+    def update_geometry(self, data: dict) -> dict:
+        def edit(field: dict, board: dict) -> dict:
+            if field["polygon"] != data["previous_polygon"] or field["pawn"] != data["previous_pawn"]:
+                raise EditConflict("Obrys został zmieniony. Odśwież widok przed zapisem.")
+            saved = dict(field, polygon=data["polygon"], pawn=data["pawn"], geometry_edited=True)
+            validate_geometry(saved, board["size"])
+            return saved
+
+        return self.change_entry(data["id"], edit)
+
+    def update_links(self, data: dict) -> list[dict]:
+        identifier = data["id"]
+        proposed = data["links"]
+
+        def incident(link):
+            return identifier in (link["start"], link["end"])
+
+        if not isinstance(proposed, list) or not all(incident(link) for link in proposed):
+            raise ValueError("Można zapisać tylko trasy wybranego pola.")
+
+        def edit(board: dict) -> dict:
+            if not any(field["id"] == identifier for field in board["fields"]):
+                raise FileNotFoundError(identifier)
+            current = [link for link in board["links"] if incident(link)]
+            if current != data["previous_links"]:
+                raise EditConflict("Trasy zostały zmienione. Odśwież widok przed zapisem.")
+            remaining = iter(proposed)
+            links = [next(remaining, None) if incident(link) else link for link in board["links"]]
+            links = [link for link in links if link is not None] + list(remaining)
+            validate_links(board["fields"], links)
+            return dict(board, links=links)
+
+        return self.change_board(identifier, edit)["links"]
+
+    def change_entry(self, identifier: str, edit) -> dict:
+        def update(board: dict) -> dict:
+            fields = board["fields"].copy()
+            for index, field in enumerate(fields):
+                if field["id"] == identifier:
+                    fields[index] = edit(field, board)
+                    return dict(board, fields=fields)
+            raise FileNotFoundError(identifier)
+
+        board = self.change_board(identifier, update)
+        return next(field for field in board["fields"] if field["id"] == identifier)
+
+    def change_board(self, identifier: str, edit) -> dict:
+        board_id = identifier.split(".", 1)[0]
+        with self.versions.edit(self.identifier, self.kind) as boards:
+            for index, board in enumerate(boards):
+                if board["id"] == board_id:
+                    boards[index] = edit(board)
+                    return boards[index]
+        raise FileNotFoundError(identifier)
+
+
+class EditConflict(ValueError):
+    pass

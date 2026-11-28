@@ -9,6 +9,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from tools.card_viewer import BoardLibrary, Library, ViewerHandler
+from tools.catalog_publication import CatalogPublication
 from tools.catalog_versions import BANK, CATALOG_FILES, DATABASE, CatalogVersions
 from tools.match_catalog import RUNTIME_CATALOG, MatchCatalog
 
@@ -100,12 +101,12 @@ def run(source, work):
     set_rules(GOLD, previous_gold, gold)
     review(GOLD, "pending", "approved")
 
-    install = versions.install
+    install = CatalogPublication.install
 
-    def fail_after_retirement(staged, filename, published):
+    def fail_after_retirement(publication, staged, filename, published):
         if filename == RUNTIME_CATALOG:
             raise OSError("injected publication error")
-        install(staged, filename, published)
+        install(publication, staged, filename, published)
 
     card = next(card for card in json.loads((output / "cards.json").read_text()) if card["id"] == RETIRED)
     art = output / card["image"]
@@ -114,7 +115,7 @@ def run(source, work):
     previous_package = snapshot_bytes(output)
 
     review(RETIRED, "approved", "pending")
-    with patch.object(versions, "install", side_effect=fail_after_retirement):
+    with patch.object(CatalogPublication, "install", autospec=True, side_effect=fail_after_retirement):
         try:
             handler.export_version({})
         except OSError as error:

@@ -20,6 +20,13 @@
 - Każdy nowy element banku używany przez grę musi działać w edytorze i silniku. Sprawdź zapis oraz wykonanie reguły i dodaj automatyczny test na danych niezależnych od oryginalnej karty. Zgłaszaj konfiguracje, których silnik jeszcze nie wykonuje.
 - Autor moda ma móc zmienić i przypisać dostępną regułę oraz składać własne karty i dodatki bez pisania kodu. Zakaz wiązania zachowania z nazwą lub identyfikatorem konkretnej karty, postaci i pola obowiązuje też w generatorach i prototypach. Odstępstwa od zasad podstawowych konfiguruj w danych.
 
+## Architektura silnika i narzędzi
+
+- Utrzymuj `LocalMatch` jako publiczne API i koordynator faz. Nowe zachowanie umieszczaj u właściciela stanu lub reguły. Komponent domenowy otrzymuje potrzebny podmiot, dane i operacje. Używaj typów i operacji domenowych. Zakaz przekazywania całej instancji `LocalMatch`, dzielenia silnika przez `partial` i dodawania odpowiedzialności niezwiązanych z rolą komponentu. [Właściciele stanu i granice](docs/ROZGRYWKA.md#odpowiedzialności-komponentów-silnika)
+- Składaj wykonanie z ramek efektów i typowanych kontynuacji. Decyzja przechowuje kontekst swojej ramki. Kontynuacja reakcji ma wrócić do właściwego momentu partii zgodnie z jej regułą. Nowy typ kieruj do wykonawcy odpowiedzialnego za jego stan i sprawdź kolejność, zachowanie po wznowieniu i brak celu.
+- Wydziel komponent, gdy ma odrębny cykl życia stanu, źródło danych lub regułę dającą się zweryfikować samodzielnie. Oceniaj zależności i miejsca mutacji. Liczba linii służy orientacji. Interfejs lub warstwę pośrednią wprowadzaj dla konkretnej granicy wykonania.
+- W narzędziach utrzymuj oddzielne role edycji SQLite, kompilacji migawki i publikacji plików. Kompilatory współpracują przez kompozycję. Zachowuj diagnostykę i sprawdzaj równoważność eksportu dla tych samych danych. [Granice narzędzi](docs/NARZEDZIA.md#podział-odpowiedzialności-w-edycji-i-publikacji)
+
 ## Interfejs Godota
 
 - Zaczynaj ekran od istniejących scen, [wariantów Theme](docs/OPRAWA.md#theme-i-responsywność) i [katalogu komponentów](docs/OPRAWA.md#katalog-komponentów). Definiuj układ w edytowalnych scenach. Do dynamicznej zawartości instancjonuj wspólne komponenty. Wspólne style rozwijaj w Theme, a nowe komponenty dopisuj do katalogu.

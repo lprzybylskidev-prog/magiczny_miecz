@@ -29,8 +29,16 @@ def check_production_dependencies():
     audited = set(re.findall(r"^\| `(\w+)` \|", report, re.MULTILINE))
     assert definitions == audited, definitions.symmetric_difference(audited)
     assert not forbidden.intersection(definitions)
-    sources = [*(ROOT / "game/scripts/Gameplay").rglob("*.cs"), *(ROOT / "tools").glob("match*.py"),
-               ROOT / "tools/catalog_versions.py"]
+    gameplay = ROOT / "game/scripts/Gameplay"
+    for path in gameplay.rglob("*.cs"):
+        source = path.read_text()
+        assert not re.search(r"\bGodot\s*\.|\busing\s+Godot\s*;", source), path
+        assert not re.search(r"\bpartial\s+class\s+LocalMatch\b", source), path
+        if path.name not in {"LocalMatch.cs", "LocalMatchCatalog.cs"}:
+            assert not re.search(r"\bLocalMatch\b", source), path
+
+    sources = [*gameplay.rglob("*.cs"), *(ROOT / "tools").glob("match*.py"),
+               ROOT / "tools/catalog_versions.py", ROOT / "tools/catalog_publication.py"]
     for path in sources:
         source = path.read_text()
         literals = set(re.findall(r"""["']([\w.]+)["']""", source))

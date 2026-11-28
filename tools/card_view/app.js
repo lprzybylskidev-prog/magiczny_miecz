@@ -1,6 +1,7 @@
 import { setIcon } from "/icons.js";
 import { catalog, request, versionUrl } from "/versions.js";
 import { showMechanics } from "/mechanics.js";
+import { filterKeys, mountBulkBacks } from "/bulk_backs.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -157,8 +158,6 @@ function fillOptions(select, values, renderLabel) {
   select.closest(".conditional-filter").hidden = !codes.length;
 }
 
-const filterKeys = ["query", "set", "category", "subtype", "review-filter"];
-const bulkFilters = Object.fromEntries(filterKeys.map((key) => [key, $(`bulk-${key}`)]));
 
 function filteredCards(fronts, filters) {
   const query = normalize(filters.query.value.trim());
@@ -269,7 +268,7 @@ function renderReview(card) {
 function setSaving(isSaving) {
   state.saving = isSaving;
   ui.save.disabled = isSaving;
-  updateBulkControls();
+  bulkBacks.updateControls();
   for (const button of ui.gallery.querySelectorAll(".pick-art")) {
     button.disabled = isSaving || button.dataset.unavailable === "true";
   }
@@ -399,169 +398,10 @@ async function saveArtwork(file, role, previous) {
   }
 }
 
-const bulk = {matches: [], visible: [], selected: new Set(), preview: null, previewReady: false};
-const currentBack = (card) => state.cards.get(card.back_id);
-const backImage = (card) => currentBack(card)?.image ?? null;
-const selectedTargets = () => bulk.matches.filter((card) => bulk.selected.has(card.id));
-const bulkFile = $("bulk-file");
-const bulkCards = $("bulk-cards");
-const bulkPreview = $("bulk-preview").querySelector("img");
-
-function updateBulkControls() {
-  const disabled = state.saving || !state.cards.size;
-  const selected = bulk.selected.size;
-  $("bulk-filters").disabled = disabled;
-  bulkCards.inert = disabled;
-  const selectAll = $("bulk-select-results");
-  const first = bulk.visible[0];
-  const mixed = first && bulk.visible.some((card) => backImage(card) !== backImage(first));
-  selectAll.disabled = disabled || mixed || selected === bulk.visible.length;
-  selectAll.dataset.tooltip = mixed ? "Najpierw wybierz kartę, aby ustalić rewers" : "Zaznacz wyniki";
-  $("bulk-clear-selection").disabled = disabled || !selected;
-  bulkFile.disabled = disabled;
-  $("bulk-remove-file").disabled = disabled;
-  $("bulk-save").disabled = disabled || !selected || !bulk.previewReady;
-}
-
-function renderBulk() {
-  bulk.matches = filteredCards(frontCards(), bulkFilters);
-  bulk.matches.sort((first, second) => sort.compare(first.name, second.name));
-  bulk.selected = new Set(selectedTargets().map((card) => card.id));
-  bulkCards.replaceChildren(...bulk.matches.map((card) => {
-    const item = document.createElement("li");
-    const row = document.createElement("label");
-    row.className = "bulk-card";
-    const check = document.createElement("input");
-    check.type = "checkbox";
-    check.dataset.id = card.id;
-    const [image, description, status] = cardListContent(card);
-    const art = document.createElement("span");
-    art.className = "bulk-card-art";
-    art.append(image, status);
-    row.append(check, art, description);
-    item.append(row);
-    return item;
-  }));
-  bulkCards.parentElement.scrollTop = 0;
-  renderBulkSelection();
-}
-
-function renderBulkSelection() {
-  const targets = selectedTargets();
-  $("bulk-count").textContent = `Wybrano ${targets.length}`;
-  const first = targets[0];
-  const firstBack = first ? currentBack(first) : null;
-  bulk.visible = first ? bulk.matches.filter((card) => backImage(card) === backImage(first)) : bulk.matches;
-  const visibleIds = new Set(bulk.visible.map((card) => card.id));
-  for (const checkbox of bulkCards.querySelectorAll("input")) {
-    const id = checkbox.dataset.id;
-    checkbox.closest("li").hidden = !visibleIds.has(id);
-    checkbox.checked = bulk.selected.has(id);
-  }
-  const group = first ? (firstBack ? " · ten sam rewers" : " · bez rewersu") : "";
-  $("bulk-results").textContent = `${bulk.visible.length} w wynikach${group}`;
-  $("bulk-empty").hidden = Boolean(bulk.visible.length);
-  const preview = $("bulk-current").querySelector("img");
-  const placeholder = $("bulk-current-state");
-  if (firstBack) {
-    const url = artworkUrl("/art", firstBack);
-    if (preview.getAttribute("src") !== url) preview.src = url;
-  } else {
-    preview.removeAttribute("src");
-  }
-  preview.hidden = !firstBack;
-  placeholder.parentElement.hidden = Boolean(firstBack);
-  if (!firstBack) placeholder.textContent = first ? "Wybrane karty nie mają rewersu" : "Zaznacz karty";
-  updateBulkControls();
-}
-
-function selectBulkResults(checked) {
-  bulk.selected = new Set(checked ? bulk.visible.map((card) => card.id) : []);
-  $("bulk-message").textContent = "";
-  renderBulkSelection();
-}
-
-function showBulkPreview(ready, message) {
-  bulk.previewReady = ready;
-  bulkPreview.hidden = !ready;
-  const placeholder = $("bulk-preview-state");
-  placeholder.parentElement.hidden = ready;
-  placeholder.textContent = message;
-  updateBulkControls();
-}
-
-function updateBulkPreview() {
-  bulkPreview.removeAttribute("src");
-  if (bulk.preview) URL.revokeObjectURL(bulk.preview);
-  const file = bulkFile.files[0];
-  bulk.preview = file ? URL.createObjectURL(file) : null;
-  const label = file ? "Zmień grafikę" : "Wybierz grafikę";
-  $("bulk-file-label").textContent = label;
-  bulkFile.setAttribute("aria-label", label);
-  $("bulk-filename").textContent = file?.name ?? "PNG, JPEG lub WebP";
-  $("bulk-remove-file").hidden = !file;
-  showBulkPreview(false, file ? "Wczytywanie podglądu…" : "Wybierz plik");
-  const url = bulk.preview;
-  if (!url) return;
-  bulkPreview.src = url;
-  bulkPreview.decode().then(() => {
-    if (bulk.preview === url) showBulkPreview(true, "");
-  }).catch(() => {
-    if (bulk.preview === url) showBulkPreview(false, "Nie można odczytać grafiki");
-  });
-}
-
-bulkFilters.query.addEventListener("keydown", (event) => {
-  if (event.key === "Enter") event.preventDefault();
-});
-$("bulk-filters").addEventListener("input", () => {
-  $("bulk-message").textContent = "";
-  renderBulk();
-});
-bulkCards.addEventListener("change", (event) => {
-  const {checked, dataset: {id}} = event.target;
-  if (checked) bulk.selected.add(id);
-  else bulk.selected.delete(id);
-  $("bulk-message").textContent = "";
-  renderBulkSelection();
-});
-$("bulk-select-results").addEventListener("click", () => selectBulkResults(true));
-$("bulk-clear-selection").addEventListener("click", () => selectBulkResults(false));
-bulkFile.addEventListener("change", () => {
-  $("bulk-message").textContent = "";
-  updateBulkPreview();
-});
-$("bulk-remove-file").addEventListener("click", () => {
-  bulkFile.value = "";
-  $("bulk-message").textContent = "";
-  updateBulkPreview();
-  bulkFile.focus();
-});
-$("bulk-form").addEventListener("submit", async (event) => {
-  event.preventDefault();
-  const file = bulkFile.files[0];
-  const targets = selectedTargets();
-  if (!file || !bulk.previewReady || !targets.length || state.saving) return;
-  const form = new FormData();
-  form.set("targets", JSON.stringify(targets.map((card) => ({
-    id: card.id, previous: currentBack(card)?.image ?? null, back_id: card.back_id ?? null,
-  }))));
-  form.set("image", file);
-  setSaving(true);
-  $("bulk-message").textContent = "Zapisywanie rewersów…";
-  try {
-    const updated = await request("/api/card-bulk-back", {method: "POST", body: form});
-    receiveArtwork(updated);
-    bulk.selected.clear();
-    bulkFile.value = "";
-    updateBulkPreview();
-    renderBulk();
-    $("bulk-message").textContent = `Zapisano rewersy kart (${targets.length}).`;
-  } catch (error) {
-    $("bulk-message").textContent = error.message;
-  } finally {
-    setSaving(false);
-  }
+const bulkBacks = mountBulkBacks({
+  cards: (filters) => filteredCards(frontCards(), filters), findCard: (id) => state.cards.get(id),
+  isDisabled: () => state.saving || !state.cards.size, isSaving: () => state.saving,
+  setSaving, receiveArtwork, cardListContent, artworkUrl,
 });
 
 for (const view of ["art", "sheet"]) {
@@ -646,7 +486,7 @@ async function showCatalog(page, fieldId) {
     if (name !== "backs") $(`show-${name}`).setAttribute("aria-pressed", String(page === name));
   }
   $("show-backs").setAttribute("aria-current", page === "backs" ? "page" : "false");
-  if (page === "backs" && state.cards.size) renderBulk();
+  if (page === "backs" && state.cards.size) bulkBacks.render();
   if (page !== "boards") return;
 
   try {
@@ -690,7 +530,7 @@ window.addEventListener("popstate", openLocation);
 if (catalog) openLocation();
 $("show-backs").href = versionUrl("/?view=rewersy");
 
-updateBulkControls();
+bulkBacks.updateControls();
 try {
   if (!catalog) throw new Error("Brak wersji katalogu. Uruchom import kart i odśwież listę wersji.");
   const data = await request("/api/cards");
@@ -698,7 +538,7 @@ try {
   for (const [id, name] of Object.entries(sets)) {
     if (data.some((card) => isCard(card) && card.set === id)) {
       ui.set.add(new Option(name, id));
-      bulkFilters.set.add(new Option(name, id));
+      bulkBacks.addSet(id, name);
     }
   }
   const requested = state.cards.get(location.hash.slice(1));
@@ -707,7 +547,7 @@ try {
     character || data.find((card) => isCard(card) && card.name === "Godzina Duchów");
   if (preferred) showCard(preferred);
   renderList(true, Boolean(preferred) && state.page === "cards");
-  if (state.page === "backs") renderBulk();
+  if (state.page === "backs") bulkBacks.render();
 } catch (error) {
   ui.initial.textContent = error.message;
   $("bulk-message").textContent = error.message;

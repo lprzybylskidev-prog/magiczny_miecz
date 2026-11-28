@@ -32,3 +32,7 @@ W skompilowanej i zaimportowanej kopii gry uruchom `godot --headless --path KOPI
 ## Zmiana wykonania mechaniki
 
 Przed dodaniem typu efektu zestaw go z kompozycją przypisań i udokumentuj brakującą operację według [kontraktu projektu](../../../AGENTS.md#kontrakt-zmiany-banku-mechanik). Sprawdź przekazanie celu przez stos przy wyborze, rzucie, reakcji i wznowieniu. Obie kompozycje testowe mają korzystać z tej samej binarki. Uruchom próbę edytor–silnik i regresje z [raportu banku](../../../docs/BANK_MECHANIK.md#odtworzenie-prób).
+
+## Granice wewnętrzne silnika
+
+Zacznij od [podziału odpowiedzialności](../../../docs/ROZGRYWKA.md#odpowiedzialności-komponentów-silnika). Intencje wchodzą przez `LocalMatch`. Zmiany pozycji, zasobów i ekwipunku wykonuje `MatchPlayers`, a ręce i karty na polach mają własnych właścicieli. Efekt przekazuje kontekst przez ramkę i opcję decyzji. Wydzielane komponenty otrzymują potrzebne dane, bez zależności od `LocalMatch`. Po zmianie uruchom próbę .NET z sekcją `MATCH_COMPONENT_CHECKS_OK`. Po zmianie przejść okna sprawdź `WindowModeTransition` przez opisane próby X11 i Waylanda.

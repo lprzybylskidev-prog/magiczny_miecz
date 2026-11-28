@@ -45,6 +45,9 @@ internal sealed class MatchDeck
     public bool IsPrivate { get; }
     public bool IsEquipmentStock => _returnDiscarded;
     public DeckStatus Status => new(Id, _available.Count, _discarded.Count);
+    public static MatchDeck? SourceOf(IEnumerable<MatchDeck> decks, CardSetup card) =>
+        decks.FirstOrDefault(deck => deck.Contains(card.Id));
+
     public bool Contains(string cardId) => _cardIds.Contains(cardId);
 
     public void DrawInto(List<DrawnCard> destination, int count, bool revealed = true)

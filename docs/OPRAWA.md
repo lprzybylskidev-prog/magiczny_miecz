@@ -16,6 +16,9 @@ Przyciski „Nowa gra”, „Opcje” i „Wyjdź z gry” tworzą listę akcji 
 
 ## Ustawienia wyświetlania
 
+`DisplaySettingsService` koordynuje preferencje, podgląd potwierdzenia i zapis. `WindowModeTransition` wysyła żądania do natywnego okna i śledzi ich asynchroniczne zastosowanie na X11 i Waylandzie. `DisplayConfirmation` obsługuje modal. Przy zmianach odczytu trybu lub rozmiaru wykonaj próby potwierdzania i cofania osobno dla obu sterowników.
+
+
 Przycisk „Opcje” w menu głównym i konfiguracji graczy otwiera osobną scenę, która wypełnia obszar gry. Górny pasek zawiera zakładki. Obecnie dostępna jest zakładka „Wyświetlanie”, a jej formularz znajduje się poniżej. „Wróć” lub Escape przywracają poprzedni widok i jego fokus. „Zastosuj” stosuje wybrane wartości. „Cofnij zmiany” odtwarza bieżące wartości w formularzu, a „Przywróć ustawienia domyślne” wypełnia go wartościami fabrycznymi. Po zmianie trybu, monitora lub rozmiaru gra czeka do pięciu sekund na zastosowanie ustawień przez system. Dopiero po zastosowaniu można je zapisać i zaczyna się 15-sekundowe odliczanie do cofnięcia. Alt+Enter przełącza między oknem a ostatnim trybem pełnoekranowym i korzysta z tego samego potwierdzenia.
 
 | Tryb | Zachowanie |

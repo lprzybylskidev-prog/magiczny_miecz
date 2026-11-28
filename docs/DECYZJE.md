@@ -197,3 +197,7 @@ Dotąd odliczanie zaczynało się w chwili wysłania żądania, a naciśnięcie 
 ## 27 listopada 2026 — kompozycje przed ekranem partii
 
 Właściciel zlecił dodatkowy etap przed 5B. W etapie 5 akceptowano próby funkcjonalne wykonywane na tych samych regułach po podmianie identyfikatora. Pozwalało to utrwalić tabelę, ruch i straty w jednej procedurze. Nowy odbiór wymaga zmiany konsekwencji i kompozycji w danych oraz wykonania obu wariantów po zwykłym eksporcie. Usunięte identyfikatory obsługuje migracja katalogu. [Raport](BANK_MECHANIK.md)
+
+## 28 listopada 2026 — właściciele stanu przed 5B
+
+`LocalMatch` skupiał inicjalizację, przejścia faz i wykonanie domenowe. Część zdolności korzystała z pól tego samego obiektu przez deklarację `partial`. Wybrano koordynator faz ze stosem ramek efektów, jawny kontekst decyzji i osobnych właścicieli stanu. Mały router typów efektów przekazuje konkretne operacje ich wykonawcom. W publikacji kompilatory współpracują przez kompozycję, a przygotowanie i instalacja paczki mają własną granicę. Wybór wynika z przepływu stanu podczas reakcji i granic transakcji. [Silnik](ROZGRYWKA.md#odpowiedzialności-komponentów-silnika) · [Narzędzia](NARZEDZIA.md#podział-odpowiedzialności-w-edycji-i-publikacji) · [Odbiór](DZIENNIK.md#28-listopada-2026--podział-odpowiedzialności-przed-5b)

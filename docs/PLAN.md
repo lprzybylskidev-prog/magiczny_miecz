@@ -7,6 +7,7 @@
 - [x] 5. [Pierwsza grywalna partia lokalna](#5-pierwsza-grywalna-partia-lokalna)
 - [x] 5A. [Refaktoryzacja architektury gry lokalnej](#5a-refaktoryzacja-architektury-gry-lokalnej)
 - [x] [Przebudowa banku mechanik](#przebudowa-banku-mechanik)
+- [x] [Podział odpowiedzialności przed 5B](#podział-odpowiedzialności-przed-5b)
 - [ ] 5B. [Docelowy ekran rozgrywki lokalnej](#5b-docelowy-ekran-rozgrywki-lokalnej)
 - [ ] 6. [Tryb deweloperski](#6-tryb-deweloperski)
 - [ ] 7. [Zapis i wznawianie partii](#7-zapis-i-wznawianie-partii)
@@ -317,6 +318,16 @@ Odbiór zamknięty na wersji 1, rewizji 15. Eksport obu wydań x86-64 i start wy
 - [x] Utrwalić kryteria odbioru, kontrolę architektury i raport.
 
 [Raport, inwentarz i próby](BANK_MECHANIK.md)
+
+## Podział odpowiedzialności przed 5B
+
+- [x] Przejrzeć kod produkcyjny i ustalić granice na podstawie miejsc zapisu stanu oraz zależności. Zabezpieczyć wyniki prób silnika i eksportu z rewizji po przebudowie banku.
+- [x] Oddzielić przygotowanie danych od stanu partii. Wydzielić właścicieli stanu uczestników, planszy, spotkań i zaklęć. Sprawdzić dotychczasowe próby po każdym wydzieleniu.
+- [x] Oddzielić stos i decyzje od operacji domenowych. Sprawdzić podmiot, kartę, kolejność, reakcje i przerwania.
+- [x] Oddzielić kompilację przypisań od składania migawki i publikacji. Porównać wynik eksportu z punktem odniesienia i uruchomić go w silniku.
+- [x] Utrwalić granice w instrukcjach i sprawdzić kontrolę architektury, regresje, kompilację, import, start Godota i MCP. Zapisać wyniki oraz otwarte problemy w raporcie.
+
+[Pomiary, audyt i wyniki odbioru](DZIENNIK.md#28-listopada-2026--podział-odpowiedzialności-przed-5b)
 
 ## 5B. Docelowy ekran rozgrywki lokalnej
 

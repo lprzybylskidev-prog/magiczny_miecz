@@ -1,10 +1,20 @@
-from .match_cards import compile_roll_table, inventory_trade, matches
+from .match_effects import compile_roll_table, inventory_trade, matches
 
 
 class CharacterRules:
     def __init__(self, fields, cards):
         self.fields = fields
         self.cards = cards
+
+    def player(self, card: dict) -> dict:
+        if not all(key in card for key in ("mgr_field_id", "miecz", "magia")):
+            raise ValueError(f"Niepełne dane postaci {card['name']}.")
+        player = dict(name=card["name"], startSpace=card["mgr_field_id"],
+                      initialStats={"power": card["miecz"], "magic": card["magia"]},
+                      alignment={
+                          "dobra": "good", "zla": "evil", "chaotyczna": "neutral",
+                      }[card["natura"]])
+        return player
 
     def apply(self, player: dict, action: dict) -> None:
         kind = action["mechanic_id"]

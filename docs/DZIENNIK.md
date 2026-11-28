@@ -393,3 +393,40 @@ Dopisujemy wpis po istotnej zmianie lub zakończeniu części etapu. Wpis obejmu
 - Prześledzono historię od 71 definicji w `f567cfc` przez 86 przed zmianą. Siedem definicji zastąpiono kompozycjami i wspólnymi operacjami, dodano grupę czynności. Audyt obejmuje też stany czasowe, reakcje, handel, zapasy, premie, minigry i zależności plansz. [Inwentarz i uzasadnienia](BANK_MECHANIK.md)
 - Przeniesiono przypisania SQLite i źródło katalogu. Porównano rzeczywiste przypisania wersji 1 z migracją danych sprzed zmiany. Ponowny eksport opublikował 39 kart i 14 pól. Próba kilku wersji potwierdziła zachowanie ocen, danych i rewizji przy powtórnym otwarciu.
 - Dwie kompozycje na nowej karcie i polu przeszły zapis, ponowny odczyt, zwykły eksport i wykonanie w .NET. Sprawdzono formularz w Chromium, regresje etapu 5, Dolnego Kręgu, postaci i wycofywania rekordów. Kontrolę architektury dołączono do próby kompilacji i startu gry. Godot zwrócił `BOOTSTRAP_READY`, a most `MCP_OK`. [Procedura i ograniczenia](BANK_MECHANIK.md#odtworzenie-prób)
+
+## 28 listopada 2026 — podział odpowiedzialności przed 5B
+
+Punkt odniesienia to commit `812ccb7`, wersja katalogu 1 w rewizji 39. Zabezpieczono syntetyczny przebieg partii oraz cztery warianty publikacji przed edycją. Przegląd objął gameplay, odczyt katalogu i konfigurację, interfejs Godota i most, narzędzia CLI, import i walidację źródeł, edycję SQLite i kod przeglądarki.
+
+- W silniku konstruktor łączył walidację z inicjalizacją stanu. `ContinueEffects()` łączyło iterację stosu z ustawianiem globalnych pól celu, dialogami i wykonaniem kilkudziesięciu typów. Zdolności w drugiej części `LocalMatch` korzystały z tych samych pól. Ekwipunek był dopisywany w sklepie, spotkaniu i rozliczeniu walki. Zmiany danych graczy przechodzą teraz przez `MatchPlayers`, a stan rąk, kart na planszy i walki ma odrębnych właścicieli.
+- Stos i decyzje wydzielono do `EffectSequence`. Warunek, grupa, walka, rzut, zaklęcie i ekwipunek wykonują swoje operacje przez konkretne komponenty. Wybór zachowuje uczestnika i egzemplarz karty w ramce. Sprawdzono publiczne deklaracje `LocalMatch` względem punktu odniesienia. [Właściciele stanu i API](ROZGRYWKA.md#odpowiedzialności-komponentów-silnika)
+- Dziedziczenie `MatchCatalog` po `MatchCards` mieszało składanie paczki, kartę, kompilację zagnieżdżeń i diagnostykę. Kompilatory planszy, kart, postaci, reakcji i efektów przyjmują teraz jawne wejścia. Z zapisów SQLite wydzielono przygotowanie i wymianę plików. Z serwera edytora wydzielono operacje rekordów i podglądy, a stan formularza masowej podmiany znalazł się w jego module. [Granice narzędzi](NARZEDZIA.md#podział-odpowiedzialności-w-edycji-i-publikacji)
+- W Godocie wydzielono przejścia trybu okna z usługi preferencji. Nawigacja, sceny, Theme i komponenty prezentacji miały już własne granice. W przeglądarce `MechanicsPanel.addRow` pozostaje obszerny, ponieważ prowadzi wspólny cykl życia zagnieżdżonego wiersza. Jego ewentualny podział warto ocenić przy następnej zmianie formularza. Import kart pozostaje odrębnym pipeline’em z etapami rozpoznawania i wzbogacania rekordów. Usługi OCR i mostu pozostają przy istniejących punktach wejścia.
+
+| Plik lub klasa | Przed | Po |
+| --- | ---: | ---: |
+| `LocalMatch` i plik zdolności | 1589 + 301 | 732 |
+| `MatchSetup.cs` | 263 | 153 |
+| `MatchRules.cs` | 299 | 118 |
+| `match_cards.py` | 481 | 189 |
+| `match_catalog.py` | 233 | 161 |
+| `catalog_versions.py` | 405 | 257 |
+| `card_viewer.py` | 554 | 261 |
+| `card_view/app.js` | 714 | 554 |
+| `DisplaySettingsService.cs` | 388 | 301 |
+
+Pomiary obejmują linie w plikach. Przykładowe wydzielone elementy to `EffectSequence` (101), `MatchCombat` (255), `MatchSpells` (227), `match_effects.py` (298) i `catalog_publication.py` (155). Rozmiar kodu służy jako informacja o zakresie. Kryteria rozwoju zapisano w `AGENTS.md` oraz skillach Godota i środowiska.
+
+| Próba | Wynik |
+| --- | --- |
+| Wydzielone komponenty | `MATCH_COMPONENT_CHECKS_OK` dla indeksu dostępnej opcji, zachowania uczestnika i karty przy wznowieniu, porządku i zakończenia stosu oraz warunku przedmiotu i zmiany kierunku trasy. |
+| Regresje silnika | `LOCAL_MATCH_CHECKS_OK`, `INVENTORY_LOSS_RULES_OK`, `STAGE5_CATALOG_CHECKS_OK`, `LOWER_RING_CHECKS_OK`, `ROSTER_CHECKS_OK` i `MATCH_CATALOG_CHECKS_OK`. |
+| Bank i publikacja | `MECHANIC_ARCHITECTURE_OK`, `COMPOSITION_CHECKS_OK` i `CATALOG_EXPORT_CHECKS_OK`. Wymuszona awaria nadal przywraca pliki i grafikę. Rozszerzono kontrolę produkcyjnych zależności o granicę silnika i nowy moduł publikacji. |
+| Zgodność paczki | Cztery warianty migawki przed zmianą i po zmianie są identyczne bajt w bajt. Na kopii SQLite uzyskano `integrity_check = ok` i odtworzono bez różnic 214 plików paczki rewizji 39. Zawartość obejmuje 39 kart, 14 pól i 20 wpisów diagnostyki. |
+| Walidacja narzędzi | Narzędzie `validate` przyjęło 797 rekordów. Polecenie `mechanics` wczytało 80 definicji. Przez serwer sprawdzono odczyt OCR, podgląd arkusza i podgląd pola. |
+| Chromium | `EDITOR_GROUP_EXPORT_OK`. Edycja zagnieżdżonej grupy na kopii przeszła zapis, odświeżenie i publikację przyciskiem. Silnik uruchomił partię z tej paczki. Masowa podmiana rewersów przeszła próbę układu, filtrowania, klawiatury, odmowy uszkodzonego pliku i zapisu dwóch kart. |
+| Godot i MCP | `BOOTSTRAP_READY` po kompilacji i imporcie przez `check-game.sh`. `MCP_OK` z `backend=editor`. Menu z paczką produkcyjną i testową pulą sześciu graczy zwróciło `ROSTER_MENU_OK` w headless i na X11. |
+| Wyświetlanie | `DISPLAY_CHECKS_OK` dla 13 rozmiarów, odczytu ustawień i wartości domyślnych, pełnego ekranu na X11 i Waylandzie, osadzenia oraz odłączenia monitora na Xorg. `MENU_EXIT_CHECK_OK` przy zapisie rozmiaru. Obejrzano konfigurację sześciu graczy i modal przy 640 × 480. |
+| Wydania | Kompilacja i eksport Linux oraz Windows x86-64. `MATCH_PACK_CHECKS_OK` dla obu PCK i 95 odwołań do grafik. Linux uruchomiony w headless zwrócił `BOOTSTRAP_READY`. |
+
+Próby i zrzuty są w `.cache/checks/pre5b/`. LlvmPipe zgłosił `VSYNC_DRIVER_LIMIT`. Uruchomienie na natywnym Windowsie i próby fizycznych monitorów pozostają w dotychczasowej liście platformowej. Etap 5B oczekuje na osobne zadanie. [Checklista](PLAN.md#podział-odpowiedzialności-przed-5b) · [Próby platform](PLAN.md#ustawienia-wyświetlania)

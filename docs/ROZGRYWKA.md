@@ -228,9 +228,26 @@ Nawigacja po 5A zapamiętuje treść migawki i szkic. Przy podłączaniu startu 
 | Zaklęcia i ręka | `VisibleHand`, `HandCapacity`, `MustDiscard`, `CanStealSpellFrom(index)` oraz w fazie `SpellReaction` także `ReactionPlayer`, `HasAcceptedReaction`, `MayCounter` i `MayResistSpell` | `PlayHandCard(index)`, `DiscardExcessCard(index)`, `StealSpell(index)`, `AcceptSpellReaction()`, `ResolveSpellReaction(counter)`, `TryResistSpell()` |
 | Wynik operacji | `LastChallenge` zawiera m.in. statystykę, rzuty i wynik. `LastTableRoll`, `SpellDefenseRoll`, `Decks` i `AlignmentMarker(index)` uzupełniają stan. | Po każdej intencji odczytaj bieżący stan. |
 
-Metody działają synchronicznie. Aktualizuj akcje po każdej zmianie i w razie decyzji używaj zwróconego indeksu opcji. `VisibleHand` jest puste podczas przekazania tury, reakcji i po wyniku. Silnik sprawdza fazy, zajęte decyzje i poprawność przekazanych celów. [Kod tury, decyzji i reakcji](../game/scripts/Gameplay/LocalMatch.cs) · [Akcje postaci](../game/scripts/Gameplay/LocalMatch.CharacterRules.cs)
+Metody działają synchronicznie. Aktualizuj akcje po każdej zmianie i w razie decyzji używaj zwróconego indeksu opcji. `VisibleHand` jest puste podczas przekazania tury, reakcji i po wyniku. Silnik sprawdza fazy, zajęte decyzje i poprawność przekazanych celów. [Kod tury, decyzji i reakcji](../game/scripts/Gameplay/LocalMatch.cs) · [Komponenty silnika](#odpowiedzialności-komponentów-silnika)
 
 `CardView` przekazuje ID, nazwę i opis, a `HandCardView` nazwę, opis i dostępność zagrania. Definicje i ścieżki grafik pozostają w `MatchSetup` wewnątrz paczki. W 5B trzeba udostępnić z tej samej migawki odczyt pełnej geometrii planszy i powiązań grafik, w tym identyfikację kart ręki i postaci graczy. Aktualne API przedstawia wyniki przez właściwości. Uporządkowany strumień operacji dla animacji i pełna lista legalnych intencji są do zaprojektowania w 5B wraz z integracją przycisku startu. [Modele danych](../game/scripts/Gameplay/MatchSetup.cs) · [Modele kart i talii](../game/scripts/Gameplay/MatchDecks.cs) · [Plan 5B](PLAN.md#5b-docelowy-ekran-rozgrywki-lokalnej)
+
+### Odpowiedzialności komponentów silnika
+
+| Komponent | Odpowiedzialność |
+| --- | --- |
+| `LocalMatchCatalog`, `NewGameDraft`, `MatchInitialization` | Odczyt jednej migawki, skład, sprawdzenie powiązań, przygotowanie definicji, wyposażenia startowego i talii. |
+| `MatchSetup`, `MatchEffect`, `EffectDefinitions`, `MatchRules` | Opis danych, walidacja i kopiowanie drzew efektów oraz obliczenia statystyk, wymian i pojemności ręki. Typy wewnętrzne wznowień są w `EffectContinuations.cs`. |
+| `LocalMatch` | API intencji i odczytu, strażnicy faz, kolejność i pomijanie tur, przejścia pomiędzy ruchem, polem, spotkaniem i reakcją, warunek końca partii. |
+| `MatchPlayers` | Jedyny zapis pozycji, postępu, natury, statystyk, ekwipunku oraz statusów uczestnika i ich czasu. Widoki stanu udostępnia jako rekordy z kolekcjami tylko do odczytu. |
+| `BoardNavigation` i `FieldEncounters` | Obliczanie tras i celów ruchu z dostarczonych danych. Kolejka spotkania, karty na polach, odkrycie, zapas, dobieranie, połączenie wrogów i rozliczenie źródła należą do spotkań. |
+| `EffectSequence` i `EffectComposition` | Stos, wybór, wznowienie i callback zakończenia. Kompozycja układa ramki dzieci warunku lub grupy. |
+| `MatchDice` i `MatchCombat` | Losowanie, dostosowanie wyniku tabeli i jej gałąź. Walka wybiera zasady rzutu, rozlicza starcie, ochronę przed stratą i łup przez operacje uczestników. |
+| `MatchInventory`, `MatchSpells`, `MatchDeck` | Handel, odzyskanie i reakcja na utratę. Ręce, rezerwy, dobieranie i kolejka odpowiedzi na zaklęcie. Każda talia odpowiada za swój stos oraz odłożenia. |
+
+`EffectSequence` zapisuje w każdej ramce efekt, opcjonalnego uczestnika i opcjonalny egzemplarz karty. Dzieci wchodzą na stos w odwrotnej kolejności, więc wykonują się zgodnie z przypisaniem. Indeks opcji odpowiada pierwotnej liście. Dostępność jest sprawdzana dla kontekstu decyzji także przy wyborze, a odroczone czynności reakcji są typowanymi efektami. Wykonawcy kolejkują następne ramki lub zgłaszają wstrzymanie. Koordynator uruchamia kontynuację odpowiedniej fazy, m.in. po zmianie miejsca lub reakcji na zaklęcie.
+
+Kierunek zależności biegnie od punktu wejścia do wykonawców i właścicieli stanu. Walka, wyposażenie, spotkania i zaklęcia proszą model uczestników o zmianę zasobów. Modele domenowe przyjmują tylko dane i operacje używane w danej odpowiedzialności. Nową sekcję wybierz na podstawie właściciela stanu i kolejności operacji. Przypisania edytora nadal określają moment, cel, warunek i konsekwencje. [Kontrakt banku](../AGENTS.md#kontrakt-zmiany-banku-mechanik) · [Testy komponentów](../tests/LocalMatchChecks/ComponentChecks.cs)
 
 ## Fanowskie rozszerzenia
 

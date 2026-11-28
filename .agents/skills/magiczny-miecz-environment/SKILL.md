@@ -58,3 +58,9 @@ Dane prób przechowujemy w `tests/LocalMatchChecks/fixtures/`. Uruchom `dotnet r
 ## Odbiór zmian banku
 
 Z katalogu projektu uruchom `PYTHONPATH=. python3 tests/check_mechanic_architecture.py`. Skrypt tworzy tymczasową bazę, otwiera ją ponownie po migracji, zapisuje dwa warianty karty i pola przez API edytora oraz uruchamia próbę .NET na obu eksportach. Oczekuj `COMPOSITION_CHECKS_OK` i `MECHANIC_ARCHITECTURE_OK`. Kontrola literałów obejmuje kod produkcyjny. Uzasadnienie semantyki, regresje i próbę w przeglądarce wykonaj zgodnie z [procedurą](../../../docs/BANK_MECHANIK.md#odtworzenie-prób).
+
+## Refaktoryzacja silnika i publikacji
+
+1. Przed zmianą zapisz warianty eksportu przez `PYTHONPATH=. python3 tests/check_catalog_export.py KATALOG_PRZED`. Po zmianie użyj tej samej bazy wejściowej i nowego katalogu. Porównaj `initial.json`, `edited.json`, `retired.json` i `unsupported.json` poleceniem `cmp`.
+2. Uruchom próbę .NET z tymi migawkami i regresje historyczne. Próba domyślna zawiera osobny test stosu i tras. Oczekuj `MATCH_COMPONENT_CHECKS_OK`.
+3. Wykonaj kontrolę banku, `bash scripts/check-game.sh` i `python3 scripts/check-mcp.py`. Rozwój kompilacji oraz instalacji paczki opiera się na [granicach narzędzi](../../../docs/NARZEDZIA.md#podział-odpowiedzialności-w-edycji-i-publikacji).

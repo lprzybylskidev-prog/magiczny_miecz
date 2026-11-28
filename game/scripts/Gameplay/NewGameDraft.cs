@@ -19,23 +19,23 @@ internal sealed class NewGameDraft
     public NewGameDraft(MatchSetup setup)
     {
         Setup = setup;
-        if (Characters.Count < LocalMatch.MinimumPlayers ||
+        if (Characters.Count < MatchSetup.MinimumPlayers ||
             Characters.Any(character => character.CharacterCard is null) ||
             Characters.Select(character => character.CharacterCard).Distinct().Count() != Characters.Count)
             throw new ArgumentException("Katalog nowej gry wymaga unikatowych kart postaci.");
 
         Slots = _slots.AsReadOnly();
-        for (var index = 0; index < LocalMatch.MinimumPlayers; index++)
+        for (var index = 0; index < MatchSetup.MinimumPlayers; index++)
             AddSlot();
     }
 
     public MatchSetup Setup { get; }
     public IReadOnlyList<LocalPlayer> Characters => Setup.CharacterPool ?? Setup.Players;
     public IReadOnlyList<PlayerSlot> Slots { get; }
-    public int Capacity => Math.Min(LocalMatch.MaximumPlayers, Characters.Count);
+    public int Capacity => Math.Min(MatchSetup.MaximumPlayers, Characters.Count);
     public bool Ready => Slots.All(slot => slot.Character is not null);
     public bool CanAddSlot => Slots.Count < Capacity;
-    public bool CanRemoveSlot => Slots.Count > LocalMatch.MinimumPlayers;
+    public bool CanRemoveSlot => Slots.Count > MatchSetup.MinimumPlayers;
 
     public PlayerSlot Slot(int id) => _slots[SlotIndex(id)];
 

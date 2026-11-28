@@ -1,13 +1,13 @@
-from .match_cards import ENCOUNTERS, SPELLS, MatchCards, inventory_trade, matches
+from .match_boards import BoardCompiler
+from .match_cards import CardCompiler
+from .match_effects import ENCOUNTERS, EQUIPMENT, SPELLS, EffectCompiler
 from .match_characters import CharacterRules
 
 
-EQUIPMENT = "equipment"
-STATS = {"power", "magic", "gold", "health"}
 RUNTIME_CATALOG = "match_catalog.json"
 
 
-class MatchCatalog(MatchCards):
+class MatchCatalog:
     def __init__(self, snapshot: dict, *, source_card_ids=()):
         self.catalog_cards = {card["id"]: card for card in snapshot["cards"]}
         self.source_card_ids = set(source_card_ids)
@@ -18,64 +18,18 @@ class MatchCatalog(MatchCards):
         self.fields = {field["id"]: field for board in self.boards for field in board["fields"]}
         self.assignments = snapshot["assignments"]
         self.diagnostics = []
-        self.compiling_status = {}
+        effects = EffectCompiler(self.cards, self.fields, self.assignments["cards"], self.source_card_ids, self.report)
+        self.card_compiler = CardCompiler(self.cards, effects)
+        self.board_compiler = BoardCompiler(self.boards, self.assignments["fields"], effects, self.report)
 
     def compile(self, version: int, revision: int) -> dict:
         for key, card in self.catalog_cards.items():
             if card["face"] == "awers" and card["type"] != "pion" and key not in self.cards:
                 self.report(key, card["type"], "Silnik lokalnej partii nie ma talii ani reguł tego rodzaju karty.")
         spaces = self.spaces()
-        characters = []
-        for key in self.ids_by_type("postac"):
-            card = self.cards[key]
-            if card.get("mgr_field_id") not in self.fields:
-                self.report(key, "MGR", f"Niedostępne pole startowe: {card.get('mgr_field_id')}.")
-                continue
-            try:
-                character = dict(self.player(card), characterCard=key)
-                rules = CharacterRules(self.fields, self.cards)
-                actions = self.assignments["cards"].get(key, [])
-                available_actions = []
-                for index, action in enumerate(actions, 1):
-                    if self.unavailable_field_rule(key, action, str(index)):
-                        continue
-                    if (action["mechanic_id"], action["trigger"]) == ("ignore_encounter", "on_encounter"):
-                        subject = action["parameters"].get("subject", "")
-                        if subject in self.source_card_ids and subject not in self.cards:
-                            self.report(key, f"{index} (ignore_encounter)", f"Niedostępna karta spotkania: {subject}.")
-                            continue
-                    available_actions.append(action)
-                    try:
-                        rules.apply(character, action)
-                    except (KeyError, ValueError) as error:
-                        raise ValueError(f"Przypisanie {index} ({action['mechanic_id']}): {error}") from error
-                self.add_field_rules(character, available_actions)
-                self.filter_field_rules(character)
-                characters.append(character)
-            except (KeyError, ValueError) as error:
-                self.report(key, "postać", str(error))
-
-        cards = []
-        for key, card in self.cards.items():
-            try:
-                compiled = dict(self.card_setup(card), image=card["image"],
-                                backImage=self.related_image(card.get("back_id")),
-                                pawnImage=self.related_image(card.get("pawn_id")))
-                if pawn := self.catalog_cards.get(card.get("pawn_id")):
-                    compiled["pawnBackImage"] = self.related_image(pawn.get("back_id"))
-                self.filter_field_rules(compiled)
-                cards.append(compiled)
-            except (KeyError, ValueError) as error:
-                self.report(key, "karta", str(error), blocking=True)
-
-        decks = []
-        for kind, deck, options in (
-            ("zdarzenie", ENCOUNTERS, dict(shuffle=True)),
-            ("zaklecie", SPELLS, dict(shuffle=True, isPrivate=True, recycleDiscarded=True)),
-            ("wyposazenie", EQUIPMENT, dict(returnDiscarded=True)),
-        ):
-            ids = [key for key in self.ids_by_type(kind) for _ in range(1 + len(self.cards[key].get("copies", [])))]
-            decks.append(dict(id=deck, cards=ids, **options))
+        characters = self.compile_characters()
+        cards = self.compile_cards()
+        decks = self.compile_decks()
         for key, present in (("plansza", spaces), ("postacie", len(characters) >= 2),
                              ("Zdarzenia", decks[0]["cards"]), ("Zaklęcia", decks[1]["cards"])):
             if not present:
@@ -99,6 +53,64 @@ class MatchCatalog(MatchCards):
                 dict(id="gold", name="Złoto", initial=1),
             ],
         ))
+
+    def compile_characters(self):
+        characters = []
+        rules = CharacterRules(self.fields, self.cards)
+        for key in self.ids_by_type("postac"):
+            card = self.cards[key]
+            if card.get("mgr_field_id") not in self.fields:
+                self.report(key, "MGR", f"Niedostępne pole startowe: {card.get('mgr_field_id')}.")
+                continue
+            try:
+                character = dict(rules.player(card), characterCard=key)
+                actions = self.assignments["cards"].get(key, [])
+                available_actions = []
+                for index, action in enumerate(actions, 1):
+                    if self.unavailable_field_rule(key, action, str(index)):
+                        continue
+                    if (action["mechanic_id"], action["trigger"]) == ("ignore_encounter", "on_encounter"):
+                        subject = action["parameters"].get("subject", "")
+                        if subject in self.source_card_ids and subject not in self.cards:
+                            self.report(key, f"{index} (ignore_encounter)", f"Niedostępna karta spotkania: {subject}.")
+                            continue
+                    available_actions.append(action)
+                    try:
+                        rules.apply(character, action)
+                    except (KeyError, ValueError) as error:
+                        raise ValueError(f"Przypisanie {index} ({action['mechanic_id']}): {error}") from error
+                self.card_compiler.add_field_rules(character, available_actions)
+                self.filter_field_rules(character)
+                characters.append(character)
+            except (KeyError, ValueError) as error:
+                self.report(key, "postać", str(error))
+        return characters
+
+    def compile_cards(self):
+        cards = []
+        for key, card in self.cards.items():
+            try:
+                compiled = dict(self.card_setup(card), image=card["image"],
+                                backImage=self.related_image(card.get("back_id")),
+                                pawnImage=self.related_image(card.get("pawn_id")))
+                if pawn := self.catalog_cards.get(card.get("pawn_id")):
+                    compiled["pawnBackImage"] = self.related_image(pawn.get("back_id"))
+                self.filter_field_rules(compiled)
+                cards.append(compiled)
+            except (KeyError, ValueError) as error:
+                self.report(key, "karta", str(error), blocking=True)
+        return cards
+
+    def compile_decks(self):
+        decks = []
+        for kind, deck, options in (
+            ("zdarzenie", ENCOUNTERS, dict(shuffle=True)),
+            ("zaklecie", SPELLS, dict(shuffle=True, isPrivate=True, recycleDiscarded=True)),
+            ("wyposazenie", EQUIPMENT, dict(returnDiscarded=True)),
+        ):
+            ids = [key for key in self.ids_by_type(kind) for _ in range(1 + len(self.cards[key].get("copies", [])))]
+            decks.append(dict(id=deck, cards=ids, **options))
+        return decks
 
     def related_image(self, key):
         if key is None:
@@ -129,105 +141,21 @@ class MatchCatalog(MatchCards):
             record["fieldBonuses"] = [bonus for bonus in record["fieldBonuses"] if bonus["field"] in self.fields]
 
     def spaces(self):
-        spaces = {}
-        for board in self.boards:
-            width, height = board["size"]
-            for record in board["fields"]:
-                key = record["id"]
-                x, y = record["pawn"]
-                space = dict(id=key, name=record["name"], links=[], description=record["text"] or "",
-                             area=record["area"], areaName=board["areas"][record["area"]], board=board["id"],
-                             image=board["image"], pawn=dict(x=x / width, y=y / height))
-                actions = self.assignments["fields"].get(key, [])
-                draws = [action for action in actions if action["mechanic_id"] == "fill_card_slots"]
-                try:
-                    if draws:
-                        draw = draws[0]
-                        draw_index = actions.index(draw) + 1
-                        if len(draws) != 1 or draw["trigger"] != "on_enter" or draw.get("optional") or draw.get("condition") \
-                                or draw["parameters"]["deck"] != "encounter":
-                            raise ValueError(f"Nieobsługiwane przypisanie {draw_index} (fill_card_slots).")
-                        space["draw"] = dict(deck=ENCOUNTERS, slots=draw["parameters"]["total"])
-                    instructions = [action for action in actions if action["mechanic_id"] != "fill_card_slots"]
-                    space["effects"] = self.encounter_effects(record, instructions, "on_enter")
-                    if not actions:
-                        raise ValueError("Brak przypisania pola.")
-                except (KeyError, ValueError) as error:
-                    self.report(key, "pole", str(error), blocking=True)
-                spaces[key] = space
+        return self.board_compiler.compile()
 
-            for link in board["links"]:
-                start, end = link["start"], link["end"]
-                direction = link.get("direction")
-                roll = link.get("roll")
-                kind = link["kind"]
-                if (kind not in {"path", "wrap"} or start not in spaces or end not in spaces
-                        or roll is not None and (roll not in range(1, 5) or direction is None)
-                        or kind == "wrap" and roll is None):
-                    self.report(start, f"trasa → {end}", "Niespójna lub nieobsługiwana trasa.", blocking=True)
-                    continue
-                spaces[start]["links"].append(dict(destination=end, direction=direction or "forward", roll=roll, kind=kind))
-                if link["two_way"]:
-                    reverse = {"north": "south", "south": "north", "east": "west", "west": "east"}.get(direction)
-                    reverse_roll = (roll + 1) % 4 + 1 if roll is not None else None
-                    spaces[end]["links"].append(dict(destination=start, direction=reverse or "backward",
-                                                     roll=reverse_roll, kind=kind))
-        return list(spaces.values())
+    def ids_by_type(self, kind):
+        return [key for key, card in self.cards.items() if card["type"] == kind]
 
     def card_setup(self, card: dict) -> dict:
         actions = self.assignments["cards"].get(card["id"], [])
         for index, action in enumerate(actions, 1):
             if card["type"] != "postac":
                 self.unavailable_field_rule(card["id"], action, str(index))
-        if card["type"] == "zaklecie":
-            effect = self.spell(card, actions)
-            if effect:
-                return dict(id=card["id"], name=card["name"], description=card["text"], **effect)
-        setup = super().card_setup(card)
+        if card["type"] == "zaklecie" and (effect := self.card_compiler.compile_spell(card, actions)):
+            return dict(id=card["id"], name=card["name"], description=card["text"], **effect)
+        setup = self.card_compiler.compile(card, actions)
         tags = {"spotkanie": "meetings", "nieznajomy": "strangers", "wrog_demon": "demons",
                 "wrog": "enemies", "wrog_bestia": "beasts"}
         if kind := tags.get(card.get("subtype")):
             setup["encounterKind"] = kind
         return setup
-
-    def spell(self, card: dict, actions: list[dict]) -> dict:
-        if not actions or any(action["review_status"] == "invalid" for action in actions):
-            return {}
-        if all(action["trigger"] in {"turn_start", "after_movement"}
-               and matches(action, "move_card", action["trigger"], optional=action.get("optional", False))
-               and action["parameters"] ==
-               {"card": "face_up_event", "destination": "discard_pile"} for action in actions):
-            return dict(handTiming="removeEvent", spellTriggers=[action["trigger"] for action in actions])
-        if len(actions) == 1:
-            action = actions[0]
-            kind, params = action["mechanic_id"], action["parameters"]
-            if kind == "restore_initial_health" and matches(action, kind, "on_use") and params.get("target") == "one":
-                return dict(handTiming="restorePlayer")
-            if kind == "relocate" and matches(action, kind, "instead_of_movement") and params == {
-                "destination": "same_ring", "arrival": "encounter", "target": "self",
-            }:
-                return dict(handTiming="replaceMovement")
-        if all(a["trigger"] == "turn_start" for a in actions):
-            return dict(handTiming="openingSpell", effects=self.encounter_effects(card, actions, "turn_start"))
-        return {}
-
-    def branch_is_available(self, record, actions):
-        for action in actions:
-            if action["mechanic_id"] == "crossing" and action["parameters"]["destination"] not in self.fields:
-                self.report(record["id"], "crossing", f"Niedostępna przeprawa do {action['parameters']['destination']}.")
-                return False
-            if any(
-                    not self.branch_is_available(record, row["actions"]) for row in action.get("branches", [])):
-                return False
-        return True
-
-    @staticmethod
-    def trade(params: dict, error: ValueError) -> dict:
-        offer, receive = params["offer"], params["receive"]
-        repeat = params["quantity"] == "player"
-        if offer in {"item", "companion"}:
-            return dict(type="inventoryTrade", **inventory_trade(params))
-        if offer in STATS and receive in STATS:
-            return dict(type="trade", give=offer, giveAmount=params["offer_amount"], receive=receive,
-                        receiveAmount=params["receive_amount"], repeat=repeat, limitReceiveToInitial=receive == "health")
-        raise error

@@ -72,6 +72,13 @@ Po eksporcie edytor pokazuje **Diagnostykę partii**. Każdy wpis wskazuje rekor
 
 Wersja główna 1 w rewizji 35 publikuje 39 kart i 14 pól z podstawki. Osiem kart postaci zawiera powiązania z pionkami i rewersami. Cztery rekordy dołączono razem z sześcioma postaciami. Tarcza jest wyposażeniem startowym Zdobywcy, Czarodziej może pominąć Uroczą Diablicę, a Odrodzenie i Siewca Spustoszenia powiększają talię zaklęć do pięciu egzemplarzy. [Aktualna pula](ROZGRYWKA.md#postacie-dostępne-w-nowej-grze)
 
+#### Podział odpowiedzialności w edycji i publikacji
+
+- `card_viewer.py` obsługuje trasę HTTP, parsowanie wejścia i odpowiedź. `catalog_editor.py` wykonuje edycje kart i pól oraz sprawdza konflikty. `catalog_previews.py` odpowiada za podglądy z archiwum. Formularz masowej podmiany rewersów ma własny stan zaznaczenia i podglądu w `bulk_backs.js`, a zmienione rekordy przekazuje głównemu widokowi.
+- `CatalogVersions` prowadzi odczyt, transakcje i migracje SQLite. `CatalogPublication` blokuje miejsce docelowe, wybiera zatwierdzone rekordy i zależności, przygotowuje pliki, instaluje migawkę na końcu i odtwarza poprzednią paczkę przy awarii. Test wymusza błąd w instalacji po wycofaniu grafiki.
+- `MatchCatalog` składa migawkę oraz diagnostykę. Zleca kompilację postaci, kart, plansz i tras odpowiednio do `match_characters.py`, `match_cards.py` i `match_boards.py`. Wspólny `EffectCompiler` w `match_effects.py` tłumaczy drzewo czynności, sprawdza cele i wykrywa cykle odwołań stanów. Reakcje wejścia i utraty przechodzą przez `match_field_rules.py`. Kompilacja pracuje na przekazanej migawce, a dostęp do SQLite i instalacja zasobów pozostają na granicach transportu danych.
+- Dodanie przypisania lub typu efektu wymaga sprawdzenia całego obiegu. Zmiana organizacji kompilatora powinna przejść porównanie tego samego eksportu i wykonanie tej paczki w silniku. [Regresja publikacji](../tests/check_catalog_export.py) · [Odbiór kompozycji](BANK_MECHANIK.md#odtworzenie-prób)
+
 #### Powtórzenie prób publikacji
 
 Uruchom `PYTHONPATH=. python3 tests/check_catalog_export.py .cache/checks/nowa_proba` z katalogu repozytorium. Test odczytuje bazę przez SQLite Backup API i zapisuje osobne migawki `initial.json`, `edited.json`, `retired.json` oraz `unsupported.json`. Korzysta z domyślnej bazy lub wskazanej przez `--database`. Bez lokalnej bazy domyślnej test odtwarza katalog z danych początkowych. Skład i reguły wszystkich migawek sprawdza próba C# z argumentem `--catalog`. [Polecenia prób](../.agents/skills/magiczny-miecz-environment/SKILL.md#partia-testowa-z-katalogu)

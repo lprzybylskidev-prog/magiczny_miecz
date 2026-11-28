@@ -1,0 +1,194 @@
+#nullable enable
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace MagicznyMiecz.Gameplay;
+
+internal sealed class FieldEncounters(IEnumerable<string> spaces, IReadOnlyDictionary<string, CardSetup> _cards,
+    IReadOnlyDictionary<string, MatchDeck> _decks, MatchPlayers _participants)
+{
+    private readonly Dictionary<string, List<DrawnCard>> _fieldCards =
+        spaces.ToDictionary(space => space, _ => new List<DrawnCard>(), StringComparer.Ordinal);
+    private readonly Queue<DrawnCard> _encounter = new();
+    private readonly HashSet<DrawnCard> _drawnThisEncounter = new();
+
+    public int Count => _encounter.Count;
+    public DrawnCard Next => _encounter.Peek();
+    public IEnumerable<CardView> OtherCards => _encounter.Skip(1).Select(drawn => MatchPlayers.ToCardView(drawn.Card));
+    public bool HasCards(string space) => _fieldCards[space].Count > 0;
+    public EncounterAbility? AbilityFor(DrawnCard drawn, LocalPlayer player) =>
+        player.EncounterAbilities?.FirstOrDefault(rule =>
+            (!rule.NewlyDrawn || _drawnThisEncounter.Contains(drawn)) &&
+            (rule.Subject == drawn.Card.Id || rule.Subject == drawn.Card.EncounterKind));
+    public void Clear() => _encounter.Clear();
+    public void Drop(string space, DrawnCard card) => _fieldCards[space].Add(card);
+
+    public void TakeStock(int player, TakeStockEffect effect)
+    {
+        if (!_encounter.TryPeek(out var source) || source.Stock <= 0)
+            return;
+        var stat = source.Card.StockStat;
+        var before = _participants.States[player].Stats[stat];
+        var available = Math.Min(effect.Amount, source.Stock);
+        if (effect.LimitToInitial)
+            available = Math.Min(available, Math.Max(0, _participants.InitialStats(player)[stat] - before));
+        _participants.ChangeStat(player, stat, available);
+        source.Stock -= _participants.States[player].Stats[stat] - before;
+    }
+
+    public void Recruit(int player, RecruitSourceEffect effect)
+    {
+        if (!_participants.Restricted(player, "own_companions") && _encounter.TryPeek(out var source) &&
+            _participants.States[player].Stats["health"] >= effect.HealthCost)
+        {
+            _participants.ChangeStat(player, "health", -effect.HealthCost);
+            source.Recruited = true;
+        }
+    }
+
+    public bool HasSpellTargets(HandTiming timing, Func<string, IEnumerable<BoardSpace>> destinationsFor) =>
+        _fieldCards.Any(entry => entry.Value.Any(IsEventCard) &&
+            (timing == HandTiming.RemoveEvent || destinationsFor(entry.Key).Any()));
+
+    public void ApplySpell(FieldCardSpellEffect spell)
+    {
+        _fieldCards[spell.Source].Remove(spell.Event);
+        if (spell.Destination is { } destination)
+            _fieldCards[destination].Add(spell.Event);
+        else
+            spell.Event.Deck?.Discard(spell.Event.Card);
+    }
+
+    private static bool IsEventCard(DrawnCard card) => card.Revealed && card.Card.ResolutionOrder > 0;
+
+    public void FillFieldSlots(BoardSpace space, bool revealed = true)
+    {
+        _drawnThisEncounter.Clear();
+        if (space.Draw is not { } draw)
+            return;
+
+        var cards = _fieldCards[space.Id];
+        var previousCount = cards.Count;
+        _decks[draw.Deck].DrawInto(cards, draw.Slots - previousCount, revealed);
+        _drawnThisEncounter.UnionWith(cards.Skip(previousCount));
+    }
+
+    public bool Open(BoardSpace space)
+    {
+        _encounter.Clear();
+        var fieldCards = _fieldCards[space.Id];
+        FillFieldSlots(space);
+        if (fieldCards.Count > 0)
+        {
+            foreach (var drawn in fieldCards.OrderBy(drawn => drawn.Card.ResolutionOrder))
+            {
+                drawn.Revealed = true;
+                _encounter.Enqueue(drawn);
+            }
+            return true;
+        }
+
+        return false;
+    }
+
+    public (IReadOnlyList<MatchEffect> Effects, IReadOnlyList<DrawnCard> Cards) OrdinaryEncounter()
+    {
+        var drawn = _encounter.Peek();
+        var effects = drawn.Card.Effects!;
+        var group = new[] { drawn };
+        if (drawn.Card.RemainUnlessWon && effects is [ChallengeEffect first])
+        {
+            group = _encounter.TakeWhile(card => card.Card.ResolutionOrder == drawn.Card.ResolutionOrder &&
+                card.Card.RemainUnlessWon && card.Card.Effects is [ChallengeEffect next] && next.Stat == first.Stat)
+                .ToArray();
+            if (group.Length > 1)
+            {
+                var others = group.Skip(1).Select(card => (ChallengeEffect)card.Card.Effects![0]).ToArray();
+                effects = new[] { first with
+                {
+                    Target = first.Target + others.Sum(challenge => challenge.Target),
+                    AdditionalOpponents = others.Select(challenge => challenge.Opponent!).ToArray()
+                }};
+            }
+        }
+        return (effects, group);
+    }
+
+    public bool FinishCard(IReadOnlyList<DrawnCard> group, int player, string space,
+        ChallengeResult? challenge, bool bypassCombat, bool ignored)
+    {
+        var drawn = group[0];
+        foreach (var _ in group)
+            _encounter.Dequeue();
+        if (!bypassCombat && drawn.Card.RemainUnlessWon && challenge?.Outcome != ChallengeOutcome.Success)
+            return false;
+        if (!(drawn.Card.IsCompanion && _participants.Restricted(player, "own_companions")) &&
+            ((!drawn.Card.RemainOnField || drawn.Recruited ||
+            (drawn.Card.Stock > 0 && drawn.Stock == 0)) && !(ignored && drawn.Card.RemainUnlessWon)))
+        {
+            foreach (var resolved in group)
+                _fieldCards[space].Remove(resolved);
+            if (drawn.Card.Collect || drawn.Recruited)
+            {
+                _participants.Collect(player, drawn.Card);
+            }
+            else
+            {
+                foreach (var resolved in group)
+                    resolved.Deck?.Discard(resolved.Card);
+            }
+        }
+        return true;
+    }
+
+    public bool ResolveAutomaticVictories(PlayerState active, string space)
+    {
+        var opponents = active.Inventory.SelectMany(item =>
+            _cards[item.Id].AutomaticVictories ?? Array.Empty<string>()).ToHashSet(StringComparer.Ordinal);
+        if (opponents.Count == 0)
+            return false;
+
+        var order = _encounter.Peek().Card.ResolutionOrder;
+        var defeated = _encounter.TakeWhile(drawn => drawn.Card.ResolutionOrder == order)
+            .Where(drawn => drawn.Card.RemainUnlessWon && (opponents.Contains(drawn.Card.Id) ||
+                drawn.Card.EncounterKind is { } kind && opponents.Contains(kind))).ToArray();
+        if (defeated.Length == 0)
+            return false;
+
+        var remaining = _encounter.Where(drawn => !defeated.Contains(drawn)).ToArray();
+        _encounter.Clear();
+        foreach (var drawn in remaining)
+            _encounter.Enqueue(drawn);
+        foreach (var drawn in defeated)
+        {
+            _fieldCards[space].Remove(drawn);
+            drawn.Deck?.Discard(drawn.Card);
+        }
+        return true;
+    }
+
+    public ChooseEffect CreateFieldSpellChoice(DrawnCard spell,
+        Func<string, IEnumerable<BoardSpace>> destinationsFor, Func<string, string> spaceName)
+    {
+        var choices = new List<EffectOption>();
+        foreach (var (source, events) in _fieldCards)
+        {
+            var destinations = destinationsFor(source).ToArray();
+            foreach (var card in events.Where(IsEventCard))
+            {
+                var label = $"{spaceName(source)} · {card.Card.Name}";
+                if (spell.Card.HandTiming == HandTiming.RemoveEvent)
+                    choices.Add(EffectSequence.Option(label, new CastSpellEffect(spell, new FieldCardSpellEffect(card, source))));
+                else if (destinations.Length > 0)
+                {
+                    var targets = destinations.Select(destination => EffectSequence.Option(destination.Name,
+                        new CastSpellEffect(spell, new FieldCardSpellEffect(card, source, destination.Id)))).ToArray();
+                    choices.Add(EffectSequence.Option(label, new ChooseEffect("Na które pole przenieść kartę?", targets, Optional: true)));
+                }
+            }
+        }
+        return new ChooseEffect("Wybierz odkrytą kartę Zdarzeń", choices, Optional: true);
+    }
+}
