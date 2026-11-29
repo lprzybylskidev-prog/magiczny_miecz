@@ -17,6 +17,21 @@ public partial class OptionsScreen : Control
         _tabs = GetNode<TabContainer>("%Tabs");
         _display = GetNode<DisplaySettingsMenu>("%DisplayOptions");
         GetNode<Button>("%Back").Pressed += () => BackRequested?.Invoke();
+        var settings = new MatchPreferences();
+        var enabled = GetNode<CheckButton>("%AutoSave");
+        var interval = GetNode<SpinBox>("%AutoSaveInterval");
+        var retention = GetNode<SpinBox>("%AutoSaveRetention");
+        enabled.ButtonPressed = settings.AutoSave;
+        interval.Value = settings.AutoSaveInterval;
+        retention.Value = settings.AutoSaveRetention;
+        interval.Editable = retention.Editable = enabled.ButtonPressed;
+        enabled.Toggled += active =>
+        {
+            settings.Save("auto_save", active);
+            interval.Editable = retention.Editable = active;
+        };
+        interval.ValueChanged += value => settings.Save("auto_save_interval", (int)value);
+        retention.ValueChanged += value => settings.Save("auto_save_retention", (int)value);
     }
 
     public void Open()

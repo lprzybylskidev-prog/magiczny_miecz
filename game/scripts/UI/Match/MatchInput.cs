@@ -20,6 +20,8 @@ internal static class MatchInput
     internal const string Fit = "match_fit";
     internal const string Center = "match_center";
     internal const string Follow = "match_follow";
+    internal const string QuickSave = "match_quick_save";
+    internal const string QuickLoad = "match_quick_load";
     internal const string Menu = "match_menu";
     internal static string Ring(int index) => $"match_ring_{index + 1}";
     internal sealed record Binding(string Id, string Caption, IReadOnlyList<InputEvent> Defaults);
@@ -36,6 +38,8 @@ internal static class MatchInput
         new(Fit, "Pokaż całą planszę", [Keyboard(Key.Home)]),
         new(Center, "Wycentruj własną postać", [Keyboard(Key.Space)]),
         new(Follow, "Wznów podążanie", [Keyboard(Key.F)]),
+        new(QuickSave, "Szybki zapis", [Keyboard(Key.F5)]),
+        new(QuickLoad, "Szybkie wczytanie", [Keyboard(Key.F9)]),
         new(Menu, "Menu rozgrywki", [Keyboard(Key.Escape)]),
         .. Enumerable.Range(0, 9).Select(index => new Binding(Ring(index), $"Widok kręgu {index + 1}",
             [Keyboard(Key.Key1 + index), Keyboard(Key.Kp1 + index)]))
@@ -56,7 +60,7 @@ internal static class MatchInput
     public static string? Assign(MatchPreferences settings, Binding binding, InputEvent input)
     {
         if (input is InputEventMouseButton { ButtonIndex: MouseButton.Left } ||
-            input is InputEventKey { AltPressed: true } or InputEventKey { CtrlPressed: true } or InputEventKey { MetaPressed: true })
+            input is InputEventKey key && (key.AltPressed || key.CtrlPressed || key.MetaPressed || OpensContextMenu(key)))
             return "To przypisanie jest używane przez interfejs.";
         if (binding.Id == PanDrag && input is InputEventMouseButton { ButtonIndex: MouseButton.WheelUp or MouseButton.WheelDown
                 or MouseButton.WheelLeft or MouseButton.WheelRight })
@@ -67,6 +71,13 @@ internal static class MatchInput
         settings.Save(binding.Id, Encode(input));
         Apply(settings);
         return null;
+    }
+
+    internal static bool OpensContextMenu(InputEventKey key)
+    {
+        var code = key.PhysicalKeycode == Key.None ? key.Keycode : key.PhysicalKeycode;
+        return !key.AltPressed && !key.CtrlPressed && !key.MetaPressed &&
+            (key.ShiftPressed ? code == Key.F10 : code == Key.Menu);
     }
 
     public static void Reset(MatchPreferences settings)

@@ -15,8 +15,8 @@ internal enum EffectStep { Continue, Suspend, Win }
 internal sealed class EffectSequence
 {
     private readonly Stack<EffectFrame> _pending = new();
-    private Action<bool>? _complete;
-    private (ChooseEffect Choice, EffectTarget Target, MatchEffect? OnDecline)? _decision;
+    private EffectCompletion? _complete;
+    private PendingEffectDecision? _decision;
 
     public static EffectOption Option(MatchEffect effect, string? id = null, DecisionTarget? target = null, int? value = null) =>
         new(Array.AsReadOnly(new[] { effect }), Id: id, Target: target, Value: value);
@@ -24,7 +24,18 @@ internal sealed class EffectSequence
     public ChooseEffect? Choice => _decision?.Choice;
     public EffectTarget ChoiceTarget => _decision?.Target ?? default;
 
-    public void Begin(IReadOnlyList<MatchEffect> effects, Action<bool>? complete)
+    public EffectSequenceState Capture() => new(_pending.ToArray(), _complete, _decision);
+
+    public void Restore(EffectSequenceState state)
+    {
+        _pending.Clear();
+        for (var index = state.Pending.Length - 1; index >= 0; index--)
+            _pending.Push(state.Pending[index]);
+        _complete = state.Completion;
+        _decision = state.Decision;
+    }
+
+    public void Begin(IReadOnlyList<MatchEffect> effects, EffectCompletion? complete)
     {
         _complete = complete;
         Push(effects);
@@ -41,7 +52,7 @@ internal sealed class EffectSequence
     public void Clear() => _pending.Clear();
 
     public void Offer(ChooseEffect choice, EffectTarget target = default, MatchEffect? onDecline = null) =>
-        _decision = (choice, target, onDecline);
+        _decision = new(choice, target, onDecline);
 
     public EffectStep OfferAvailable(ChooseEffect choice, EffectTarget target, Func<EffectOption, EffectTarget, bool> available)
     {
@@ -92,7 +103,7 @@ internal sealed class EffectSequence
             Push(continuation, decision.Target);
     }
 
-    public void Run(Func<EffectFrame, EffectStep> execute, Action<bool, Action<bool>?> finish)
+    public void Run(Func<EffectFrame, EffectStep> execute, Action<bool, EffectCompletion?> finish)
     {
         while (_pending.TryPop(out var frame))
         {

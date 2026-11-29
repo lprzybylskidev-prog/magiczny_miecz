@@ -1,5 +1,6 @@
 #nullable enable
 
+using System;
 using System.Collections.Generic;
 using System.Text.Json.Serialization;
 
@@ -51,7 +52,11 @@ public sealed record CardSetup(
     bool MayDeclineSpellTarget = true,
     IReadOnlyList<string>? RequiredSpellTargetTriggers = null,
     string? Category = null,
-    string? Subtype = null
+    string? Subtype = null,
+    Guid? Uuid = null,
+    Guid? BackUuid = null,
+    Guid? PawnUuid = null,
+    Guid? PawnBackUuid = null
 );
 
 public sealed record DeckSetup(string Id, IReadOnlyList<string> Cards, bool IsPrivate = false, bool Shuffle = false,
@@ -111,7 +116,7 @@ public sealed record DiceRange(int Minimum, int Maximum, string? Opponent = null
 public sealed record DiceTrial(int Count, int Sides, IReadOnlyList<DiceRange>? Success = null);
 
 public sealed record BoardPoint(float X, float Y);
-public sealed record BoardSetup(string Id, string Name, string Image, int Width, int Height, IReadOnlyList<string> Rings);
+public sealed record BoardSetup(string Id, string Name, string Image, int Width, int Height, IReadOnlyList<string> Rings, Guid? Uuid = null, string? CatalogSet = null);
 
 public sealed record BoardLink(
     string Destination,
@@ -142,7 +147,8 @@ public sealed record BoardSpace(
     int? StayRoll = null,
     int? ChoiceRoll = null,
     IReadOnlyList<BoardPoint>? Polygon = null,
-    float PreviewRotation = 0
+    float PreviewRotation = 0,
+    Guid? Uuid = null
 );
 
 public sealed record MatchSetup(

@@ -22,6 +22,7 @@ from .mechanic_catalog import (
 )
 from .match_catalog import MatchCatalog
 from .opponent_groups import OPPONENT_FILTERS, enemy_cards, group_references, validate_groups
+from .catalog_identity import assign_group_ids, definition_index, require_uuid
 from .ocr_service import PROJECT, SCANS, shared_path
 
 
@@ -29,7 +30,7 @@ WEB = Path(__file__).with_name("card_view")
 STATIC = {
     "/": "index.html", "/style.css": "style.css", "/app.js": "app.js", "/boards.js": "boards.js",
     "/bulk_backs.js": "bulk_backs.js", "/roll_validation.js": "roll_validation.js",
-    "/opponent_groups.js": "opponent_groups.js",
+    "/opponent_groups.js": "opponent_groups.js", "/identity.js": "identity.js",
     "/icons.js": "icons.js", "/board_edit.js": "board_edit.js", "/versions.js": "versions.js", "/mechanics.js": "mechanics.js", "/desktop.js": "desktop.js",
 }
 class ViewerHandler(BaseHTTPRequestHandler):
@@ -103,9 +104,35 @@ class ViewerHandler(BaseHTTPRequestHandler):
             for group, record, assignment in group_references(assignments):
                 if group in removed:
                     raise ValueError(f"Grupa {groups[group]['name']} jest używana: {record} · {assignment}.")
+            assign_group_ids(updated, groups)
             groups.clear()
             groups.update(updated)
             return self.group_payload(groups, cards, boards, assignments)
+
+    def find_definition(self, value: str) -> dict:
+        value = require_uuid(value.strip().lower())
+        snapshot = self.versions.snapshot(self.version)
+        bank = MechanicBank.load(self.mechanic_directory,
+            catalog_entries(snapshot["cards"], snapshot["boards"], snapshot["opponent_groups"]))
+        if (definition := definition_index(snapshot, bank).get(value)) is None:
+            return {}
+        if definition["kind"] == "card":
+            records = snapshot["cards"]
+            card = next(card for card in records if card["id"] == definition["id"])
+            definition["front"] = next((entry["id"] for entry in records if
+                usable_card(entry) and (entry.get("pawn_id") == card["id"] or entry.get("back_id") == card["id"])),
+                card["id"])
+            if card["type"] == "pion" and card["face"] == "rewers":
+                pawn = next((entry for entry in records if entry.get("back_id") == card["id"]), None)
+                if pawn:
+                    definition["front"] = next((entry["id"] for entry in records
+                        if entry.get("pawn_id") == pawn["id"]), card["id"])
+            definition["type"] = card["type"]
+            definition["face"] = card["face"]
+        elif definition["kind"] in ("mechanic", "condition"):
+            records = bank.definitions if definition["kind"] == "mechanic" else bank.conditions
+            definition["definition"] = records[definition["id"]]
+        return definition
 
     def mechanic_details(self, scope: str, identifier: str) -> dict:
         self.mechanic_entry(scope, identifier)
@@ -197,6 +224,8 @@ class ViewerHandler(BaseHTTPRequestHandler):
             if route == "/api/mechanics":
                 params = parse_qs(request.query)
                 self.send_json(self.mechanic_details(params["scope"][0], params["id"][0]))
+            elif route == "/api/definition":
+                self.send_json(self.find_definition(parse_qs(request.query)["uuid"][0]))
             elif route == "/api/opponent-groups":
                 self.send_json(self.group_details())
             elif route == "/api/boards":

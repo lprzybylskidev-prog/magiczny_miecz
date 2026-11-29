@@ -104,11 +104,17 @@ internal sealed class NewGameDraft
 
     public bool CanDrawCharacter(int id) => Characters.Any(character => IsAvailable(id, character));
 
-    public LocalPlayer? DrawCharacter(int id, LocalPlayer? current, Random? random = null)
+    public IReadOnlyList<LocalPlayer> CharacterDrawCandidates(int id, LocalPlayer? current)
     {
         var candidates = Characters.Where(character => IsAvailable(id, character)).ToList();
         if (candidates.Count > 1 && current is not null)
             candidates.Remove(current);
+        return candidates;
+    }
+
+    public LocalPlayer? DrawCharacter(int id, LocalPlayer? current, Random? random = null)
+    {
+        var candidates = CharacterDrawCandidates(id, current);
         return candidates.Count == 0 ? null : candidates[(random ?? Random.Shared).Next(candidates.Count)];
     }
 

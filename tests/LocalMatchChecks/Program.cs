@@ -73,6 +73,7 @@ const string fixture = """
 """;
 
 ComponentChecks.Run();
+var continuationCoverage = SnapshotChecks.Run();
 MatchPerspectiveChecks.Run();
 var setup = MatchSetupJson.Read(fixture);
 var rolls = new Queue<int>(new[] { 1, 2, 2, 1, 5, 1 });
@@ -417,7 +418,20 @@ Throws<ArgumentException>(() => new LocalMatch(venue with
 
 CheckInventoryLossRules();
 if (args is ["--catalog", var catalog, ..])
+{
     CatalogChecks.Run(catalog, args.Length > 2 ? args[2] : null, args.Length > 3 ? args[3] : null, args.Length > 4 ? args[4] : null);
+    SnapshotChecks.VerifyPublishedJournal(catalog);
+}
+else if (args is ["--snapshot-matrix", ..])
+{
+    foreach (var package in args.Skip(1))
+        SnapshotMatrixChecks.Run(package, continuationCoverage);
+    SnapshotMatrixChecks.RequireAllContinuations(continuationCoverage);
+}
+else if (args is ["--snapshot-process", var directory, var operation] && operation is "record" or "resume")
+    SnapshotChecks.VerifyProcessRestart(directory, resume: operation == "resume");
+else if (args is ["--snapshot-publication", var exports])
+    CatalogChecks.VerifySnapshotCompatibility(exports);
 else if (args is ["--routes", var crypt, var published])
     BoardRouteChecks.Run(crypt, published);
 else if (args is ["--opponent-groups", var initialGroups, var retiredGroups])
@@ -432,6 +446,8 @@ else if (args is ["--lower-ring", var lowerRing, ..])
     LowerRingChecks.Run(lowerRing, args.Length > 2 ? args[2] : null);
 else if (args is ["--edited-displacement", var editedDisplacement])
     RosterChecks.CheckEditedDisplacement(editedDisplacement);
+else if (args is ["--measure-history"])
+    SnapshotChecks.MeasureLongHistory();
 else if (args.Length > 0)
     Stage5Checks.Run(args[0], args.Length > 1 ? args[1] : null);
 CheckOwnedProtectionAndVictories();

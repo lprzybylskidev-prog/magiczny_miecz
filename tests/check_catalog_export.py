@@ -11,8 +11,10 @@ from unittest.mock import patch
 from tools.board_routes import migrate_legacy_movement
 from tools.card_fields import editable_values
 from tools.card_viewer import BoardLibrary, Library, ViewerHandler
+from tools.catalog_identity import definition_index, source_records
 from tools.catalog_publication import CatalogPublication
-from tools.catalog_versions import BANK, CATALOG_FILES, CATALOG_SOURCE, DATABASE, CatalogVersions
+from tools.catalog_versions import BANK, CATALOG_FILES, CATALOG_KEYS, CATALOG_SOURCE, DATABASE, CatalogVersions
+from tools.mechanic_catalog import MechanicBank, catalog_entries
 from tools.match_catalog import RUNTIME_CATALOG, MatchCatalog
 
 
@@ -108,6 +110,22 @@ def run(source, work):
     assert (baseline["cards"], baseline["boards"], baseline["fields"]) == (39, 1, 14)
     assert not any(item["blocking"] for item in baseline["diagnostics"])
     previous_package = snapshot_bytes(output)
+    initial_identity = definition_index(versions.snapshot(1))
+    original_card = handler.library.lookup(GOLD)
+    original_uuid = original_card["uuid"]
+    assert handler.find_definition(original_uuid)["id"] == GOLD
+    assert next(card for card in json.loads((work / "initial.json").read_text())["setup"]["cards"]
+                if card["id"] == GOLD)["uuid"] == original_uuid
+    verify_identity_import(versions, original_card)
+    expected = versions.snapshot(1)
+    assert CatalogVersions(database, output).snapshot(1) == expected
+    verify_identity_migration(versions)
+    verify_published_identity(versions, output)
+    copied = versions.copy(1)
+    handler.version = copied
+    publish_as("copied")
+    handler.version = 1
+    publish_as("republished")
 
     original_boards = versions.read(1, "boards")
     field, neighboring_field = original_boards[0]["fields"][:2]
@@ -171,6 +189,7 @@ def run(source, work):
     gold = deepcopy(previous_gold)
     gold[0]["parameters"]["amount"] = 3
     review(GOLD, "approved", "pending")
+    assert handler.library.lookup(GOLD)["uuid"] == original_uuid
     set_rules(GOLD, previous_gold, gold)
     review(GOLD, "pending", "approved")
 
@@ -199,10 +218,15 @@ def run(source, work):
 
     review(RETIRED, "pending", "approved")
     assert not any(item["blocking"] for item in publish_as("edited")["diagnostics"])
+    edited = json.loads((work / "edited.json").read_text())
+    assert next(card for card in edited["setup"]["cards"] if card["id"] == GOLD)["uuid"] == original_uuid
+    assert definition_index(versions.snapshot(1)) == initial_identity
+    retired_uuid = handler.library.lookup(RETIRED)["uuid"]
     review(RETIRED, "approved", "pending")
     assert not any(item["blocking"] for item in publish_as("retired")["diagnostics"])
     assert not art.exists() and not import_file.exists()
     assert RETIRED not in (output / "cards.json").read_text() and RETIRED not in (output / RUNTIME_CATALOG).read_text()
+    assert handler.find_definition(retired_uuid)["id"] == RETIRED
 
     review(WIZARD_ENCOUNTER, "approved", "pending")
     result = handler.export_version({})
@@ -220,6 +244,109 @@ def run(source, work):
     assert any(item["record"] == HELMET and "1 (roll_dice)" in item["message"] and item["blocking"]
                for item in publish_as("unsupported")["diagnostics"])
     verify_routes(work)
+
+
+def verify_identity_import(versions, original):
+    original_cards = versions.read(1, "cards")
+    updated_cards = [{key: value for key, value in card.items() if key != "uuid"} for card in original_cards]
+    updated = next(card for card in updated_cards if card["id"] == original["id"])
+    updated.update(name="Nazwa z ponownego importu", review_status="pending")
+    independent = dict(updated, id="synthetic.independent", name="Niezależna definicja")
+    updated_cards.append(independent)
+    first = versions.add_import("cards", updated_cards, versions.assets, versions.baseline("boards"))
+    second = versions.add_import("cards", updated_cards, versions.assets, versions.baseline("boards"))
+    first_import = versions.read(first, "cards")
+    assert first_import == versions.read(second, "cards")
+    initial = {card["id"]: card for card in first_import}
+    assert all(initial[card["id"]]["uuid"] == card["uuid"] for card in original_cards)
+    assert initial[original["id"]]["name"] == updated["name"]
+    assert initial[original["id"]]["review_status"] == "pending" and initial[independent["id"]]["uuid"] != original["uuid"]
+    try:
+        with versions.edit(second, "cards") as records:
+            records[-1]["uuid"] = original["uuid"]
+    except ValueError:
+        assert versions.read(second, "cards") == first_import
+    else:
+        raise AssertionError("duplicate UUID was accepted")
+
+    boards = versions.read(1, "boards")
+    updated_boards = deepcopy(boards)
+    for _, _, record in source_records({"cards": [], "boards": updated_boards}):
+        record.pop("uuid")
+        record["name"] += " · aktualizacja"
+    first = versions.add_import("boards", updated_boards, versions.assets, versions.baseline("cards"))
+    second = versions.add_import("boards", updated_boards, versions.assets, versions.baseline("cards"))
+    assert versions.read(first, "boards") == versions.read(second, "boards")
+    for original_record, imported in zip(
+            source_records({"cards": [], "boards": boards}), source_records({"cards": [], "boards": versions.read(first, "boards")}),
+            strict=True):
+        assert original_record[:2] == imported[:2] and original_record[2]["uuid"] == imported[2]["uuid"]
+
+
+def verify_identity_migration(versions):
+    with versions.write() as connection:
+        template = versions.row(connection, 1)
+        payload = {key: json.loads(template[key]) for key in CATALOG_KEYS}
+        payload["opponent_groups"] = {"group_sample": {"name": "Pierwsza grupa", "cards": []}}
+        root = versions.insert(connection, "Próba grupy", "initial", payload, json.loads(template["ocr"]))
+        payload["opponent_groups"] = {"group_sample": {"name": "Niezależna grupa", "cards": []}}
+        independent = versions.insert(connection, "Niezależna wersja", "initial", payload, json.loads(template["ocr"]))
+    child = versions.copy(root)
+    with versions.write() as connection:
+        # Emulate the last schema before UUIDs, with some IDs supplied by prior imports.
+        child_data = {key: json.loads(versions.row(connection, child)[key]) for key in ("cards", "boards")}
+        for _, _, record in source_records(child_data):
+            record.pop("uuid")
+        connection.execute("UPDATE versions SET cards=?, boards=? WHERE id=?",
+                           (json.dumps(child_data["cards"]), json.dumps(child_data["boards"]), child))
+        connection.execute("DROP TABLE definition_ids")
+        connection.execute("PRAGMA user_version=10")
+        original_rows = {row["id"]: dict(row) for row in connection.execute("SELECT * FROM versions")}
+    reopened = CatalogVersions(versions.database, versions.game_assets)
+    with reopened.connect() as connection:
+        assert connection.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
+        assert connection.execute("PRAGMA user_version").fetchone()[0] == 11
+        for identifier, original in original_rows.items():
+            updated = dict(versions.row(connection, identifier))
+            for key in ("cards", "boards", "opponent_groups"):
+                before, after = json.loads(original.pop(key)), json.loads(updated.pop(key))
+                if key == "opponent_groups":
+                    for item in before:
+                        if "uuid" not in before[item]:
+                            after[item].pop("uuid")
+                else:
+                    def records(entries):
+                        return source_records({"cards": [], "boards": [], key: entries})
+
+                    for previous, migrated in zip(records(before), records(after), strict=True):
+                        if "uuid" not in previous[2]:
+                            migrated[2].pop("uuid")
+                assert after == before
+            assert updated == original
+    groups = {identifier: reopened.read(identifier, "opponent_groups")["group_sample"] for identifier in (root, child, independent)}
+    assert groups[root]["uuid"] == groups[child]["uuid"] != groups[independent]["uuid"]
+    assert reopened.read(root, "cards") == reopened.read(child, "cards")
+    assert reopened.read(root, "boards") == reopened.read(child, "boards")
+    migrated_versions = {identifier: reopened.snapshot(identifier) for identifier in original_rows}
+    second_open = CatalogVersions(reopened.database, reopened.game_assets)
+    assert all(second_open.snapshot(identifier) == saved for identifier, saved in migrated_versions.items())
+    with reopened.write() as connection:
+        connection.execute("DELETE FROM versions WHERE id IN (?, ?, ?)", (root, child, independent))
+
+
+def verify_published_identity(versions, output):
+    full = versions.snapshot(1)
+    bank = MechanicBank.load(BANK, catalog_entries(full["cards"], full["boards"], full["opponent_groups"]))
+    approved = {key: json.loads((output / CATALOG_FILES[key]).read_text()) for key in ("cards", "boards")}
+    approved["opponent_groups"] = full["opponent_groups"]
+    published = json.loads((output / RUNTIME_CATALOG).read_text())
+    runtime = published["setup"]
+    claimed = {
+        *(item["uuid"] for key in ("boards", "spaces") for item in runtime[key]),
+        *(card[key] for card in runtime["cards"] for key in ("uuid", "backUuid", "pawnUuid", "pawnBackUuid") if key in card),
+        *(identifier for entries in published["definitionUuids"].values() for identifier in entries.values()),
+    }
+    assert claimed == set(definition_index(approved, bank))
 
 
 if __name__ == "__main__":

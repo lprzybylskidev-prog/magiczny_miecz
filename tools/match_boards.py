@@ -21,6 +21,8 @@ class BoardCompiler:
                              image=board["image"], pawn=dict(x=x / width, y=y / height),
                              polygon=[dict(x=x / width, y=y / height) for x, y in record["polygon"]],
                              previewRotation=record.get("source", {}).get("ocr_rotation", 0))
+                if "uuid" in record:
+                    space["uuid"] = record["uuid"]
                 try:
                     space.update(self.compile_field_rules(record))
                 except (KeyError, ValueError) as error:

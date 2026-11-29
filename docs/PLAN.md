@@ -10,8 +10,7 @@
 - [x] [Podział odpowiedzialności przed 5B](#podział-odpowiedzialności-przed-5b)
 - [x] [Edytor zawartości i wykonanie mechanik przed 5B](#edytor-zawartości-i-wykonanie-mechanik-przed-5b)
 - [x] 5B. [Docelowy ekran rozgrywki lokalnej](#5b-docelowy-ekran-rozgrywki-lokalnej)
-- [ ] 6. [Tryb deweloperski](#6-tryb-deweloperski)
-- [ ] 7. [Zapis i wznawianie partii](#7-zapis-i-wznawianie-partii)
+- [ ] 6. [Stan rozgrywki, tryb deweloperski oraz zapis i wznawianie partii](#6-stan-rozgrywki-tryb-deweloperski-oraz-zapis-i-wznawianie-partii)
 - [ ] 8. [Rozbudowa zawartości i mechanik](#8-rozbudowa-zawartości-i-mechanik)
 - [ ] 9. [Historia, osiągnięcia i mody](#9-historia-osiągnięcia-i-mody)
 - [ ] 10. [Oprawa audiowizualna](#10-oprawa-audiowizualna)
@@ -391,7 +390,7 @@ Zakończono odbiór edytora i silnika dla istniejących mechanik. Próby obejmuj
 
 Podstawą etapu jest zakończony odbiór edytora i silnika. [Odbiór przed 5B](AUDYT_EDYTORA_PRZED_5B.md#odbiór-końcowy-przed-5b) · [API partii](ROZGRYWKA.md#api-dla-przyszłego-ekranu-partii)
 
-Za zgodą właściciela zamknięto prace etapu po poprawieniu usterek ujawnionych podczas krótkiego przeglądu interfejsu. Dalsze korekty wyglądu właściciel sprawdzi z użyciem [trybu deweloperskiego z etapu 6](#6-tryb-deweloperski).
+Za zgodą właściciela zamknięto prace etapu po poprawieniu usterek ujawnionych podczas krótkiego przeglądu interfejsu. Dalsze korekty wyglądu właściciel sprawdzi z użyciem [trybu deweloperskiego z etapu 6](#6-stan-rozgrywki-tryb-deweloperski-oraz-zapis-i-wznawianie-partii).
 
 - [x] Potwierdzić odbiór przygotowań i rozpisać implementację oraz próby. [Plan szczegółowy](ETAP_5B.md)
 - [x] Rozszerzyć standardową publikację i odczyt geometrii, kręgów, grafiki i klasyfikacji. Potwierdzić zgodność po edycji i eksporcie kopii. [Próby 5B](ETAP_5B.md#odtworzenie-prób)
@@ -419,23 +418,57 @@ Za zgodą właściciela zamknięto prace etapu po poprawieniu usterek ujawnionyc
 - [ ] Udokumentować wynik każdego wymagania, przebiegi automatyczne i zrzuty z rzeczywistej rozgrywki.
   - Końcowy przegląd manualny i dokumentacja odbioru 5B należą do właściciela.
 
-## 6. Tryb deweloperski
+## 6. Stan rozgrywki, tryb deweloperski oraz zapis i wznawianie partii
 
-Zakres panelu oraz kontrolowanej losowości w narzędziach deweloperskich do doprecyzowania po odbiorze 5A. Normalna inicjalizacja i partia pozostają oparte na zatwierdzonym katalogu i produkcyjnym źródle losowości.
+[Plan szczegółowy i kryteria techniczne](ETAP_6.md)
 
-- [ ] Dodać panel odblokowywany kodem.
-- [ ] Umożliwić ustawienie następnego rzutu i kolejności najbliżej dobieranych kart z zachowaniem zwykłych reguł rozpatrywania.
-- [ ] Dodać edycję złota, Życia, Miecza, Magii i ekwipunku dowolnej postaci.
-- [ ] Dodać przenoszenie pionka z opcją rozpatrzenia pola lub bez niej.
-- [ ] Dodać zapisanie i przywrócenie punktu kontrolnego oraz dziennik rozpatrywania efektów.
-- [ ] Sprawdzić, czy ten sam scenariusz można przywrócić i rozegrać z innym wyborem, rzutem lub kartą.
-
-## 7. Zapis i wznawianie partii
-
-- [ ] Ustalić momenty zapisu i zakres stanu wymagany do wiernego wznowienia partii.
-- [ ] Zapisać i odtworzyć stan, w tym aktywnego gracza, pozycje, talie i efekty obowiązujące po wczytaniu.
-- [ ] Dodać „Kontynuuj” i listę wcześniejszych zapisów.
-- [ ] Sprawdzić wznawianie najnowszego i wcześniejszego zapisu po ponownym uruchomieniu gry. Dodać czytelny komunikat dla zapisu, którego gra nie może wczytać.
+- [x] Przeanalizować architekturę, instrukcje, stan pośredni, losowość, dziennik i publikację. Zapisać założenia i próby dla 6A–6E.
+- [x] 6A. Wspólna migawka stanu. [Wyniki techniczne](ETAP_6.md#wyniki-techniczne-6a)
+  - [x] Zastąpić zamknięcia przechowywane między decyzjami typowanymi kontynuacjami. Przejść regresje pola, walki, reakcji i ruchu.
+  - [x] Zapisywać stan właścicieli, instancji, decyzji, efektów i generatora. Porównać odtworzony stan oraz dalsze kroki w trakcie mechanik.
+    - [x] Porównać wykonanie legalnych odpowiedzi po zapisie dla decyzji, reakcji i oczekujących losowań z aktualnej publikacji oraz oddzielnych kompozycji próbnych.
+    - [x] Sprawdzić dalsze tasowanie i rzuty, odrzucanie sprzecznych odwołań oraz zgodność ze zmienioną i ponownie wydaną paczką.
+  - [x] Zweryfikować pełny zakres tożsamości zawartości i trwałość przy kolejnych importach.
+    - [x] Sprawdzić migrację SQLite na kopii, dwukrotny import, odrzucenie duplikatu, wyszukiwanie i kopiowanie w Chromium oraz odczyt UUID w zwykłej paczce.
+    - [x] Porównać wszystkie definicje i powiązania we wszystkich wersjach przed migracją, po migracji i po ponownym otwarciu. Sprawdzić import kart i plansz, dziedziczenie po skopiowaniu, nowe grupy, wyszukiwanie i eksport do gry.
+- [x] 6B. Kontekstowe narzędzia DEV w ekranie partii. [Wyniki techniczne](ETAP_6.md#wyniki-techniczne-6b)
+  - [x] Dodać aktywację, stan na pasku, niezależne preferencje, jawność, zasłonę i kopiowanie UUID. Sprawdzić przełączenia i restart.
+    - [x] Przejść reakcję z osobnym przełączaniem każdej preferencji. Sprawdzić ukrycie ręki i prywatnego dziennika, adresata decyzji i odczyt ustawień po restarcie.
+  - [x] Potwierdzić cały zakres wyboru wyniku bieżącej operacji losowej.
+    - [x] Sprawdzić zapis oczekujących kości, pierwszeństwa gracza, doboru na polu i rozdania startowego w próbach silnika. Potwierdzić rozpoczęcie partii w DEV w Godocie.
+    - [x] Powtórzyć macierz kości i doboru oraz porównać zwykły wynik z ręcznie wybranym, łącznie z kradzieżą i recyklingiem.
+  - [x] Dodać edycję postaci, efektów, ekwipunku, pola i ruchu, z walidacją oraz wpisami dziennika.
+    - [x] Potwierdzić ruch DEV bez rozpatrywania i z rozpatrywaniem między dwiema planszami z paczki edytora. Sprawdzić widoczną planszę i liczniki postaci.
+    - [x] Sprawdzić usunięcie wyposażenia z zależnym efektem, walidację decyzji po edycji i dalsze wykonanie reakcji oraz badania poza turą po zapisie.
+- [x] 6C. Cofanie i zapisy historyczne z istniejącego dziennika. [Wyniki techniczne](ETAP_6.md#wyniki-techniczne-6c)
+  - [x] Zweryfikować granice dziennika we wszystkich ścieżkach.
+    - [x] Porównać wznowienie od każdego wpisu z końcem operacji w macierzy zwykłej publikacji i kompozycji próbnych. Sprawdzić także zapisy z edycji DEV i złożonych reakcji oraz atomowość wpisów.
+      - [x] Powtórzyć macierz na świeżym eksporcie i osobnej paczce próbnej oraz sprawdzić granice atomowej wymiany, edycji DEV i relokacji po zabraniu karty.
+    - [x] Potwierdzić odrębne migawki 572 kroków zwykłej publikacji, wyparcie według rozmiaru i zwalnianie pamięci.
+    - [x] Zarejestrować przepuszczenie zaklęcia. Sprawdzić migawkę po przekazaniu decyzji następnemu reagującemu i przed wykonaniem skutków po ostatniej reakcji.
+    - [x] Porównać zwykły przebieg i wznowienie od wpisów wykonania planu, rzucenia zaklęcia, anulowania kolejnego planu i kontry. Sprawdzić kolejność wpisów, prywatność oraz zachowanie egzemplarzy kart.
+    - [x] Odczytać każdą z 625 migawek z próby aktualnej publikacji i porównać ją z ponownym zapisem stanu.
+  - [x] Cofnąć wybrany krok, usunąć dalszy przebieg, odtworzyć widok i rozegrać ponownie. Zapisać stan historyczny podczas trwającej partii.
+    - [x] W Godocie sprawdzić odrębne kroki rzutu, ruchu, doboru i zmiany zasobów, rozgałęzienie przebiegu oraz dostępność zwykłego dziennika po wyłączeniu historii DEV.
+      - [x] Powtórzyć próbę myszy i klawiatury w 640 × 480 i 1200 × 760, wczytać historyczny dobór karty i wznowić reakcję po cofnięciu.
+    - [x] Zapisać wpis historyczny przez menu dziennika, sprawdzić stan i prefiks dziennika w pliku oraz zachowanie bieżącej rozgrywki. Sprawdzić przywrócenie tego kroku z menu dziennika.
+- [x] 6D. Trwałe zapisy i wczytywanie. [Wyniki techniczne](ETAP_6.md#wyniki-techniczne-6d)
+  - [x] Dodać atomowy zapis, wersjonowanie, walidację, metadane i grupowanie według partii. Sprawdzić niekompatybilność oraz błędy.
+    - [x] Sprawdzić odrzucenie nieobsługiwanej wersji kontenera i stanu, zgodność katalogu oraz niezależną retencję dwóch partii.
+  - [x] Sprawdzić wszystkie ścieżki ręcznego zapisu, rotacji automatycznych, F5 i F9, ustawień i zapisu przy wyjściu.
+    - [x] Potwierdzić szybki i ręczny zapis, wczytanie z potwierdzeniem i wznowienie oczekującego rzutu po restarcie.
+    - [x] Sprawdzić przez ekran opcji domyślny zapis co turę z retencją pięciu plików, zmianę na co dwie tury z retencją jednego pliku oraz powrót do menu po zapisie przy wyjściu.
+    - [x] Sprawdzić zapis i anulowanie wyjścia z ekranu wyniku, błąd wejścia i wyjścia, potwierdzane nadpisanie oraz wczytanie zakończonej partii i jej wcześniejszego zapisu.
+    - [x] Sprawdzić anulowanie wyjścia i zapis przy wyjściu podczas reakcji innego gracza. Wczytać zapis po restarcie i dokończyć reakcję.
+    - [x] Sprawdzić potwierdzenie automatycznego zapisu na zasłonie oraz przy reakcji w 640 × 480 i 1200 × 760. Sprawdzić jego wyczyszczenie podczas cofnięcia.
+    - [x] Sprawdzić anulowanie wyjścia, zapis przy wyjściu i wznowienie na zasłonie, w fazach ruchu i spotkania oraz przy oczekujących decyzjach, kościach i doborze. Powtórzyć ścieżki bez zapisu i po błędzie wczytania.
+  - [x] Sprawdzić „Kontynuuj”, pominięcie uszkodzonego najnowszego pliku, listę grupowanych zapisów, zmianę nazwy i potwierdzane usunięcie.
+- [x] 6E. Wykonać testy automatyczne, regresje i pomiary. Zaktualizować dokumentację i przygotować raport techniczny oraz scenariusze odbioru. [Wyniki techniczne](ETAP_6.md#wyniki-techniczne-6e)
+  - [x] Ponowić próby odtwarzania stanu na zwykłym eksporcie i danych próbnych oraz regresje katalogu, edytora, banku i silnika. Powiązać wyniki z kryteriami 6A–6D.
+  - [x] Sprawdzić interfejs partii, zapis, wznowienie, ustawienia i sterowanie. W małym oknie sprawdzić długie nazwy, przewijanie, fokus i blokadę interakcji pod modalem.
+  - [x] Zmierzyć tworzenie i odtwarzanie migawek, rozmiar bufora, pamięć procesu i alokacje przed limitem, po jego przekroczeniu i po wyłączeniu historii. [Pomiary](ETAP_6.md#pomiary-historii-dev)
+  - [x] Zapisać raport techniczny i przygotować scenariusze końcowego odbioru z oczekiwanymi wynikami. [Scenariusze](ETAP_6.md#scenariusze-końcowego-odbioru-właściciela)
+- [ ] Końcowy odbiór manualny przez właściciela.
 
 ## 8. Rozbudowa zawartości i mechanik
 

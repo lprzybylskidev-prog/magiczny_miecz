@@ -70,3 +70,37 @@ script = ExtResource("controls")
 [node name="Rows" type="VBoxContainer" parent="Margin/Layout/Tabs/Sterowanie"]
 layout_mode = 2
 size_flags_horizontal = 3
+
+[node name="Rozgrywka" type="ScrollContainer" parent="Margin/Layout/Tabs"]
+visible = false
+layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="GameplayOptions" type="VBoxContainer" parent="Margin/Layout/Tabs/Rozgrywka"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="AutoSave" type="CheckButton" parent="Margin/Layout/Tabs/Rozgrywka/GameplayOptions"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Automatyczne zapisywanie"
+
+[node name="IntervalLabel" type="Label" parent="Margin/Layout/Tabs/Rozgrywka/GameplayOptions"]
+layout_mode = 2
+text = "Zapis co ile zakończonych tur"
+
+[node name="AutoSaveInterval" type="SpinBox" parent="Margin/Layout/Tabs/Rozgrywka/GameplayOptions"]
+unique_name_in_owner = true
+layout_mode = 2
+min_value = 1.0
+value = 1.0
+
+[node name="RetentionLabel" type="Label" parent="Margin/Layout/Tabs/Rozgrywka/GameplayOptions"]
+layout_mode = 2
+text = "Liczba automatycznych zapisów na partię"
+
+[node name="AutoSaveRetention" type="SpinBox" parent="Margin/Layout/Tabs/Rozgrywka/GameplayOptions"]
+unique_name_in_owner = true
+layout_mode = 2
+min_value = 1.0
+value = 5.0

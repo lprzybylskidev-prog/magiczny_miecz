@@ -33,6 +33,12 @@ func test_boards() -> void:
 			extra_tab = tab
 		if tab.text.begins_with("▶ "):
 			expect(tab.button_pressed, "Automatic camera follows the active character's board")
+	if "--dev-move" in OS.get_cmdline_user_args():
+		await check_development_move(scene, setup, first_tab, extra_tab, home, addition)
+		if errors == 0:
+			print("MATCH_DEV_BOARD_MOVE_OK")
+		quit(errors)
+		return
 	if extra_tab != null:
 		extra_tab.pressed.emit()
 		expect(not rings.visible, "Extra board has no ring controls")
@@ -66,6 +72,64 @@ func test_boards() -> void:
 	if errors == 0:
 		print("MATCH_MULTIPLE_BOARDS_OK")
 	quit(errors)
+
+
+func check_development_move(scene: Node, setup: Dictionary, first: Button, second: Button,
+		home: Dictionary, addition: Dictionary) -> void:
+	var dev := scene.find_child("Development", true, false) as Button
+	dev.button_pressed = true
+	var occupied: Array = setup.characterPool.slice(0, 2).map(func(player): return player.startSpace)
+	var field: Dictionary = setup.spaces.filter(func(space):
+		return space.board == home.id and space.id not in occupied)[0]
+	var destination: Dictionary = setup.spaces.filter(func(space): return space.board == addition.id)[0]
+	var board := scene.find_child("MatchBoard", true, false) as Control
+	first.pressed.emit()
+	await select_board_field(scene, board, home, field)
+	press(scene, "Przenieś postać")
+	await process_frame
+	var dialog := scene.find_child("MoveDialog", true, false) as ConfirmationDialog
+	var players := dialog.find_child("MovePlayer", true, false) as OptionButton
+	var mode := dialog.find_child("MoveMode", true, false) as OptionButton
+	var relocating: int = 0 if setup.characterPool[0].startSpace == destination.id else 1
+	players.select(relocating)
+	players.item_selected.emit(relocating)
+	dialog.confirmed.emit()
+	await process_frame
+	await process_frame
+	expect(first.text.ends_with(" · 2") and second.text.ends_with(" · 0"),
+		"Moving without exploration changes boards without applying the home field effect")
+	second.pressed.emit()
+	await select_board_field(scene, board, addition, destination)
+	press(scene, "Przenieś postać")
+	await process_frame
+	players.select(relocating)
+	players.item_selected.emit(relocating)
+	expect(not mode.is_item_disabled(1), "The selected player can explore the destination")
+	mode.select(1)
+	dialog.confirmed.emit()
+	await process_frame
+	await process_frame
+	expect(second.button_pressed and second.text.ends_with(" · 1") and first.text.ends_with(" · 1"),
+		"Moving with exploration displays the destination board and updates both counts")
+
+
+func select_board_field(scene: Node, board: Control, data: Dictionary, field: Dictionary) -> void:
+	press(scene, "Całość")
+	await create_timer(0.65).timeout
+	var bounds := board.get_global_rect()
+	var aspect: float = float(data.width) / float(data.height) / 0.84
+	var fitted := minf(bounds.size.x - 12, (bounds.size.y - 12) * aspect)
+	var pawn := Vector2(field.pawn.x, field.pawn.y)
+	var x: float = (pawn.x - 0.5) * (0.77 + 0.23 * pawn.y)
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.position = bounds.get_center() + Vector2(x * fitted, (pawn.y - 0.5) * fitted / aspect)
+	click.pressed = true
+	root.push_input(click, true)
+	click = click.duplicate()
+	click.pressed = false
+	root.push_input(click, true)
+	await process_frame
 
 
 func read_board(board: Control) -> PackedByteArray:

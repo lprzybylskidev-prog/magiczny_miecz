@@ -232,3 +232,7 @@ Właściciel wybrał zachowanie kolejności etapów po potwierdzeniu, że produk
 ## 28 listopada 2026 — przeniesienie próby zwykłej partii do etapu 8
 
 Właściciel przeniósł próbę zwykłej partii do wyniku z odbioru 5B na koniec etapu 8, kiedy będą opublikowane przejścia i finał. W 5B ekran wyniku jest sprawdzany w scenariuszu syntetycznym. [Checklista etapu 8](PLAN.md#8-rozbudowa-zawartości-i-mechanik) · [Odbiór 5B](ETAP_5B.md#wynik-odbioru)
+
+## 28 listopada 2026 — połączenie trybu deweloperskiego i trwałych zapisów
+
+Właściciel połączył dotychczasowe etapy 6 i 7 w etap 6A–6E, ponieważ cofanie, scenariusze DEV i trwałe zapisy wymagają tego samego kompletnego stanu. Dotychczasowy plan przewidywał panel odblokowywany kodem, kolejki przyszłych wyników, ręczne punkty kontrolne i dziennik diagnostyczny. Przyjęty zakres opiera się na kontrolkach w istniejących widokach, wyborze wyniku bieżącej operacji i migawkach zwykłego dziennika. Numeracja i zakres etapu 8 są zachowane. [Plan i kryteria](ETAP_6.md)

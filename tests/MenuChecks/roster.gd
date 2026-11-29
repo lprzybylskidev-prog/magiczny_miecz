@@ -123,7 +123,7 @@ func test_menu() -> void:
 	for control: Button in children_of_type(scene, "Button"):
 		if control.is_visible_in_tree():
 			captions.append(control.text)
-	expect(captions == ["Nowa gra", "Opcje", "Wyjdź z gry"], "Startup opens the main menu")
+	expect(captions == ["Nowa gra", "Kontynuuj", "Wczytaj grę", "Opcje", "Wyjdź z gry"], "Startup opens the main menu")
 	expect(scene.find_child("MatchBoard", true, false) == null, "Startup has no match board")
 	if small and DisplayServer.get_name() != "headless":
 		root.size = Vector2i(640, 480)
@@ -134,6 +134,8 @@ func test_menu() -> void:
 				"Main menu action fits the minimum window")
 	await capture("menu_glowne_640x480" if small else "menu_glowne")
 	expect(button(scene, "Nowa gra").has_focus(), "New Game receives the startup focus")
+	send_key(KEY_TAB)
+	expect(button(scene, "Wczytaj grę").has_focus(), "Tab skips the disabled Continue and reaches Load")
 	send_key(KEY_TAB)
 	expect(button(scene, "Opcje").has_focus(), "Tab advances to Options")
 	send_key(KEY_ENTER)

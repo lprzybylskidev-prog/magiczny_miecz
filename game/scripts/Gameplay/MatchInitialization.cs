@@ -9,9 +9,9 @@ namespace MagicznyMiecz.Gameplay;
 internal sealed record MatchInitialization(
     MatchRules Rules, Dictionary<string, BoardSpace> Spaces, Dictionary<string, CardSetup> Cards,
     Dictionary<string, MatchDeck> Decks, LocalPlayer[] Players, IReadOnlyDictionary<string, int>[] InitialStats,
-    PlayerContestSetup? PlayerContest, CardSetup? AlignmentMarker, OpponentGroups Opponents, IReadOnlyList<BoardSetup> Boards)
+    PlayerContestSetup? PlayerContest, CardSetup? AlignmentMarker, OpponentGroups Opponents, IReadOnlyList<BoardSetup> Boards, IReadOnlyDictionary<string, TimedStatusEffect> Statuses)
 {
-    public static MatchInitialization Prepare(MatchSetup setup, Random random)
+    public static MatchInitialization Prepare(MatchSetup setup, MatchRandom random, MatchCardInstances instances, bool restoring)
     {
         ArgumentNullException.ThrowIfNull(setup);
         if (setup.Players is not { Count: >= MatchSetup.MinimumPlayers and <= MatchSetup.MaximumPlayers } || setup.Spaces is not { Count: > 0 } ||
@@ -22,13 +22,13 @@ internal sealed record MatchInitialization(
         var decks = rules.Decks.ToDictionary(
             deck => deck.Id,
             deck => new MatchDeck(deck, deck.Cards.Select(id => GetDeckCard(cards, deck, id))
-                .ToArray(), random),
+                .ToArray(), random, instances, restoring),
             StringComparer.Ordinal);
 
         var players = FreezePlayers(setup, cards, spaces, effects);
         var initialStats = players.Select(player => rules.GetInitialStats(player.InitialStats)).ToArray();
         ValidatePlayers(setup, rules, cards, spaces, players, opponents);
-        return new MatchInitialization(rules, spaces, cards, decks, players, initialStats, playerContest, markerCard, opponents, MatchBoardGeometry.Freeze(setup.Boards, spaces.Values));
+        return new MatchInitialization(rules, spaces, cards, decks, players, initialStats, playerContest, markerCard, opponents, MatchBoardGeometry.Freeze(setup.Boards, spaces.Values), effects.Statuses);
     }
 
     internal static void ValidateCatalog(MatchSetup setup)
@@ -113,9 +113,8 @@ internal sealed record MatchInitialization(
                 throw new ArgumentException($"Field bonus on '{card.Id}' must reference a known field.", nameof(setup));
     }
 
-    public void InitializeCharacters(string? spellDeck, MatchSpells spells)
+    public void InitializeCharacters(MatchSpells spells, bool deferStartingSpells)
     {
-        spells.PrepareStartingDeck(spellDeck);
         for (var index = 0; index < Players.Length; index++)
         {
             var player = Players[index];
@@ -124,11 +123,13 @@ internal sealed record MatchInitialization(
                 if (MatchDeck.SourceOf(Decks.Values, Cards[card]) is { IsEquipmentStock: true } stock && !stock.Take(card))
                     throw new ArgumentException($"The initial equipment '{card}' is unavailable.");
             }
-            spells.DrawStartingSpells(index);
+            if (!deferStartingSpells)
+                spells.DrawStartingSpells(index);
         }
 
-        for (var index = 0; index < Players.Length; index++)
-            spells.RefillSpellReserve(index);
+        if (!deferStartingSpells)
+            for (var index = 0; index < Players.Length; index++)
+                spells.RefillSpellReserve(index);
     }
 
     private static bool ValidTrial(DiceTrial? trial, bool requiresRanges)

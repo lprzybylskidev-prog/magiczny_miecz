@@ -36,6 +36,7 @@
         <button type="button" id="catalog-delete" data-icon="trash" aria-label="Usuń wersję" disabled>Usuń</button>
       </div>
       <button type="button" id="catalog-export" data-symbol="export" title="Eksportuj gotowe karty, postacie i pola wybranej wersji" disabled>Eksportuj do Godota</button>
+      <button id="find-uuid" type="button">Szukaj UUID</button>
       <span id="catalog-message" role="status"></span>
       <details id="catalog-diagnostics" hidden>
         <summary data-symbol="warning" title="Diagnostyka partii"><span>Diagnostyka partii</span></summary>
@@ -43,6 +44,28 @@
       </details>
     </section>
   </header>
+  <dialog id="uuid-dialog" aria-labelledby="uuid-title">
+    <form id="uuid-form">
+      <h2 id="uuid-title">Szukaj UUID w katalogu</h2>
+      <label for="uuid-query">UUID</label>
+      <input id="uuid-query" type="search" maxlength="36" required>
+      <div class="review-actions">
+        <button id="uuid-close" type="button">Zamknij</button>
+        <button type="submit">Szukaj</button>
+      </div>
+      <p id="uuid-message" role="status"></p>
+      <section id="uuid-result" hidden>
+        <h3 id="uuid-name" tabindex="-1"></h3>
+        <div id="uuid-found"></div>
+        <p id="uuid-description"></p>
+        <dl id="uuid-parameters"></dl>
+        <a id="uuid-open">Przejdź do definicji</a>
+      </section>
+    </form>
+  </dialog>
+  <template id="identity-template">
+    <div class="record-uuid"><span>UUID</span> <code></code> <button type="button">Kopiuj</button></div>
+  </template>
   <main>
   <section id="cards-view" class="layout" aria-label="Karty">
     <aside class="sidebar" aria-label="Przeglądaj karty">
@@ -100,6 +123,7 @@
           </section>
           <section class="editor">
             <h3 id="card-data-heading" tabindex="-1">Dane karty</h3>
+            <div id="card-uuid"></div>
             <form id="editor">
               <fieldset class="card-edit-group">
                 <legend>Klasyfikacja</legend>
@@ -154,6 +178,7 @@
       <label>Pole <select id="field-choice"></select></label>
       <button id="board-rings" type="button">Kręgi planszy</button>
       <a id="board-source" target="_blank" rel="noopener">Skan planszy ↗</a>
+      <div id="board-uuid"></div>
     </div>
     <dialog id="board-rings-dialog" aria-labelledby="board-rings-title">
       <form id="board-rings-form">
@@ -310,6 +335,7 @@
           <pre id="field-ocr"></pre>
         </details>
         <p id="field-id" class="metadata"></p>
+        <div id="field-uuid"></div>
         </div>
       </article>
       <section id="field-mechanics" class="mechanic-panel" aria-label="Mechaniki pola"></section>
@@ -434,6 +460,7 @@
           <div class="group-details-body">
             <label for="group-name">Nazwa grupy</label>
             <input id="group-name" maxlength="120" required>
+            <div id="group-uuid"></div>
             <section class="group-usage" aria-labelledby="group-usage-title">
               <h3 id="group-usage-title">Wykorzystanie grupy</h3>
               <p id="group-unused"></p>

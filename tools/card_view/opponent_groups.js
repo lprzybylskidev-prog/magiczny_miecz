@@ -1,4 +1,5 @@
 import { request, versionUrl } from "/versions.js";
+import { showUuid } from "/identity.js";
 
 const $ = id => document.getElementById(id);
 const collator = new Intl.Collator("pl");
@@ -51,7 +52,7 @@ export function mountOpponentGroups({findCard, cardSelectionTile, sourceLabel, s
   function renderGroups() {
     const query = normalize($("group-query").value.trim());
     const entries = Object.entries(data?.groups ?? {});
-    const results = entries.filter(([id, group]) => normalize(`${group.name} ${id}`).includes(query))
+    const results = entries.filter(([id, group]) => normalize(`${group.name} ${id} ${group.uuid ?? ""}`).includes(query))
       .sort(([, a], [, b]) => collator.compare(a.name, b.name));
     groupList.replaceChildren(...results.map(([id, group]) => {
       const item = document.createElement("li");
@@ -123,6 +124,7 @@ export function mountOpponentGroups({findCard, cardSelectionTile, sourceLabel, s
     active = id;
     const stored = data.groups[id];
     name.value = stored?.name ?? "";
+    showUuid($("group-uuid"), stored?.uuid);
     members = new Set(stored?.cards);
     $("group-details-title").textContent = stored?.name ?? "Nowa grupa";
     $("group-start").textContent = "Wybierz grupę lub utwórz nową.";

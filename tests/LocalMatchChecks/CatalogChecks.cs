@@ -10,6 +10,33 @@ internal static class CatalogChecks
 {
     private const string Gold = "podstawka.zdarzenia_5.r01_c05";
 
+    public static void VerifySnapshotCompatibility(string directory)
+    {
+        var original = Load(Path.Combine(directory, "initial.json"));
+        var match = original.CreateMatch(original.CharacterIds.Take(2).ToArray(), new MatchRandom(106UL));
+        match.ConfigureRandom(true);
+        match.AcceptTurn();
+        match.RollForMovement();
+        var snapshot = MatchSnapshot.Read(match.Capture().Write());
+        foreach (var version in new[] { "copied", "republished" })
+        {
+            var catalog = Load(Path.Combine(directory, version + ".json"));
+            var restored = catalog.Restore(snapshot);
+            Check(restored.Capture().Write().SequenceEqual(snapshot.Write()), $"The {version} publication accepts the same save");
+        }
+
+        foreach (var version in new[] { "edited", "retired" })
+        {
+            var catalog = Load(Path.Combine(directory, version + ".json"));
+            Reject(() => catalog.Restore(snapshot), "innej publikacji", json: true);
+        }
+
+        match.ResolveRoll(null);
+        Check(match.PendingRoll is null && match.LastRoll is >= 1 and <= 6,
+            "The existing match resumes after changed publications have been loaded");
+        Console.WriteLine("MATCH_SNAPSHOT_PUBLICATION_OK");
+    }
+
     public static void Run(string path, string? editedPath, string? retiredPath, string? unsupportedPath)
     {
         var catalog = Load(path);

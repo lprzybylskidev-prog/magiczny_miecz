@@ -14,7 +14,7 @@ def prepare(source: Path, destination: Path, scenario: str | None = None) -> Non
         for character in setup["characterPool"]
     ]
     challenge = []
-    if scenario == "reaction":
+    if scenario in {"reaction", "planned-reaction"}:
         setup.pop("handLimit", None)
         deck = next(deck for deck in setup["decks"] if deck["id"] == setup["spellDeck"])
         deck["shuffle"] = False
@@ -28,6 +28,10 @@ def prepare(source: Path, destination: Path, scenario: str | None = None) -> Non
                            if key in {"id", "image", "backImage", "category"}}
                 setup["cards"][index] = dict(visible, name=f"Zaklęcie próby {card['id']}", handTiming="openingSpell",
                                              effects=[dict(type="changeStat", stat="gold", amount=1)])
+        if scenario == "planned-reaction":
+            deck["cards"] *= 2
+            for player in setup["characterPool"]:
+                player["startingSpells"] = 2
     elif scenario == "nested-targets":
         for player in setup["characterPool"]:
             player["initialStats"].update(gold=1, magic=2)
@@ -43,7 +47,7 @@ def prepare(source: Path, destination: Path, scenario: str | None = None) -> Non
             dict(type="inventoryLoss", resource="item")
         ]
         prepare_inventory(setup)
-    elif scenario is not None and scenario not in {"stack", "ability-plan"}:
+    elif scenario is not None and scenario not in {"stack", "ability-plan", "autosave", "journal", "save-phases"}:
         combat_stat = "power" if scenario == "group-battle" else scenario
         opponent = next(card["id"] for card in setup["cards"] if card.get("remainUnlessWon"))
         if scenario != "group-battle":
@@ -55,12 +59,36 @@ def prepare(source: Path, destination: Path, scenario: str | None = None) -> Non
         field["links"] = [dict(destination=target["id"], direction="forward")]
         field.update(progressReward=1, isFinish=scenario is None, effects=challenge)
         field.pop("draw", None)
+        if scenario == "autosave":
+            field["fixedMovement"] = 1
     if scenario == "stack":
         prepare_stack(setup, target)
     elif scenario == "group-battle":
         prepare_group_battle(setup, target)
     elif scenario == "ability-plan":
         prepare_ability_plan(setup, target)
+    elif scenario in {"journal", "save-phases"}:
+        deck = next(deck for deck in setup["decks"] if not deck.get("isPrivate"))
+        card = dict(id="test.journal.reward", name="Nagroda próby", resolutionOrder=1, effects=[
+            dict(type="changeStat", stat="gold", amount=2),
+            dict(type="choose", kind="optionalAction", source="test.journal.reward", optional=True, options=[dict(id="apply", effects=[
+                dict(type="changeStat", stat="gold", amount=3)
+            ])])
+        ])
+        setup["cards"].append(card)
+        deck.update(cards=[card["id"]], shuffle=False)
+        target["draw"] = dict(deck=deck["id"], slots=1)
+        for character in setup["characterPool"]:
+            character["initialStats"]["gold"] = 1
+        if scenario == "save-phases":
+            setup.pop("handLimit", None)
+            spell_deck = next(deck for deck in setup["decks"] if deck.get("isPrivate"))
+            spell = dict(id="test.save.restore", name="Zaklęcie próby zapisu", handTiming="restorePlayer",
+                         effects=[dict(type="changeStat", stat="gold", amount=1)])
+            setup["cards"].append(spell)
+            spell_deck.update(cards=[spell["id"]] * 2, shuffle=False)
+            for character in setup["characterPool"]:
+                character["startingSpells"] = 1
     destination.write_text(json.dumps(package, ensure_ascii=False), encoding="utf-8")
 
 

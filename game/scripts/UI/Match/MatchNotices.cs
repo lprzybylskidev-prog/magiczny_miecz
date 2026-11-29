@@ -31,7 +31,7 @@ internal sealed class MatchNotices(Label label)
         foreach (var item in events)
             if (item.Kind is MatchEventKind.TurnStarted or MatchEventKind.StatChanged or MatchEventKind.DrewCards or
                 MatchEventKind.Collected or MatchEventKind.Lost or MatchEventKind.Played or MatchEventKind.Challenge or
-                MatchEventKind.PlanExecuted or MatchEventKind.PlanCancelled)
+                MatchEventKind.PlanExecuted or MatchEventKind.PlanCancelled or MatchEventKind.Transaction)
                 _waiting.Enqueue(describe(item));
         if (_current is null)
             Next();

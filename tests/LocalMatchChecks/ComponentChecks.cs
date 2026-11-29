@@ -25,9 +25,10 @@ internal static class ComponentChecks
             new EffectOption(new[] { first, second }, Id: "apply")
         }, Optional: true);
         var observed = new List<EffectFrame>();
-        var completions = new List<bool>();
+        var completion = new FinishFieldEntry("test_field");
+        var completions = new List<(bool, EffectCompletion?)>();
 
-        sequence.Begin(new[] { tail }, completions.Add);
+        sequence.Begin(new[] { tail }, completion);
         sequence.Push(choice, target);
         sequence.Run(Execute, Finish);
         Require(completions.Count == 0 && observed.Count == 0, "decision must suspend the pending tail");
@@ -37,12 +38,12 @@ internal static class ComponentChecks
         sequence.Run(Execute, Finish);
         Require(observed.SequenceEqual(new[] { new EffectFrame(first, target), new EffectFrame(second, target), new EffectFrame(tail, default) }),
             "selected player and card must survive the decision and stay local to its children");
-        Require(completions.SequenceEqual(new[] { false }), "normal completion must run once");
+        Require(completions.SequenceEqual(new (bool, EffectCompletion?)[] { (false, completion) }), "normal completion must run once");
 
         observed.Clear();
-        sequence.Begin(new MatchEffect[] { new WinMatchEffect(), tail }, completions.Add);
+        sequence.Begin(new MatchEffect[] { new WinMatchEffect(), tail }, completion);
         sequence.Run(Execute, Finish);
-        Require(observed.Count == 0 && completions.SequenceEqual(new[] { false, true }), "win must discard the pending tail");
+        Require(observed.Count == 0 && completions.SequenceEqual(new (bool, EffectCompletion?)[] { (false, completion), (true, completion) }), "win must discard the pending tail");
 
         bool Available(EffectOption option, EffectTarget context) =>
             context == target && option.Id == "apply";
@@ -57,7 +58,7 @@ internal static class ComponentChecks
             return EffectStep.Continue;
         }
 
-        void Finish(bool won, Action<bool>? complete) => complete?.Invoke(won);
+        void Finish(bool won, EffectCompletion? complete) => completions.Add((won, complete));
     }
 
     private static void CheckNavigation()

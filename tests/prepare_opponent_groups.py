@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 
 from tools.assignment_tree import extract_choice_captions
+from tools.board_catalog import add_default_rings
 from tools.catalog_versions import CatalogVersions, DATABASE
 
 
@@ -36,11 +37,24 @@ def prepare(work: Path):
 
     versions = CatalogVersions(database, work / "assets")
     with versions.connect() as connection:
-        assert connection.execute("PRAGMA user_version").fetchone()[0] == 9
+        assert connection.execute("PRAGMA user_version").fetchone()[0] == 11
         assert connection.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
         for identifier in (1, other):
             row = versions.row(connection, identifier)
-            assert tuple(row[key] for key in ("revision", "cards", "boards", "ocr")) == (*original[:3], original[4])
+            assert row["ocr"] == original[4]
+            previous_boards = json.loads(original[2])
+            assert row["revision"] == original[0] + int(add_default_rings(previous_boards))
+            for key, previous in (("cards", json.loads(original[1])), ("boards", previous_boards)):
+                migrated = json.loads(row[key])
+                for entry in migrated:
+                    assert entry.pop("uuid")
+                    for field in entry.get("fields", []):
+                        assert field.pop("uuid")
+                for entry in previous:
+                    entry.pop("uuid", None)
+                    for field in entry.get("fields", []):
+                        field.pop("uuid", None)
+                assert migrated == previous
             assignments = json.loads(original[3])
             migrated_captions = extract_choice_captions(assignments)
             assert versions.read(identifier, "choice_captions") == (migrated_captions or stored_captions)
@@ -57,11 +71,15 @@ def prepare(work: Path):
             ("test.character", "Postać próbna", "podstawka.postacie_1.r01_c01"),
         ):
             record = next(card for card in cards if card["id"] == template)
-            cards.append(dict(record, id=identifier, name=name, review_status="pending", copies=[]))
+            created = dict(record, id=identifier, name=name, review_status="pending", copies=[])
+            created.pop("uuid")
+            cards.append(created)
         marker = next(card for card in cards if card["type"] == "kamien" and card["face"] == "awers")
         for suffix in ("a", "b"):
-            cards.append(dict(marker, id=f"test.status_{suffix}", name=f"Stan próbny {suffix}",
-                              review_status="pending", copies=[]))
+            created = dict({key: value for key, value in marker.items() if key != "uuid"},
+                            id=f"test.status_{suffix}", name=f"Stan próbny {suffix}",
+                              review_status="pending", copies=[])
+            cards.append(created)
     print(f"OPPONENT_GROUP_MIGRATION_OK {other}")
 
 

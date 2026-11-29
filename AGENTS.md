@@ -19,7 +19,7 @@
 - Rozwijaj przyrostowo jeden projekt i jeden silnik gry. Edytor i wybrana wersja katalogu SQLite są źródłem konfiguracji. Publikuj zatwierdzone wpisy, poprawne przypisania i grafiki jednym poleceniem „Eksportuj do Godota”. Gra odczytuje pochodną migawkę `match_catalog.json`. Korekty wykonuj u źródła i ponawiaj eksport. [Obieg publikacji](docs/NARZEDZIA.md#publikacja-danych-partii-5a3)
 - Zaczynaj zmianę silnika od sprawdzenia zasad, rekordów, aktualnych przypisań, banku i kodu wykonującego daną regułę. Wybierz istniejącą operację albo uzasadnij wspólny element, którego brakuje. Sprawdź zapis i ponowny odczyt w edytorze, zwykły eksport i zachowanie silnika. Uwzględnij zagnieżdżenia, dostępność celów oraz zachowanie po wycofaniu wpisu.
 - Inicjalizuj skład i partię z tej samej migawki. Weryfikuj dostępność kart, postaci, pól, połączeń i innych zależności przy publikacji oraz użyciu. Diagnostyka ma wskazywać rekord, przypisanie i skutek dla partii. Nowa partia odczytuje aktualną migawkę, rozpoczęta używa własnego stanu.
-- Produkcja losuje kolejność startu, talie i rzuty przez silnik. Kontrolowane rzuty, ziarna i ustawione pule trzymaj w odrębnych próbach. Scenariusze techniczne i dane syntetyczne należą do `tests/`. [API silnika](docs/ROZGRYWKA.md#api-dla-przyszłego-ekranu-partii)
+- Zwykła partia losuje kolejność startu, talie i rzuty przez silnik. W DEV wybór dotyczy bieżącej operacji i wraca do wykonawcy reguły. Ziarna, kolejki wymuszonych wyników i ustawione pule trzymaj w odrębnych próbach. Scenariusze techniczne i dane syntetyczne należą do `tests/`. [API silnika](docs/ROZGRYWKA.md#api-dla-przyszłego-ekranu-partii)
 
 - Przy niejasnej regule albo błędzie oryginalnej gry sprawdź ustalenia społeczności Magicznego Miecza przed pytaniem do właściciela. Zapisuj pochodzenie przyjętych korekt w opracowaniu zasad.
 - Zachowania kart, postaci i pól konfiguruj w edytorze przez przypisania z banku mechanik. Silnik wykonuje wspólne operacje, a konkretne efekty, parametry, warunki, kolejność i momenty uruchomienia wynikają z danych. Rdzeń zasad, np. limit zaklęć i przebieg tury, może być częścią kodu.
@@ -79,3 +79,8 @@
 - Wyprowadzaj kontekst bezpośrednich czynności ze struktury. Odrębne zdarzenie albo odroczenie reprezentuj uniwersalną operacją lub jawnym wyzwalaczem.
 - Każdy nowy parametr, warunek i zależność sprawdzaj w formularzu, zapisie API, publikacji i ładowaniu danych. W miarę możliwości współdziel deklarację ograniczeń. Testuj dane niepoprawne, szkic, zmianę zależnego pola i publikację oraz wykonanie poprawnego przykładu.
 - Stosuj dane także do konfiguracji grup przeciwników, ruchu, plansz i pól. Wykonanie i formularze nie rozpoznają konkretnych identyfikatorów zawartości. Rozwijaj operacje u właściciela stanu i rozszerzaj automatyczne kontrole o sprawdzalne granice.
+
+## Wspólny rozwój edytora, gry i trybu deweloperskiego
+
+- Przy każdej nowej lub zmienianej funkcji sprawdź konfigurację w edytorze, wykonanie przez silnik, prezentację w grze, kontrolę i testowanie w trybie DEV oraz zapis i odtworzenie rozpoczętego działania. Wprowadzaj wynikające z analizy zmiany w tym samym zadaniu. DEV jest stałą częścią gry, dostępną także dla twórców modów.
+- Tryb DEV korzysta z tego samego katalogu, reguł, typowanych kontynuacji i zapisu stanu co zwykła partia. Wymuszony wynik losowania ma trafiać do zwykłego wykonawcy danej operacji. [Etap 6](docs/ETAP_6.md)

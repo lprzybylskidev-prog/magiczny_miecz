@@ -7,6 +7,7 @@
 | [Audyt banku mechanik](BANK_MECHANIK.md) | Kompozycja, migracja SQLite, granice wykonania i testy przed 5B. |
 | [Odbiór refaktoryzacji 5A](ODBIOR_5A.md) | Zakres, wyniki prób, platformy, inwentarz plików i przekazanie do 5B. |
 | [Etap 5B](ETAP_5B.md) | Plan implementacji i prób ekranu partii. |
+| [Etap 6](ETAP_6.md) | Stan rozgrywki, narzędzia DEV, cofanie i trwałe zapisy. |
 | [Plan prac](PLAN.md) | Kolejność etapów, checklista refaktoryzacji gry lokalnej i sprawdzenia końcowe. |
 | [Środowisko pracy i lokalne AI](SRODOWISKO.md) | Godot, devcontainer, usługi lokalne i skille. |
 | [Zasoby i dane gry](ZASOBY.md) | Audyt, formaty grafik, rekordy JSON oraz definicje plansz i pól. |

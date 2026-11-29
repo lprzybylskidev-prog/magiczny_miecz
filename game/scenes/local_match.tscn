@@ -2,6 +2,11 @@
 
 [ext_resource type="Script" uid="uid://cbgiewtb1771q" path="res://scripts/UI/Match/MatchBoard.cs" id="board"]
 [ext_resource type="PackedScene" path="res://scenes/ui/confirmation_modal.tscn" id="modal"]
+[ext_resource type="PackedScene" path="res://scenes/ui/match_save_dialog.tscn" id="save_dialog"]
+[ext_resource type="PackedScene" path="res://scenes/ui/match_roll_dialog.tscn" id="roll_dialog"]
+[ext_resource type="PackedScene" path="res://scenes/ui/match_player_edit_dialog.tscn" id="player_editor"]
+[ext_resource type="PackedScene" path="res://scenes/ui/match_card_draw_dialog.tscn" id="draw_dialog"]
+[ext_resource type="PackedScene" path="res://scenes/ui/match_move_dialog.tscn" id="move_dialog"]
 [ext_resource type="Script" uid="uid://bac5yc0acjbyh" path="res://scripts/UI/Match/MatchScreen.cs" id="screen"]
 
 [node name="MatchScreen" type="Control" unique_id=674122934]
@@ -32,6 +37,28 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 text_overrun_behavior = 3
+
+[node name="DevelopmentStatus" type="Label" parent="Layout/Header"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"SectionTitle"
+text = "TRYB DEV"
+
+[node name="DevelopmentOptions" type="MenuButton" parent="Layout/Header"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+focus_mode = 2
+text = "Opcje DEV"
+switch_on_hover = false
+
+[node name="Development" type="Button" parent="Layout/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+toggle_mode = true
+tooltip_text = "Włącz lub wyłącz tryb deweloperski"
+text = "DEV"
 
 [node name="Menu" type="Button" parent="Layout/Header" unique_id=503158347]
 unique_name_in_owner = true
@@ -126,6 +153,23 @@ offset_left = 8.0
 offset_top = 4.0
 offset_right = -8.0
 theme_type_variation = &"MatchNotice"
+autowrap_mode = 3
+
+[node name="SaveToast" type="Label" parent="Layout/Body/Center/MatchBoard"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 8.0
+offset_right = -8.0
+offset_bottom = -4.0
+grow_vertical = 0
+mouse_filter = 2
+theme_type_variation = &"MatchNotice"
+horizontal_alignment = 1
 autowrap_mode = 3
 
 [node name="Tools" type="HFlowContainer" parent="Layout/Body/Center" unique_id=1347053250]
@@ -269,5 +313,45 @@ theme_type_variation = &"RaisedPanel"
 unique_name_in_owner = true
 layout_mode = 2
 
+[node name="OverlaySaveToast" type="Label" parent="Overlay"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 8.0
+offset_right = -8.0
+offset_bottom = -6.0
+grow_vertical = 0
+mouse_filter = 2
+theme_type_variation = &"MatchNotice"
+horizontal_alignment = 1
+autowrap_mode = 3
+
 [node name="ConfirmLeave" parent="." unique_id=1838252816 instance=ExtResource("modal")]
+unique_name_in_owner = true
+
+[node name="SaveDialog" parent="." instance=ExtResource("save_dialog")]
+unique_name_in_owner = true
+
+[node name="SaveAlert" type="AcceptDialog" parent="."]
+unique_name_in_owner = true
+title = "Zapis rozgrywki"
+exclusive = true
+
+[node name="RollDialog" parent="." instance=ExtResource("roll_dialog")]
+unique_name_in_owner = true
+
+[node name="HistoryMenu" type="PopupMenu" parent="."]
+unique_name_in_owner = true
+
+[node name="PlayerEditor" parent="." instance=ExtResource("player_editor")]
+unique_name_in_owner = true
+
+[node name="CardDrawDialog" parent="." instance=ExtResource("draw_dialog")]
+unique_name_in_owner = true
+
+[node name="MoveDialog" parent="." instance=ExtResource("move_dialog")]
 unique_name_in_owner = true

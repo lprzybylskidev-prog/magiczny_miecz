@@ -7,10 +7,18 @@ using System.Linq;
 namespace MagicznyMiecz.Gameplay;
 
 internal sealed class MatchInventory(MatchPlayers _participants, IReadOnlyDictionary<string, CardSetup> _cards,
-    IReadOnlyDictionary<string, MatchDeck> _decks, IReadOnlyList<LocalPlayer> _playerDefinitions)
+    IReadOnlyDictionary<string, MatchDeck> _decks, IReadOnlyList<LocalPlayer> _playerDefinitions, MatchCardInstances instances)
 {
     public bool LossPending { get; private set; }
     private bool _inventoryLossCancelled;
+
+    public InventoryState Capture() => new(LossPending, _inventoryLossCancelled);
+
+    public void Restore(InventoryState state)
+    {
+        LossPending = state.LossPending;
+        _inventoryLossCancelled = state.LossCancelled;
+    }
 
     public EffectStep Execute(EffectFrame frame, EffectSequence effects, int active, string space,
         string lossOrigin, FieldEncounters encounters)
@@ -39,8 +47,9 @@ internal sealed class MatchInventory(MatchPlayers _participants, IReadOnlyDictio
                 if (_participants.PaidStats(active, _participants.States[active].Stats, "gold", shop.Price) is { } paid &&
                     _decks[shop.Deck].Take(shop.Card))
                 {
+                    using var transaction = _participants.BeginTransaction();
                     _participants.SetStats(active, paid);
-                    _participants.Collect(active, _cards[shop.Card]);
+                    _participants.Collect(active, _cards[shop.Card], shop.Deck);
                 }
                 break;
             case InventoryTradeEffect sale:
@@ -65,7 +74,7 @@ internal sealed class MatchInventory(MatchPlayers _participants, IReadOnlyDictio
                 var amount = _participants.States[active].Stats[drop.Stat];
                 _participants.ChangeStat(active, drop.Stat, -amount);
                 for (var unit = 0; unit < amount; unit++)
-                    encounters.Drop(space, new DrawnCard(null, _cards[drop.Card]));
+                    encounters.Drop(space, instances.Draw(null, _cards[drop.Card]));
                 break;
             case InventoryLossEffect { Resource: "selected" }:
                 if (target.Card is null)
@@ -211,6 +220,7 @@ internal sealed class MatchInventory(MatchPlayers _participants, IReadOnlyDictio
     public void ApplyInventoryTrade(int active, int index, InventoryTradeEffect trade)
     {
         var stats = InventoryTradeStats(active, index, trade) ?? throw new InvalidOperationException("The inventory reward is unavailable.");
+        using var transaction = _participants.BeginTransaction();
         DiscardInventory(_participants.RemoveInventory(active, index));
         _participants.SetStats(active, stats);
     }
@@ -226,22 +236,40 @@ internal sealed class MatchInventory(MatchPlayers _participants, IReadOnlyDictio
     public void Recover(int active, int index)
     {
         var card = _cards[_playerDefinitions[active].EquipmentRecovery![index].Card];
-        SourceDeck(card)!.Take(card.Id);
-        _participants.Collect(active, card);
+        var deck = SourceDeck(card)!;
+        deck.Take(card.Id);
+        _participants.Collect(active, card, deck.Id);
+    }
+
+    public bool CanGive(int player, CardSetup card) => (card.Collect || card.IsCompanion) &&
+        (!card.IsCompanion || !_participants.Restricted(player, "own_companions"));
+
+    public void Give(int player, CardSetup card, MatchDeck deck) => _participants.Collect(player, card, deck.Id);
+
+    public bool Remove(int player, long instance)
+    {
+        var cards = _participants.States[player].Inventory;
+        var index = Enumerable.Range(0, cards.Count).FirstOrDefault(slot => cards[slot].Instance == instance, -1);
+        if (index < 0)
+            return false;
+        DiscardInventory(_participants.RemoveInventory(player, index));
+        return true;
     }
 
     private MatchDeck? SourceDeck(CardSetup card) => MatchDeck.SourceOf(_decks.Values, card);
-    private void DiscardInventory(CardSetup card) => SourceDeck(card)?.Discard(card);
+    private MatchDeck? SourceDeck(CardView item) => item.SourceDeck is { } id ? _decks[id] : SourceDeck(_cards[item.Id]);
+    private void DiscardInventory(CardView item) => SourceDeck(item)?.Discard(_cards[item.Id]);
 
     private void MoveInventory(int active, string space, FieldEncounters encounters, MoveInventoryEffect move)
     {
+        using var transaction = _participants.BeginTransaction();
         for (var slot = _participants.States[active].Inventory.Count - 1; slot >= 0; slot--)
         {
             if (_cards[_participants.States[active].Inventory[slot].Id].IsCompanion != (move.Resource == "companion"))
                 continue;
             var card = _participants.RemoveInventory(active, slot);
             if (move.Drop)
-                encounters.Drop(space, new DrawnCard(SourceDeck(card), card));
+                encounters.Drop(space, new DrawnCard(card.Instance!.Value, SourceDeck(card), _cards[card.Id]));
             else
                 DiscardInventory(card);
         }

@@ -15,6 +15,7 @@ public partial class CharacterPicker : Control
     private LocalPlayer? _highlighted;
     private Button _confirm = null!;
     private Button _draw = null!;
+    private DraftCharacterDraw _characterDraw = null!;
     private readonly Dictionary<LocalPlayer, Button> _buttons = new();
 
     internal event Action<LocalPlayer>? CharacterConfirmed;
@@ -37,12 +38,9 @@ public partial class CharacterPicker : Control
             if (_highlighted is { } character && _draft.IsAvailable(_slotId, character))
                 CharacterConfirmed?.Invoke(character);
         };
+        _characterDraw = new(GetNode<MatchCardDrawDialog>("%CharacterDraw"), _draft);
         _draw = GetNode<Button>("%Draw");
-        _draw.Pressed += () =>
-        {
-            if (_draft.DrawCharacter(_slotId, _highlighted) is { } character)
-                Highlight(character);
-        };
+        _draw.Pressed += () => _characterDraw.Choose(_slotId, _highlighted, Highlight);
 
         var list = GetNode<VBoxContainer>("%Characters");
         var group = new ButtonGroup();

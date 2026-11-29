@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/UI/Match/MatchSaveDialog.cs" id="dialog"]
+
+[node name="MatchSaveDialog" type="ConfirmationDialog"]
+title = "Zapisz grę"
+exclusive = true
+transient = true
+unresizable = true
+wrap_controls = false
+visible = false
+min_size = Vector2i(310, 156)
+ok_button_text = "Zapisz"
+cancel_button_text = "Anuluj"
+dialog_hide_on_ok = false
+script = ExtResource("dialog")
+
+[node name="Fields" type="VBoxContainer" parent="."]
+
+[node name="SaveTarget" type="OptionButton" parent="Fields"]
+unique_name_in_owner = true
+layout_mode = 2
+text_overrun_behavior = 3
+
+[node name="Label" type="Label" parent="Fields"]
+layout_mode = 2
+text = "Nazwa zapisu"
+
+[node name="SaveName" type="LineEdit" parent="Fields"]
+unique_name_in_owner = true
+layout_mode = 2
+max_length = 120
+
+[node name="SaveError" type="Label" parent="Fields"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"ErrorText"
+autowrap_mode = 3

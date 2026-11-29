@@ -10,6 +10,7 @@ namespace MagicznyMiecz;
 
 public partial class NewGameScreen : Control
 {
+    private DraftCharacterDraw _characterDraw = null!;
     private NewGameDraft _draft = null!;
     private GridContainer _slots = null!;
     private ScrollContainer _scroll = null!;
@@ -31,6 +32,7 @@ public partial class NewGameScreen : Control
         GetNode<Button>("%Back").Pressed += () => BackRequested?.Invoke();
         GetNode<Button>("%Options").Pressed += () => OptionsRequested?.Invoke();
         GetNode<Button>("%Add").Pressed += AddSlot;
+        _characterDraw = new(GetNode<MatchCardDrawDialog>("%CharacterDraw"), _draft);
         foreach (var slot in _draft.Slots)
             AddTile(slot);
         RefreshCharacters();
@@ -95,14 +97,11 @@ public partial class NewGameScreen : Control
             RefreshCharacters();
         };
         tile.PickRequested += () => PickerRequested?.Invoke(slot.Id);
-        tile.DrawRequested += () =>
+        tile.DrawRequested += () => _characterDraw.Choose(slot.Id, _draft.Slot(slot.Id).Character, character =>
         {
-            if (_draft.DrawCharacter(slot.Id, _draft.Slot(slot.Id).Character) is { } character)
-            {
-                _draft.SelectCharacter(slot.Id, character);
-                RefreshCharacters();
-            }
-        };
+            _draft.SelectCharacter(slot.Id, character);
+            RefreshCharacters();
+        });
         tile.RemoveRequested += () => RemoveSlot(slot.Id);
     }
 

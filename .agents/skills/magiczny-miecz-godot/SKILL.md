@@ -47,3 +47,9 @@ W widoku partii czytaj `LocalMatch.Decision` i przekazuj `ChooseOption(id)` z bi
 ## Semantyczne decyzje partii
 
 Odczytuj `LocalMatch.Decision` i przekazuj `MatchDecisionOption.Id` do `ChooseOption`. Dla `Optional` wywołuj `SkipChoice`. Opisy generuje `DecisionText` z semantycznych danych oraz podpisów opublikowanych poza `setup`. Kontrola architektury wykrywa odwołania z silnika do prezentacji. W próbach sprawdź wznowienie po przyjęciu i odmowie, zwłaszcza gdy odmowa ma własną kontynuację. [API partii](../../../docs/ROZGRYWKA.md#api-dla-przyszłego-ekranu-partii)
+
+## Wspólny rozwój edytora, gry i DEV
+
+Przy zmianie przejrzyj [plan etapu 6](../../../docs/ETAP_6.md) i sprawdź konfigurację w edytorze, zwykłe wykonanie, prezentację, narzędzia DEV oraz wznowienie w trakcie zmienianej mechaniki. Porównaj zwykły przebieg i przebieg z takim samym wynikiem wybranym w DEV, gdy mechanika używa losowości. Utrzymuj stan mechaniki w silniku, a preferencje i przejściowy stan fokusu w warstwie prezentacji.
+
+Do prób zapisu i DEV skompiluj oraz zaimportuj kopię gry ze zwykłą publikacją zawierającą UUID. Uruchom `godot --headless --path KOPIA_GRY --script "$PWD/tests/MenuChecks/match_saves.gd"` z czystym `XDG_DATA_HOME`. Powtórz z `-- --resume` i tym samym profilem. Oczekuj `MATCH_SAVE_UI_OK` i `MATCH_SAVE_RESTART_OK`. W samodzielnym oknie ustaw rozmiar i wskaż istniejący katalog przez `MM_DISPLAY_CAPTURE_DIR`. [Zakres prób](../../../docs/ETAP_6.md#próby-techniczne)

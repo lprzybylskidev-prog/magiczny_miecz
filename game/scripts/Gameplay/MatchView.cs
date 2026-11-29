@@ -14,12 +14,13 @@ internal enum MatchIntent
 internal sealed record MatchAction(MatchIntent Kind, Action Execute, DecisionTarget? Target = null,
     string? Option = null, string? Stat = null, int? Amount = null);
 
-internal sealed record MatchCardFace(string? Id, string Name, string Description, string? Image, string? Category, long? Instance = null)
+internal sealed record MatchCardFace(string? Id, string Name, string Description, string? Image, string? Category, long? Instance = null, Guid? Uuid = null, Guid? PawnUuid = null)
 {
     public static MatchCardFace Front(CardSetup card) =>
-        new(card.Id, card.Name, card.Description, card.Image, card.Subtype ?? card.Category);
+        new(card.Id, card.Name, card.Description, card.Image, card.Subtype ?? card.Category,
+            Uuid: card.Uuid, PawnUuid: card.PawnUuid);
 
-    public static MatchCardFace Face(DrawnCard drawn) => drawn.Revealed
+    public static MatchCardFace Face(DrawnCard drawn, bool reveal = false) => drawn.Revealed || reveal
         ? Front(drawn.Card) with { Instance = drawn.Instance }
         : Back(drawn.Card.BackImage ?? drawn.Deck?.BackImage, drawn.Deck?.Category);
 
@@ -32,7 +33,7 @@ internal sealed record MatchPlayerView(PlayerState State, MatchCardFace? Charact
 internal sealed record MatchDeckView(DeckStatus Status, string Name, string? BackImage, bool HasDiscard,
     IReadOnlyList<MatchCardFace> Discard);
 internal sealed record MatchFieldView(string Id, string Name, string Description, string? Area, string? AreaName,
-    string Board, BoardPoint? Pawn, IReadOnlyList<BoardPoint> Polygon, float PreviewRotation);
+    string Board, BoardPoint? Pawn, IReadOnlyList<BoardPoint> Polygon, float PreviewRotation, Guid? Uuid);
 internal sealed record MatchPerspective(int Viewer, int Active, int Controller, int Round, TurnPhase Phase,
     IReadOnlyList<MatchPlayerView> Players, IReadOnlyList<MatchDeckView> Decks,
     IReadOnlyDictionary<string, IReadOnlyList<MatchCardFace>> Stacks, MatchDecision? Decision,

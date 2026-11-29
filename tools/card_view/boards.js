@@ -1,6 +1,7 @@
 import { request, versionUrl } from "/versions.js";
 import { createBoardEditor } from "/board_edit.js";
 import { showMechanics } from "/mechanics.js";
+import { showUuid } from "/identity.js";
 
 const $ = (id) => document.getElementById(id);
 const state = {boards: new Map(), fields: new Map(), board: null, field: null, loading: false, saving: false};
@@ -12,7 +13,8 @@ const encode = encodeURIComponent;
 const endpoint = (route, entry) => versionUrl(`${route}?id=${encode(entry.id)}`);
 
 
-export async function loadBoards(fieldId) {
+export async function loadBoards(fieldId, boardId) {
+  if (state.boards.has(boardId)) selectBoard(boardId);
   if (state.boards.size && fieldId) openField(fieldId);
   if (state.boards.size || state.loading) return;
 
@@ -26,7 +28,7 @@ export async function loadBoards(fieldId) {
       $("board-choice").add(new Option(board.name, board.id));
     }
     if (!boards.length) throw new Error("Katalog plansz jest pusty.");
-    selectBoard(boards[0].id);
+    selectBoard(state.boards.has(boardId) ? boardId : boards[0].id);
     if (fieldId) openField(fieldId);
     $("board-message").textContent = "";
     $("board-content").hidden = false;
@@ -39,7 +41,7 @@ export async function loadBoards(fieldId) {
 
 function openField(id) {
   if (!state.fields.has(id)) return;
-  selectBoard(id.split(".")[0]);
+  selectBoard([...state.boards.values()].find(board => board.fields.some(field => field.id === id)).id);
   selectField(id);
 }
 
@@ -62,6 +64,7 @@ function selectBoard(id) {
   const board = state.boards.get(id);
   state.board = board;
   $("board-choice").value = id;
+  showUuid($("board-uuid"), board.uuid);
   const select = $("field-choice");
   select.replaceChildren(new Option("Wybierz pole", ""));
   const [width, height] = board.size;
@@ -136,6 +139,7 @@ function selectField(id) {
   $("field-text").value = field.text;
   showMechanics($("field-mechanics"), "fields", field, request);
   $("field-id").textContent = field.id;
+  showUuid($("field-uuid"), field.uuid);
   $("field-save-status").textContent = "";
   $("field-ocr-panel").open = false;
   $("field-ocr").textContent = "";

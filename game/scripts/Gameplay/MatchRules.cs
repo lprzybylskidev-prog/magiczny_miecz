@@ -43,6 +43,7 @@ internal sealed class MatchRules
         }
     }
 
+    public IEnumerable<StatSetup> Statistics => _stats.Values;
     public IEnumerable<DeckSetup> Decks => _decks.Values;
     public string StatName(string id) => _stats[id].Name;
 
@@ -98,6 +99,13 @@ internal sealed class MatchRules
 
         return limit.Bands.FirstOrDefault(band => stats[limit.Stat] >= band.Minimum)?.Capacity ?? 0;
     }
+
+    public bool ContainsStat(string id) => _stats.ContainsKey(id);
+
+    public bool ValidStats(IReadOnlyDictionary<string, int> stats, IReadOnlyDictionary<string, int> initial) =>
+        stats.Count == _stats.Count && stats.All(pair => _stats.TryGetValue(pair.Key, out var definition) &&
+            pair.Value >= (definition.UseInitialAsMinimum ? initial[pair.Key] : definition.Minimum) &&
+            pair.Value <= definition.Maximum);
 
     public bool TryGetDeck(string id, out DeckSetup deck) => _decks.TryGetValue(id, out deck!);
 

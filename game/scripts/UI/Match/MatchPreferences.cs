@@ -8,6 +8,13 @@ internal sealed class MatchPreferences
 
     public bool Open(string panel) => Read(panel, true).AsBool();
     public int Animation => System.Math.Clamp(Read("animation", 0).AsInt32(), 0, 3);
+    public bool Development => Read("development", false).AsBool();
+    public bool Intercept => Read("development_intercept", true).AsBool();
+    public bool Reveal => Read("development_reveal", false).AsBool();
+    public bool SkipHandoff => Read("development_skip_handoff", false).AsBool();
+    public bool AutoSave => Read("auto_save", true).AsBool();
+    public int AutoSaveInterval => System.Math.Clamp(Read("auto_save_interval", 1).AsInt32(), 1, 100);
+    public int AutoSaveRetention => System.Math.Clamp(Read("auto_save_retention", 5).AsInt32(), 1, 100);
     public bool Follow => Read("auto_follow", true).AsBool();
 
     public Variant Read(string key, Variant fallback)

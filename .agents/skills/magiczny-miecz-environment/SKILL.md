@@ -85,3 +85,9 @@ Uruchom `browse` na świeżej kopii bazy i grafik. Wykonaj `tests/check_field_co
 ## Rozdzielony zapis decyzji i kopia katalogu
 
 Przy próbie migracji pracuj na kopii SQLite razem z katalogiem `.assets`. Schemat 9 przenosi podpisy do `choice_captions`. Porównaj dane wersji i wykonaj ponowny odczyt po otwarciu bazy. Przez Chromium wykonaj `tests/check_decisions.cjs` na kopii i sprawdź sekcję `choiceCaptions` poza `setup`. Próba `tests/check_opponent_groups.cjs` kopiuje katalog i porównuje grupy oraz ich powiązania przed niezależną edycją kopii. [Odtworzenie prób](../../../docs/AUDYT_EDYTORA_PRZED_5B.md#odtworzenie-prób)
+
+## Etap 6
+
+Łącz próby edytora, publikacji, silnika, prezentacji i DEV według [planu etapu 6](../../../docs/ETAP_6.md). Próby zapisu uruchamiaj w osobnym profilu danych użytkownika. Zachowaj ten sam profil do próby wznowienia po restarcie. Sprawdzaj migracje na kopii SQLite wraz z katalogiem zasobów. Odbiór manualny właściciela ma osobną pozycję w planie.
+
+Próba `dotnet run --project tests/LocalMatchChecks` obejmuje `MATCH_SNAPSHOT_CHECKS_OK` oraz pomiar `MATCH_HISTORY_MEASURE`. W Chromium uruchom `node tests/check_catalog_identity.cjs http://127.0.0.1:PORT` na kopii katalogu i oczekuj `EDITOR_UUID_CHECKS_OK`. [Status etapu](../../../docs/ETAP_6.md#status-techniczny-i-pozostałe-kryteria)

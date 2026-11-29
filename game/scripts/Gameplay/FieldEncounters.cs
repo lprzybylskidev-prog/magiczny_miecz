@@ -14,13 +14,39 @@ internal sealed class FieldEncounters(IEnumerable<string> spaces, IReadOnlyDicti
     private readonly Queue<DrawnCard> _encounter = new();
     private readonly HashSet<DrawnCard> _drawnThisEncounter = new();
 
+    public FieldEncounterState Capture() => new(_fieldCards.Where(entry => entry.Value.Count > 0)
+        .ToDictionary(entry => entry.Key, entry => entry.Value.ToArray()), _encounter.ToArray(),
+        _drawnThisEncounter.OrderBy(card => card.Instance).ToArray());
+
+    public void Restore(FieldEncounterState state, string? currentField)
+    {
+        if (state.Encounter.Distinct().Count() != state.Encounter.Length ||
+            currentField is not null && state.Encounter.Except(state.Fields.GetValueOrDefault(currentField) ?? []).Any() ||
+            state.NewlyDrawn.Distinct().Count() != state.NewlyDrawn.Length)
+            throw new ArgumentException("The saved encounter references invalid field instances.");
+
+        foreach (var cards in _fieldCards.Values)
+            cards.Clear();
+        foreach (var (field, cards) in state.Fields)
+            _fieldCards[field].AddRange(cards);
+        _encounter.Clear();
+        foreach (var card in state.Encounter)
+            _encounter.Enqueue(card);
+        _drawnThisEncounter.Clear();
+        _drawnThisEncounter.UnionWith(state.NewlyDrawn);
+    }
+
     public int Count => _encounter.Count;
     public DrawnCard Next => _encounter.Peek();
     public IEnumerable<CardView> OtherCards => _encounter.Skip(1).Select(drawn => MatchPlayers.ToCardView(drawn.Card));
-    public IReadOnlyDictionary<string, IReadOnlyList<MatchCardFace>> VisibleStacks() =>
+    public IReadOnlyDictionary<string, IReadOnlyList<MatchCardFace>> VisibleStacks(bool reveal) =>
         _fieldCards.Where(entry => entry.Value.Count > 0).ToDictionary(entry => entry.Key,
-            entry => (IReadOnlyList<MatchCardFace>)entry.Value.Select(MatchCardFace.Face).ToArray());
+            entry => (IReadOnlyList<MatchCardFace>)entry.Value.Select(card => MatchCardFace.Face(card, reveal)).ToArray());
     public bool HasCards(string space) => _fieldCards[space].Count > 0;
+    public bool CanRestoreSpellTarget(FieldCardSpellEffect effect) =>
+        _fieldCards.TryGetValue(effect.Source, out var source) && source.Contains(effect.Event) &&
+        (effect.Destination is null || _fieldCards.ContainsKey(effect.Destination));
+
     public IEnumerable<EncounterAbility> AbilitiesFor(DrawnCard drawn, LocalPlayer player) =>
         (player.EncounterAbilities ?? Array.Empty<EncounterAbility>()).Where(rule =>
             (!rule.NewlyDrawn || _drawnThisEncounter.Contains(drawn)) &&
@@ -32,6 +58,18 @@ internal sealed class FieldEncounters(IEnumerable<string> spaces, IReadOnlyDicti
     public bool MatchesTrialRange(DrawnCard drawn, DiceRange range) => _opponents.MatchesCard(range.Opponent, drawn.Card);
     public void Clear() => _encounter.Clear();
     public void Drop(string space, DrawnCard card) => _fieldCards[space].Add(card);
+
+    public DrawnCard? Remove(string space, long instance)
+    {
+        var cards = _fieldCards[space];
+        var card = cards.FirstOrDefault(item => item.Instance == instance);
+        if (card is null || _encounter.Contains(card))
+            return null;
+        cards.Remove(card);
+        _drawnThisEncounter.Remove(card);
+        card.Deck?.Discard(card.Card);
+        return card;
+    }
 
     public void TakeStock(int player, TakeStockEffect effect)
     {
@@ -76,7 +114,10 @@ internal sealed class FieldEncounters(IEnumerable<string> spaces, IReadOnlyDicti
 
     private static bool IsEventCard(DrawnCard card) => card.Revealed && card.Card.ResolutionOrder > 0;
 
-    public void FillFieldSlots(BoardSpace space, bool revealed = true)
+    public int MissingFieldCards(BoardSpace space) =>
+        space.Draw is { } draw ? Math.Max(0, draw.Slots - _fieldCards[space.Id].Count) : 0;
+
+    public void FillFieldSlots(BoardSpace space, bool revealed = true, int[]? selected = null)
     {
         _drawnThisEncounter.Clear();
         if (space.Draw is not { } draw)
@@ -84,18 +125,18 @@ internal sealed class FieldEncounters(IEnumerable<string> spaces, IReadOnlyDicti
 
         var cards = _fieldCards[space.Id];
         var previousCount = cards.Count;
-        _decks[draw.Deck].DrawInto(cards, draw.Slots - previousCount, revealed);
+        _decks[draw.Deck].DrawInto(cards, draw.Slots - previousCount, revealed, selected);
         var drawn = cards.Skip(previousCount).ToArray();
         _drawnThisEncounter.UnionWith(drawn);
         if (drawn.Length > 0 && actor is not null)
-            events?.Add(new(MatchEventKind.DrewCards, actor(), space.Id, Cards: drawn.Select(MatchCardFace.Face).ToArray()));
+            events?.Add(new(MatchEventKind.DrewCards, actor(), space.Id, Cards: drawn.Select(card => MatchCardFace.Face(card)).ToArray()));
     }
 
-    public bool Open(BoardSpace space)
+    public bool Open(BoardSpace space, int[]? selected = null)
     {
         _encounter.Clear();
         var fieldCards = _fieldCards[space.Id];
-        FillFieldSlots(space);
+        FillFieldSlots(space, selected: selected);
         if (fieldCards.Count > 0)
         {
             foreach (var drawn in fieldCards.OrderBy(drawn => drawn.Card.ResolutionOrder))
@@ -150,7 +191,7 @@ internal sealed class FieldEncounters(IEnumerable<string> spaces, IReadOnlyDicti
                 _fieldCards[space].Remove(resolved);
             if (drawn.Card.Collect || drawn.Recruited)
             {
-                _participants.Collect(player, drawn.Card);
+                _participants.Collect(player, drawn);
             }
             else
             {

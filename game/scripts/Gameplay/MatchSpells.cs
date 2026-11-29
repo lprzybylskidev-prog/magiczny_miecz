@@ -8,7 +8,7 @@ namespace MagicznyMiecz.Gameplay;
 
 internal sealed class MatchSpells(MatchPlayers participants, IReadOnlyList<LocalPlayer> _playerDefinitions,
     MatchRules _rules, IReadOnlyDictionary<string, CardSetup> _cards,
-    IReadOnlyDictionary<string, MatchDeck> _decks, MatchDice _dice, Random _random, MatchEvents? events = null)
+    IReadOnlyDictionary<string, MatchDeck> _decks, MatchDice _dice, MatchRandom _random, MatchDrawChoice _drawChoice, MatchEvents? events = null)
 {
     private IReadOnlyList<PlayerState> _players => participants.States;
     private readonly List<DrawnCard>[] _hands = _playerDefinitions.Select(_ => new List<DrawnCard>()).ToArray();
@@ -16,7 +16,33 @@ internal sealed class MatchSpells(MatchPlayers participants, IReadOnlyList<Local
     private int _reactionPlayer;
     private bool _triedSpellDefense;
 
+    public SpellState Capture() => new(_hands.Select(hand => hand.ToArray()).ToArray(),
+        _pendingSpell, _reactionPlayer, HasAcceptedReaction, _triedSpellDefense, _spellDeck?.Id);
+
+    public void Restore(SpellState state)
+    {
+        if (state.Hands.Length != _hands.Length || state.ReactionPlayer < 0 || state.ReactionPlayer >= _hands.Length ||
+            state.Deck != _spellDeck?.Id || state.AcceptedReaction && state.Pending is null ||
+            state.Hands.Any(hand => hand.Any(card => card.Deck is not { IsPrivate: true })))
+            throw new ArgumentException("The saved spell state is invalid.");
+
+        for (var player = 0; player < _hands.Length; player++)
+        {
+            _hands[player].Clear();
+            _hands[player].AddRange(state.Hands[player]);
+        }
+        _pendingSpell = state.Pending;
+        _reactionPlayer = state.ReactionPlayer;
+        HasAcceptedReaction = state.AcceptedReaction;
+        _triedSpellDefense = state.TriedDefense;
+    }
+
     public int ReactionPlayer => _reactionPlayer;
+    public bool HasValidPendingReaction(int caster) =>
+        _reactionPlayer != caster && _pendingSpell?.Spell.Deck is { IsPrivate: true };
+    public bool UsesPlayer(int player) => _pendingSpell?.Target == player || _reactionPlayer == player;
+    public bool UsesField(string field) => _pendingSpell?.Outcome is FieldCardSpellEffect effect &&
+        (effect.Source == field || effect.Destination == field);
     public bool HasAcceptedReaction { get; private set; }
     public bool MayCounter => HasAcceptedReaction && !participants.Restricted(_reactionPlayer, "use_spells") &&
         _hands[_reactionPlayer].Any(card => card.Card.HandTiming == HandTiming.CounterSpell);
@@ -24,6 +50,23 @@ internal sealed class MatchSpells(MatchPlayers participants, IReadOnlyList<Local
         _playerDefinitions[_reactionPlayer].SpellDefense is not null;
     public bool MustResist => MayResist && !_playerDefinitions[_reactionPlayer].OptionalSpellDefense;
     public int? SpellDefenseRoll => _triedSpellDefense ? _dice.LastTableRoll : null;
+    public void Give(int player, DrawnCard card)
+    {
+        _hands[player].Add(card);
+        ReportDraw(player, [card]);
+    }
+
+    public bool Remove(int player, long instance)
+    {
+        var card = _hands[player].FirstOrDefault(item => item.Instance == instance);
+        if (card is null)
+            return false;
+        _hands[player].Remove(card);
+        card.Deck?.Discard(card.Card);
+        events?.Add(new(MatchEventKind.Lost, player, Cards: [MatchCardFace.Front(card.Card)], PrivateTo: player));
+        return true;
+    }
+
     public int IndexOf(int player, DrawnCard card) => _hands[player].IndexOf(card);
     public int Count(int player) => _hands[player].Count;
     public bool HasSpace(int player) => Space(player) > 0;
@@ -53,7 +96,7 @@ internal sealed class MatchSpells(MatchPlayers participants, IReadOnlyList<Local
                 return new CastSpellEffect(spell, new SpellEffects(spell.Card.Effects!));
             case HandTiming.RestorePlayer:
                 return new ChooseEffect(
-                    Enumerable.Range(0, _players.Count).Where(index => !participants.Restricted(index, "targeted_spell")).Select(index =>
+                    Enumerable.Range(0, _players.Count).Select(index =>
                         EffectSequence.Option(new CastSpellEffect(spell, new HealPlayerEffect(index), index),
                             target: new DecisionTarget(Player: index))).ToArray(),
                     Optional: spell.Card.MayDeclineSpellTarget, Kind: DecisionKind.SpellPlayer, Source: spell.Card.Id);
@@ -77,20 +120,33 @@ internal sealed class MatchSpells(MatchPlayers participants, IReadOnlyList<Local
         _reactionPlayer = NextPlayer(active);
     }
 
-    public void Steal(int active, int other)
+    public int StealCount(int active, int other) =>
+        Math.Min(_playerDefinitions[active].SpellTheftCount, Math.Min(_hands[other].Count, Space(active)));
+
+    public IReadOnlyList<CardDrawOption> StealOptions(int other) => _hands[other].Select((card, index) =>
+        new CardDrawOption(index, MatchCardFace.Front(card.Card) with { Instance = card.Instance }, false)).ToArray();
+
+    public void Steal(int active, int other, int[]? selected)
     {
+        using var transaction = events?.BeginTransaction();
         var otherHand = _hands[other];
-        var amount = _playerDefinitions[active].SpellTheftCount;
-        while (amount-- > 0 && otherHand.Count > 0 && HasSpace(active))
+        var chosen = selected?.Select(index => otherHand[index]).ToArray();
+        var amount = StealCount(active, other);
+        for (var index = 0; index < amount; index++)
         {
-            var cardIndex = _random.Next(otherHand.Count);
-            var stolen = otherHand[cardIndex];
+            var stolen = chosen is null ? otherHand[_random.Next(otherHand.Count)] : chosen[index];
             _hands[active].Add(stolen);
             events?.Add(new(MatchEventKind.Collected, active, Cards: [MatchCardFace.Front(stolen.Card)], PrivateTo: active));
-            otherHand.RemoveAt(cardIndex);
+            otherHand.Remove(stolen);
         }
-        RefillSpellReserve(other);
     }
+
+    public static CardDrawRequest? DescribeDraw(EffectFrame frame, int player) => frame.Effect switch
+    {
+        DrawToHandEffect draw => MatchDrawChoice.DescribeDeckDraw(draw.Deck, draw.Count, player, frame.Target.Card?.Id),
+        DrawSpellChoiceEffect choice => MatchDrawChoice.DescribeDeckDraw(choice.Deck, choice.Count, player, frame.Target.Card?.Id),
+        _ => null
+    };
 
     public EffectStep Execute(EffectFrame frame, EffectSequence effects, int active)
     {
@@ -106,8 +162,20 @@ internal sealed class MatchSpells(MatchPlayers participants, IReadOnlyList<Local
                 if ((offer.Alignment == "any" || _players[active].Alignment == offer.Alignment) && HasSpace(active))
                     DrawSpells(effects, target, active, _decks[offer.Deck], Math.Min(offer.Count, Space(active)));
                 break;
+            case RefillSpellReserveEffect refill:
+                if (_spellDeck is { } reserve)
+                    effects.Push(new DrawToHandEffect(reserve, MissingReserve(refill.Player)),
+                        target with { Player = refill.Player });
+                break;
+            case DrawToHandEffect draw:
+                if (!_drawChoice.TrySelect(DescribeDraw(frame, active)!, effects, frame, out var handCards))
+                    return EffectStep.Suspend;
+                DrawToHand(active, draw.Deck, draw.Count, handCards);
+                break;
             case DrawSpellChoiceEffect candidates:
-                DrawSpellCandidates(effects, target, active, candidates.Deck, candidates.Count);
+                if (!_drawChoice.TrySelect(DescribeDraw(frame, active)!, effects, frame, out var choices))
+                    return EffectStep.Suspend;
+                DrawSpellCandidates(effects, target, active, candidates.Deck, candidates.Count, choices);
                 break;
             case KeepSpellEffect keep:
                 _hands[active].Add(keep.Chosen);
@@ -126,27 +194,26 @@ internal sealed class MatchSpells(MatchPlayers participants, IReadOnlyList<Local
         return _hands[player][index];
     }
 
-    public void DiscardAndRefill(int player, int index, DrawnCard drawn)
+    public void Discard(int player, int index, DrawnCard drawn)
     {
         _hands[player].RemoveAt(index);
         drawn.Deck!.Discard(drawn.Card);
-        RefillSpellReserve(player);
     }
 
-    public bool ResolveReaction(int active, bool counter, bool resist, out MatchEffect? outcome, DrawnCard? selectedCounter = null)
+    public bool ResolveReaction(int active, bool counter, int? defenseRoll, out MatchEffect? outcome, out int? counterPlayer, DrawnCard? selectedCounter = null)
     {
         outcome = null;
-        if (!HasAcceptedReaction || _pendingSpell is not { } spell || counter && !MayCounter || resist && !MayResist)
+        counterPlayer = null;
+        if (!HasAcceptedReaction || _pendingSpell is not { } spell || counter && !MayCounter || defenseRoll is not null && !MayResist)
             throw new InvalidOperationException("The spell reaction is unavailable.");
         var resisted = false;
-        if (resist)
+        if (defenseRoll is { } roll)
         {
             _triedSpellDefense = true;
-            resisted = _dice.Succeeds(_playerDefinitions[_reactionPlayer].SpellDefense!);
+            resisted = _dice.Succeeds(_playerDefinitions[_reactionPlayer].SpellDefense!, roll);
             if (!resisted)
                 return false;
         }
-        int? counterPlayer = null;
         if (counter)
         {
             counterPlayer = _reactionPlayer;
@@ -156,20 +223,22 @@ internal sealed class MatchSpells(MatchPlayers participants, IReadOnlyList<Local
             hand.Remove(reaction);
             events?.Add(new(MatchEventKind.Played, _reactionPlayer, Cards: [MatchCardFace.Front(reaction.Card)]));
         }
-        else if (!resisted && NextPlayer(_reactionPlayer) != active)
+        else if (!resisted)
         {
-            _reactionPlayer = NextPlayer(_reactionPlayer);
-            HasAcceptedReaction = false;
-            return false;
+            events?.Add(new(MatchEventKind.SpellPassed, _reactionPlayer));
+            var next = NextPlayer(_reactionPlayer);
+            if (next != active)
+            {
+                _reactionPlayer = next;
+                HasAcceptedReaction = false;
+                return false;
+            }
         }
 
         _pendingSpell = null;
         HasAcceptedReaction = false;
         spell.Spell.Deck!.Discard(spell.Spell.Card);
-        RefillSpellReserve(active);
-        if (counterPlayer is int player)
-            RefillSpellReserve(player);
-        else if (!resisted)
+        if (counterPlayer is null && !resisted)
             outcome = spell.Outcome;
         return true;
     }
@@ -187,20 +256,30 @@ internal sealed class MatchSpells(MatchPlayers participants, IReadOnlyList<Local
             throw new ArgumentException("Talia zaklęć nie wystarcza na zapas początkowy wybranych postaci.");
     }
 
+    public DrawToHandEffect? StartingSpellDraw(int player) => _spellDeck is { } deck
+        ? new(deck, Math.Min(_playerDefinitions[player].StartingSpells,
+            _rules.HandCapacity(_players[player].Stats) ?? int.MaxValue))
+        : null;
+
     public void DrawStartingSpells(int player)
     {
-        var capacity = _rules.HandCapacity(_players[player].Stats) ?? int.MaxValue;
-        if (_spellDeck is { } deck)
-            DrawToHand(player, deck, Math.Min(_playerDefinitions[player].StartingSpells, capacity));
+        if (StartingSpellDraw(player) is { } draw)
+            DrawToHand(player, draw.Deck, draw.Count);
     }
 
     public void RefillSpellReserve(int player)
     {
         if (_spellDeck is not { } deck)
             return;
+        DrawToHand(player, deck, MissingReserve(player));
+    }
+
+    public int MissingReserve(int player)
+    {
+        if (_spellDeck is null)
+            return 0;
         var capacity = _rules.HandCapacity(_players[player].Stats) ?? int.MaxValue;
-        var reserve = Math.Min(_playerDefinitions[player].SpellReserve, capacity);
-        DrawToHand(player, deck, reserve - _hands[player].Count);
+        return Math.Max(0, Math.Min(_playerDefinitions[player].SpellReserve, capacity) - _hands[player].Count);
     }
 
     private void DrawSpells(EffectSequence effects, EffectTarget target, int active, MatchDeck deck, int count)
@@ -211,7 +290,7 @@ internal sealed class MatchSpells(MatchPlayers participants, IReadOnlyList<Local
             .FirstOrDefault();
         if (count != 1 || selection is null)
         {
-            DrawToHand(active, deck, count);
+            effects.Push(new DrawToHandEffect(deck, count), target);
             return;
         }
 
@@ -224,13 +303,13 @@ internal sealed class MatchSpells(MatchPlayers participants, IReadOnlyList<Local
             }, Kind: DecisionKind.SpellDraw, Source: selection.Id, Player: active), target);
         }
         else
-            DrawSpellCandidates(effects, target, active, deck, selection.SpellChoiceCount);
+            effects.Push(new DrawSpellChoiceEffect(deck, selection.SpellChoiceCount), target);
     }
 
-    private void DrawToHand(int player, MatchDeck deck, int count)
+    private void DrawToHand(int player, MatchDeck deck, int count, int[]? selected = null)
     {
         var previous = _hands[player].Count;
-        deck.DrawInto(_hands[player], count);
+        deck.DrawInto(_hands[player], count, selected: selected);
         ReportDraw(player, _hands[player].Skip(previous).ToArray());
     }
 
@@ -241,10 +320,10 @@ internal sealed class MatchSpells(MatchPlayers participants, IReadOnlyList<Local
                 Cards: cards.Select(card => MatchCardFace.Front(card.Card)).ToArray(), PrivateTo: player));
     }
 
-    private void DrawSpellCandidates(EffectSequence effects, EffectTarget target, int active, MatchDeck deck, int count)
+    private void DrawSpellCandidates(EffectSequence effects, EffectTarget target, int active, MatchDeck deck, int count, int[]? selected)
     {
         var candidates = new List<DrawnCard>();
-        deck.DrawInto(candidates, count);
+        deck.DrawInto(candidates, count, selected: selected);
         ReportDraw(active, candidates);
         if (candidates.Count > 1)
         {

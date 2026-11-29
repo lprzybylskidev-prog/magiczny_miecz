@@ -35,7 +35,7 @@ class CatalogPublication:
             fcntl.flock(lock, fcntl.LOCK_EX)
             yield
 
-    def publish(self, snapshot: dict, identifier: int, revision: int) -> dict:
+    def publish(self, snapshot: dict, identifier: int, revision: int, bank) -> dict:
         source_card_ids = {card["id"] for card in snapshot["cards"]}
         snapshot, counts = self.ready_entries(snapshot)
         if snapshot["cards"]:
@@ -54,6 +54,11 @@ class CatalogPublication:
                     entry["image"] = images[entry["id"]]
                 artwork.update(images.values())
             runtime = MatchCatalog(snapshot, source_card_ids=source_card_ids).compile(identifier, revision)
+            runtime["definitionUuids"] = {
+                "mechanics": {key: value["uuid"] for key, value in bank.definitions.items()},
+                "conditions": {key: value["uuid"] for key, value in bank.conditions.items()},
+                "opponentGroups": {key: group["uuid"] for key, group in snapshot["opponent_groups"].items()},
+            }
             runtime["choiceCaptions"] = self.choice_captions(snapshot["assignments"], snapshot["choice_captions"])
             exports = {filename: snapshot[key] for key, filename in CATALOG_FILES.items()}
             exports[RUNTIME_CATALOG] = runtime

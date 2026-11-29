@@ -17,6 +17,20 @@ internal sealed partial class MatchScreen : Control
     private MatchSidePanels _panels = null!;
     private MatchDetailsPanel _details = null!;
     private ConfirmationModal _confirm = null!;
+    private MatchMoveDialog _moveDialog = null!;
+    private MatchPlayerEditDialog _playerEditor = null!;
+    private Action<IReadOnlyList<int>?>? _developmentSelection;
+    private MatchCardDrawDialog _drawDialog = null!;
+    private MatchRollDialog _rollDialog = null!;
+    private MatchSaveDialog _saveDialog = null!;
+    private MatchSaveStore _saveStore = null!;
+    private Action? _confirmAction;
+    private Action? _confirmCancel;
+    private bool _saveAndLeave;
+    private MatchEvent? _historyEntry;
+    private MatchEvent? _historicalSave;
+    private long _autoSaveCursor;
+    private double _saveToastTime;
     private readonly MatchPreferences _settings = new();
     private MatchSelection? _selection;
     private MatchAction? _pending;
@@ -43,16 +57,75 @@ internal sealed partial class MatchScreen : Control
     private float AnimationSpeed => new[] { 1f, 2f, 4f, 0f }[Node<OptionButton>("Speed").Selected];
 
     public event Action? LeaveRequested;
+    public event Action<Guid>? LoadRequested;
 
-    public void Initialize(LocalMatchSession session) => _session = session;
+    public void Initialize(LocalMatchSession session, MatchSaveStore store)
+    {
+        _session = session;
+        _saveStore = store;
+        _autoSaveCursor = session.CompletedTurns;
+    }
+
+    public void ShowLoadError(string message) => ShowSaveError(message);
 
     public override void _Ready()
     {
         _board = Node<MatchBoard>("MatchBoard");
         _panels = new(this, _session);
         _notices = new(Node<Label>("Notice"));
-        _details = new(Node<HBoxContainer>("Details"), _session, _board, id => CenterOn(id, true));
+        _details = new(Node<HBoxContainer>("Details"), _session, _board, id => CenterOn(id, true),
+            AddDevelopmentCard, RemoveDevelopmentCard, field => _moveDialog.Present(field, _session));
+        _moveDialog = Node<MatchMoveDialog>("MoveDialog");
+        _moveDialog.Moved += field => Callable.From(() =>
+        {
+            Refresh();
+            if (_session.View is not null)
+            {
+                CenterOn(field, true);
+                RenderContext();
+            }
+        }).CallDeferred();
+        _panels.AddCard += AddDevelopmentCard;
+        _playerEditor = Node<MatchPlayerEditDialog>("PlayerEditor");
+        _panels.EditPlayer += player =>
+        {
+            if (CanBrowse && _session.CanEditDevelopmentPlayer(player) && _session.View is { } view)
+                _playerEditor.Present(player, view.Players[player].State, _session.DevelopmentStats(player), _session.DevelopmentStatuses(player));
+        };
+        _playerEditor.Apply += (player, stats, alignment, statuses) =>
+        {
+            if (!_session.EditDevelopmentPlayer(player, stats, alignment, statuses))
+            {
+                _playerEditor.ShowInvalid();
+                return;
+            }
+            _playerEditor.Hide();
+            Refresh();
+            _panels.FocusPlayer(player);
+        };
         _panels.Select += Select;
+        var historyMenu = Node<PopupMenu>("HistoryMenu");
+        historyMenu.AddItem("Przywróć stan rozgrywki", 0);
+        historyMenu.AddItem("Zapisz historyczny stan", 1);
+        _panels.HistoryContext += (entry, point) =>
+        {
+            if (!CanBrowse || !_session.HasCheckpoint(entry))
+                return;
+            _historyEntry = entry;
+            historyMenu.Position = (Vector2I)GetViewport().GetScreenTransform().BasisXform(point);
+            historyMenu.Popup();
+            historyMenu.SetFocusedItem(0);
+        };
+        historyMenu.IdPressed += id =>
+        {
+            if (_historyEntry is not { } entry || !_session.HasCheckpoint(entry))
+                return;
+            _historyEntry = null;
+            if (id == 0)
+                Rewind(entry);
+            else
+                OpenSaveDialog(leave: false, entry);
+        };
         _panels.Choose += Choose;
         _panels.Confirm += action =>
         {
@@ -156,9 +229,81 @@ internal sealed partial class MatchScreen : Control
         _playback.ChoiceRequested += Choose;
         _playback.SetSpeed(AnimationSpeed);
         _confirm = Node<ConfirmationModal>("ConfirmLeave");
-        _confirm.Confirmed += () => LeaveRequested?.Invoke();
-        _confirm.Canceled += _confirm.Dismiss;
+        _confirm.Confirmed += () =>
+        {
+            var action = _confirmAction;
+            _confirmAction = null;
+            _confirmCancel = null;
+            _confirm.Dismiss();
+            action?.Invoke();
+        };
+        _confirm.Canceled += () =>
+        {
+            var cancel = _confirmCancel;
+            _confirmAction = null;
+            _confirmCancel = null;
+            _confirm.Dismiss();
+            if (cancel is not null)
+                cancel();
+            else
+                ReopenRandomDialog();
+        };
+        Node<AcceptDialog>("SaveAlert").Confirmed += ReopenRandomDialog;
+        Node<AcceptDialog>("SaveAlert").Canceled += ReopenRandomDialog;
+        _saveDialog = Node<MatchSaveDialog>("SaveDialog");
+        _saveDialog.SaveRequested += SaveNamed;
+        _saveDialog.Canceled += ReopenRandomDialog;
+        _rollDialog = Node<MatchRollDialog>("RollDialog");
+        _rollDialog.Result += results =>
+        {
+            _session.ResolveRoll(results);
+            Callable.From(Refresh).CallDeferred();
+        };
+        _rollDialog.SaveRequested += () =>
+        {
+            _rollDialog.Hide();
+            OpenSaveDialog(leave: false);
+        };
+        _rollDialog.MenuRequested += () => OpenMenuFrom(_rollDialog);
+        _drawDialog = Node<MatchCardDrawDialog>("CardDrawDialog");
+        _drawDialog.Result += cards =>
+        {
+            if (_developmentSelection is { } complete)
+            {
+                _developmentSelection = null;
+                complete(cards);
+                return;
+            }
+            _session.ResolveDraw(cards);
+            Callable.From(Refresh).CallDeferred();
+        };
+        _drawDialog.SaveRequested += () =>
+        {
+            _drawDialog.Hide();
+            OpenSaveDialog(leave: false);
+        };
+        _drawDialog.MenuRequested += () => OpenMenuFrom(_drawDialog);
+        _rollDialog.WindowInput += input => HandleRandomDialogShortcuts(_rollDialog, input);
+        _drawDialog.WindowInput += input => HandleRandomDialogShortcuts(_drawDialog, input);
         Node<Button>("Menu").Pressed += ToggleMenu;
+        var development = Node<Button>("Development");
+        development.SetPressedNoSignal(_settings.Development);
+        development.Toggled += active =>
+        {
+            _settings.Save("development", active);
+            ApplyDevelopmentPreferences();
+        };
+        var developmentOptions = Node<MenuButton>("DevelopmentOptions").GetPopup();
+        developmentOptions.AddCheckItem("Ujawnij informacje", 0);
+        developmentOptions.AddCheckItem("Pomiń zasłonę przekazania", 1);
+        developmentOptions.AddCheckItem("Przechwytuj losowania", 2);
+        developmentOptions.IdPressed += id =>
+        {
+            var key = id switch { 0 => "development_reveal", 1 => "development_skip_handoff", _ => "development_intercept" };
+            _settings.Save(key, !_settings.Read(key, id == 2).AsBool());
+            ApplyDevelopmentPreferences();
+            Node<MenuButton>("DevelopmentOptions").GrabFocus();
+        };
         Resized += () =>
         {
             UpdateResponsiveLayout();
@@ -171,21 +316,55 @@ internal sealed partial class MatchScreen : Control
         };
         _dockedInventory = Size.X >= 1040;
         UpdateResponsiveLayout();
+        ApplyDevelopmentPreferences();
+    }
+
+    private void ApplyDevelopmentPreferences()
+    {
+        var active = Node<Button>("Development").ButtonPressed;
+        Node<Label>("DevelopmentStatus").Visible = active;
+        var options = Node<MenuButton>("DevelopmentOptions");
+        options.Visible = active;
+        options.GetPopup().SetItemChecked(0, _settings.Reveal);
+        options.GetPopup().SetItemChecked(1, _settings.SkipHandoff);
+        options.GetPopup().SetItemChecked(2, _settings.Intercept);
+        _session.ConfigureDevelopment(active, _settings.Reveal, _settings.SkipHandoff, _settings.Intercept);
+        _notices.Clear();
         Refresh();
     }
 
     public override void _UnhandledInput(InputEvent input)
     {
+        if (input.IsActionPressed(MatchInput.QuickSave, allowEcho: false, exactMatch: true) &&
+            !_confirm.Visible && !_saveDialog.Visible)
+        {
+            GetViewport().SetInputAsHandled();
+            Save(_session.MatchId, "Szybki zapis", SaveKind.Quick);
+            return;
+        }
+        if (input.IsActionPressed(MatchInput.QuickLoad, allowEcho: false, exactMatch: true) &&
+            !_confirm.Visible && !_saveDialog.Visible)
+        {
+            GetViewport().SetInputAsHandled();
+            QuickLoad();
+            return;
+        }
         if (!input.IsActionPressed(MatchInput.Menu, allowEcho: false, exactMatch: true))
             return;
         GetViewport().SetInputAsHandled();
-        if (_confirm.Visible || _handoff || _session.View?.Winner is not null)
+        if (_confirm.Visible || _session.View?.Winner is not null)
             return;
         ToggleMenu();
     }
 
     public override void _Process(double delta)
     {
+        if (_saveToastTime > 0)
+        {
+            _saveToastTime -= delta;
+            if (_saveToastTime <= 0)
+                HideSaveToast();
+        }
         if (CanBrowse)
             _notices.Advance(delta);
         if (_stackPanel is { Visible: true } && _stack is { } field && _board.StackPosition(field) is { } point)
@@ -239,6 +418,7 @@ internal sealed partial class MatchScreen : Control
 
     private void Refresh()
     {
+        AutoSave();
         HidePreview();
         _pending = null;
         if (_session.View is not { } view)
@@ -257,6 +437,12 @@ internal sealed partial class MatchScreen : Control
                 MatchControls.Clear(Node<Container>(name));
             GetNode<Control>("Layout").Hide();
             var panel = ShowOverlay();
+            if (_session.Starting)
+            {
+                MatchControls.Text(panel, "Przygotowanie partii", "ScreenTitle");
+                UpdateRollDialog();
+                return;
+            }
             MatchControls.Text(panel, _session.NextPlayer, "ScreenTitle");
             MatchControls.Text(panel, _session.NextCharacter);
             MatchControls.Button(panel, "Gotowy", () =>
@@ -264,6 +450,7 @@ internal sealed partial class MatchScreen : Control
                 _session.Ready();
                 Refresh();
             }).GrabFocus();
+            MatchControls.Button(panel, "Menu", ToggleMenu);
             return;
         }
 
@@ -311,8 +498,65 @@ internal sealed partial class MatchScreen : Control
         _panels.History(_session.History, view);
         UpdatePanelVisibility();
         PresentEvents(view);
-        if (newViewer)
+        UpdateRollDialog();
+        if (newViewer && !_rollDialog.Visible && !_drawDialog.Visible)
             _board.GrabFocus();
+    }
+
+    private void AddDevelopmentCard(DevelopmentCardTarget target, bool copy)
+    {
+        if (!CanBrowse)
+            return;
+        var options = _session.DevelopmentCards(target, copy);
+        if (options.Count == 0)
+        {
+            ShowSaveError("Brak kart dostępnych dla tego miejsca.");
+            return;
+        }
+        _developmentSelection = selected =>
+        {
+            if (selected is not [var index])
+                return;
+            if (options[index].Id is { } card && _session.AddDevelopmentCard(target, card, copy))
+                Refresh();
+            else
+                ShowSaveError("Nie udało się dodać wybranej karty.");
+        };
+        _drawDialog.Present(new("", target.Player ?? 0, target.Field, 1),
+            options.Select((card, index) => new CardDrawOption(index, card, false)).ToArray(),
+            target.Player is { } player ? _session.PlayerName(player) : _session.RecordName(target.Field!),
+            copy ? "Utwórz kopię" : "Pobierz z talii", edit: true);
+    }
+
+    private void RemoveDevelopmentCard(MatchSelection selection)
+    {
+        if (!CanBrowse || selection.Instance is not { } instance)
+            return;
+        var target = selection.Kind == SelectedKind.StackCard ? new DevelopmentCardTarget(Field: selection.Id) :
+            new DevelopmentCardTarget(Player: selection.Player);
+        if (_session.RemoveDevelopmentCard(target, instance, selection.Kind == SelectedKind.Hand))
+            Refresh();
+        else
+            ShowSaveError("Nie udało się usunąć tej karty.");
+    }
+
+    private void ReopenRandomDialog() => Callable.From(UpdateRollDialog).CallDeferred();
+
+    private void UpdateRollDialog()
+    {
+        if (_menu)
+            return;
+        if (_session.PendingRoll is { } request && _session.View is not null)
+            _rollDialog.Present(request, _session.PlayerName(request.Player),
+                request.Source is { } source ? _session.RecordName(source) : "");
+        else
+            _rollDialog.Reset();
+        if (_session.PendingDraw is { } draw && (_session.View is not null || _session.Starting))
+            _drawDialog.Present(draw, _session.DrawOptions,
+                draw.Operation == CardSelectionOperation.FirstPlayer ? "Kolejność rozpoczęcia partii" : _session.PlayerName(draw.Player),
+                draw.Source is { } sourceId ? _session.RecordName(sourceId) : _session.RecordName(draw.Deck));
+        else
+            _drawDialog.Reset();
     }
 
     private void RenderTabs(MatchPerspective view)
@@ -666,31 +910,253 @@ internal sealed partial class MatchScreen : Control
         }
     }
 
+    private void OpenMenuFrom(Window dialog)
+    {
+        dialog.Hide();
+        ToggleMenu();
+    }
+
     private void ToggleMenu()
     {
-        if (_handoff || _session.View?.Winner is not null)
+        if (_session.View?.Winner is not null)
             return;
         _menu = !_menu;
         if (!_menu)
         {
+            if (_handoff)
+            {
+                Refresh();
+                return;
+            }
             HideOverlay();
             GetNode<Control>("Layout").Show();
             if (_session.View is { } view)
                 _playback.Present(view, []);
             if (IsInstanceValid(_beforeMenu) && _beforeMenu!.IsVisibleInTree())
                 _beforeMenu.GrabFocus();
+            ReopenRandomDialog();
             return;
         }
 
         _beforeMenu = GetViewport().GuiGetFocusOwner();
         HidePreview();
         _playback.Clear();
+        ShowMenu();
+    }
+
+    private void ShowMenu()
+    {
         var panel = ShowOverlay();
         GetNode<Control>("Layout").Hide();
         MatchControls.Text(panel, "Menu rozgrywki", "ScreenTitle");
         MatchControls.Button(panel, "Wróć do gry", ToggleMenu).GrabFocus();
-        MatchControls.Button(panel, "Opuść rozgrywkę", () => _confirm.Present(
-            "Opuścić rozgrywkę?", "Postęp tej partii zostanie utracony.", "Opuść", "Anuluj"));
+        MatchControls.Button(panel, "Zapisz grę", () => OpenSaveDialog(leave: false));
+        MatchControls.Button(panel, "Opuść rozgrywkę", PresentLeave);
+    }
+
+    private void Rewind(MatchEvent entry)
+    {
+        try
+        {
+            _session.Rewind(entry, _settings.Intercept);
+            _autoSaveCursor = _session.CompletedTurns;
+            _rollDialog.Reset();
+            _drawDialog.Reset();
+            _playback.Clear();
+            _notices.Clear();
+            HideSaveToast();
+            _board.ClearPerspective();
+            _selection = null;
+            _inventory = null;
+            _category = null;
+            _stack = null;
+            _followDetails = true;
+            _lastViewer = -1;
+            ClearStackPanel();
+            if (_session.View is { } restored)
+                CenterOn(restored.Players[restored.Active].State.SpaceId, false);
+            Refresh();
+        }
+        catch (Exception error) when (MatchSaveStore.IsStorageError(error))
+        {
+            ShowSaveError(error.Message);
+        }
+    }
+
+    private void AutoSave()
+    {
+        var turns = _session.CompletedTurns;
+        if (turns <= _autoSaveCursor)
+            return;
+        _autoSaveCursor = turns;
+        if (_settings.AutoSave && turns % _settings.AutoSaveInterval == 0)
+            Save(Guid.NewGuid(), $"Automatyczny zapis · tura {turns}", SaveKind.Automatic);
+    }
+
+    private void HandleRandomDialogShortcuts(Window window, InputEvent input)
+    {
+        if (_developmentSelection is not null)
+            return;
+        if (input.IsActionPressed(MatchInput.QuickSave, allowEcho: false, exactMatch: true))
+        {
+            window.SetInputAsHandled();
+            Save(_session.MatchId, "Szybki zapis", SaveKind.Quick);
+        }
+        else if (input.IsActionPressed(MatchInput.QuickLoad, allowEcho: false, exactMatch: true))
+        {
+            window.SetInputAsHandled();
+            window.Hide();
+            Callable.From(QuickLoad).CallDeferred();
+        }
+    }
+
+    private void QuickLoad()
+    {
+        try
+        {
+            _ = _saveStore.Read(_session.MatchId);
+            Confirm("Wczytać szybki zapis?", "Bieżący niezapisany postęp zostanie utracony.", "Wczytaj",
+                () => LoadRequested?.Invoke(_session.MatchId));
+        }
+        catch (System.IO.FileNotFoundException)
+        {
+            ShowSaveError("Ta rozgrywka nie ma szybkiego zapisu.");
+        }
+        catch (Exception error) when (MatchSaveStore.IsStorageError(error))
+        {
+            ShowSaveError(error.Message);
+        }
+    }
+
+    private void Confirm(string title, string detail, string confirm, Action action, Action? canceled = null)
+    {
+        _confirmAction = action;
+        _confirmCancel = canceled;
+        _confirm.Present(title, detail, confirm, "Anuluj");
+    }
+
+    private void PresentLeave()
+    {
+        if (!_session.Dirty)
+        {
+            LeaveRequested?.Invoke();
+            return;
+        }
+        var panel = ShowOverlay();
+        MatchControls.Text(panel, "Opuścić rozgrywkę?", "ScreenTitle");
+        MatchControls.Text(panel, "Partia ma niezapisany postęp.");
+        MatchControls.Button(panel, "Zapisz i wyjdź", () => OpenSaveDialog(leave: true)).GrabFocus();
+        MatchControls.Button(panel, "Wyjdź bez zapisywania", () => LeaveRequested?.Invoke());
+        MatchControls.Button(panel, "Anuluj", () =>
+        {
+            if (_menu)
+            {
+                ShowMenu();
+            }
+            else if (_session.View is { Winner: { } winner } view)
+                ShowResult(view, winner);
+        });
+    }
+
+    private void OpenSaveDialog(bool leave, MatchEvent? historical = null)
+    {
+        _saveAndLeave = leave;
+        _historicalSave = historical;
+        try
+        {
+            _saveDialog.Present(historical is not null ? [] : _saveStore.List().Select(entry => entry.Info).OfType<MatchSaveInfo>()
+                .Where(info => info.MatchId == _session.MatchId && info.Kind is SaveKind.Manual or SaveKind.Historical).ToArray());
+        }
+        catch (Exception error) when (MatchSaveStore.IsStorageError(error))
+        {
+            ShowSaveError(error.Message);
+        }
+    }
+
+    private void SaveNamed(Guid? existing, string name)
+    {
+        if (existing is { } id)
+        {
+            _saveDialog.Hide();
+            Confirm("Nadpisać zapis?", "Zapisany stan zostanie zastąpiony bieżącym.", "Nadpisz",
+                () =>
+                {
+                    _saveDialog.Resume();
+                    CompleteNamedSave(id, name);
+                }, _saveDialog.Resume);
+            return;
+        }
+        CompleteNamedSave(Guid.NewGuid(), name);
+    }
+
+    private void CompleteNamedSave(Guid id, string name)
+    {
+        if (_historicalSave is { } historical)
+        {
+            try
+            {
+                _saveStore.Write(_session.CreateHistoricalSave(historical, name));
+            }
+            catch (Exception error) when (MatchSaveStore.IsStorageError(error))
+            {
+                _saveDialog.Report(error.Message);
+                return;
+            }
+        }
+        else if (!Save(id, name, SaveKind.Manual))
+            return;
+        _historicalSave = null;
+        _saveDialog.Close();
+        if (_saveAndLeave)
+            LeaveRequested?.Invoke();
+        else
+            ReopenRandomDialog();
+    }
+
+    private bool Save(Guid id, string name, SaveKind kind)
+    {
+        try
+        {
+            _saveStore.Write(_session.CreateSave(id, name, kind),
+                kind == SaveKind.Automatic ? _settings.AutoSaveRetention : null);
+            _session.MarkSaved();
+            var message = kind switch { SaveKind.Automatic => "Zapisano automatycznie",
+                SaveKind.Quick => "Zapisano szybko", _ => "Zapisano grę" };
+            _saveToastTime = 1.8;
+            foreach (var nodeName in new[] { "SaveToast", "OverlaySaveToast" })
+            {
+                var toast = Node<Label>(nodeName);
+                toast.Text = message;
+                toast.Show();
+            }
+            return true;
+        }
+        catch (Exception error) when (MatchSaveStore.IsStorageError(error))
+        {
+            if (_saveDialog.Visible)
+                _saveDialog.Report(error.Message);
+            else
+                ShowSaveError(error.Message);
+            return false;
+        }
+    }
+
+    private void HideSaveToast()
+    {
+        _saveToastTime = 0;
+        Node<Label>("SaveToast").Hide();
+        Node<Label>("OverlaySaveToast").Hide();
+    }
+
+    private void ShowSaveError(string message)
+    {
+        var alert = Node<AcceptDialog>("SaveAlert");
+        if (_rollDialog.Visible)
+            _rollDialog.Hide();
+        if (_drawDialog.Visible)
+            _drawDialog.Hide();
+        alert.DialogText = message;
+        Callable.From(() => alert.PopupCentered()).CallDeferred();
     }
 
     private void ShowResult(MatchPerspective view, int winner)
@@ -711,7 +1177,8 @@ internal sealed partial class MatchScreen : Control
             MatchControls.Text(row, player.State.Name + "\n" +
                 string.Join(" · ", player.State.Stats.Select(stat => $"{_session.StatName(stat.Key)} {stat.Value}")));
         }
-        MatchControls.Button(panel, "Menu główne", () => LeaveRequested?.Invoke()).GrabFocus();
+        MatchControls.Button(panel, "Zapisz grę", () => OpenSaveDialog(leave: false));
+        MatchControls.Button(panel, "Menu główne", PresentLeave).GrabFocus();
     }
 
     private VBoxContainer ShowOverlay()

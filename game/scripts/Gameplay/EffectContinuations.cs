@@ -37,3 +37,29 @@ internal sealed record ResolveCombatVictoryEffect(ChallengeEffect Challenge) : M
 internal sealed record TryCombatVictoryEffect(ChallengeEffect Challenge, DiceTrial Trial) : MatchEffect;
 internal sealed record SkipPlayerTurnsEffect(int Player, SkipTurnsEffect Skip) : MatchEffect;
 internal sealed record ApplyPlayerTargetEffect(int Player, MatchEffect Effect) : MatchEffect;
+
+internal abstract record EffectCompletion;
+internal sealed record FinishFieldEntry(string Field) : EffectCompletion;
+internal sealed record FinishFieldInstructions(string Field) : EffectCompletion;
+internal sealed record FinishCardEncounter(IReadOnlyList<DrawnCard> Group) : EffectCompletion;
+internal sealed record FinishPlayerEncounter : EffectCompletion;
+internal sealed record ClearArrivalOrigin : EffectCompletion;
+
+internal sealed record RollMovementEffect : MatchEffect;
+internal sealed record RollCombatDiceEffect(ChallengeEffect Challenge) : MatchEffect;
+internal sealed record RollOpposingDiceEffect(ChallengeEffect Challenge, int Roll) : MatchEffect;
+internal sealed record TryEncounterVictoryEffect(DrawnCard Drawn, DiceTrial Trial) : MatchEffect;
+
+internal sealed record DrawFieldCardsEffect(string Field, bool Explore) : MatchEffect;
+internal sealed record DrawToHandEffect(MatchDeck Deck, int Count) : MatchEffect;
+internal sealed record StealSpellEffect(int OtherPlayer) : MatchEffect;
+internal sealed record RefillSpellReserveEffect(int Player) : MatchEffect;
+internal sealed record AdvanceTurnEffect : MatchEffect;
+internal sealed record ExpireSkippedTurnEffect : MatchEffect;
+internal sealed record ExploreDevelopmentFieldEffect : MatchEffect;
+internal sealed record ApplyEncounterVictoryEffect(DrawnCard Drawn, bool Succeeded) : MatchEffect;
+internal sealed record CompleteFieldEncounterEffect : MatchEffect;
+internal sealed record ApplyCombatVictoryTrialEffect(ChallengeEffect Challenge, bool Succeeded) : MatchEffect;
+internal sealed record SelectStartingPlayerEffect : MatchEffect;
+internal sealed record DealStartingSpellsEffect(int Player) : MatchEffect;
+internal sealed record FinishStartupEffect : MatchEffect;

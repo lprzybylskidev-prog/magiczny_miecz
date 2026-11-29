@@ -64,6 +64,8 @@ def upload_artwork(
         saved = current.copy()
     else:
         saved = dict(current or {}, id=f"{owner['id']}.edycja_{key}", set=owner["set"], added_in_editor=True)
+        if current and saved["id"] != current["id"]:
+            saved.pop("uuid", None)
         saved.update(
             type="pion" if role.startswith("pawn") else owner["type"],
             face="awers" if role == "pawn-front" else "rewers",

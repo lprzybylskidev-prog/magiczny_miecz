@@ -261,19 +261,13 @@ Możliwość tworzenia przez graczy własnych efektów rozważymy na końcu, po 
 
 ## Tryb deweloperski
 
-Poniższy zakres pozostaje planem po refaktoryzacji. W etapie 5A kontrolowane przebiegi służą testom. Sposób udostępnienia późniejszych narzędzi deweloperskich wymaga doprecyzowania z zachowaniem normalnej inicjalizacji partii. [Plan trybu deweloperskiego](PLAN.md#6-tryb-deweloperski)
+Nagłówek partii udostępnia przełącznik DEV i niezależne ustawienia przechwytywania losowań, ujawniania informacji oraz pomijania zasłony przekazania. Narzędzia kontekstowe są przy postaciach, ekwipunku, polach i szczegółach. Silnik wykonuje wybrane wyniki przez zwykłe reguły. Wpisy dziennika z migawką umożliwiają cofnięcie stanu lub zapis historyczny. [Wyniki 6B](ETAP_6.md#wyniki-techniczne-6b)
 
-Po wpisaniu kodu gracz może otworzyć panel deweloperski. Panel umożliwia:
-
-- Ustawienie wyniku następnego rzutu i kolejności kart dobranych przy najbliższym rozpatrzeniu pola. Silnik rozpatruje ustawiony wynik i wskazane karty według zwykłych reguł gry.
-- Wybranie dowolnej postaci i zmianę jej złota, Życia, Miecza, Magii oraz ekwipunku.
-- Przeniesienie dowolnej postaci na wybrane pole, także na planszy dodatku. Dostępne są dwie akcje, „Przenieś” do przygotowania scenariusza oraz „Przenieś i rozpatrz pole” do natychmiastowego sprawdzenia jego efektu.
-- Zapisanie punktu kontrolnego i przywrócenie go, żeby powtórzyć tę samą sytuację z innym rzutem, kartą lub wyborem.
-- Podgląd dziennika rozpatrywania efektów. Dziennik pokazuje źródło efektu, sprawdzone warunki i zmiany stanu gry. Służy do testowania interakcji między kartami, polami, postaciami i efektami fanowskich rozszerzeń.
+Po przepuszczeniu zaklęcia wpis dziennika wskazuje reagującego gracza. Przywrócenie tej migawki przekazuje decyzję kolejnemu graczowi lub wznawia rozpatrywanie skutków zaklęcia, jeśli była to ostatnia reakcja.
 
 ## Zapisy, historia partii i osiągnięcia
 
-- Menu umożliwia kontynuowanie ostatniej partii oraz wybranie wcześniejszego zapisu z listy i wznowienie go.
+- Menu pozwala kontynuować najnowszy zgodny zapis lub wznowić wcześniejszy zapis z listy, także po zakończeniu partii. Ręczne, automatyczne, szybkie i historyczne zapisy używają wspólnej migawki. [Trwałe zapisy](ETAP_6.md#trwałe-zapisy)
 - Historia partii zapisuje wynik, liczbę graczy, użyte postacie i ich przebieg w rozgrywce. Ranking graczy przewidujemy na etap gry przez internet.
 - Postacie i dodatki są dostępne od początku. Progresja polega na zdobywaniu osiągnięć, np. za pierwsze zwycięstwo daną postacią lub ukończenie partii z określonym dodatkiem.
 

@@ -760,3 +760,19 @@ button.icon-button:not(:disabled):hover { box-shadow: inset 0 0 0 1px currentCol
   padding: 1.25rem;
 }
 #board-rings-dialog::backdrop { background: rgb(12 18 26 / 70%); }
+
+.record-uuid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+}
+
+.record-uuid code {
+  overflow-wrap: anywhere;
+  font-size: 0.85em;
+}
+
+#uuid-dialog {
+  width: min(34rem, 90vw);
+}

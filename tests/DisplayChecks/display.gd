@@ -176,8 +176,10 @@ func run() -> void:
 	expect(root.size == DisplayServer.screen_get_size(root.current_screen), "Native borderless resolution")
 	var menu_buttons := scene.find_children("*", "Button", true, false).filter(
 		func(button: Button): return button.is_visible_in_tree())
-	expect(menu_buttons.map(func(button: Button): return button.text) == ["Nowa gra", "Opcje", "Wyjdź z gry"],
+	expect(menu_buttons.map(func(button: Button): return button.text) ==
+		["Nowa gra", "Kontynuuj", "Wczytaj grę", "Opcje", "Wyjdź z gry"],
 		"Main menu actions appear together and in order")
+	expect(visible_button(scene, "Kontynuuj").disabled, "Continue is disabled without a save")
 	open_options()
 	await settle()
 	check_options_screen()
@@ -266,10 +268,11 @@ func run() -> void:
 	press(scene, "Nowa gra")
 	press(scene, "Wybierz postać")
 	press(scene, "Awanturnik")
-	var card := scene.find_children("*", "TextureRect", true, false).filter(
-		func(texture: TextureRect): return texture.is_visible_in_tree()).front() as TextureRect
-	expect(card.texture != null and card.stretch_mode == TextureRect.STRETCH_KEEP_ASPECT_CENTERED, "Card preserves aspect")
 	await settle()
+	var previews := scene.find_children("*", "TextureRect", true, false).filter(
+		func(texture: TextureRect): return texture.is_visible_in_tree() and texture.texture != null)
+	expect(not previews.is_empty() and previews[0].stretch_mode == TextureRect.STRETCH_KEEP_ASPECT_CENTERED,
+		"Card preview loads and preserves aspect")
 	for button: Button in scene.find_children("*", "Button", true, false):
 		if button.is_visible_in_tree() and button.text == "Anuluj":
 			check_inside(button, root.get_visible_rect())
@@ -283,7 +286,7 @@ func run() -> void:
 	var start_button := visible_button(scene, "Rozpocznij grę")
 	var character_button := visible_button(scene, "Zmień postać", 1)
 	var options_button := visible_button(scene, "Opcje")
-	expect(start_button.disabled, "A complete roster cannot start a match")
+	expect(not start_button.disabled, "A complete roster can start a match")
 
 	root.size = Vector2i(1920, 1080)
 	await settle()
@@ -315,8 +318,8 @@ func run() -> void:
 			var limits := root.get_visible_rect()
 			check_inside(options_button, limits)
 			check_inside(start_button, limits)
-			expect(start_button.is_visible_in_tree() and start_button.disabled and character_button.is_visible_in_tree(),
-				"Changing display preserves the roster and start lock")
+			expect(start_button.is_visible_in_tree() and not start_button.disabled and character_button.is_visible_in_tree(),
+				"Changing display preserves the completed roster and its start action")
 			if size in CAPTURES:
 				await capture("konfiguracja_%dx%d" % [size.x, size.y])
 				press(scene, "Zmień postać")
@@ -384,7 +387,9 @@ func check_options_screen() -> void:
 	var page := options_screen.get_global_rect()
 	expect(page.grow(1).encloses(limits) and limits.grow(1).encloses(page), "Options fill the viewport")
 	var tabs := options_screen.find_child("Tabs", true, false) as TabContainer
-	expect(tabs.get_tab_count() == 1 and tabs.get_tab_title(0) == "Wyświetlanie", "Display tab is the only configured tab")
+	var titles := range(tabs.get_tab_count()).map(func(index: int): return tabs.get_tab_title(index))
+	expect(titles == ["Wyświetlanie", "Sterowanie", "Rozgrywka"] and tabs.current_tab == 0,
+		"Display opens as the first settings tab")
 	expect(tabs.get_tab_bar().global_position.y < options.global_position.y, "Tabs sit above the settings")
 	check_inside(tabs, limits)
 	for button: Button in options_screen.find_children("*", "Button", true, false):

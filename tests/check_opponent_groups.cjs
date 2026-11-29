@@ -322,6 +322,8 @@ async function check() {
     await page.getByRole("button", {name: "Zapisz mechaniki"}).click();
     assert.ok((await savedCombat).ok());
     await page.reload();
+    await page.getByRole("button", {name: "Dodaj mechanikę"}).filter({visible: true}).waitFor();
+    await page.getByRole("button", {name: "Dodaj mechanikę"}).filter({visible: true}).click({trial: true});
     await page.getByRole("button", {name: "Rozwiń wszystkie"}).click();
     assert.deepEqual(await page.getByRole("listbox", {name: "Grupy generowanego przeciwnika"})
       .evaluate(select => [...select.selectedOptions].map(option => option.value).sort()), [first, second].sort());
@@ -380,12 +382,14 @@ async function check() {
     assert.ok((await post(copyRules, {scope: "cards", id: character, previous, assignments: [
       ...previous, assignment("ignore_encounter", "on_encounter", {subject: newGroup}, {optional: true}),
     ]})).ok());
-    const rejectedGroup = await post(copyEndpoint, {previous: newGroupState, groups: copyGroupState});
+    const savedGroups = (await read(copyEndpoint)).groups;
+    assert.match(savedGroups[newGroup].uuid, /^[0-9a-f-]{36}$/);
+    const rejectedGroup = await post(copyEndpoint, {previous: savedGroups, groups: copyGroupState});
     assert.equal(rejectedGroup.status(), 400);
     assert.match(await rejectedGroup.text(), /ignore_encounter/);
-    const withoutEnemy = structuredClone(newGroupState);
+    const withoutEnemy = structuredClone(savedGroups);
     withoutEnemy[first].cards = withoutEnemy[first].cards.filter(id => id !== secondEnemy);
-    assert.ok((await post(copyEndpoint, {previous: newGroupState, groups: withoutEnemy})).ok());
+    assert.ok((await post(copyEndpoint, {previous: savedGroups, groups: withoutEnemy})).ok());
     const copiedCardEndpoint = `/api/cards?catalog=${copyId}`;
     const enemy = (await read(copiedCardEndpoint)).find(card => card.id === secondEnemy);
     const enemyDetails = Object.fromEntries(keys.map(key => [key, enemy[key] ?? null]));

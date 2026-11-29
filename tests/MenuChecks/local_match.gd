@@ -216,6 +216,7 @@ func test_match() -> void:
 		assert_overlay_layout(scene, "Menu główne")
 		await capture("match_result_double" if "--double" in OS.get_cmdline_user_args() else "match_result")
 		press(scene, "Menu główne")
+		press(scene, "Wyjdź bez zapisywania")
 		await process_frame
 		expect(button(scene, "Nowa gra").has_focus(), "Returning from result focuses main menu")
 		if errors == 0:
@@ -233,11 +234,9 @@ func test_match() -> void:
 	press(scene, "Menu")
 	press(scene, "Opuść rozgrywkę")
 	await process_frame
-	var dialog := scene.find_child("ConfirmLeave", true, false) as ConfirmationDialog
-	expect(dialog != null and dialog.visible, "Exit confirmation shown")
-	if dialog != null and dialog.visible:
-		await capture("confirm" + suffix)
-		dialog.confirmed.emit()
+	expect(has_label(scene, "Opuścić rozgrywkę?"), "Exit confirmation shown")
+	await capture("confirm" + suffix)
+	press(scene, "Wyjdź bez zapisywania")
 	await process_frame
 	expect(button(scene, "Nowa gra").has_focus(), "Leaving match restores main-menu focus")
 	expect(not is_instance_valid(board), "Match scene was freed")

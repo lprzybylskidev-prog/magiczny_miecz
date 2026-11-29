@@ -206,13 +206,16 @@ def run(work):
     handler.library, handler.boards = Library(versions, 1), BoardLibrary(versions, 1)
     with versions.edit(1, "cards") as cards:
         event = next(c for c in cards if c.get("subtype") == "spotkanie" and c.get("review_status") == "approved")
-        cards.append(dict(event, id=CARD, name="Test zdarzenia", copies=[]))
+        event = dict(event, id=CARD, name="Test zdarzenia", copies=[])
+        event.pop("uuid")
+        cards.append(event)
     with versions.edit(1, "boards") as boards:
         board = next(b for b in boards if any(f.get("review_status") == "approved" for f in b["fields"]))
         field = next(f for f in board["fields"] if f.get("review_status") == "approved")
-        board["fields"].append(dict(field, id=FIELD, name="Test pola",
-                                    polygon=[[1293, 2418], [1297, 2418], [1297, 2422], [1293, 2422]],
-                                    pawn=[1295, 2420]))
+        added = dict(field, id=FIELD, name="Test pola",
+                     polygon=[[1293, 2418], [1297, 2418], [1297, 2422], [1293, 2422]], pawn=[1295, 2420])
+        added.pop("uuid")
+        board["fields"].append(added)
         board["links"].append(dict(start=field["id"], end=FIELD, kind="path", two_way=True))
     paths = []
     for changed in (False, True):

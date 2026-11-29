@@ -12,7 +12,7 @@ Docelowa oprawa menu, interfejsu gry oraz okładek gry i instrukcji będzie spó
 
 W menu głównym wykorzystamy ilustracje z pudełka i instrukcji. Na etapie dopracowania oprawy rozszerzymy tło ilustracji po bokach za pomocą AI, zachowując postacie, główną kompozycję i proporcje oryginału. Narzędzie dobierzemy na tym etapie. Tytuł i przyciski będą osobnymi elementami interfejsu, żeby pozostały czytelne przy różnych proporcjach ekranu.
 
-Przyciski „Nowa gra”, „Opcje” i „Wyjdź z gry” tworzą listę akcji menu głównego. „Wyjdź z gry” zapisuje bieżący rozmiar okna w trybie okienkowym i zamyka grę.
+Przyciski „Nowa gra”, „Kontynuuj”, „Wczytaj grę”, „Opcje” i „Wyjdź z gry” tworzą listę akcji menu głównego. Lista zapisów korzysta ze wspólnej ramki, przewija grupy partii i pokazuje zgodność publikacji. [Przebieg zapisu](ETAP_6.md#trwałe-zapisy) „Wyjdź z gry” zapisuje bieżący rozmiar okna w trybie okienkowym i zamyka grę.
 
 ## Ustawienia wyświetlania
 
@@ -172,5 +172,7 @@ Każda zakładka przywraca ręczne położenie i przybliżenie swojej planszy. P
 Ekwipunek rozwija się przy graczu w wąskim oknie i przechodzi do osobnej kolumny w szerszym układzie. Strzałki zmieniają kategorię po ustawieniu fokusu na zakładkach, a Tab przewija listę do kolejnej karty. Przebudowa listy odszukuje zaznaczony egzemplarz odkrytej karty, także po zmianie jego miejsca. Po utracie tej karty fokus wraca do zakładek, a panel szczegółów pokazuje postać. Zamknięcie ekwipunku przywraca fokus do gracza.
 
 Powiadomienia informacyjne znikają kolejno. Zmiana prędkości wpływa na czas ich wyświetlania. Tryb natychmiastowy zachowuje czas na przeczytanie komunikatu. Opis decyzji pozostaje widoczny do rozstrzygnięcia. Przekazanie kontroli czyści komunikaty poprzedniej perspektywy. [Próby w oknie](ETAP_5B.md#ekwipunek-i-powiadomienia)
+
+Potwierdzenie zapisu korzysta z wariantu `MatchNotice` i pojawia się przy dolnej krawędzi planszy lub zasłony. Cofnięcie stanu czyści potwierdzenie z poprzedniego przebiegu. [Próby zapisu i cofania](ETAP_6.md#próby-techniczne)
 
 Po zaznaczeniu własnej postaci panel **Akcje** pokazuje dostępne plany jej opcjonalnych zdolności spotkania. Podpowiedź podaje źródło, rodzaj spotkania i moment wykonania. Dodanie planu klawiaturą przenosi fokus do przycisku anulowania w panelu **Zaplanowane**. Przy zwiniętej kolejce fokus pozostaje w panelu akcji. [Próby 5B](ETAP_5B.md#planowanie-zdolności-postaci)

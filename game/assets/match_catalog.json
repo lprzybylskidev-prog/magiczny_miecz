@@ -178,6 +178,7 @@
           }
         ],
         "previewRotation": 180,
+        "uuid": "54eb8c9d-08b0-59ee-b73a-f8ecd5958e84",
         "draw": {
           "deck": "encounters",
           "slots": 1
@@ -229,6 +230,7 @@
           }
         ],
         "previewRotation": 180,
+        "uuid": "c79071b3-ee0e-579c-9a86-e19200be270b",
         "effects": [
           {
             "type": "conditionSet",
@@ -440,6 +442,7 @@
           }
         ],
         "previewRotation": 180,
+        "uuid": "f888abd5-e519-5f91-b344-9320823327ba",
         "effects": [
           {
             "type": "rollTable",
@@ -544,6 +547,7 @@
           }
         ],
         "previewRotation": 180,
+        "uuid": "cf79cd87-c149-5c1f-964a-aa3fd9827c9c",
         "effects": [
           {
             "type": "conditionSet",
@@ -693,6 +697,7 @@
           }
         ],
         "previewRotation": 180,
+        "uuid": "dbb97726-2141-5abb-8107-973e6c56f694",
         "draw": {
           "deck": "encounters",
           "slots": 2
@@ -744,6 +749,7 @@
           }
         ],
         "previewRotation": 180,
+        "uuid": "9a0e81ca-c014-51fe-8baf-71acf8b69c5d",
         "effects": [
           {
             "type": "choose",
@@ -944,6 +950,7 @@
           }
         ],
         "previewRotation": 0,
+        "uuid": "6106ddc2-e850-5e23-8770-1919879e013e",
         "effects": [
           {
             "type": "choose",
@@ -1162,6 +1169,7 @@
           }
         ],
         "previewRotation": 0,
+        "uuid": "67afdbc3-4cb2-5aa8-b4d4-68f116e51967",
         "effects": [
           {
             "type": "rollTable",
@@ -1266,6 +1274,7 @@
           }
         ],
         "previewRotation": 0,
+        "uuid": "cab40ba2-0ab6-56eb-9f56-dd0e35f78264",
         "draw": {
           "deck": "encounters",
           "slots": 1
@@ -1317,6 +1326,7 @@
           }
         ],
         "previewRotation": 0,
+        "uuid": "ea8874d8-4d3e-58bb-9628-5364dad3d7ed",
         "draw": {
           "deck": "encounters",
           "slots": 1
@@ -1368,6 +1378,7 @@
           }
         ],
         "previewRotation": 0,
+        "uuid": "33ae30d6-6da0-595c-958f-30a7b6f65e46",
         "draw": {
           "deck": "encounters",
           "slots": 1
@@ -1419,6 +1430,7 @@
           }
         ],
         "previewRotation": 310,
+        "uuid": "9e999263-3fcc-57f8-8912-5889b3c365b5",
         "effects": [
           {
             "type": "rollTable",
@@ -1557,6 +1569,7 @@
           }
         ],
         "previewRotation": 90,
+        "uuid": "aef462db-a204-555b-8b70-face768f38ca",
         "draw": {
           "deck": "encounters",
           "slots": 1
@@ -1612,6 +1625,7 @@
           }
         ],
         "previewRotation": 270,
+        "uuid": "32f56889-fa1d-59f4-88a7-a9abf365bb54",
         "draw": {
           "deck": "encounters",
           "slots": 1
@@ -1838,7 +1852,11 @@
         "subtype": null,
         "backImage": "catalog_export/0720ea6df0a1badf49dfb91d64a5cfb0d185ea8196d00a5880115ef149224de7.png",
         "pawnImage": "catalog_export/a6f3368a8923473a935dcb1e8ad2b2160713a8c21faaac77040d6efda2b4db7a.png",
-        "pawnBackImage": "catalog_export/6efaaeca431877744811b6a7d5f925b1b1a9a763fe81c6e2f2785cc3e12bb42b.png"
+        "uuid": "39a45ac0-44eb-535f-87eb-86ff3994fba2",
+        "backUuid": "01d20b42-156e-5307-9a3d-ef3fc0a66ba4",
+        "pawnBackImage": "catalog_export/6efaaeca431877744811b6a7d5f925b1b1a9a763fe81c6e2f2785cc3e12bb42b.png",
+        "pawnUuid": "af857e85-0dd1-5a3a-9469-4c62cd24b976",
+        "pawnBackUuid": "9ded9059-ff23-5ffa-8a31-164a680381fa"
       },
       {
         "id": "podstawka.postacie_1.r01_c02",
@@ -1849,7 +1867,11 @@
         "subtype": null,
         "backImage": "catalog_export/0720ea6df0a1badf49dfb91d64a5cfb0d185ea8196d00a5880115ef149224de7.png",
         "pawnImage": "catalog_export/2e505edf0cab2e667b8a748b8c411a0433e9b787b6481a389f03cd7a5876aba8.png",
-        "pawnBackImage": "catalog_export/fb4b4b2fe4b1255737be4c68d1dae04991a8e94f8b54c9f6e44612e87a5bd461.png"
+        "uuid": "d6ccb167-d659-5d2a-9011-7b670e194b60",
+        "backUuid": "01d20b42-156e-5307-9a3d-ef3fc0a66ba4",
+        "pawnBackImage": "catalog_export/fb4b4b2fe4b1255737be4c68d1dae04991a8e94f8b54c9f6e44612e87a5bd461.png",
+        "pawnUuid": "e85da2bf-d564-531c-a52c-3a1cd55851ad",
+        "pawnBackUuid": "7c136c38-a0c2-5515-b60c-9177f8d17390"
       },
       {
         "id": "podstawka.postacie_1.r02_c01",
@@ -1860,7 +1882,11 @@
         "subtype": null,
         "backImage": "catalog_export/0720ea6df0a1badf49dfb91d64a5cfb0d185ea8196d00a5880115ef149224de7.png",
         "pawnImage": "catalog_export/0aa849bc387da3753669930a075b6ecd7071fa9053247f4a93304bb7bd229dfc.png",
-        "pawnBackImage": "catalog_export/a32edc4b171a3a89eb0697e9455b03b0f00342d7353eb610f8f944e6ef9eff6d.png"
+        "uuid": "4c3782a6-59b2-53e0-9587-c00a85b7bde0",
+        "backUuid": "01d20b42-156e-5307-9a3d-ef3fc0a66ba4",
+        "pawnBackImage": "catalog_export/a32edc4b171a3a89eb0697e9455b03b0f00342d7353eb610f8f944e6ef9eff6d.png",
+        "pawnUuid": "99fb76d3-396e-5a3c-a3fd-f51807d5e2b1",
+        "pawnBackUuid": "d64d66d8-09dd-538f-9145-aee4d2788e38"
       },
       {
         "id": "podstawka.postacie_1.r02_c02",
@@ -1871,7 +1897,11 @@
         "subtype": null,
         "backImage": "catalog_export/0720ea6df0a1badf49dfb91d64a5cfb0d185ea8196d00a5880115ef149224de7.png",
         "pawnImage": "catalog_export/b3374553c92c286fc780e8a1c2f457e2a83ae6ad854ba5934ff665568e1c2e1e.png",
-        "pawnBackImage": "catalog_export/d31f0e7808c6f547a5f0230436d382902efa5fcfeb422531809d522abe697d6c.png"
+        "uuid": "fd4f640f-5d42-5994-a5dd-c1bb99f27774",
+        "backUuid": "01d20b42-156e-5307-9a3d-ef3fc0a66ba4",
+        "pawnBackImage": "catalog_export/d31f0e7808c6f547a5f0230436d382902efa5fcfeb422531809d522abe697d6c.png",
+        "pawnUuid": "dae36f80-5dc4-5de1-9f3c-127df43b8287",
+        "pawnBackUuid": "af05a323-7a6e-56cb-92ca-6d7b64c15bf3"
       },
       {
         "id": "podstawka.postacie_2.r01_c01",
@@ -1882,7 +1912,11 @@
         "subtype": null,
         "backImage": "catalog_export/0720ea6df0a1badf49dfb91d64a5cfb0d185ea8196d00a5880115ef149224de7.png",
         "pawnImage": "catalog_export/17739d0ca3e31dbcfcab01627fdaeed59363ee2b1e147f97f4db87f29a3c51b4.png",
-        "pawnBackImage": "catalog_export/08645c7c959bca3eaf07a607d231b19f67824234ed46f5aeafae6b304b8d2914.png"
+        "uuid": "5b0a0519-852f-51ef-8538-32409653da1a",
+        "backUuid": "01d20b42-156e-5307-9a3d-ef3fc0a66ba4",
+        "pawnBackImage": "catalog_export/08645c7c959bca3eaf07a607d231b19f67824234ed46f5aeafae6b304b8d2914.png",
+        "pawnUuid": "c8507d95-fdb9-5019-b290-b8a6a583c7e9",
+        "pawnBackUuid": "27b85191-4628-5bf9-b4fc-8a82149fa2ae"
       },
       {
         "id": "podstawka.postacie_2.r02_c03",
@@ -1893,7 +1927,11 @@
         "subtype": null,
         "backImage": "catalog_export/0720ea6df0a1badf49dfb91d64a5cfb0d185ea8196d00a5880115ef149224de7.png",
         "pawnImage": "catalog_export/75a5c14ec84a3b3adfe9581f7fc7ad47fa712f4565a372d3cc5d3efe4d83eea7.png",
-        "pawnBackImage": "catalog_export/e8a30d61974ad735cf6041b5926380c0be535bf0904dbd6797ba1046fc5a370c.png"
+        "uuid": "7b9aa628-0d4a-5594-afae-15c1384074eb",
+        "backUuid": "01d20b42-156e-5307-9a3d-ef3fc0a66ba4",
+        "pawnBackImage": "catalog_export/e8a30d61974ad735cf6041b5926380c0be535bf0904dbd6797ba1046fc5a370c.png",
+        "pawnUuid": "08bab7ee-097d-510b-acd5-b6050adc4cfa",
+        "pawnBackUuid": "4982d3e9-541f-537a-b95e-464761585de8"
       },
       {
         "id": "podstawka.postacie_3.r03_c01",
@@ -1904,7 +1942,11 @@
         "subtype": null,
         "backImage": "catalog_export/0720ea6df0a1badf49dfb91d64a5cfb0d185ea8196d00a5880115ef149224de7.png",
         "pawnImage": "catalog_export/47ab264b97ffd49abb52fdd524ef65878bd015739ed389674fef5b5cc0422159.png",
-        "pawnBackImage": "catalog_export/6b1f41265c7a4d0b63822b3d195839e97b7b3b38b3a92b9da5dcba4c139e78ca.png"
+        "uuid": "dcfdb65a-218f-5dae-87cc-d87902b821d9",
+        "backUuid": "01d20b42-156e-5307-9a3d-ef3fc0a66ba4",
+        "pawnBackImage": "catalog_export/6b1f41265c7a4d0b63822b3d195839e97b7b3b38b3a92b9da5dcba4c139e78ca.png",
+        "pawnUuid": "1ba2ea43-f408-5e64-8f45-99722a33e1f2",
+        "pawnBackUuid": "81288da0-f1be-5d7a-b9fd-be3c72d8c612"
       },
       {
         "id": "podstawka.postacie_3.r03_c03",
@@ -1915,7 +1957,11 @@
         "subtype": null,
         "backImage": "catalog_export/0720ea6df0a1badf49dfb91d64a5cfb0d185ea8196d00a5880115ef149224de7.png",
         "pawnImage": "catalog_export/cd747fd53792ad97aa1b1da4d5515ac3d76a306f9feb19818a0ea358aefbe10c.png",
-        "pawnBackImage": "catalog_export/9ead8fd9a76473ae547303a70ed4c2b079af18780093b33d09e4aeb8ef9a7376.png"
+        "uuid": "3ae43fce-d916-5f67-892b-d63f7074ea62",
+        "backUuid": "01d20b42-156e-5307-9a3d-ef3fc0a66ba4",
+        "pawnBackImage": "catalog_export/9ead8fd9a76473ae547303a70ed4c2b079af18780093b33d09e4aeb8ef9a7376.png",
+        "pawnUuid": "8c68956d-7335-566e-9dc7-581b240813e2",
+        "pawnBackUuid": "a266a105-a7b3-5280-b04b-d99b3de3cba8"
       },
       {
         "id": "podstawka.wyposazenie.r01_c01",
@@ -1956,7 +2002,9 @@
         "category": "wyposazenie",
         "subtype": null,
         "backImage": "catalog_export/85764fefc4ed76dbf3bc1b5a0fad8f16e6687c47bc22c5d1fe509edc1a0d1cd9.png",
-        "pawnImage": null
+        "pawnImage": null,
+        "uuid": "6c51686e-c2d8-549c-8ed4-4cd71a58835d",
+        "backUuid": "9934503b-2cf2-5485-bc33-fa3ed7ccb020"
       },
       {
         "id": "podstawka.wyposazenie.r01_c03",
@@ -1969,7 +2017,9 @@
         "category": "wyposazenie",
         "subtype": null,
         "backImage": "catalog_export/85764fefc4ed76dbf3bc1b5a0fad8f16e6687c47bc22c5d1fe509edc1a0d1cd9.png",
-        "pawnImage": null
+        "pawnImage": null,
+        "uuid": "1c6921c5-3cea-5207-8c89-25fb592193d2",
+        "backUuid": "9934503b-2cf2-5485-bc33-fa3ed7ccb020"
       },
       {
         "id": "podstawka.wyposazenie.r03_c04",
@@ -2003,7 +2053,9 @@
         "category": "wyposazenie",
         "subtype": null,
         "backImage": "catalog_export/85764fefc4ed76dbf3bc1b5a0fad8f16e6687c47bc22c5d1fe509edc1a0d1cd9.png",
-        "pawnImage": null
+        "pawnImage": null,
+        "uuid": "808c990b-8015-5850-b1da-053d5d5d5448",
+        "backUuid": "9934503b-2cf2-5485-bc33-fa3ed7ccb020"
       },
       {
         "id": "podstawka.wyposazenie.r04_c05",
@@ -2037,7 +2089,9 @@
         "category": "wyposazenie",
         "subtype": null,
         "backImage": "catalog_export/85764fefc4ed76dbf3bc1b5a0fad8f16e6687c47bc22c5d1fe509edc1a0d1cd9.png",
-        "pawnImage": null
+        "pawnImage": null,
+        "uuid": "cbaa5f2c-b2be-5283-ae7a-fa93bf480191",
+        "backUuid": "9934503b-2cf2-5485-bc33-fa3ed7ccb020"
       },
       {
         "id": "podstawka.wyposazenie_i_zaklecia.r01_c03",
@@ -2074,7 +2128,9 @@
         "category": "wyposazenie",
         "subtype": null,
         "backImage": "catalog_export/85764fefc4ed76dbf3bc1b5a0fad8f16e6687c47bc22c5d1fe509edc1a0d1cd9.png",
-        "pawnImage": null
+        "pawnImage": null,
+        "uuid": "c1ca9513-b35f-5412-ab1d-72be486627d7",
+        "backUuid": "9934503b-2cf2-5485-bc33-fa3ed7ccb020"
       },
       {
         "id": "podstawka.wyposazenie_i_zaklecia.r03_c01",
@@ -2085,7 +2141,9 @@
         "category": "zaklecie",
         "subtype": null,
         "backImage": "catalog_export/fb7339e118da4bae735ac82634fd23239ba7296fb2b682f46236c652d4aa4cc0.png",
-        "pawnImage": null
+        "pawnImage": null,
+        "uuid": "222f7a04-8eab-5358-b0bf-8e3f6e2948b9",
+        "backUuid": "a8fa3f64-8ac2-5127-9247-f8d33427814b"
       },
       {
         "id": "podstawka.wyposazenie_i_zaklecia.r03_c03",
@@ -2100,7 +2158,9 @@
         "category": "zaklecie",
         "subtype": null,
         "backImage": "catalog_export/fb7339e118da4bae735ac82634fd23239ba7296fb2b682f46236c652d4aa4cc0.png",
-        "pawnImage": null
+        "pawnImage": null,
+        "uuid": "95558c41-dee4-5dac-8868-5fbead3728c8",
+        "backUuid": "a8fa3f64-8ac2-5127-9247-f8d33427814b"
       },
       {
         "id": "podstawka.zaklecia.r02_c03",
@@ -2112,7 +2172,9 @@
         "category": "zaklecie",
         "subtype": null,
         "backImage": "catalog_export/fb7339e118da4bae735ac82634fd23239ba7296fb2b682f46236c652d4aa4cc0.png",
-        "pawnImage": null
+        "pawnImage": null,
+        "uuid": "7ed0874f-42e1-5c2f-9079-78b56640dcbe",
+        "backUuid": "a8fa3f64-8ac2-5127-9247-f8d33427814b"
       },
       {
         "id": "podstawka.zaklecia.r04_c01",
@@ -2131,7 +2193,9 @@
         "category": "zaklecie",
         "subtype": null,
         "backImage": "catalog_export/fb7339e118da4bae735ac82634fd23239ba7296fb2b682f46236c652d4aa4cc0.png",
-        "pawnImage": null
+        "pawnImage": null,
+        "uuid": "1b9a552d-f986-5713-86f5-91743a8e6fda",
+        "backUuid": "a8fa3f64-8ac2-5127-9247-f8d33427814b"
       },
       {
         "id": "podstawka.zdarzenia_1.r01_c01",
@@ -2152,7 +2216,9 @@
         "category": "zdarzenie",
         "subtype": "spotkanie",
         "backImage": "catalog_export/7f2e217376151bf46e8ebd0872faad18658bc094a6bb10cf9a6d3e850f5fe3f1.png",
-        "pawnImage": null
+        "pawnImage": null,
+        "uuid": "c04c6b38-404b-5f5d-b76e-4af884d8a71b",
+        "backUuid": "d3f2ef3c-d846-5081-9885-5e693fd190c5"
       },
       {
         "id": "podstawka.zdarzenia_1.r01_c02",
@@ -2510,7 +2576,9 @@
         "category": "zdarzenie",
         "subtype": "spotkanie",
         "backImage": "catalog_export/7f2e217376151bf46e8ebd0872faad18658bc094a6bb10cf9a6d3e850f5fe3f1.png",
-        "pawnImage": null
+        "pawnImage": null,
+        "uuid": "2218d901-9fc3-5ac0-acb3-ef66d0675f1a",
+        "backUuid": "d3f2ef3c-d846-5081-9885-5e693fd190c5"
       },
       {
         "id": "podstawka.zdarzenia_2.r01_c01",
@@ -2540,7 +2608,9 @@
         "category": "zdarzenie",
         "subtype": "wrog",
         "backImage": "catalog_export/7f2e217376151bf46e8ebd0872faad18658bc094a6bb10cf9a6d3e850f5fe3f1.png",
-        "pawnImage": null
+        "pawnImage": null,
+        "uuid": "bbb230c0-8120-5ae8-8fe5-c107f5454d31",
+        "backUuid": "d3f2ef3c-d846-5081-9885-5e693fd190c5"
       },
       {
         "id": "podstawka.zdarzenia_2.r01_c02",
@@ -2570,7 +2640,9 @@
         "category": "zdarzenie",
         "subtype": "wrog_bestia",
         "backImage": "catalog_export/7f2e217376151bf46e8ebd0872faad18658bc094a6bb10cf9a6d3e850f5fe3f1.png",
-        "pawnImage": null
+        "pawnImage": null,
+        "uuid": "3e26fc90-7403-5a60-9891-b28d71d3e30d",
+        "backUuid": "d3f2ef3c-d846-5081-9885-5e693fd190c5"
       },
       {
         "id": "podstawka.zdarzenia_2.r01_c03",
@@ -2600,7 +2672,9 @@
         "category": "zdarzenie",
         "subtype": "wrog_bestia",
         "backImage": "catalog_export/7f2e217376151bf46e8ebd0872faad18658bc094a6bb10cf9a6d3e850f5fe3f1.png",
-        "pawnImage": null
+        "pawnImage": null,
+        "uuid": "d1511876-d965-57b0-9c85-4a88f20ff519",
+        "backUuid": "d3f2ef3c-d846-5081-9885-5e693fd190c5"
       },
       {
         "id": "podstawka.zdarzenia_2.r03_c01",
@@ -2630,7 +2704,9 @@
         "category": "zdarzenie",
         "subtype": "wrog",
         "backImage": "catalog_export/7f2e217376151bf46e8ebd0872faad18658bc094a6bb10cf9a6d3e850f5fe3f1.png",
-        "pawnImage": null
+        "pawnImage": null,
+        "uuid": "dda05bc2-9792-56eb-b49f-a2b91c3e1012",
+        "backUuid": "d3f2ef3c-d846-5081-9885-5e693fd190c5"
       },
       {
         "id": "podstawka.zdarzenia_3.r01_c03",
@@ -2660,7 +2736,9 @@
         "category": "zdarzenie",
         "subtype": "wrog_demon",
         "backImage": "catalog_export/7f2e217376151bf46e8ebd0872faad18658bc094a6bb10cf9a6d3e850f5fe3f1.png",
-        "pawnImage": null
+        "pawnImage": null,
+        "uuid": "6dc05314-e7af-5854-a1a7-1a1e12dd2410",
+        "backUuid": "d3f2ef3c-d846-5081-9885-5e693fd190c5"
       },
       {
         "id": "podstawka.zdarzenia_3.r01_c04",
@@ -2690,7 +2768,9 @@
         "category": "zdarzenie",
         "subtype": "wrog_demon",
         "backImage": "catalog_export/7f2e217376151bf46e8ebd0872faad18658bc094a6bb10cf9a6d3e850f5fe3f1.png",
-        "pawnImage": null
+        "pawnImage": null,
+        "uuid": "a7cb2338-a433-5332-b5d9-27cc5b61a52d",
+        "backUuid": "d3f2ef3c-d846-5081-9885-5e693fd190c5"
       },
       {
         "id": "podstawka.zdarzenia_3.r03_c03",
@@ -2709,7 +2789,9 @@
         "category": "zdarzenie",
         "subtype": "nieznajomy",
         "backImage": "catalog_export/7f2e217376151bf46e8ebd0872faad18658bc094a6bb10cf9a6d3e850f5fe3f1.png",
-        "pawnImage": null
+        "pawnImage": null,
+        "uuid": "c2ce7bec-47a6-59e4-921a-a8d02ad6b40c",
+        "backUuid": "d3f2ef3c-d846-5081-9885-5e693fd190c5"
       },
       {
         "id": "podstawka.zdarzenia_3.r03_c04",
@@ -2744,7 +2826,9 @@
         "category": "zdarzenie",
         "subtype": "nieznajomy",
         "backImage": "catalog_export/7f2e217376151bf46e8ebd0872faad18658bc094a6bb10cf9a6d3e850f5fe3f1.png",
-        "pawnImage": null
+        "pawnImage": null,
+        "uuid": "3c6b4092-2888-5e67-9d2d-3c769db4da7b",
+        "backUuid": "d3f2ef3c-d846-5081-9885-5e693fd190c5"
       },
       {
         "id": "podstawka.zdarzenia_4.r01_c05",
@@ -2868,7 +2952,9 @@
         "category": "zdarzenie",
         "subtype": "nieznajomy",
         "backImage": "catalog_export/7f2e217376151bf46e8ebd0872faad18658bc094a6bb10cf9a6d3e850f5fe3f1.png",
-        "pawnImage": null
+        "pawnImage": null,
+        "uuid": "f8d744b5-8153-5490-af38-63fbe90dff66",
+        "backUuid": "d3f2ef3c-d846-5081-9885-5e693fd190c5"
       },
       {
         "id": "podstawka.zdarzenia_4.r02_c05",
@@ -2887,7 +2973,9 @@
         "category": "zdarzenie",
         "subtype": "przedmiot",
         "backImage": "catalog_export/7f2e217376151bf46e8ebd0872faad18658bc094a6bb10cf9a6d3e850f5fe3f1.png",
-        "pawnImage": null
+        "pawnImage": null,
+        "uuid": "d7b17b66-cb2f-5519-a9b3-dd5367186ae9",
+        "backUuid": "d3f2ef3c-d846-5081-9885-5e693fd190c5"
       },
       {
         "id": "podstawka.zdarzenia_5.r01_c05",
@@ -2906,7 +2994,9 @@
         "category": "zdarzenie",
         "subtype": "przedmiot",
         "backImage": "catalog_export/7f2e217376151bf46e8ebd0872faad18658bc094a6bb10cf9a6d3e850f5fe3f1.png",
-        "pawnImage": null
+        "pawnImage": null,
+        "uuid": "01e80c0b-701a-5bb7-9300-22b89bb408ef",
+        "backUuid": "d3f2ef3c-d846-5081-9885-5e693fd190c5"
       },
       {
         "id": "podstawka.zdarzenia_6.r02_c03",
@@ -2944,7 +3034,9 @@
         "category": "zdarzenie",
         "subtype": "przedmiot_magiczny",
         "backImage": "catalog_export/7f2e217376151bf46e8ebd0872faad18658bc094a6bb10cf9a6d3e850f5fe3f1.png",
-        "pawnImage": null
+        "pawnImage": null,
+        "uuid": "69d53ac4-6fd0-5a63-b2f7-26e6df5c04bd",
+        "backUuid": "d3f2ef3c-d846-5081-9885-5e693fd190c5"
       },
       {
         "id": "podstawka.zdarzenia_6.r02_c04",
@@ -2958,7 +3050,9 @@
         "category": "zdarzenie",
         "subtype": "przedmiot_magiczny",
         "backImage": "catalog_export/7f2e217376151bf46e8ebd0872faad18658bc094a6bb10cf9a6d3e850f5fe3f1.png",
-        "pawnImage": null
+        "pawnImage": null,
+        "uuid": "76abb1cf-3f0b-5619-ba71-68d7e3fafcb8",
+        "backUuid": "d3f2ef3c-d846-5081-9885-5e693fd190c5"
       },
       {
         "id": "podstawka.zdarzenia_7.r01_c01",
@@ -2996,7 +3090,9 @@
         "category": "zdarzenie",
         "subtype": "przedmiot_magiczny",
         "backImage": "catalog_export/7f2e217376151bf46e8ebd0872faad18658bc094a6bb10cf9a6d3e850f5fe3f1.png",
-        "pawnImage": null
+        "pawnImage": null,
+        "uuid": "f9eedf34-94ac-5df3-8dcc-3c1c3cf4cd62",
+        "backUuid": "d3f2ef3c-d846-5081-9885-5e693fd190c5"
       },
       {
         "id": "podstawka.zdarzenia_7.r03_c03",
@@ -3019,7 +3115,9 @@
         "category": "zdarzenie",
         "subtype": "przyjaciel",
         "backImage": "catalog_export/7f2e217376151bf46e8ebd0872faad18658bc094a6bb10cf9a6d3e850f5fe3f1.png",
-        "pawnImage": null
+        "pawnImage": null,
+        "uuid": "a6d066e9-3bc0-5b8f-bc8c-e668b1abca6c",
+        "backUuid": "d3f2ef3c-d846-5081-9885-5e693fd190c5"
       },
       {
         "id": "podstawka.zdarzenia_7.r03_c04",
@@ -3057,7 +3155,9 @@
         "category": "zdarzenie",
         "subtype": "przyjaciel",
         "backImage": "catalog_export/7f2e217376151bf46e8ebd0872faad18658bc094a6bb10cf9a6d3e850f5fe3f1.png",
-        "pawnImage": null
+        "pawnImage": null,
+        "uuid": "72ec6cdd-c657-5e4b-81a0-6bf3d283aa3a",
+        "backUuid": "d3f2ef3c-d846-5081-9885-5e693fd190c5"
       },
       {
         "id": "podstawka.zdarzenia_8.r03_c03",
@@ -3091,7 +3191,9 @@
         "category": "zdarzenie",
         "subtype": "miejsce",
         "backImage": "catalog_export/7f2e217376151bf46e8ebd0872faad18658bc094a6bb10cf9a6d3e850f5fe3f1.png",
-        "pawnImage": null
+        "pawnImage": null,
+        "uuid": "cddf9d83-47c0-548d-ac54-8e0611d56f1d",
+        "backUuid": "d3f2ef3c-d846-5081-9885-5e693fd190c5"
       },
       {
         "id": "podstawka.zdarzenia_8.r03_c04",
@@ -3212,7 +3314,9 @@
         "category": "zdarzenie",
         "subtype": "miejsce",
         "backImage": "catalog_export/7f2e217376151bf46e8ebd0872faad18658bc094a6bb10cf9a6d3e850f5fe3f1.png",
-        "pawnImage": null
+        "pawnImage": null,
+        "uuid": "177ba4d8-6d34-5c29-b2a8-7daacbe5c170",
+        "backUuid": "d3f2ef3c-d846-5081-9885-5e693fd190c5"
       },
       {
         "id": "podstawka.zdarzenia_9_dobry_zly_kamien_piony.r02_c01",
@@ -3222,7 +3326,9 @@
         "category": "kamien",
         "subtype": null,
         "backImage": "catalog_export/5337bf4ddc91223819446666030c28c083a9c0899356a0101c9c9a5c7eb979e9.png",
-        "pawnImage": null
+        "pawnImage": null,
+        "uuid": "5cc88d60-ee9e-53dd-8417-2097a4d0f0ef",
+        "backUuid": "0111c056-5e25-5eec-ae08-20958323b3ea"
       },
       {
         "id": "podstawka.zdarzenia_9_dobry_zly_kamien_piony.r02_c05",
@@ -3233,7 +3339,9 @@
         "category": "charakter",
         "subtype": null,
         "backImage": "catalog_export/35e07f19fc4107c031faf2ca676044cb3f0bac84b690bce15edd6186c7404ac5.png",
-        "pawnImage": null
+        "pawnImage": null,
+        "uuid": "6f0af212-b5b7-5065-afd4-456b71217115",
+        "backUuid": "4dc39c40-d309-56b7-a09a-77235274ab28"
       }
     ],
     "decks": [
@@ -3331,6 +3439,8 @@
         "image": "boards/podstawka.jpg",
         "width": 6792,
         "height": 4913,
+        "uuid": "3f1b23fd-ee5f-5f8a-9ba5-97d40b6ee93b",
+        "catalogSet": "podstawka",
         "rings": [
           "dolny_krag"
         ]
@@ -3383,6 +3493,106 @@
         "initial": 1
       }
     ]
+  },
+  "definitionUuids": {
+    "mechanics": {
+      "accept_quest": "e9f26eb6-ad85-5c0c-9077-cea3c1752879",
+      "apply_status_card": "7b17feb7-9d57-58a3-af6d-c53e0b0887bc",
+      "avoid_combat": "df32a71f-304c-56ee-8d48-dadc8daf73e3",
+      "bonus_stat": "49cf6e07-7cc9-5896-92c8-65264ee38f4f",
+      "cancel_card_loss": "dcc9b920-0389-5610-8b1f-7456c37aa70f",
+      "card_pool": "d041cdbb-7709-5ae2-a798-47508bad7e21",
+      "carry_capacity": "5279ad10-0593-5b84-94ba-c47e758e5966",
+      "change_roll": "3494470d-5166-514f-814d-336546bf6ed1",
+      "choose_action": "7ba4bf7e-2ef5-56f0-bc41-aab05dff90d1",
+      "choose_combat_stat": "09b4d01b-3dbb-52ec-a7a2-8deb9fbf8e1c",
+      "choose_direction": "4a1c7df2-c761-5fae-a953-193759a09420",
+      "choose_roll": "049d4193-ca51-5c58-b377-3d93eadcdcac",
+      "combat": "a20c6525-db3e-5773-98bd-01620383fc9d",
+      "consume_card_pool": "430c0ca8-b55e-57a1-9cb3-8495f17d0279",
+      "copy_stat": "8450981f-69ed-54d0-b2b7-2467a65d38c0",
+      "counter_spell": "4455ef18-b2cb-5104-91ca-1a8dbb8cacd9",
+      "crossing": "772a7188-5855-57c8-8a32-dfbbdba1d6d5",
+      "discard_cards": "c59bb3e4-4c34-5086-a972-4203578ecbda",
+      "discard_source": "a9d595e7-3391-58f2-84bd-f7e0e7bfe1c5",
+      "displace_defeated": "b110137d-2e78-5936-aaf4-de57d1ff1026",
+      "draw_cards": "d5669cdf-3191-5e53-9e2c-69970b4b2564",
+      "draw_select": "a63fcc67-970f-5c8b-8ceb-2df8b9df806a",
+      "drop_cards": "fbd1304a-b25c-5744-b8dc-c89d80949d5e",
+      "duel_card": "b6ae3fa4-9290-5ed7-9e91-1d2f2d4ab482",
+      "eliminate": "68971d3f-4a49-54ef-b1f0-2329076e7fc6",
+      "end_movement": "827e6883-8595-5f64-83bb-ad2b90d04dee",
+      "enemy_health": "7a9a24d2-23e0-5119-bd92-50cecc7e8c74",
+      "exchange_card": "08e575aa-4444-5fe4-ae66-f692d6544157",
+      "extra_move": "7291ae15-9899-5024-85f6-56ea1e62acd6",
+      "extra_turn": "d235b8e0-5824-5525-8daf-a9ff343e8129",
+      "fill_card_slots": "3865d0f7-e85c-5b66-8753-ff5e1a6b9c02",
+      "fixed_movement": "c0c27426-49cd-5d21-9935-c48fa90265fd",
+      "force_route": "87a1a71c-6574-5df1-b379-c8ff5697062e",
+      "gain_stat": "963f7cc5-6ea9-564d-918f-e6f46950d0ab",
+      "grant_resource": "3107d744-cd15-589a-ae81-8ba3b0498281",
+      "heal": "cb7232d2-3879-50eb-a95f-3dca6337d812",
+      "ignore_encounter": "e00309ff-bbb9-568c-acea-d8a6377471c8",
+      "inspect_deck": "f31d4736-2ac1-5a05-ab8c-c5fd55d7ccb5",
+      "lose_item_or_companion": "5db0ccfa-ad92-586d-b9ce-7feb5ba3dd8b",
+      "lose_stat": "2ada2e07-0509-59cc-b582-b37c609bbf92",
+      "modify_stat": "754a7b40-79d9-5d65-af29-101137d2bef9",
+      "move": "52096b90-b8a2-56c2-b12a-26ed04902358",
+      "move_card": "eb1f5b53-4067-5523-a370-031f3b9e18d9",
+      "no_effect": "33c3767f-e87c-5639-98ba-839ed7bda90e",
+      "pay_cost": "14127ffc-cb2f-5c3e-bf49-5df9d95d0724",
+      "place_card": "71458af0-aa7b-53d9-b763-776a91e66829",
+      "prevent_effect": "12d1e673-faa0-5343-8ea2-7bd805084ed9",
+      "ranged_attack": "3b4fa872-46e1-54e6-811f-72c94af2d867",
+      "recruit_companion": "0e30f1c2-38b1-5314-8e3e-8583659c84df",
+      "redirect_spell": "aed5f145-2ccd-518f-a6cd-5d3f1e7cfb5b",
+      "relocate": "ee847e7b-f6ce-5f7d-be46-8c324b1e4836",
+      "repeat_attack": "1accb999-2449-5105-bcd8-290f7cc4b751",
+      "repeat_combat": "71cbcc30-bb1d-5f84-b8d9-ff9f51fcf26a",
+      "replace_character": "c14fc8f9-4b4c-5b62-922b-499dcd384cdf",
+      "reroll": "9afd2423-d842-50d1-9bc6-8aa4195f5b6c",
+      "restore_initial_health": "ea4dbac4-f903-5f27-8933-0c284d12f2d9",
+      "restrict_action": "ca8f981e-358a-57ac-9ae6-ee2a0c7750b1",
+      "roll_dice": "68cb0147-7e0c-52ca-b4f0-b3c9dc7b78a9",
+      "run_actions": "5e8e72e5-8177-5cd9-8eb9-b01a2699e522",
+      "scale_stat": "b781884d-1a13-580c-87f5-c070109c33d5",
+      "select_card": "6d1a9b12-24a4-537e-b00b-da2d1be23d4f",
+      "set_alignment": "5c44c7c6-799d-5be6-b3e3-76fecef77af6",
+      "set_roll": "c55741ee-47fd-5af3-b026-cd4390ac5a60",
+      "set_status": "69f0b231-69cf-5ea7-9283-44d48416aee6",
+      "shift_form": "554f824a-f3f9-5eb5-8bfc-f1a992dababc",
+      "shop": "9c0d3177-85eb-5e32-91ab-6b426965db07",
+      "show_alignment": "dbc1bdfd-c69f-553f-8a3f-dde4f08b8feb",
+      "shuffle_deck": "4b7c1246-68c1-5ccb-b116-6a537026c2e5",
+      "skip_turns": "75856363-70d8-57f8-8df3-0c94bdf2b8e9",
+      "spell_reserve": "e0c45b67-2411-59e9-be4e-88661609490f",
+      "steal_spell": "acaa95c4-41dd-5691-b837-ae05fa98ab77",
+      "substitute_combatant": "d4d14811-ebf7-5d4d-a70b-608f2623dee7",
+      "swap_cards": "0cf0b4f9-4e13-5977-947c-d783007be264",
+      "trade": "05816716-a751-532d-9521-5fb56862b6c7",
+      "transfer": "7d3c4fa0-7469-5d9a-b78e-08aab4e3ba54",
+      "unload_carrier": "4324c6ff-cbb2-53ee-9ba4-77dfb8a771fc",
+      "use_field": "13dd75dd-af37-526e-a79a-579d07ed388e",
+      "wager": "e08be4ac-5a6d-5fc5-a421-09507600f235",
+      "win_combat": "2de4e8bc-c537-5c3a-99cf-9f247a997f38",
+      "win_game": "3a28b28a-0bfd-53c8-903a-2e8317125135"
+    },
+    "conditions": {
+      "resource_min": "41bad9f8-4cad-5892-9dfd-54a844326c89",
+      "stat_below": "38b3f865-60d5-5406-bf2a-f201d533b895",
+      "combat_result": "6cb5d0de-1c33-50d8-affd-48d42549063e",
+      "in_combat": "5d974e1d-e8bc-56a0-9c27-bd9c06b96285",
+      "owns_source": "23f45871-2a7f-5cbd-8aeb-7ccb3c9c12ef",
+      "field_empty": "b942fe84-3f12-5726-9f7b-2bc9f4bf99de",
+      "alignment": "38e4166e-89a9-577c-aa4f-3b3f191e9350",
+      "enemy_stat": "ea747496-9c82-540b-beb6-839f95636d02",
+      "at_field": "cb82cb89-4503-51d4-8248-68ed8035c6ee",
+      "board_available": "b659b3b7-7b44-5e9c-84f4-d4ab14c45328",
+      "inventory_min": "c99331ce-b3ac-5c4a-bbd4-b87c914da04b",
+      "card_loss_resource": "6943124f-b82e-5f83-b22b-a5ad7622d33c",
+      "area_changed": "67e0d919-01db-5cea-b895-eadd0562434d"
+    },
+    "opponentGroups": {}
   },
   "choiceCaptions": {
     "podstawka.zdarzenia_6.r02_c03": {

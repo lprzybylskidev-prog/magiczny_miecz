@@ -4,6 +4,8 @@
 
 [ext_resource type="Script" path="res://scripts/UI/ScreenFrame.cs" id="frame"]
 
+[ext_resource type="PackedScene" path="res://scenes/ui/match_card_draw_dialog.tscn" id="character_draw"]
+
 [node name="NewGame" type="Control"]
 script = ExtResource("script")
 layout_mode = 1
@@ -99,3 +101,7 @@ text = "Rozpocznij grę"
 layout_mode = 2
 disabled = true
 theme_type_variation = "PrimaryButton"
+
+
+[node name="CharacterDraw" parent="." instance=ExtResource("character_draw")]
+unique_name_in_owner = true

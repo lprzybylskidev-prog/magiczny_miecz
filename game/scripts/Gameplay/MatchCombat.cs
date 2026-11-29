@@ -28,6 +28,25 @@ internal sealed class MatchCombat(MatchPlayers _participants, IReadOnlyDictionar
         }
     }
 
+    public CombatState Capture() => new(_lastResult, _combatLossCancelled);
+
+    public static DiceRequest? DescribeRoll(EffectFrame frame, int active, int other, string space) => frame.Effect switch
+    {
+        RollCombatDiceEffect roll => new(DiceOperation.Combat, active, frame.Target.Card?.Id ?? roll.Challenge.Opponent ?? space,
+            roll.Challenge.RollCount, 6),
+        RollOpposingDiceEffect roll => new(DiceOperation.Opponent, roll.Challenge.PlayerOpponent ? other : active,
+            roll.Challenge.Opponent ?? frame.Target.Card?.Id ?? space, roll.Challenge.OpponentRollCount, 6),
+        TryCombatVictoryEffect attempt => new(DiceOperation.Victory, active, frame.Target.Card?.Id ?? attempt.Challenge.Opponent,
+            attempt.Trial.Count, attempt.Trial.Sides),
+        _ => null
+    };
+
+    public void Restore(CombatState state)
+    {
+        _lastResult = state.LastResult;
+        _combatLossCancelled = state.LossCancelled;
+    }
+
     public EffectStep Execute(EffectFrame frame, EffectSequence effects, int active, int other, string space, bool canDisplace,
         Func<EffectPredicate, EffectTarget, IReadOnlyDictionary<string, int>, bool> matches)
     {
@@ -60,7 +79,20 @@ internal sealed class MatchCombat(MatchPlayers _participants, IReadOnlyDictionar
                     return EffectStep.Suspend;
                 if (challenge.PlayerOpponent && OfferCombatChoices(effects, target, active, other, challenge, matches, forOpponent: true))
                     return EffectStep.Suspend;
-                ResolveChallenge(effects, target, active, other, space, challenge);
+                effects.Push(new RollCombatDiceEffect(challenge), target);
+                break;
+            case RollCombatDiceEffect roll:
+                if (!_dice.TryRoll(DescribeRoll(frame, active, other, space)!, effects, frame, out var dice))
+                    return EffectStep.Suspend;
+                ResolveChallenge(effects, target, active, other, space, roll.Challenge, dice);
+                if (effects.Choice is not null)
+                    return EffectStep.Suspend;
+                break;
+            case RollOpposingDiceEffect roll:
+                if (!_dice.TryRoll(DescribeRoll(frame, active, other, space)!,
+                    effects, frame, out var opposition))
+                    return EffectStep.Suspend;
+                ResolveOpposition(effects, target, active, other, roll.Challenge, roll.Roll, opposition);
                 if (effects.Choice is not null)
                     return EffectStep.Suspend;
                 break;
@@ -68,10 +100,17 @@ internal sealed class MatchCombat(MatchPlayers _participants, IReadOnlyDictionar
                 AwardVictory(effects, target, active, victory.Challenge);
                 break;
             case TryCombatVictoryEffect attempt:
-                if (_dice.Succeeds(attempt.Trial, range => _opponents.MatchesChallenge(range.Opponent, attempt.Challenge)))
-                    AwardVictory(effects, target, active, attempt.Challenge);
+                if (!_dice.TryRoll(DescribeRoll(frame, active, other, space)!, effects, frame, out var trialRoll))
+                    return EffectStep.Suspend;
+                var succeeded = _dice.Succeeds(attempt.Trial, trialRoll.Sum(),
+                    range => _opponents.MatchesChallenge(range.Opponent, attempt.Challenge));
+                effects.Push(new ApplyCombatVictoryTrialEffect(attempt.Challenge, succeeded), target);
+                break;
+            case ApplyCombatVictoryTrialEffect result:
+                if (result.Succeeded)
+                    AwardVictory(effects, target, active, result.Challenge);
                 else
-                    effects.Push(attempt.Challenge with { VictoryChoiceResolved = true }, target);
+                    effects.Push(result.Challenge with { VictoryChoiceResolved = true }, target);
                 break;
             case ApplyCombatBonusesEffect bonuses:
                 return ApplyCombatBonuses(effects, target, bonuses);
@@ -196,6 +235,7 @@ internal sealed class MatchCombat(MatchPlayers _participants, IReadOnlyDictionar
                 new[] { EffectSequence.Option(new DisplacePlayerEffect(effect.Loser, trial), "displace",
                     new DecisionTarget(Player: effect.Loser)) }, Optional: true,
                 Kind: DecisionKind.CombatDisplace, Player: effect.Winner), target);
+        using var transaction = _participants.BeginTransaction();
         switch (effect.Kind)
         {
             case "health":
@@ -221,9 +261,8 @@ internal sealed class MatchCombat(MatchPlayers _participants, IReadOnlyDictionar
         }
     }
 
-    private void ResolveChallenge(EffectSequence effects, EffectTarget target, int active, int other, string space, ChallengeEffect challenge)
+    private void ResolveChallenge(EffectSequence effects, EffectTarget target, int active, int other, string space, ChallengeEffect challenge, int[] rolls)
     {
-        var rolls = Enumerable.Range(0, challenge.RollCount).Select(_ => _dice.RollDie()).ToArray();
         if (challenge.RollChoice == "chosen" && rolls.Length > 1)
         {
             effects.Offer(new ChooseEffect(rolls.Distinct()
@@ -243,7 +282,12 @@ internal sealed class MatchCombat(MatchPlayers _participants, IReadOnlyDictionar
             ResolveChallengeTotals(effects, target, active, other, challenge, roll, null);
             return;
         }
-        var opposed = Enumerable.Range(0, challenge.OpponentRollCount).Select(_ => _dice.RollDie()).ToArray();
+        effects.Push(new RollOpposingDiceEffect(challenge, roll), target);
+    }
+
+    private void ResolveOpposition(EffectSequence effects, EffectTarget target, int active, int other,
+        ChallengeEffect challenge, int roll, int[] opposed)
+    {
         if (challenge.OpponentRollChoice == "chosen" && opposed.Length > 1)
         {
             effects.Offer(new ChooseEffect(opposed.Distinct()
@@ -398,6 +442,7 @@ internal sealed class MatchCombat(MatchPlayers _participants, IReadOnlyDictionar
 
     public void TakePlayerHealth(TakePlayerHealthEffect effect)
     {
+        using var transaction = _participants.BeginTransaction();
         var initial = _players[effect.Loser].Stats["health"];
         _participants.ChangeStat(effect.Loser, "health", -effect.Amount);
         if (effect.Transfer)

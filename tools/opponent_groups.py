@@ -37,7 +37,7 @@ def validate_groups(groups, cards):
     for identifier, group in groups.items():
         if not isinstance(identifier, str) or not GROUP_ID.fullmatch(identifier) or identifier in card_ids:
             raise ValueError(f"Nieprawidłowy identyfikator grupy: {identifier}.")
-        if (not isinstance(group, dict) or group.keys() != {"name", "cards"} or
+        if (not isinstance(group, dict) or (group.keys() - {"name", "cards", "uuid"} or not {"name", "cards"} <= group.keys()) or
                 not isinstance(group["name"], str) or not group["name"].strip() or len(group["name"]) > 120):
             raise ValueError(f"Grupa {identifier} wymaga nazwy do 120 znaków i listy kart.")
         members = group["cards"]

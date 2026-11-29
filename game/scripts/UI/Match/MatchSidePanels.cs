@@ -34,6 +34,8 @@ internal sealed class MatchSidePanels(Control root, LocalMatchSession session)
     public event Action<PlanOffer>? Plan;
     public event Action<long>? CancelPlan;
     public event Action<int>? ToggleInventory;
+    public event Action<int>? EditPlayer;
+    public event Action<DevelopmentCardTarget, bool>? AddCard;
     public event Action<MatchCardFace?>? Preview;
     public event Action<string>? CategorySelected;
 
@@ -128,7 +130,7 @@ internal sealed class MatchSidePanels(Control root, LocalMatchSession session)
                 label.AutowrapMode = TextServer.AutowrapMode.Off;
                 label.TooltipText = tooltip;
                 label.MouseFilter = Control.MouseFilterEnum.Pass;
-                var change = events.Where(item => item.Kind == MatchEventKind.StatChanged && item.Player == player && item.Stat == stat)
+                var change = events.SelectMany(item => item.Steps ?? [item]).Where(item => item.Kind == MatchEventKind.StatChanged && item.Player == player && item.Stat == stat)
                     .Sum(item => item.Value);
                 if (change != 0 && animationSpeed > 0)
                 {
@@ -138,6 +140,8 @@ internal sealed class MatchSidePanels(Control root, LocalMatchSession session)
             }
             if (entry.State.Alignment is { } alignment)
                 MatchControls.Text(section, Alignment(alignment), "MutedText");
+            if (session.CanEditDevelopmentPlayer(player))
+                MatchControls.Button(section, "Edytuj postać", () => EditPlayer?.Invoke(player));
             if (inventory == player)
             {
                 if (docked)
@@ -186,6 +190,12 @@ internal sealed class MatchSidePanels(Control root, LocalMatchSession session)
     private void Inventory(Node parent, MatchPlayerView player, int index, string? category, MatchSelection? selected)
     {
         _inventoryClose = MatchControls.Button(parent, "Zamknij ekwipunek", () => ToggleInventory?.Invoke(index));
+        var target = new DevelopmentCardTarget(Player: index);
+        if (session.CanEditCards(target))
+        {
+            MatchControls.Button(parent, "Dodaj kartę z talii", () => AddCard?.Invoke(target, false));
+            MatchControls.Button(parent, "Dodaj kopię karty", () => AddCard?.Invoke(target, true));
+        }
         var cards = player.Inventory.Select((card, slot) => (card, selection: MatchSelection.OwnedCard(SelectedKind.Inventory, card, slot, index)))
             .Concat(player.Hand.Select((card, slot) => (card, selection: MatchSelection.OwnedCard(SelectedKind.Hand, card, slot, index))))
             .GroupBy(entry => entry.card.Category ?? "Karty").ToArray();
@@ -398,6 +408,8 @@ internal sealed class MatchSidePanels(Control root, LocalMatchSession session)
         }
     }
 
+    public event Action<MatchEvent, Vector2>? HistoryContext;
+
     public void History(IReadOnlyList<MatchEvent> events, MatchPerspective match)
     {
         var list = Reset("History");
@@ -412,7 +424,30 @@ internal sealed class MatchSidePanels(Control root, LocalMatchSession session)
             var text = EventText(entry, match);
             var tint = PlayerColours.At(session.Colours[entry.Player]);
             var target = HistoryTarget(entry, match);
-            if (target is { } selected)
+            if (session.HasCheckpoint(entry))
+            {
+                var button = MatchControls.Button(list, "↶ " + text, () =>
+                {
+                    if (target is { } selected)
+                        Select?.Invoke(selected, selected.Kind == SelectedKind.Field);
+                }, $"{text}\nPrawy przycisk myszy lub Shift+F10 otwiera akcje migawki");
+                button.AddThemeColorOverride("font_color", tint);
+                button.GuiInput += input =>
+                {
+                    if (input is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Right } mouse)
+                    {
+                        button.AcceptEvent();
+                        button.GrabFocus();
+                        HistoryContext?.Invoke(entry, button.GetGlobalTransform() * mouse.Position);
+                    }
+                    else if (input is InputEventKey { Pressed: true, Echo: false } key && MatchInput.OpensContextMenu(key))
+                    {
+                        button.AcceptEvent();
+                        HistoryContext?.Invoke(entry, button.GetGlobalRect().GetCenter());
+                    }
+                };
+            }
+            else if (target is { } selected)
                 MatchControls.Button(list, text, () => Select?.Invoke(selected, selected.Kind == SelectedKind.Field))
                     .AddThemeColorOverride("font_color", tint);
             else
@@ -444,9 +479,11 @@ internal sealed class MatchSidePanels(Control root, LocalMatchSession session)
 
     private MatchSelection? HistoryTarget(MatchEvent entry, MatchPerspective match)
     {
+        if (entry.Steps is { } steps)
+            return steps.Select(step => HistoryTarget(step, match)).FirstOrDefault(target => target is not null);
         if (entry.Field is { } field && session.Fields.ContainsKey(field))
             return MatchSelection.Field(field);
-        if (entry.Kind is MatchEventKind.TurnEnded or MatchEventKind.StatChanged)
+        if (entry.Kind is MatchEventKind.TurnEnded or MatchEventKind.StatChanged or MatchEventKind.SpellPassed)
             return MatchSelection.Character(entry.Player);
         if (entry.Cards?.FirstOrDefault() is not { Id: not null } card)
             return null;
@@ -466,6 +503,8 @@ internal sealed class MatchSidePanels(Control root, LocalMatchSession session)
 
     public string EventText(MatchEvent entry, MatchPerspective match)
     {
+        if (entry.Steps is { } steps)
+            return string.Join(" · ", steps.Select(step => EventText(step, match)));
         var text = entry.Kind switch
         {
             MatchEventKind.TurnStarted => "rozpoczyna turę",
@@ -477,6 +516,7 @@ internal sealed class MatchSidePanels(Control root, LocalMatchSession session)
             MatchEventKind.DrewCards => "dobiera " + string.Join(", ", entry.Cards!.Select(card => card.Id is null ? "zakrytą kartę" : card.Name)),
             MatchEventKind.Collected => $"otrzymuje {entry.Cards?[0].Name}",
             MatchEventKind.Played => $"zagrywa {entry.Cards?[0].Name}",
+            MatchEventKind.SpellPassed => "przepuszcza zaklęcie",
             MatchEventKind.Lost => $"traci {entry.Cards?[0].Name}",
             MatchEventKind.PlanExecuted => $"wykonuje plan · {entry.Cards?[0].Name}",
             MatchEventKind.PlanCancelled => $"anulowano plan · {entry.Cards?[0].Name} · " +
@@ -486,6 +526,11 @@ internal sealed class MatchSidePanels(Control root, LocalMatchSession session)
                     PlanCancellation.WindowPassed => "moment wykonania minął",
                     _ => "akcja lub cel niedostępne"
                 }),
+            MatchEventKind.DevelopmentAlignment => $"DEV · charakter: {(entry.Stat is { } alignment ? Alignment(alignment) : "brak")}",
+            MatchEventKind.DevelopmentStatus => entry.Value == 0 ? $"DEV · usuwa stan {entry.Cards?[0].Name}"
+                : $"DEV · {entry.Cards?[0].Name} · tury {entry.Value}",
+            MatchEventKind.DevelopmentPlaced => $"DEV · dodaje {entry.Cards?[0].Name}",
+            MatchEventKind.DevelopmentRemoved => $"DEV · usuwa {entry.Cards?[0].Name}",
             MatchEventKind.Challenge => $"starcie · {Outcome(entry.Challenge!)}",
             _ => ""
         };

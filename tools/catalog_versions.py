@@ -10,6 +10,7 @@ from .assignment_tree import extract_choice_captions, migrate_choice_branches, m
 from .board_catalog import add_default_rings, validate_board_snapshot
 from .board_routes import migrate_legacy_movement
 from .catalog import CATALOG_SOURCE
+from .catalog_identity import assign_group_ids, definition_index, register_sources
 from .files import copy_asset, file_sha256
 from .mechanic_migration import migrate_assignments
 from .catalog_publication import CATALOG_FILES, CatalogPublication, empty_assignments
@@ -39,7 +40,7 @@ class CatalogVersions:
         self.seed_assets = seed_assets.resolve()
         self.database.parent.mkdir(parents=True, exist_ok=True)
         with self.write() as connection:
-            if connection.execute("PRAGMA user_version").fetchone()[0] > 10:
+            if connection.execute("PRAGMA user_version").fetchone()[0] > 11:
                 raise ValueError("Katalog pochodzi z nowszej wersji edytora.")
             connection.execute("""
                 CREATE TABLE IF NOT EXISTS versions (
@@ -120,6 +121,36 @@ class CatalogVersions:
                         connection.execute("UPDATE versions SET boards=?, revision=revision+1 WHERE id=?",
                                            (encode(boards), row["id"]))
                 connection.execute("PRAGMA user_version=10")
+
+            if connection.execute("PRAGMA user_version").fetchone()[0] < 11:
+                connection.execute("""
+                    CREATE TABLE IF NOT EXISTS definition_ids (
+                        kind TEXT NOT NULL,
+                        source_id TEXT NOT NULL,
+                        uuid TEXT NOT NULL UNIQUE,
+                        PRIMARY KEY (kind, source_id)
+                    )
+                """)
+                snapshots = [
+                    (row["id"], row["copied_from"],
+                     {key: json.loads(row[key]) for key in ("cards", "boards", "opponent_groups")})
+                    for row in connection.execute(
+                        "SELECT id, copied_from, cards, boards, opponent_groups FROM versions ORDER BY id")
+                ]
+                for _, _, snapshot in snapshots:
+                    register_sources(connection, snapshot, existing_only=True)
+                groups_by_version = {}
+                for identifier, parent, snapshot in snapshots:
+                    register_sources(connection, snapshot)
+                    groups = snapshot["opponent_groups"]
+                    origin = parent if parent is not None and parent not in groups_by_version else identifier
+                    assign_group_ids(groups, groups_by_version.get(parent, {}), migration_origin=origin)
+                    groups_by_version[identifier] = groups
+                    definition_index(snapshot)
+                    connection.execute("UPDATE versions SET cards=?, boards=?, opponent_groups=? WHERE id=?",
+                                       (*(encode(snapshot[key]) for key in ("cards", "boards", "opponent_groups")),
+                                        identifier))
+                connection.execute("PRAGMA user_version=11")
 
     @staticmethod
     def remove_card_rule_links(connection) -> None:
@@ -238,6 +269,8 @@ class CatalogVersions:
             records, ocr = self.archive(kind, entries, source_assets)
             snapshot = {kind: records, other: companion_records, "assignments": empty_assignments(),
                         "opponent_groups": {}, "choice_captions": {}}
+            register_sources(connection, snapshot)
+            definition_index(snapshot)
             return self.insert(connection, name, kind, snapshot, {kind: ocr, other: companion_ocr})
 
     def list(self) -> list[dict]:
@@ -315,8 +348,14 @@ class CatalogVersions:
             row = self.row(connection, identifier)
             payload = json.loads(row[key])
             yield (payload, *(json.loads(row[part]) for part in related)) if related else payload
-            if key == "cards":
-                validate_groups(json.loads(row["opponent_groups"]), payload)
+            if key in ("cards", "boards", "opponent_groups"):
+                identity = {part: payload if part == key else json.loads(row[part])
+                            for part in ("cards", "boards", "opponent_groups")}
+                if key != "opponent_groups":
+                    register_sources(connection, identity)
+                definition_index(identity)
+                if key == "cards":
+                    validate_groups(identity["opponent_groups"], payload)
             connection.execute(f"UPDATE versions SET {key} = ?, revision = revision + 1 WHERE id = ?",
                                (encode(payload), identifier))
 
@@ -345,4 +384,7 @@ class CatalogVersions:
             row = self.row(connection, identifier)
             snapshot = {key: json.loads(row[key]) for key in CATALOG_KEYS}
             self.validate_rules(snapshot, mechanics)
-            return publisher.publish(snapshot, identifier, row["revision"])
+            bank = MechanicBank.load(mechanics, catalog_entries(
+                snapshot["cards"], snapshot["boards"], snapshot["opponent_groups"]))
+            definition_index(snapshot, bank)
+            return publisher.publish(snapshot, identifier, row["revision"], bank)

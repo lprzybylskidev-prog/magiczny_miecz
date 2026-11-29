@@ -94,7 +94,9 @@ internal static class FieldConditionChecks
     {
         const string targetId = "jaskinia.sciana_ognia";
         const string gateway = "test_gateway";
+        const string gatewayBoard = "test_board";
         var field = setup.Spaces.Single(space => space.Id == targetId);
+        var sourceBoard = setup.Boards!.Single(board => board.Id == field.Board);
         foreach (var accept in new[] { false, true })
         {
             var initial = new Dictionary<string, int> { ["magic"] = 2 };
@@ -107,7 +109,9 @@ internal static class FieldConditionChecks
                     new LocalPlayer("C", gateway, InitialStats: initial)
                 },
                 Spaces = setup.Spaces.Append(new BoardSpace(gateway, "Gateway",
-                    new[] { new BoardLink(targetId, "forward") }, Board: "test_board", Area: field.Area)).ToArray()
+                    new[] { new BoardLink(targetId, "forward") }, Board: gatewayBoard, Area: field.Area,
+                    Polygon: field.Polygon, Pawn: field.Pawn)).ToArray(),
+                Boards = setup.Boards!.Append(sourceBoard with { Id = gatewayBoard, Name = "Gateway board", Rings = [] }).ToArray()
             }, () => 1);
             match.AcceptTurn();
             match.RollForMovement();

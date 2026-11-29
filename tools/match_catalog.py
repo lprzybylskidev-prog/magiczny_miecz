@@ -55,6 +55,8 @@ class MatchCatalog:
             cards=cards, decks=decks, spellDeck=SPELLS, alignmentMarker=next(iter(markers), None),
             boards=[dict(id=board["id"], name=board["name"], image=board["image"],
                          width=board["size"][0], height=board["size"][1],
+                         **({"uuid": board["uuid"]} if "uuid" in board else {}),
+                         catalogSet=board.get("set", board["id"]),
                          rings=[area for area in board.get("rings", [])
                                 if any(field["area"] == area for field in board["fields"])])
                     for board in self.boards if board["fields"]],
@@ -133,8 +135,18 @@ class MatchCatalog:
                                 category=card["type"], subtype=card.get("subtype"),
                                 backImage=self.related_image(card.get("back_id")),
                                 pawnImage=self.related_image(card.get("pawn_id")))
+                if "uuid" in card:
+                    compiled["uuid"] = card["uuid"]
+                if back := self.catalog_cards.get(card.get("back_id")):
+                    if "uuid" in back:
+                        compiled["backUuid"] = back["uuid"]
                 if pawn := self.catalog_cards.get(card.get("pawn_id")):
                     compiled["pawnBackImage"] = self.related_image(pawn.get("back_id"))
+                    if "uuid" in pawn:
+                        compiled["pawnUuid"] = pawn["uuid"]
+                    if pawn_back := self.catalog_cards.get(pawn.get("back_id")):
+                        if "uuid" in pawn_back:
+                            compiled["pawnBackUuid"] = pawn_back["uuid"]
                 self.filter_field_rules(compiled)
                 cards.append(compiled)
             except (KeyError, ValueError) as error:

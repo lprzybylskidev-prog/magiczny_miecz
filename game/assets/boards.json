@@ -68,7 +68,8 @@
         "ocr": {
           "body": "asset_sources/pliki_robocze/board_import/podstawka/mokradla_polnoc.json"
         },
-        "review_status": "approved"
+        "review_status": "approved",
+        "uuid": "54eb8c9d-08b0-59ee-b73a-f8ecd5958e84"
       },
       {
         "id": "podstawka.czarci_mlyn",
@@ -114,7 +115,8 @@
         "ocr": {
           "body": "asset_sources/pliki_robocze/board_import/podstawka/czarci_mlyn.json"
         },
-        "review_status": "approved"
+        "review_status": "approved",
+        "uuid": "c79071b3-ee0e-579c-9a86-e19200be270b"
       },
       {
         "id": "podstawka.krag_mocy",
@@ -160,7 +162,8 @@
         "ocr": {
           "body": "asset_sources/pliki_robocze/board_import/podstawka/krag_mocy.json"
         },
-        "review_status": "approved"
+        "review_status": "approved",
+        "uuid": "f888abd5-e519-5f91-b344-9320823327ba"
       },
       {
         "id": "podstawka.studnia_wiecznosci",
@@ -206,7 +209,8 @@
         "ocr": {
           "body": "asset_sources/pliki_robocze/board_import/podstawka/studnia_wiecznosci.json"
         },
-        "review_status": "approved"
+        "review_status": "approved",
+        "uuid": "cf79cd87-c149-5c1f-964a-aa3fd9827c9c"
       },
       {
         "id": "podstawka.bezdroza",
@@ -252,7 +256,8 @@
         "ocr": {
           "body": "asset_sources/pliki_robocze/board_import/podstawka/bezdroza.json"
         },
-        "review_status": "approved"
+        "review_status": "approved",
+        "uuid": "dbb97726-2141-5abb-8107-973e6c56f694"
       },
       {
         "id": "podstawka.grod",
@@ -298,7 +303,8 @@
         "ocr": {
           "body": "asset_sources/pliki_robocze/board_import/podstawka/grod.json"
         },
-        "review_status": "approved"
+        "review_status": "approved",
+        "uuid": "9a0e81ca-c014-51fe-8baf-71acf8b69c5d"
       },
       {
         "id": "podstawka.osada",
@@ -344,7 +350,8 @@
         "ocr": {
           "body": "asset_sources/pliki_robocze/board_import/podstawka/osada.json"
         },
-        "review_status": "approved"
+        "review_status": "approved",
+        "uuid": "6106ddc2-e850-5e23-8770-1919879e013e"
       },
       {
         "id": "podstawka.kurhan",
@@ -390,7 +397,8 @@
         "ocr": {
           "body": "asset_sources/pliki_robocze/board_import/podstawka/kurhan.json"
         },
-        "review_status": "approved"
+        "review_status": "approved",
+        "uuid": "67afdbc3-4cb2-5aa8-b4d4-68f116e51967"
       },
       {
         "id": "podstawka.mokradla_poludnie",
@@ -436,7 +444,8 @@
         "ocr": {
           "body": "asset_sources/pliki_robocze/board_import/podstawka/mokradla_poludnie.json"
         },
-        "review_status": "approved"
+        "review_status": "approved",
+        "uuid": "cab40ba2-0ab6-56eb-9f56-dd0e35f78264"
       },
       {
         "id": "podstawka.step_poludnie",
@@ -482,7 +491,8 @@
         "ocr": {
           "body": "asset_sources/pliki_robocze/board_import/podstawka/step_poludnie.json"
         },
-        "review_status": "approved"
+        "review_status": "approved",
+        "uuid": "ea8874d8-4d3e-58bb-9628-5364dad3d7ed"
       },
       {
         "id": "podstawka.uroczysko",
@@ -528,7 +538,8 @@
         "ocr": {
           "body": "asset_sources/pliki_robocze/board_import/podstawka/uroczysko.json"
         },
-        "review_status": "approved"
+        "review_status": "approved",
+        "uuid": "33ae30d6-6da0-595c-958f-30a7b6f65e46"
       },
       {
         "id": "podstawka.karczma",
@@ -574,7 +585,8 @@
         "ocr": {
           "body": "asset_sources/pliki_robocze/board_import/podstawka/karczma.json"
         },
-        "review_status": "approved"
+        "review_status": "approved",
+        "uuid": "9e999263-3fcc-57f8-8912-5889b3c365b5"
       },
       {
         "id": "podstawka.step_polnoc",
@@ -624,7 +636,8 @@
         "ocr": {
           "body": "asset_sources/pliki_robocze/board_import/podstawka/step_polnoc.json"
         },
-        "review_status": "approved"
+        "review_status": "approved",
+        "uuid": "aef462db-a204-555b-8b70-face768f38ca"
       },
       {
         "id": "podstawka.mrozne_pustkowie",
@@ -674,7 +687,8 @@
         "ocr": {
           "body": "asset_sources/pliki_robocze/board_import/podstawka/mrozne_pustkowie.json"
         },
-        "review_status": "approved"
+        "review_status": "approved",
+        "uuid": "32f56889-fa1d-59f4-88a7-a9abf365bb54"
       }
     ],
     "links": [
@@ -767,6 +781,7 @@
       "gorny_krag",
       "srodkowy_krag",
       "dolny_krag"
-    ]
+    ],
+    "uuid": "3f1b23fd-ee5f-5f8a-9ba5-97d40b6ee93b"
   }
 ]

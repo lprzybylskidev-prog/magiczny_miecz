@@ -1,3 +1,4 @@
+import { mountUuidSearch, showUuid, uuidControls } from "/identity.js";
 import { setIcon } from "/icons.js";
 import { catalog, request, versionUrl } from "/versions.js";
 import { showMechanics } from "/mechanics.js";
@@ -267,6 +268,7 @@ function showCard(card) {
   renderReview(card);
   ui["review-message"].textContent = "";
   ui["record-id"].textContent = card.id;
+  showUuid($("card-uuid"), card.uuid);
   ui["save-status"].textContent = "";
   ui["ocr-panel"].open = false;
   ui.ocr.textContent = "";
@@ -326,6 +328,11 @@ function sidePanel(role, label, card, name) {
   art.hidden = !card || state.view !== "art";
   sheet.hidden = !card?.source || state.view !== "sheet";
   infoArea.hidden = !card;
+  if (card?.uuid && role !== "front") panel.append(uuidControls(card.uuid));
+  if (card?.id === new URLSearchParams(location.search).get("record")) {
+    panel.tabIndex = -1;
+    requestAnimationFrame(() => panel.focus());
+  }
   const pick = panel.querySelector(".pick-art");
   const file = panel.querySelector(".art-file");
   setIcon(pick, card ? "upload" : "add", `${card ? "Podmień grafikę" : "Dodaj grafikę"} · ${label}`);
@@ -517,7 +524,7 @@ ui["ocr-panel"].addEventListener("toggle", async () => {
   }
 });
 
-async function showCatalog(page, fieldId) {
+async function showCatalog(page, fieldId, boardId) {
   state.page = page;
   for (const name of ["cards", "boards", "backs", "groups"]) {
     $(`${name}-view`).hidden = page !== name;
@@ -531,7 +538,7 @@ async function showCatalog(page, fieldId) {
 
   try {
     const {loadBoards} = await import("/boards.js");
-    await loadBoards(fieldId);
+    await loadBoards(fieldId, boardId);
   } catch (error) {
     $("board-message").textContent =
       "Nie udało się wczytać podglądu plansz. Uruchom ponownie serwer katalogu i odśwież stronę.";
@@ -544,7 +551,7 @@ function openLocation() {
   const field = params.get("field");
   if (params.get("view") === "rewersy") return showCatalog("backs");
   if (params.get("view") === "grupy") return showCatalog("groups");
-  if (params.get("view") === "plansze" || field) return showCatalog("boards", field);
+  if (params.get("view") === "plansze" || field) return showCatalog("boards", field, params.get("board"));
   showCatalog("cards");
   const card = state.cards.get(location.hash.slice(1));
   if (isCard(card) && card.id !== state.selected?.id) showCard(card);
@@ -571,6 +578,7 @@ for (const [tab, view] of [["show-backs", "rewersy"], ["show-groups", "grupy"]])
     if (view !== "grupy" || state.page !== "groups") navigate(link.href);
   });
 }
+mountUuidSearch();
 window.addEventListener("popstate", openLocation);
 if (catalog) openLocation();
 

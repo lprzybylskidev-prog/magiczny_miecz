@@ -6,6 +6,7 @@ from graphlib import CycleError, TopologicalSorter
 from pathlib import Path
 
 from .assignment_tree import action_lists
+from .catalog_identity import require_uuid, source_uuid
 from .catalog import CATALOG_SOURCE, INT_MAX, INT_MIN, REVIEW_STATUSES
 from .opponent_groups import OPPONENT_FILTERS, enemy_cards
 from .ocr_service import PROJECT
@@ -82,9 +83,10 @@ class MechanicBank:
             raise ValueError("Podaj definicje warunków mechanik.")
         for identifier, condition in conditions.items():
             if (not ID.fullmatch(identifier) or not isinstance(condition, dict) or
-                    condition.keys() != {"name", "parameters"} or
+                    (condition.keys() - {"name", "parameters", "uuid"} or not {"name", "parameters"} <= condition.keys()) or
                     not isinstance(condition["name"], str) or not condition["name"].strip()):
                 raise ValueError(f"Nieprawidłowa definicja warunku {identifier}.")
+            condition["uuid"] = require_uuid(condition.get("uuid", source_uuid("condition", identifier)))
             cls.prepare_parameters(condition["parameters"], references)
         for path in sorted(directory.glob("*.json")):
             definition = read_json(path)
@@ -95,6 +97,7 @@ class MechanicBank:
                 if not isinstance(definition.get(name), str) or not definition[name].strip():
                     raise ValueError(f"Brakuje tytułu lub opisu mechaniki. {path}")
             cls.prepare_parameters(definition.get("parameters"), references)
+            definition["uuid"] = require_uuid(definition.get("uuid", source_uuid("mechanic", identifier)))
             definitions[identifier] = definition
         if not definitions:
             raise ValueError(f"Bank mechanik jest pusty. {directory}")

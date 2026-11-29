@@ -12,6 +12,9 @@ internal sealed class EffectDefinitions(MatchRules rules, IEnumerable<string> ca
     private readonly HashSet<string> _cardIds = cardIds.ToHashSet();
     private readonly HashSet<string> _fieldIds = fieldIds.ToHashSet();
 
+    private readonly Dictionary<string, TimedStatusEffect> _statuses = new(StringComparer.Ordinal);
+    public IReadOnlyDictionary<string, TimedStatusEffect> Statuses => _statuses;
+
     public static bool IsLossResource(string value) => value is "item" or "companion" or "item_or_companion";
     public PlayerContestSetup? FreezePlayerContest(PlayerContestSetup? contest)
     {
@@ -185,7 +188,9 @@ internal sealed class EffectDefinitions(MatchRules rules, IEnumerable<string> ca
                     (status.Status is null || !string.IsNullOrWhiteSpace(status.Status) && status.Status != "unresolved") &&
                     status.Restrictions != null && status.Restrictions.All(value => value is "own_companions" or
                         "use_spells" or "take_turn" or "player_encounter" or "targeted_spell" or "owner_health_loss"):
-                return status with { Restrictions = Array.AsReadOnly(status.Restrictions.ToArray()) };
+                var frozen = status with { Restrictions = Array.AsReadOnly(status.Restrictions.ToArray()) };
+                _statuses.TryAdd(status.Marker, frozen);
+                return frozen;
             case DropStatEffect drop when _cardIds.Contains(drop.Card):
                 _rules.RequireStat(drop.Stat);
                 return drop;

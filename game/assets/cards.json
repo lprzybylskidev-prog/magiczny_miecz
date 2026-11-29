@@ -29,7 +29,8 @@
     "ocr": {
       "title": "asset_sources/pliki_robocze/card_import/ocr/podstawka/piony_postaci/r01_c01/title_clean.json"
     },
-    "image": "catalog_export/a6f3368a8923473a935dcb1e8ad2b2160713a8c21faaac77040d6efda2b4db7a.png"
+    "image": "catalog_export/a6f3368a8923473a935dcb1e8ad2b2160713a8c21faaac77040d6efda2b4db7a.png",
+    "uuid": "af857e85-0dd1-5a3a-9469-4c62cd24b976"
   },
   {
     "id": "podstawka.piony_postaci.r01_c02",
@@ -61,7 +62,8 @@
     "ocr": {
       "title": "asset_sources/pliki_robocze/card_import/ocr/podstawka/piony_postaci/r01_c02/title_clean.json"
     },
-    "image": "catalog_export/2e505edf0cab2e667b8a748b8c411a0433e9b787b6481a389f03cd7a5876aba8.png"
+    "image": "catalog_export/2e505edf0cab2e667b8a748b8c411a0433e9b787b6481a389f03cd7a5876aba8.png",
+    "uuid": "e85da2bf-d564-531c-a52c-3a1cd55851ad"
   },
   {
     "id": "podstawka.piony_postaci.r01_c04",
@@ -93,7 +95,8 @@
     "ocr": {
       "title": "asset_sources/pliki_robocze/card_import/ocr/podstawka/piony_postaci/r01_c04/title_clean.json"
     },
-    "image": "catalog_export/0aa849bc387da3753669930a075b6ecd7071fa9053247f4a93304bb7bd229dfc.png"
+    "image": "catalog_export/0aa849bc387da3753669930a075b6ecd7071fa9053247f4a93304bb7bd229dfc.png",
+    "uuid": "99fb76d3-396e-5a3c-a3fd-f51807d5e2b1"
   },
   {
     "id": "podstawka.piony_postaci.r01_c05",
@@ -125,7 +128,8 @@
     "ocr": {
       "title": "asset_sources/pliki_robocze/card_import/ocr/podstawka/piony_postaci/r01_c05/title_clean.json"
     },
-    "image": "catalog_export/b3374553c92c286fc780e8a1c2f457e2a83ae6ad854ba5934ff665568e1c2e1e.png"
+    "image": "catalog_export/b3374553c92c286fc780e8a1c2f457e2a83ae6ad854ba5934ff665568e1c2e1e.png",
+    "uuid": "dae36f80-5dc4-5de1-9f3c-127df43b8287"
   },
   {
     "id": "podstawka.piony_postaci.r02_c05",
@@ -157,7 +161,8 @@
     "ocr": {
       "title": "asset_sources/pliki_robocze/card_import/ocr/podstawka/piony_postaci/r02_c05/title_clean.json"
     },
-    "image": "catalog_export/17739d0ca3e31dbcfcab01627fdaeed59363ee2b1e147f97f4db87f29a3c51b4.png"
+    "image": "catalog_export/17739d0ca3e31dbcfcab01627fdaeed59363ee2b1e147f97f4db87f29a3c51b4.png",
+    "uuid": "c8507d95-fdb9-5019-b290-b8a6a583c7e9"
   },
   {
     "id": "podstawka.piony_postaci.r03_c05",
@@ -189,7 +194,8 @@
     "ocr": {
       "title": "asset_sources/pliki_robocze/card_import/ocr/podstawka/piony_postaci/r03_c05/title_clean.json"
     },
-    "image": "catalog_export/75a5c14ec84a3b3adfe9581f7fc7ad47fa712f4565a372d3cc5d3efe4d83eea7.png"
+    "image": "catalog_export/75a5c14ec84a3b3adfe9581f7fc7ad47fa712f4565a372d3cc5d3efe4d83eea7.png",
+    "uuid": "08bab7ee-097d-510b-acd5-b6050adc4cfa"
   },
   {
     "id": "podstawka.postacie_1.r01_c01",
@@ -231,7 +237,8 @@
     "magia": 3,
     "review_status": "approved",
     "pawn_id": "podstawka.piony_postaci.r01_c01",
-    "image": "cards/podstawka/postacie/awanturnik.png"
+    "image": "cards/podstawka/postacie/awanturnik.png",
+    "uuid": "39a45ac0-44eb-535f-87eb-86ff3994fba2"
   },
   {
     "id": "podstawka.postacie_1.r01_c02",
@@ -273,7 +280,8 @@
     "review_status": "approved",
     "pawn_id": "podstawka.piony_postaci.r01_c02",
     "image": "cards/podstawka/postacie/barbarzynca.png",
-    "miecz": 5
+    "miecz": 5,
+    "uuid": "d6ccb167-d659-5d2a-9011-7b670e194b60"
   },
   {
     "id": "podstawka.postacie_1.r02_c01",
@@ -315,7 +323,8 @@
     "magia": 4,
     "review_status": "approved",
     "pawn_id": "podstawka.piony_postaci.r01_c04",
-    "image": "cards/podstawka/postacie/czarodziej.png"
+    "image": "cards/podstawka/postacie/czarodziej.png",
+    "uuid": "4c3782a6-59b2-53e0-9587-c00a85b7bde0"
   },
   {
     "id": "podstawka.postacie_1.r02_c02",
@@ -357,7 +366,8 @@
     "magia": 4,
     "review_status": "approved",
     "pawn_id": "podstawka.piony_postaci.r01_c05",
-    "image": "cards/podstawka/postacie/demon.png"
+    "image": "cards/podstawka/postacie/demon.png",
+    "uuid": "fd4f640f-5d42-5994-a5dd-c1bb99f27774"
   },
   {
     "id": "podstawka.postacie_2.r01_c01",
@@ -399,7 +409,8 @@
     "magia": 4,
     "review_status": "approved",
     "pawn_id": "podstawka.piony_postaci.r02_c05",
-    "image": "cards/podstawka/postacie/kaplan.png"
+    "image": "cards/podstawka/postacie/kaplan.png",
+    "uuid": "5b0a0519-852f-51ef-8538-32409653da1a"
   },
   {
     "id": "podstawka.postacie_2.r02_c03",
@@ -441,7 +452,8 @@
     "magia": 3,
     "review_status": "approved",
     "pawn_id": "podstawka.piony_postaci.r03_c05",
-    "image": "cards/podstawka/postacie/ksiaze.png"
+    "image": "cards/podstawka/postacie/ksiaze.png",
+    "uuid": "7b9aa628-0d4a-5594-afae-15c1384074eb"
   },
   {
     "id": "podstawka.postacie_3.r03_c01",
@@ -483,7 +495,8 @@
     "magia": 1,
     "review_status": "approved",
     "pawn_id": "podstawka.zdarzenia_9_dobry_zly_kamien_piony.r04_c03",
-    "image": "cards/podstawka/postacie/troll.png"
+    "image": "cards/podstawka/postacie/troll.png",
+    "uuid": "dcfdb65a-218f-5dae-87cc-d87902b821d9"
   },
   {
     "id": "podstawka.postacie_3.r03_c03",
@@ -525,7 +538,8 @@
     "magia": 3,
     "review_status": "approved",
     "pawn_id": "podstawka.zdarzenia_9_dobry_zly_kamien_piony.r04_c05",
-    "image": "cards/podstawka/postacie/zdobywca.png"
+    "image": "cards/podstawka/postacie/zdobywca.png",
+    "uuid": "3ae43fce-d916-5f67-892b-d63f7074ea62"
   },
   {
     "id": "podstawka.wyposazenie.r01_c01",
@@ -579,7 +593,8 @@
       }
     ],
     "review_status": "approved",
-    "image": "cards/podstawka/wyposazenie/helm.png"
+    "image": "cards/podstawka/wyposazenie/helm.png",
+    "uuid": "6c51686e-c2d8-549c-8ed4-4cd71a58835d"
   },
   {
     "id": "podstawka.wyposazenie.r01_c03",
@@ -651,7 +666,8 @@
       }
     ],
     "review_status": "approved",
-    "image": "cards/podstawka/wyposazenie/kij_i_sznur.png"
+    "image": "cards/podstawka/wyposazenie/kij_i_sznur.png",
+    "uuid": "1c6921c5-3cea-5207-8c89-25fb592193d2"
   },
   {
     "id": "podstawka.wyposazenie.r03_c04",
@@ -723,7 +739,8 @@
       }
     ],
     "review_status": "approved",
-    "image": "cards/podstawka/wyposazenie/miecz.png"
+    "image": "cards/podstawka/wyposazenie/miecz.png",
+    "uuid": "808c990b-8015-5850-b1da-053d5d5d5448"
   },
   {
     "id": "podstawka.wyposazenie.r04_c05",
@@ -795,7 +812,8 @@
       }
     ],
     "review_status": "approved",
-    "image": "cards/podstawka/wyposazenie/sztylet.png"
+    "image": "cards/podstawka/wyposazenie/sztylet.png",
+    "uuid": "cbaa5f2c-b2be-5283-ae7a-fa93bf480191"
   },
   {
     "id": "podstawka.wyposazenie_i_zaklecia.r01_c03",
@@ -849,7 +867,8 @@
       }
     ],
     "review_status": "approved",
-    "image": "cards/podstawka/wyposazenie/tarcza.png"
+    "image": "cards/podstawka/wyposazenie/tarcza.png",
+    "uuid": "c1ca9513-b35f-5412-ab1d-72be486627d7"
   },
   {
     "id": "podstawka.wyposazenie_i_zaklecia.r03_c01",
@@ -903,7 +922,8 @@
       }
     ],
     "review_status": "approved",
-    "image": "cards/podstawka/zaklecia/wladca_zaklec.png"
+    "image": "cards/podstawka/zaklecia/wladca_zaklec.png",
+    "uuid": "222f7a04-8eab-5358-b0bf-8e3f6e2948b9"
   },
   {
     "id": "podstawka.wyposazenie_i_zaklecia.r03_c03",
@@ -937,7 +957,8 @@
       "body": "asset_sources/pliki_robocze/card_import/ocr/podstawka/wyposazenie_i_zaklecia/r03_c03/body.json"
     },
     "review_status": "approved",
-    "image": "cards/podstawka/zaklecia/wladca_zdarzen.png"
+    "image": "cards/podstawka/zaklecia/wladca_zdarzen.png",
+    "uuid": "95558c41-dee4-5dac-8868-5fbead3728c8"
   },
   {
     "id": "podstawka.zaklecia.r02_c03",
@@ -971,7 +992,8 @@
       "body": "asset_sources/pliki_robocze/card_import/ocr/podstawka/zaklecia/r02_c03/body.json"
     },
     "review_status": "approved",
-    "image": "cards/podstawka/zaklecia/odrodzenie.png"
+    "image": "cards/podstawka/zaklecia/odrodzenie.png",
+    "uuid": "7ed0874f-42e1-5c2f-9079-78b56640dcbe"
   },
   {
     "id": "podstawka.zaklecia.r04_c01",
@@ -1005,7 +1027,8 @@
       "body": "asset_sources/pliki_robocze/card_import/ocr/podstawka/zaklecia/r04_c01/body.json"
     },
     "review_status": "approved",
-    "image": "cards/podstawka/zaklecia/siewca_spustoszenia.png"
+    "image": "cards/podstawka/zaklecia/siewca_spustoszenia.png",
+    "uuid": "1b9a552d-f986-5713-86f5-91743a8e6fda"
   },
   {
     "id": "podstawka.zdarzenia_1.r01_c01",
@@ -1043,7 +1066,8 @@
     "resolution_order": 1,
     "resolution_order_source": "ocr",
     "review_status": "approved",
-    "image": "cards/podstawka/zdarzenia/spotkanie/burza_siedmiu_slonc.png"
+    "image": "cards/podstawka/zdarzenia/spotkanie/burza_siedmiu_slonc.png",
+    "uuid": "c04c6b38-404b-5f5d-b76e-4af884d8a71b"
   },
   {
     "id": "podstawka.zdarzenia_1.r01_c02",
@@ -1081,7 +1105,8 @@
     "resolution_order": 1,
     "resolution_order_source": "ocr",
     "review_status": "approved",
-    "image": "cards/podstawka/zdarzenia/spotkanie/danina.png"
+    "image": "cards/podstawka/zdarzenia/spotkanie/danina.png",
+    "uuid": "2218d901-9fc3-5ac0-acb3-ef66d0675f1a"
   },
   {
     "id": "podstawka.zdarzenia_2.r01_c01",
@@ -1121,7 +1146,8 @@
     "combat_stat": "miecz",
     "combat_strength": 6,
     "review_status": "approved",
-    "image": "cards/podstawka/zdarzenia/wrog/cyklop.png"
+    "image": "cards/podstawka/zdarzenia/wrog/cyklop.png",
+    "uuid": "bbb230c0-8120-5ae8-8fe5-c107f5454d31"
   },
   {
     "id": "podstawka.zdarzenia_2.r01_c02",
@@ -1161,7 +1187,8 @@
     "combat_stat": "miecz",
     "combat_strength": 2,
     "review_status": "approved",
-    "image": "cards/podstawka/zdarzenia/wrog_bestia/czarna_hybryda.png"
+    "image": "cards/podstawka/zdarzenia/wrog_bestia/czarna_hybryda.png",
+    "uuid": "3e26fc90-7403-5a60-9891-b28d71d3e30d"
   },
   {
     "id": "podstawka.zdarzenia_2.r01_c03",
@@ -1201,7 +1228,8 @@
     "combat_stat": "miecz",
     "combat_strength": 2,
     "review_status": "approved",
-    "image": "cards/podstawka/zdarzenia/wrog_bestia/czerwona_hybryda.png"
+    "image": "cards/podstawka/zdarzenia/wrog_bestia/czerwona_hybryda.png",
+    "uuid": "d1511876-d965-57b0-9c85-4a88f20ff519"
   },
   {
     "id": "podstawka.zdarzenia_2.r03_c01",
@@ -1261,7 +1289,8 @@
     "combat_stat": "miecz",
     "combat_strength": 2,
     "review_status": "approved",
-    "image": "cards/podstawka/zdarzenia/wrog/nobbin.png"
+    "image": "cards/podstawka/zdarzenia/wrog/nobbin.png",
+    "uuid": "dda05bc2-9792-56eb-b49f-a2b91c3e1012"
   },
   {
     "id": "podstawka.zdarzenia_3.r01_c03",
@@ -1301,7 +1330,8 @@
     "combat_stat": "magia",
     "combat_strength": 3,
     "review_status": "approved",
-    "image": "cards/podstawka/zdarzenia/wrog_demon/duch_ciemnosci.png"
+    "image": "cards/podstawka/zdarzenia/wrog_demon/duch_ciemnosci.png",
+    "uuid": "6dc05314-e7af-5854-a1a7-1a1e12dd2410"
   },
   {
     "id": "podstawka.zdarzenia_3.r01_c04",
@@ -1341,7 +1371,8 @@
     "combat_stat": "magia",
     "combat_strength": 2,
     "review_status": "approved",
-    "image": "cards/podstawka/zdarzenia/wrog_demon/duch_zaglady.png"
+    "image": "cards/podstawka/zdarzenia/wrog_demon/duch_zaglady.png",
+    "uuid": "a7cb2338-a433-5332-b5d9-27cc5b61a52d"
   },
   {
     "id": "podstawka.zdarzenia_3.r03_c03",
@@ -1379,7 +1410,8 @@
     "resolution_order": 4,
     "resolution_order_source": "ocr",
     "review_status": "approved",
-    "image": "cards/podstawka/zdarzenia/nieznajomy/cudotworca.png"
+    "image": "cards/podstawka/zdarzenia/nieznajomy/cudotworca.png",
+    "uuid": "c2ce7bec-47a6-59e4-921a-a8d02ad6b40c"
   },
   {
     "id": "podstawka.zdarzenia_3.r03_c04",
@@ -1417,7 +1449,8 @@
     "resolution_order": 4,
     "resolution_order_source": "ocr",
     "review_status": "approved",
-    "image": "cards/podstawka/zdarzenia/nieznajomy/czarodziej.png"
+    "image": "cards/podstawka/zdarzenia/nieznajomy/czarodziej.png",
+    "uuid": "3c6b4092-2888-5e67-9d2d-3c769db4da7b"
   },
   {
     "id": "podstawka.zdarzenia_4.r01_c05",
@@ -1455,7 +1488,8 @@
     "resolution_order": 4,
     "resolution_order_source": "ocr",
     "review_status": "approved",
-    "image": "cards/podstawka/zdarzenia/nieznajomy/urocza_diablica.png"
+    "image": "cards/podstawka/zdarzenia/nieznajomy/urocza_diablica.png",
+    "uuid": "f8d744b5-8153-5490-af38-63fbe90dff66"
   },
   {
     "id": "podstawka.zdarzenia_4.r02_c05",
@@ -1747,7 +1781,8 @@
     "resolution_order": 5,
     "resolution_order_source": "ocr",
     "review_status": "approved",
-    "image": "cards/podstawka/zdarzenia/przedmiot/1_sztuka_zlota.png"
+    "image": "cards/podstawka/zdarzenia/przedmiot/1_sztuka_zlota.png",
+    "uuid": "d7b17b66-cb2f-5519-a9b3-dd5367186ae9"
   },
   {
     "id": "podstawka.zdarzenia_5.r01_c05",
@@ -1823,7 +1858,8 @@
     "resolution_order": 5,
     "resolution_order_source": "subtype",
     "review_status": "approved",
-    "image": "cards/podstawka/zdarzenia/przedmiot/2_sztuki_zlota.png"
+    "image": "cards/podstawka/zdarzenia/przedmiot/2_sztuki_zlota.png",
+    "uuid": "01e80c0b-701a-5bb7-9300-22b89bb408ef"
   },
   {
     "id": "podstawka.zdarzenia_6.r02_c03",
@@ -1861,7 +1897,8 @@
     "resolution_order": 5,
     "resolution_order_source": "ocr",
     "review_status": "approved",
-    "image": "cards/podstawka/zdarzenia/przedmiot_magiczny/arondight.png"
+    "image": "cards/podstawka/zdarzenia/przedmiot_magiczny/arondight.png",
+    "uuid": "69d53ac4-6fd0-5a63-b2f7-26e6df5c04bd"
   },
   {
     "id": "podstawka.zdarzenia_6.r02_c04",
@@ -1899,7 +1936,8 @@
     "resolution_order": 5,
     "resolution_order_source": "ocr",
     "review_status": "approved",
-    "image": "cards/podstawka/zdarzenia/przedmiot_magiczny/czarodziejska_kosc.png"
+    "image": "cards/podstawka/zdarzenia/przedmiot_magiczny/czarodziejska_kosc.png",
+    "uuid": "76abb1cf-3f0b-5619-ba71-68d7e3fafcb8"
   },
   {
     "id": "podstawka.zdarzenia_7.r01_c01",
@@ -1937,7 +1975,8 @@
     "resolution_order": 5,
     "resolution_order_source": "ocr",
     "review_status": "approved",
-    "image": "cards/podstawka/zdarzenia/przedmiot_magiczny/relikwiarz.png"
+    "image": "cards/podstawka/zdarzenia/przedmiot_magiczny/relikwiarz.png",
+    "uuid": "f9eedf34-94ac-5df3-8dcc-3c1c3cf4cd62"
   },
   {
     "id": "podstawka.zdarzenia_7.r03_c03",
@@ -1975,7 +2014,8 @@
     "resolution_order": 5,
     "resolution_order_source": "subtype",
     "review_status": "approved",
-    "image": "cards/podstawka/zdarzenia/przyjaciel/alchemik.png"
+    "image": "cards/podstawka/zdarzenia/przyjaciel/alchemik.png",
+    "uuid": "a6d066e9-3bc0-5b8f-bc8c-e668b1abca6c"
   },
   {
     "id": "podstawka.zdarzenia_7.r03_c04",
@@ -2013,7 +2053,8 @@
     "resolution_order": 5,
     "resolution_order_source": "ocr",
     "review_status": "approved",
-    "image": "cards/podstawka/zdarzenia/przyjaciel/chochlik.png"
+    "image": "cards/podstawka/zdarzenia/przyjaciel/chochlik.png",
+    "uuid": "72ec6cdd-c657-5e4b-81a0-6bf3d283aa3a"
   },
   {
     "id": "podstawka.zdarzenia_8.r03_c03",
@@ -2051,7 +2092,8 @@
     "resolution_order": 6,
     "resolution_order_source": "ocr",
     "review_status": "approved",
-    "image": "cards/podstawka/zdarzenia/miejsce/drzewo_zycia.png"
+    "image": "cards/podstawka/zdarzenia/miejsce/drzewo_zycia.png",
+    "uuid": "cddf9d83-47c0-548d-ac54-8e0611d56f1d"
   },
   {
     "id": "podstawka.zdarzenia_8.r03_c04",
@@ -2089,7 +2131,8 @@
     "resolution_order": 6,
     "resolution_order_source": "ocr",
     "review_status": "approved",
-    "image": "cards/podstawka/zdarzenia/miejsce/grota.png"
+    "image": "cards/podstawka/zdarzenia/miejsce/grota.png",
+    "uuid": "177ba4d8-6d34-5c29-b2a8-7daacbe5c170"
   },
   {
     "id": "podstawka.zdarzenia_9_dobry_zly_kamien_piony.r02_c01",
@@ -2179,7 +2222,8 @@
       }
     ],
     "review_status": "approved",
-    "image": "cards/podstawka/zakleci_w_kamien/zaklety_w_kamien.png"
+    "image": "cards/podstawka/zakleci_w_kamien/zaklety_w_kamien.png",
+    "uuid": "5cc88d60-ee9e-53dd-8417-2097a4d0f0ef"
   },
   {
     "id": "podstawka.zdarzenia_9_dobry_zly_kamien_piony.r02_c05",
@@ -2268,7 +2312,8 @@
       }
     ],
     "review_status": "approved",
-    "image": "cards/podstawka/charaktery/charakter.png"
+    "image": "cards/podstawka/charaktery/charakter.png",
+    "uuid": "6f0af212-b5b7-5065-afd4-456b71217115"
   },
   {
     "id": "podstawka.zdarzenia_9_dobry_zly_kamien_piony.r04_c03",
@@ -2300,7 +2345,8 @@
     "ocr": {
       "title": "asset_sources/pliki_robocze/card_import/ocr/podstawka/zdarzenia_9_dobry_zly_kamien_piony/r04_c03/title_clean.json"
     },
-    "image": "catalog_export/47ab264b97ffd49abb52fdd524ef65878bd015739ed389674fef5b5cc0422159.png"
+    "image": "catalog_export/47ab264b97ffd49abb52fdd524ef65878bd015739ed389674fef5b5cc0422159.png",
+    "uuid": "1ba2ea43-f408-5e64-8f45-99722a33e1f2"
   },
   {
     "id": "podstawka.zdarzenia_9_dobry_zly_kamien_piony.r04_c05",
@@ -2332,7 +2378,8 @@
     "ocr": {
       "title": "asset_sources/pliki_robocze/card_import/ocr/podstawka/zdarzenia_9_dobry_zly_kamien_piony/r04_c05/title_clean.json"
     },
-    "image": "catalog_export/cd747fd53792ad97aa1b1da4d5515ac3d76a306f9feb19818a0ea358aefbe10c.png"
+    "image": "catalog_export/cd747fd53792ad97aa1b1da4d5515ac3d76a306f9feb19818a0ea358aefbe10c.png",
+    "uuid": "8c68956d-7335-566e-9dc7-581b240813e2"
   },
   {
     "id": "wspolne.postac.rewers",
@@ -2359,7 +2406,8 @@
       ],
       "dpi": 72
     },
-    "image": "catalog_export/0720ea6df0a1badf49dfb91d64a5cfb0d185ea8196d00a5880115ef149224de7.png"
+    "image": "catalog_export/0720ea6df0a1badf49dfb91d64a5cfb0d185ea8196d00a5880115ef149224de7.png",
+    "uuid": "01d20b42-156e-5307-9a3d-ef3fc0a66ba4"
   },
   {
     "id": "wspolne.wyposazenie.rewers",
@@ -2384,7 +2432,8 @@
         3508
       ]
     },
-    "image": "catalog_export/85764fefc4ed76dbf3bc1b5a0fad8f16e6687c47bc22c5d1fe509edc1a0d1cd9.png"
+    "image": "catalog_export/85764fefc4ed76dbf3bc1b5a0fad8f16e6687c47bc22c5d1fe509edc1a0d1cd9.png",
+    "uuid": "9934503b-2cf2-5485-bc33-fa3ed7ccb020"
   },
   {
     "id": "wspolne.zaklecie.rewers",
@@ -2411,7 +2460,8 @@
       ],
       "dpi": 72
     },
-    "image": "catalog_export/fb7339e118da4bae735ac82634fd23239ba7296fb2b682f46236c652d4aa4cc0.png"
+    "image": "catalog_export/fb7339e118da4bae735ac82634fd23239ba7296fb2b682f46236c652d4aa4cc0.png",
+    "uuid": "a8fa3f64-8ac2-5127-9247-f8d33427814b"
   },
   {
     "id": "wspolne.zdarzenie.rewers",
@@ -2438,7 +2488,8 @@
       ],
       "dpi": 72
     },
-    "image": "catalog_export/7f2e217376151bf46e8ebd0872faad18658bc094a6bb10cf9a6d3e850f5fe3f1.png"
+    "image": "catalog_export/7f2e217376151bf46e8ebd0872faad18658bc094a6bb10cf9a6d3e850f5fe3f1.png",
+    "uuid": "d3f2ef3c-d846-5081-9885-5e693fd190c5"
   },
   {
     "id": "wspolne.charakter.rewers",
@@ -2465,7 +2516,8 @@
       ],
       "dpi": 300
     },
-    "image": "catalog_export/35e07f19fc4107c031faf2ca676044cb3f0bac84b690bce15edd6186c7404ac5.png"
+    "image": "catalog_export/35e07f19fc4107c031faf2ca676044cb3f0bac84b690bce15edd6186c7404ac5.png",
+    "uuid": "4dc39c40-d309-56b7-a09a-77235274ab28"
   },
   {
     "id": "wspolne.kamien.rewers",
@@ -2492,7 +2544,8 @@
       ],
       "dpi": 300
     },
-    "image": "catalog_export/5337bf4ddc91223819446666030c28c083a9c0899356a0101c9c9a5c7eb979e9.png"
+    "image": "catalog_export/5337bf4ddc91223819446666030c28c083a9c0899356a0101c9c9a5c7eb979e9.png",
+    "uuid": "0111c056-5e25-5eec-ae08-20958323b3ea"
   },
   {
     "id": "podstawka.piony_postaci_tyly.r01_c05",
@@ -2519,7 +2572,8 @@
       ],
       "dpi": 300
     },
-    "image": "catalog_export/6efaaeca431877744811b6a7d5f925b1b1a9a763fe81c6e2f2785cc3e12bb42b.png"
+    "image": "catalog_export/6efaaeca431877744811b6a7d5f925b1b1a9a763fe81c6e2f2785cc3e12bb42b.png",
+    "uuid": "9ded9059-ff23-5ffa-8a31-164a680381fa"
   },
   {
     "id": "podstawka.piony_postaci_tyly.r01_c04",
@@ -2546,7 +2600,8 @@
       ],
       "dpi": 300
     },
-    "image": "catalog_export/fb4b4b2fe4b1255737be4c68d1dae04991a8e94f8b54c9f6e44612e87a5bd461.png"
+    "image": "catalog_export/fb4b4b2fe4b1255737be4c68d1dae04991a8e94f8b54c9f6e44612e87a5bd461.png",
+    "uuid": "7c136c38-a0c2-5515-b60c-9177f8d17390"
   },
   {
     "id": "podstawka.piony_postaci_tyly.r01_c02",
@@ -2573,7 +2628,8 @@
       ],
       "dpi": 300
     },
-    "image": "catalog_export/a32edc4b171a3a89eb0697e9455b03b0f00342d7353eb610f8f944e6ef9eff6d.png"
+    "image": "catalog_export/a32edc4b171a3a89eb0697e9455b03b0f00342d7353eb610f8f944e6ef9eff6d.png",
+    "uuid": "d64d66d8-09dd-538f-9145-aee4d2788e38"
   },
   {
     "id": "podstawka.piony_postaci_tyly.r01_c01",
@@ -2600,7 +2656,8 @@
       ],
       "dpi": 300
     },
-    "image": "catalog_export/d31f0e7808c6f547a5f0230436d382902efa5fcfeb422531809d522abe697d6c.png"
+    "image": "catalog_export/d31f0e7808c6f547a5f0230436d382902efa5fcfeb422531809d522abe697d6c.png",
+    "uuid": "af05a323-7a6e-56cb-92ca-6d7b64c15bf3"
   },
   {
     "id": "podstawka.piony_postaci_tyly.r02_c01",
@@ -2627,7 +2684,8 @@
       ],
       "dpi": 300
     },
-    "image": "catalog_export/08645c7c959bca3eaf07a607d231b19f67824234ed46f5aeafae6b304b8d2914.png"
+    "image": "catalog_export/08645c7c959bca3eaf07a607d231b19f67824234ed46f5aeafae6b304b8d2914.png",
+    "uuid": "27b85191-4628-5bf9-b4fc-8a82149fa2ae"
   },
   {
     "id": "podstawka.piony_postaci_tyly.r03_c01",
@@ -2654,7 +2712,8 @@
       ],
       "dpi": 300
     },
-    "image": "catalog_export/e8a30d61974ad735cf6041b5926380c0be535bf0904dbd6797ba1046fc5a370c.png"
+    "image": "catalog_export/e8a30d61974ad735cf6041b5926380c0be535bf0904dbd6797ba1046fc5a370c.png",
+    "uuid": "4982d3e9-541f-537a-b95e-464761585de8"
   },
   {
     "id": "podstawka.zdarzenia_9_dobry_zly_kamien_piony_tyly.r04_c03",
@@ -2681,7 +2740,8 @@
       ],
       "dpi": 300
     },
-    "image": "catalog_export/6b1f41265c7a4d0b63822b3d195839e97b7b3b38b3a92b9da5dcba4c139e78ca.png"
+    "image": "catalog_export/6b1f41265c7a4d0b63822b3d195839e97b7b3b38b3a92b9da5dcba4c139e78ca.png",
+    "uuid": "81288da0-f1be-5d7a-b9fd-be3c72d8c612"
   },
   {
     "id": "podstawka.zdarzenia_9_dobry_zly_kamien_piony_tyly.r04_c01",
@@ -2708,6 +2768,7 @@
       ],
       "dpi": 300
     },
-    "image": "catalog_export/9ead8fd9a76473ae547303a70ed4c2b079af18780093b33d09e4aeb8ef9a7376.png"
+    "image": "catalog_export/9ead8fd9a76473ae547303a70ed4c2b079af18780093b33d09e4aeb8ef9a7376.png",
+    "uuid": "a266a105-a7b3-5280-b04b-d99b3de3cba8"
   }
 ]

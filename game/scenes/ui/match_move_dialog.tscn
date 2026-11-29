@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/UI/Match/MatchMoveDialog.cs" id="dialog"]
+
+[node name="MoveDialog" type="ConfirmationDialog"]
+exclusive = true
+transient = true
+unresizable = true
+wrap_controls = false
+visible = false
+ok_button_text = "Przenieś"
+dialog_hide_on_ok = false
+cancel_button_text = "Anuluj"
+script = ExtResource("dialog")
+
+[node name="Layout" type="VBoxContainer" parent="."]
+
+[node name="MovePlayer" type="OptionButton" parent="Layout"]
+unique_name_in_owner = true
+text_overrun_behavior = 3
+
+[node name="MoveMode" type="OptionButton" parent="Layout"]
+unique_name_in_owner = true
+text_overrun_behavior = 3
+item_count = 2
+selected = 0
+popup/item_0/text = "Przenieś bez rozpatrywania pola"
+popup/item_0/id = 0
+popup/item_1/text = "Przenieś i rozpatrz pole"
+popup/item_1/id = 1
